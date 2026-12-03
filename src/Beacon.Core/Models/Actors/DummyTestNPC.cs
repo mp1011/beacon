@@ -1,4 +1,5 @@
 using Beacon.Core.Interfaces.Spatial;
+using Beacon.Core.Models.Spatial;
 using Beacon.Core.Models.Time;
 
 namespace Beacon.Core.Models.Actors;
@@ -19,13 +20,9 @@ public sealed class DummyTestNPC : IWalker, IJumper
     int IWalker.WalkSpeed => MoveSpeed;
     int IJumper.JumpHeight => JumpHeight;
 
-    public int X { get; set; }
-    public int Y { get; set; }
-    public sbyte SubpixelX { get; set; }
-    public sbyte SubpixelY { get; set; }
-    public int VelocityX { get; set; }
-    public int VelocityY { get; set; }
-    public bool IsGrounded { get; set; }
+    public IntVector Position { get; } = new();
+    public Motion Motion { get; } = new();
+    public Collision Collision { get; } = new();
 
     public int StepsUntilJump { get; set; } = JumpIntervalSteps;
 }

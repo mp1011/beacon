@@ -1,5 +1,6 @@
 using Beacon.Core.Commands.Level;
 using Beacon.Core.Commands.Movement;
+using Beacon.Core.Interfaces.Spatial;
 using Beacon.Core.Models.Actors;
 using Beacon.Core.Models.Level;
 
@@ -10,7 +11,7 @@ public class MoveBodyTests
     private const int FloorTop = 10 * TileMap.TileSize;
 
     private readonly TileMap _map = new();
-    private readonly Player _player = new() { X = 40 };
+    private readonly Player _player = new() { Position = { X = 40 } };
     private readonly MoveBody _command;
 
     public MoveBodyTests()
@@ -23,24 +24,24 @@ public class MoveBodyTests
     [Fact]
     public void AppliesGravityBeforeMovingThroughOpenAir()
     {
-        _player.Y = 20;
+        _player.Position.Y = 20;
 
         _command.Execute(_player);
 
-        Assert.Equal(ApplyGravity.Gravity, _player.VelocityY);
-        Assert.Equal(ApplyGravity.Gravity, _player.SubpixelY);
-        Assert.False(_player.IsGrounded);
+        Assert.Equal(ApplyGravity.Gravity, _player.Velocity.Y);
+        Assert.Equal(ApplyGravity.Gravity, _player.Subpixel.Y);
+        Assert.False(_player.Collision.IsGrounded);
     }
 
     [Fact]
     public void ABodyRestingOnTheFloorStaysGroundedWithoutSinking()
     {
-        _player.Y = FloorTop - _player.Height;
+        _player.Position.Y = FloorTop - _player.Height;
 
         _command.Execute(_player);
 
-        Assert.Equal(FloorTop, _player.Y + _player.Height);
-        Assert.True(_player.IsGrounded);
-        Assert.Equal(0, _player.VelocityY);
+        Assert.Equal(FloorTop, _player.Position.Y + _player.Height);
+        Assert.True(_player.Collision.IsGrounded);
+        Assert.Equal(0, _player.Velocity.Y);
     }
 }

@@ -35,8 +35,8 @@ This is a practical map of the repository. Summaries are intentionally brief.
     - `Interfaces\`
       - `Spatial\`
         - `IBounded.cs` - positioned object with a width and height in pixels
-        - `IMovable.cs` - positioned object with subpixels and a velocity, plus the `AddSubpixels` extension
-        - `IPositioned.cs` - object with a 2D position in whole world pixels
+        - `IMovable.cs` - positioned object with a `Motion`, plus the `Subpixel`, `Velocity` and `AddSubpixels` extensions
+        - `IPositioned.cs` - object with a `Position` in whole world pixels
         - `ICollidable.cs` - moving box that solid tiles stop, with a grounded flag
         - `IJumper.cs` - collidable body with a jump height
         - `IWalker.cs` - moving object with a walk speed, plus the `Walk` extension
@@ -55,6 +55,11 @@ This is a practical map of the repository. Summaries are intentionally brief.
       - `View\`
         - `Camera.cs` - whole-pixel view position, and view, deadzone and follow constants
         - `ViewPlacement.cs` - size and window offset of the scaled view
+      - `Spatial\`
+        - `Collision.cs` - what a body is touching (`IsGrounded`)
+        - `IntVector.cs` - mutable integer X/Y pair, exposed get-only by its owner
+        - `Motion.cs` - a body's subpixel and velocity
+        - `SByteVector.cs` - mutable `sbyte` X/Y pair, used for subpixels
   - `Beacon.Web\`
     - `Beacon.Web.csproj` - browser-wasm host project: Raylib-cs and native link settings
     - `Commands\`

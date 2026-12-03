@@ -19,15 +19,15 @@ public class MovableExtensionsTests
     public void CarriesIntoThePixelOnlyWhenTheSubpixelWouldRollOver(
         int pixel, sbyte subpixel, int amount, int expectedPixel, sbyte expectedSubpixel)
     {
-        var horizontal = new Player { X = pixel, SubpixelX = subpixel };
-        var vertical = new Player { Y = pixel, SubpixelY = subpixel };
+        var horizontal = new Player { Position = { X = pixel }, Subpixel = { X = subpixel } };
+        var vertical = new Player { Position = { Y = pixel }, Subpixel = { Y = subpixel } };
 
         horizontal.AddSubpixels(amount, 0);
         vertical.AddSubpixels(0, amount);
 
-        Assert.Equal((expectedPixel, expectedSubpixel), (horizontal.X, horizontal.SubpixelX));
-        Assert.Equal((expectedPixel, expectedSubpixel), (vertical.Y, vertical.SubpixelY));
-        Assert.Equal((0, (sbyte)0), (horizontal.Y, horizontal.SubpixelY));
-        Assert.Equal((0, (sbyte)0), (vertical.X, vertical.SubpixelX));
+        Assert.Equal((expectedPixel, expectedSubpixel), (horizontal.Position.X, horizontal.Subpixel.X));
+        Assert.Equal((expectedPixel, expectedSubpixel), (vertical.Position.Y, vertical.Subpixel.Y));
+        Assert.Equal((0, (sbyte)0), (horizontal.Position.Y, horizontal.Subpixel.Y));
+        Assert.Equal((0, (sbyte)0), (vertical.Position.X, vertical.Subpixel.X));
     }
 }

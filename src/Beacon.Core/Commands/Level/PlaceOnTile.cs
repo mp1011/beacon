@@ -8,11 +8,11 @@ public sealed class PlaceOnTile
 {
     public void Execute(ICollidable body, TileCoordinate tile)
     {
-        body.X = tile.X * TileMap.TileSize + (TileMap.TileSize - body.Width) / 2;
-        body.Y = (tile.Y + 1) * TileMap.TileSize - body.Height;
-        body.SubpixelX = 0;
-        body.SubpixelY = 0;
-        body.VelocityX = 0;
-        body.VelocityY = 0;
+        body.Position.X = tile.X * TileMap.TileSize + (TileMap.TileSize - body.Width) / 2;
+        body.Position.Y = (tile.Y + 1) * TileMap.TileSize - body.Height;
+        body.Subpixel.X = 0;
+        body.Subpixel.Y = 0;
+        body.Velocity.X = 0;
+        body.Velocity.Y = 0;
     }
 }

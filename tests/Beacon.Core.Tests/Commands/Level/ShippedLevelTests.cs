@@ -19,9 +19,9 @@ public class ShippedLevelTests
         provider.GetRequiredService<SpawnActors>().Execute();
         var map = provider.GetRequiredService<TileMap>();
         var player = provider.GetRequiredService<Player>();
-        var spawnY = player.Y;
+        var spawnY = player.Position.Y;
         var npc = provider.GetRequiredService<DummyTestNPC>();
-        var npcSpawn = (npc.X, npc.Y);
+        var npcSpawn = (npc.Position.X, npc.Position.Y);
 
         for (var i = 0; i < 60; i++)
         {
@@ -29,11 +29,11 @@ public class ShippedLevelTests
         }
 
         Assert.True(map.Tiles.Keys.Max(c => c.X) - map.Tiles.Keys.Min(c => c.X) + 1 >= 60);
-        Assert.True(player.IsGrounded);
-        Assert.Equal(spawnY, player.Y);
+        Assert.True(player.Collision.IsGrounded);
+        Assert.Equal(spawnY, player.Position.Y);
         Assert.NotEqual(map.Spawn, map.NpcSpawn);
-        Assert.True(npc.IsGrounded);
-        Assert.Equal(npcSpawn.Y, npc.Y);
-        Assert.True(npc.X < npcSpawn.X); // it has started toward the player
+        Assert.True(npc.Collision.IsGrounded);
+        Assert.Equal(npcSpawn.Y, npc.Position.Y);
+        Assert.True(npc.Position.X < npcSpawn.X); // it has started toward the player
     }
 }

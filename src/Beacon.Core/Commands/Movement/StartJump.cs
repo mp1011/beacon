@@ -7,9 +7,9 @@ public sealed class StartJump
 {
     public void Execute(IJumper body)
     {
-        if (body.IsGrounded)
+        if (body.Collision.IsGrounded)
         {
-            body.VelocityY = -SpeedToRise(body.JumpHeight * IMovable.SubpixelsPerPixel);
+            body.Velocity.Y = -SpeedToRise(body.JumpHeight * IMovable.SubpixelsPerPixel);
         }
     }
 

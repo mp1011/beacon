@@ -14,5 +14,5 @@ public sealed class DrawActors(Player player, DummyTestNPC npc)
     }
 
     private static void Draw(IBounded actor, Color color) =>
-        Raylib.DrawRectangle(actor.X, actor.Y, actor.Width, actor.Height, color);
+        Raylib.DrawRectangle(actor.Position.X, actor.Position.Y, actor.Width, actor.Height, color);
 }

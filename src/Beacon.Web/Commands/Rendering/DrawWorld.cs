@@ -16,7 +16,7 @@ public sealed class DrawWorld(
     {
         Raylib.BeginTextureMode(virtualScreen.Target);
         Raylib.ClearBackground(Color.Black);
-        Raylib.BeginMode2D(new Camera2D(Vector2.Zero, new Vector2(camera.X, camera.Y), 0f, 1f));
+        Raylib.BeginMode2D(new Camera2D(Vector2.Zero, new Vector2(camera.Position.X, camera.Position.Y), 0f, 1f));
 
         drawTiles.Execute();
         drawActors.Execute();

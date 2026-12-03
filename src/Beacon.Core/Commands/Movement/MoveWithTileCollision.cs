@@ -18,38 +18,38 @@ public sealed class MoveWithTileCollision(FindSolidTiles findSolidTiles)
 
     private void MoveHorizontally(ICollidable body)
     {
-        body.AddSubpixels(body.VelocityX, 0);
-        var hits = findSolidTiles.Execute(body.X, body.Y, body.Width, body.Height);
-        if (hits.Count > 0 && body.VelocityX != 0)
+        body.AddSubpixels(body.Velocity.X, 0);
+        var hits = findSolidTiles.Execute(body.Position.X, body.Position.Y, body.Width, body.Height);
+        if (hits.Count > 0 && body.Velocity.X != 0)
         {
-            body.X = body.VelocityX > 0
+            body.Position.X = body.Velocity.X > 0
                 ? hits.Min(t => t.X) * TileMap.TileSize - body.Width
                 : (hits.Max(t => t.X) + 1) * TileMap.TileSize;
-            body.SubpixelX = 0;
-            body.VelocityX = 0;
+            body.Subpixel.X = 0;
+            body.Velocity.X = 0;
         }
     }
 
     private void MoveVertically(ICollidable body)
     {
-        body.IsGrounded = false;
-        body.AddSubpixels(0, body.VelocityY);
-        var hits = findSolidTiles.Execute(body.X, body.Y, body.Width, body.Height);
-        if (hits.Count > 0 && body.VelocityY != 0)
+        body.Collision.IsGrounded = false;
+        body.AddSubpixels(0, body.Velocity.Y);
+        var hits = findSolidTiles.Execute(body.Position.X, body.Position.Y, body.Width, body.Height);
+        if (hits.Count > 0 && body.Velocity.Y != 0)
         {
-            body.IsGrounded = body.VelocityY > 0;
-            body.Y = body.VelocityY > 0
+            body.Collision.IsGrounded = body.Velocity.Y > 0;
+            body.Position.Y = body.Velocity.Y > 0
                 ? hits.Min(t => t.Y) * TileMap.TileSize - body.Height
                 : (hits.Max(t => t.Y) + 1) * TileMap.TileSize;
-            body.SubpixelY = 0;
-            body.VelocityY = 0;
+            body.Subpixel.Y = 0;
+            body.Velocity.Y = 0;
         }
-        else if (body.VelocityY >= 0 && findSolidTiles.Execute(body.X, body.Y + body.Height, body.Width, 1).Count > 0)
+        else if (body.Velocity.Y >= 0 && findSolidTiles.Execute(body.Position.X, body.Position.Y + body.Height, body.Width, 1).Count > 0)
         {
             // Gravity alone does not change the pixel every step, so resting on a floor is detected directly.
-            body.IsGrounded = true;
-            body.SubpixelY = 0;
-            body.VelocityY = 0;
+            body.Collision.IsGrounded = true;
+            body.Subpixel.Y = 0;
+            body.Velocity.Y = 0;
         }
     }
 }

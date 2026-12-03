@@ -8,7 +8,7 @@ public sealed class DriveDummyTestNPC(DummyTestNPC npc, Player player, StartJump
 {
     public void Execute()
     {
-        var offset = player.X + player.Width / 2 - (npc.X + npc.Width / 2);
+        var offset = player.Position.X + player.Width / 2 - (npc.Position.X + npc.Width / 2);
         npc.Walk(Math.Sign(offset));
 
         npc.StepsUntilJump--;

@@ -1,4 +1,5 @@
 using Beacon.Core.Commands.Movement;
+using Beacon.Core.Interfaces.Spatial;
 using Beacon.Core.Models.Actors;
 using Beacon.Core.Models.Input;
 
@@ -13,12 +14,12 @@ public class SetPlayerHorizontalVelocityTests
     [InlineData(true, true, 0)]
     public void PointsTheVelocityInTheHeldDirection(bool left, bool right, int direction)
     {
-        var player = new Player { VelocityX = 123, VelocityY = 7 };
+        var player = new Player { Velocity = { X = 123, Y = 7 } };
         var input = new InputState { LeftHeld = left, RightHeld = right };
 
         new SetPlayerHorizontalVelocity(player, input).Execute();
 
-        Assert.Equal(direction * Player.MoveSpeed, player.VelocityX);
-        Assert.Equal(7, player.VelocityY);
+        Assert.Equal(direction * Player.MoveSpeed, player.Velocity.X);
+        Assert.Equal(7, player.Velocity.Y);
     }
 }

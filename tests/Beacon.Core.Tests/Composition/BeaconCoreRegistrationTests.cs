@@ -20,6 +20,6 @@ public class BeaconCoreRegistrationTests
             provider.GetRequiredService<StepSimulation>().Execute();
         }
 
-        Assert.True(provider.GetRequiredService<Player>().X > 0);
+        Assert.True(provider.GetRequiredService<Player>().Position.X > 0);
     }
 }

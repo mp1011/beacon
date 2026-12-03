@@ -1,3 +1,5 @@
+using Beacon.Core.Models.Spatial;
+
 namespace Beacon.Core.Interfaces.Spatial;
 
 /// <summary>
@@ -8,14 +10,20 @@ public interface IMovable : IPositioned
 {
     const int SubpixelsPerPixel = 255;
 
-    sbyte SubpixelX { get; set; }
-    sbyte SubpixelY { get; set; }
-    int VelocityX { get; set; }
-    int VelocityY { get; set; }
+    Motion Motion { get; }
 }
 
 public static class MovableExtensions
 {
+    extension(IMovable body)
+    {
+        /// <summary>Shorthand for <c>Motion.Subpixel</c>.</summary>
+        public SByteVector Subpixel => body.Motion.Subpixel;
+
+        /// <summary>Shorthand for <c>Motion.Velocity</c>.</summary>
+        public IntVector Velocity => body.Motion.Velocity;
+    }
+
     /// <summary>
     /// Moves by a number of subpixels on each axis, ignoring collision. Stepping past either end of a subpixel wraps
     /// to the other and carries into the pixel, so the pixel is always the nearest one and each position has a single
@@ -23,8 +31,8 @@ public static class MovableExtensions
     /// </summary>
     public static void AddSubpixels(this IMovable body, int amountX, int amountY)
     {
-        (body.X, body.SubpixelX) = Carry(body.X, body.SubpixelX + amountX);
-        (body.Y, body.SubpixelY) = Carry(body.Y, body.SubpixelY + amountY);
+        (body.Position.X, body.Subpixel.X) = Carry(body.Position.X, body.Subpixel.X + amountX);
+        (body.Position.Y, body.Subpixel.Y) = Carry(body.Position.Y, body.Subpixel.Y + amountY);
     }
 
     private static (int Pixel, sbyte Subpixel) Carry(int pixel, int subpixels)

@@ -11,13 +11,13 @@ public class WalkerExtensionsTests
     [InlineData(1)]
     public void EachWalkerWalksAtItsOwnSpeed(int direction)
     {
-        var player = new Player { VelocityY = 7 };
-        var npc = new DummyTestNPC { VelocityY = 7 };
+        var player = new Player { Velocity = { Y = 7 } };
+        var npc = new DummyTestNPC { Velocity = { Y = 7 } };
 
         player.Walk(direction);
         npc.Walk(direction);
 
-        Assert.Equal((direction * Player.MoveSpeed, 7), (player.VelocityX, player.VelocityY));
-        Assert.Equal((direction * DummyTestNPC.MoveSpeed, 7), (npc.VelocityX, npc.VelocityY));
+        Assert.Equal((direction * Player.MoveSpeed, 7), (player.Velocity.X, player.Velocity.Y));
+        Assert.Equal((direction * DummyTestNPC.MoveSpeed, 7), (npc.Velocity.X, npc.Velocity.Y));
     }
 }

@@ -11,5 +11,5 @@ public static class WalkerExtensions
 {
     /// <summary>Sets the horizontal velocity: -1 walks left, 1 right and 0 stands still.</summary>
     public static void Walk(this IWalker walker, int direction) =>
-        walker.VelocityX = direction * walker.WalkSpeed;
+        walker.Velocity.X = direction * walker.WalkSpeed;
 }

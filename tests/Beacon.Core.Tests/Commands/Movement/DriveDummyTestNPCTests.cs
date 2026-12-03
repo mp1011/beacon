@@ -1,12 +1,13 @@
 using Beacon.Core.Commands.Movement;
+using Beacon.Core.Interfaces.Spatial;
 using Beacon.Core.Models.Actors;
 
 namespace Beacon.Core.Tests.Commands.Movement;
 
 public class DriveDummyTestNPCTests
 {
-    private readonly Player _player = new() { X = 100 };
-    private readonly DummyTestNPC _npc = new() { X = 100, IsGrounded = true };
+    private readonly Player _player = new() { Position = { X = 100 } };
+    private readonly DummyTestNPC _npc = new() { Position = { X = 100 }, Collision = { IsGrounded = true } };
     private readonly DriveDummyTestNPC _command;
 
     public DriveDummyTestNPCTests() => _command = new DriveDummyTestNPC(_npc, _player, new StartJump());
@@ -19,11 +20,11 @@ public class DriveDummyTestNPCTests
     [InlineData(200, -1)]
     public void WalksTowardThePlayer(int npcX, int direction)
     {
-        _npc.X = npcX;
+        _npc.Position.X = npcX;
 
         _command.Execute();
 
-        Assert.Equal(direction * DummyTestNPC.MoveSpeed, _npc.VelocityX);
+        Assert.Equal(direction * DummyTestNPC.MoveSpeed, _npc.Velocity.X);
     }
 
     [Fact]
@@ -33,9 +34,9 @@ public class DriveDummyTestNPCTests
 
         for (var step = 1; step <= 600; step++)
         {
-            _npc.VelocityY = 0;
+            _npc.Velocity.Y = 0;
             _command.Execute();
-            if (_npc.VelocityY < 0)
+            if (_npc.Velocity.Y < 0)
             {
                 jumpSteps.Add(step);
             }
@@ -51,10 +52,10 @@ public class DriveDummyTestNPCTests
 
         for (var step = 1; step <= 360; step++)
         {
-            _npc.IsGrounded = step is < 170 or > 190;
-            _npc.VelocityY = 0;
+            _npc.Collision.IsGrounded = step is < 170 or > 190;
+            _npc.Velocity.Y = 0;
             _command.Execute();
-            if (_npc.VelocityY < 0)
+            if (_npc.Velocity.Y < 0)
             {
                 jumpSteps.Add(step);
             }

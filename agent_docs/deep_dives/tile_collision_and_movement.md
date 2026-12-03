@@ -1,17 +1,19 @@
 # Tile Collision and Actor Movement
 
 ## Coordinates
-- World pixels, Y grows downward. An actor's `X/Y` is the top-left of its hitbox (12x24 for both actors), in whole pixels. Drawing, collision and game logic use only these.
+- World pixels, Y grows downward. An actor's `Position` is the top-left of its hitbox (12x24 for both actors), in whole pixels. Drawing, collision and game logic use only these.
 - Tiles are `TileMap.TileSize` (16) px. `TileMap.Tiles` is sparse: a missing key is empty, so lookups anywhere are safe.
 
 ## Actors
 - Movement is written against interfaces, not actor classes: `IMovable` (gravity), `ICollidable` (tile collision, `MoveBody`, `PlaceOnTile`), `IWalker` (`Walk`) and `IJumper` (`StartJump`).
+- State is grouped in `Models/Spatial/`: `Position` (`IntVector`), `Motion` (`Subpixel`, `Velocity`) and `Collision` (`IsGrounded`). All are get-only: assign components (`player.Position.X = npc.Position.X`), never the whole object. `SpatialOwnershipTests` enforces this.
+- `body.Subpixel` and `body.Velocity` are extension properties for `body.Motion.*`; they need `using Beacon.Core.Interfaces.Spatial;`.
 - `Player` and `DummyTestNPC` implement all of these. What differs is who decides: input Commands for the player, `DriveDummyTestNPC` for the NPC.
 - A new actor needs its Model, a behavior Command, and a line each in `MoveActors`, `SpawnActors` and `DrawActors`.
 - Actors do not collide with each other.
 
 ## Subpixels
-- Motion is integer only. Each axis has an `sbyte` subpixel in -127..127; 1 pixel = 255 subpixels (`IMovable.SubpixelsPerPixel`).
+- Motion is integer only. Each axis has an `sbyte` subpixel (`Subpixel.X/Y`) in -127..127; 1 pixel = 255 subpixels (`IMovable.SubpixelsPerPixel`).
 - Passing either end wraps to the other and carries into the pixel, so the pixel is the nearest one and each position has one representation.
 - Velocities are `int` subpixels **per fixed step**, not per second. Change a position by velocity only through the `AddSubpixels` extension in `IMovable.cs`.
 - A collision or a landing zeroes that axis's velocity and subpixel.
@@ -19,8 +21,8 @@
 ## Step order (`StepSimulation`)
 1. `ApplyPlayerInput`
     1. `SetPlayerHorizontalVelocity`
-    2. `StartPlayerJump` (uses `IsGrounded` from the previous step)
-2. `DriveDummyTestNPC` (same `IsGrounded` rule; sees the player's position before this step's movement)
+    2. `StartPlayerJump` (uses `Collision.IsGrounded` from the previous step)
+2. `DriveDummyTestNPC` (same `Collision.IsGrounded` rule; sees the player's position before this step's movement)
 3. `MoveActors`: `MoveBody` for the player, then the NPC
     1. `ApplyGravity`
     2. `MoveWithTileCollision` (X, then Y)
@@ -34,7 +36,7 @@
 ## Invariants
 - **Each axis moves less than one tile per step.** Collision only tests the destination box, so a faster body tunnels. Raising `MaxFallSpeed` or any `MoveSpeed` or `JumpHeight` must keep this true.
 - `FindSolidTiles` treats touching edges as not overlapping. This is what lets a body sit flush on a floor and still slide along it.
-- `IsGrounded` means a downward move was blocked, or the body did not move up and has solid pixels directly under it. The second case is needed because one step of gravity (64) does not change the pixel.
+- `Collision.IsGrounded` means a downward move was blocked, or the body did not move up and has solid pixels directly under it. The second case is needed because one step of gravity (64) does not change the pixel.
 - The jump launch speed (`StartJump`) is the smallest whose stepped arc reaches the jumper's `JumpHeight`. Changing the step order changes the apex.
 
 ## Jump input

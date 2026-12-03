@@ -3,6 +3,7 @@ using Beacon.Core.Commands.Movement;
 using Beacon.Core.Commands.Simulation;
 using Beacon.Core.Commands.View;
 using Beacon.Core.Composition;
+using Beacon.Core.Interfaces.Spatial;
 using Beacon.Core.Models.Actors;
 using Beacon.Core.Models.Input;
 using Beacon.Core.Models.Level;
@@ -31,8 +32,8 @@ public sealed class StepSimulationTests : IDisposable
             Solid(x, 10);
         }
 
-        _player.X = 40;
-        _player.Y = FloorTop - _player.Height;
+        _player.Position.X = 40;
+        _player.Position.Y = FloorTop - _player.Height;
     }
 
     public void Dispose() => _provider.Dispose();
@@ -51,13 +52,13 @@ public sealed class StepSimulationTests : IDisposable
     [Fact]
     public void AFallingPlayerComesToRestExactlyOnTheFloor()
     {
-        _player.Y = 20;
+        _player.Position.Y = 20;
 
         Step(120);
 
-        Assert.Equal(FloorTop, _player.Y + _player.Height);
-        Assert.True(_player.IsGrounded);
-        Assert.Equal(0, _player.VelocityY);
+        Assert.Equal(FloorTop, _player.Position.Y + _player.Height);
+        Assert.True(_player.Collision.IsGrounded);
+        Assert.Equal(0, _player.Velocity.Y);
     }
 
     [Fact]
@@ -66,21 +67,21 @@ public sealed class StepSimulationTests : IDisposable
         for (var i = 0; i < 30; i++)
         {
             Step();
-            Assert.True(_player.IsGrounded);
-            Assert.Equal(FloorTop, _player.Y + _player.Height);
+            Assert.True(_player.Collision.IsGrounded);
+            Assert.Equal(FloorTop, _player.Position.Y + _player.Height);
         }
     }
 
     [Fact]
     public void WalkingOffALedgeStartsAFall()
     {
-        _player.X = 19 * TileMap.TileSize;
+        _player.Position.X = 19 * TileMap.TileSize;
         _input.RightHeld = true;
 
         Step(30);
 
-        Assert.False(_player.IsGrounded);
-        Assert.True(_player.Y + _player.Height > FloorTop);
+        Assert.False(_player.Collision.IsGrounded);
+        Assert.True(_player.Position.Y + _player.Height > FloorTop);
     }
 
     [Fact]
@@ -93,10 +94,10 @@ public sealed class StepSimulationTests : IDisposable
         for (var i = 0; i < 120; i++)
         {
             Step();
-            Assert.True(_player.X + _player.Width <= 6 * TileMap.TileSize);
+            Assert.True(_player.Position.X + _player.Width <= 6 * TileMap.TileSize);
         }
 
-        Assert.Equal(6 * TileMap.TileSize, _player.X + _player.Width);
+        Assert.Equal(6 * TileMap.TileSize, _player.Position.X + _player.Width);
     }
 
     [Fact]
@@ -107,41 +108,41 @@ public sealed class StepSimulationTests : IDisposable
         Step(60);
 
         // 60 * 383 subpixels is 90 px and 30 over.
-        Assert.Equal((130, (sbyte)30), (_player.X, _player.SubpixelX));
+        Assert.Equal((130, (sbyte)30), (_player.Position.X, _player.Subpixel.X));
     }
 
     [Fact]
     public void AJumpReachesTheConfiguredHeightAndLandsAgain()
     {
         Step();
-        var startY = _player.Y;
+        var startY = _player.Position.Y;
         _input.JumpPressed = true;
 
         var apex = startY;
         for (var i = 0; i < 120; i++)
         {
             Step();
-            apex = Math.Min(apex, _player.Y);
+            apex = Math.Min(apex, _player.Position.Y);
         }
 
         Assert.Equal(Player.JumpHeight, startY - apex);
-        Assert.Equal(startY, _player.Y);
-        Assert.True(_player.IsGrounded);
+        Assert.Equal(startY, _player.Position.Y);
+        Assert.True(_player.Collision.IsGrounded);
     }
 
     [Fact]
     public void PressingJumpInTheAirNeitherJumpsNorIsRememberedForLanding()
     {
-        _player.Y = FloorTop - _player.Height - 20;
+        _player.Position.Y = FloorTop - _player.Height - 20;
         _input.JumpPressed = true;
 
         for (var i = 0; i < 60; i++)
         {
             Step();
-            Assert.True(_player.VelocityY >= 0);
+            Assert.True(_player.Velocity.Y >= 0);
         }
 
-        Assert.True(_player.IsGrounded);
+        Assert.True(_player.Collision.IsGrounded);
     }
 
     [Fact]
@@ -152,18 +153,18 @@ public sealed class StepSimulationTests : IDisposable
         Step();
         _input.JumpPressed = true;
 
-        var apex = _player.Y;
+        var apex = _player.Position.Y;
         for (var i = 0; i < 10; i++)
         {
             Step();
-            apex = Math.Min(apex, _player.Y);
+            apex = Math.Min(apex, _player.Position.Y);
         }
 
         Assert.Equal(8 * TileMap.TileSize, apex);
-        Assert.True(_player.VelocityY > 0 || _player.IsGrounded);
+        Assert.True(_player.Velocity.Y > 0 || _player.Collision.IsGrounded);
 
         Step(30);
-        Assert.Equal(FloorTop, _player.Y + _player.Height);
+        Assert.Equal(FloorTop, _player.Position.Y + _player.Height);
     }
 
     [Fact]
@@ -171,14 +172,14 @@ public sealed class StepSimulationTests : IDisposable
     {
         var camera = _provider.GetRequiredService<Camera>();
         _provider.GetRequiredService<CenterCameraOnPlayer>().Execute();
-        var startX = camera.X;
+        var startX = camera.Position.X;
         // Centre starts on the deadzone's right edge, so only this step's movement takes it past.
-        camera.X -= Camera.DeadzoneWidth / 2;
+        camera.Position.X -= Camera.DeadzoneWidth / 2;
         _input.RightHeld = true;
 
         Step();
 
-        Assert.Equal(startX - Camera.DeadzoneWidth / 2 + 1, camera.X);
+        Assert.Equal(startX - Camera.DeadzoneWidth / 2 + 1, camera.Position.X);
     }
 
     [Theory]
@@ -191,12 +192,12 @@ public sealed class StepSimulationTests : IDisposable
         var camera = _provider.GetRequiredService<Camera>();
         var move = _provider.GetRequiredService<MoveWithTileCollision>();
         var follow = _provider.GetRequiredService<FollowPlayerWithCamera>();
-        _player.X = startX;
+        _player.Position.X = startX;
         _provider.GetRequiredService<CenterCameraOnPlayer>().Execute();
 
         void Walk()
         {
-            _player.VelocityX = left ? -speed : speed;
+            _player.Velocity.X = left ? -speed : speed;
             move.Execute(_player);
             follow.Execute();
         }
@@ -206,11 +207,11 @@ public sealed class StepSimulationTests : IDisposable
             Walk();
         }
 
-        var column = _player.X - camera.X;
+        var column = _player.Position.X - camera.Position.X;
         for (var i = 0; i < 60; i++)
         {
             Walk();
-            Assert.Equal(column, _player.X - camera.X);
+            Assert.Equal(column, _player.Position.X - camera.Position.X);
         }
     }
 
@@ -218,23 +219,23 @@ public sealed class StepSimulationTests : IDisposable
     public void APlayerFallingAtFullSpeedHoldsStillOnScreen()
     {
         var camera = _provider.GetRequiredService<Camera>();
-        _player.X = 1000; // clear of the floor
+        _player.Position.X = 1000; // clear of the floor
         _provider.GetRequiredService<CenterCameraOnPlayer>().Execute();
         Step(120);
-        var row = _player.Y - camera.Y;
+        var row = _player.Position.Y - camera.Position.Y;
 
         for (var i = 0; i < 30; i++)
         {
             Step();
-            Assert.Equal(row, _player.Y - camera.Y);
+            Assert.Equal(row, _player.Position.Y - camera.Position.Y);
         }
     }
 
     private DummyTestNPC StandNpcAt(int x)
     {
         var npc = _provider.GetRequiredService<DummyTestNPC>();
-        npc.X = x;
-        npc.Y = FloorTop - npc.Height;
+        npc.Position.X = x;
+        npc.Position.Y = FloorTop - npc.Height;
         return npc;
     }
 
@@ -242,13 +243,13 @@ public sealed class StepSimulationTests : IDisposable
     public void AFallingNpcComesToRestExactlyOnTheFloor()
     {
         var npc = StandNpcAt(40);
-        npc.Y = 20;
+        npc.Position.Y = 20;
 
         Step(120);
 
-        Assert.Equal(FloorTop, npc.Y + npc.Height);
-        Assert.True(npc.IsGrounded);
-        Assert.Equal(0, npc.VelocityY);
+        Assert.Equal(FloorTop, npc.Position.Y + npc.Height);
+        Assert.True(npc.Collision.IsGrounded);
+        Assert.Equal(0, npc.Velocity.Y);
     }
 
     [Theory]
@@ -263,7 +264,7 @@ public sealed class StepSimulationTests : IDisposable
         for (var i = 0; i < 30; i++)
         {
             Step();
-            Assert.Equal(_player.X, npc.X);
+            Assert.Equal(_player.Position.X, npc.Position.X);
         }
     }
 
@@ -280,31 +281,31 @@ public sealed class StepSimulationTests : IDisposable
         for (var i = 0; i < 170; i++)
         {
             Step();
-            Assert.True(npc.X >= 7 * TileMap.TileSize);
+            Assert.True(npc.Position.X >= 7 * TileMap.TileSize);
         }
 
-        Assert.Equal(7 * TileMap.TileSize, npc.X);
+        Assert.Equal(7 * TileMap.TileSize, npc.Position.X);
     }
 
     [Fact]
     public void TheNpcJumpsToItsJumpHeightAfterThreeSecondsAndLandsAgain()
     {
         var npc = StandNpcAt(40);
-        var startY = npc.Y;
+        var startY = npc.Position.Y;
 
         Step(179);
-        Assert.Equal(startY, npc.Y);
+        Assert.Equal(startY, npc.Position.Y);
 
         var apex = startY;
         for (var i = 0; i < 120; i++)
         {
             Step();
-            apex = Math.Min(apex, npc.Y);
+            apex = Math.Min(apex, npc.Position.Y);
         }
 
         Assert.Equal(DummyTestNPC.JumpHeight, startY - apex);
-        Assert.Equal(startY, npc.Y);
-        Assert.True(npc.IsGrounded);
+        Assert.Equal(startY, npc.Position.Y);
+        Assert.True(npc.Collision.IsGrounded);
     }
 
     [Fact]
@@ -315,7 +316,7 @@ public sealed class StepSimulationTests : IDisposable
 
         Step(60);
 
-        Assert.Equal(2 * TileMap.TileSize, _player.Y + _player.Height);
-        Assert.True(_player.IsGrounded);
+        Assert.Equal(2 * TileMap.TileSize, _player.Position.Y + _player.Height);
+        Assert.True(_player.Collision.IsGrounded);
     }
 }

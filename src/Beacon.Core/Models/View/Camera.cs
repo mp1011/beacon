@@ -1,4 +1,5 @@
 using Beacon.Core.Interfaces.Spatial;
+using Beacon.Core.Models.Spatial;
 
 namespace Beacon.Core.Models.View;
 
@@ -18,6 +19,5 @@ public sealed class Camera : IPositioned
     /// </summary>
     public const int FollowDivisor = 5;
 
-    public int X { get; set; }
-    public int Y { get; set; }
+    public IntVector Position { get; } = new();
 }

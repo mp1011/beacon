@@ -12,5 +12,5 @@ public sealed class ApplyGravity
     public const int MaxFallSpeed = 6 * IMovable.SubpixelsPerPixel;
 
     public void Execute(IMovable body) =>
-        body.VelocityY = Math.Min(body.VelocityY + Gravity, MaxFallSpeed);
+        body.Velocity.Y = Math.Min(body.Velocity.Y + Gravity, MaxFallSpeed);
 }
