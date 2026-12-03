@@ -10,8 +10,18 @@ try {
   await runMain();
   const exports = await getAssemblyExports(getConfig().mainAssemblyName);
 
-  status.textContent = 'Arrow keys move.';
+  status.textContent = 'Arrow keys move. Space jumps.';
   canvas.focus();
+
+  // The canvas backing store matches device pixels, so the browser never resamples the integer-scaled image.
+  const resize = () => {
+    const ratio = window.devicePixelRatio || 1;
+    exports.Beacon.Web.Program.Resize(
+      Math.max(1, Math.round(window.innerWidth * ratio)),
+      Math.max(1, Math.round(window.innerHeight * ratio)));
+  };
+  window.addEventListener('resize', resize);
+  resize();
 
   let previous;
   const frame = (timestamp) => {

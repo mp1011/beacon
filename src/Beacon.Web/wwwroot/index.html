@@ -7,8 +7,9 @@
   <link rel="icon" href="data:,">
   <style>
     body { margin: 0; overflow: hidden; background: #222; color: #ddd; font-family: sans-serif; }
-    canvas { display: block; margin: 0 auto; }
-    #status { text-align: center; }
+    /* !important: raylib's GLFW layer rewrites the canvas's inline size. */
+    canvas { display: block; position: fixed; inset: 0; width: 100% !important; height: 100% !important; image-rendering: pixelated; }
+    #status { position: fixed; bottom: 0; width: 100%; margin: 4px 0; text-align: center; pointer-events: none; }
   </style>
 </head>
 <body>

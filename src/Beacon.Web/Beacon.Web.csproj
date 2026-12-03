@@ -23,6 +23,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Levels\level01.txt" LogicalName="level01.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Beacon.Core\Beacon.Core.csproj" />
   </ItemGroup>
 

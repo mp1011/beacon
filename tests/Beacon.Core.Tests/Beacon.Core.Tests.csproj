@@ -23,4 +23,8 @@
     <ProjectReference Include="..\..\src\Beacon.Core\Beacon.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Include="..\..\src\Beacon.Web\Levels\level01.txt" Link="level01.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

@@ -1,5 +1,5 @@
 ---
-status: In Progress
+status: Ready for Review
 plan_order:
   - plans/december_2026/initial_project/01_toolchain_skeleton.md
   - plans/december_2026/initial_project/02_ground_and_jump.md
@@ -41,3 +41,18 @@ Create a bare-minimum playable level, using placeholder graphics. This establish
 1. `01_toolchain_skeleton.md`: solution, browser-wasm build, fixed-step loop, a box moving left/right
 2. `02_ground_and_jump.md`: ASCII map, sparse tiles, gravity, tile collision, jump
 3. `03_camera_follow.md`: virtual resolution and camera that follows with a deadzone
+
+# Verification Notes (2026-12-03)
+All three subtasks are implemented. `dotnet test Beacon.slnx` (79 passed), `dotnet publish src/Beacon.Web -c Release` and `scripts/work_dot_bat/run-checks.sh` succeed.
+
+| Acceptance criterion | Evidence |
+|---|---|
+| 1 Player character | `Player` Model, drawn by `DrawFrame` |
+| 2 Arrows move, Space jumps | Core behavior tested; key reading (`ReadKeyboardInput`) is untested |
+| 3 Collides with solid ground tiles | Tested (`MoveWithTileCollision`, shipped level parsed) |
+| 4 Screen follows the player | Camera tested; drawing (`DrawFrame`) is untested |
+
+**Not verified:** the game has not been run in a browser by an agent.
+
+# Manual Verification
+Publish and serve (see `agent_docs/00_start_here.md`), then follow the manual steps in subtasks 02 and 03, plus the Left/Right check in Chrome, Firefox and Safari from subtask 01.

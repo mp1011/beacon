@@ -1,8 +1,12 @@
+using Beacon.Core.Commands.Level;
 using Beacon.Core.Commands.Movement;
 using Beacon.Core.Commands.Simulation;
+using Beacon.Core.Commands.View;
 using Beacon.Core.Models.Actors;
 using Beacon.Core.Models.Input;
+using Beacon.Core.Models.Level;
 using Beacon.Core.Models.Time;
+using Beacon.Core.Models.View;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Beacon.Core.Composition;
@@ -14,9 +18,19 @@ public static class BeaconCoreRegistration
         services
             .AddSingleton<InputState>()
             .AddSingleton<Player>()
+            .AddSingleton<TileMap>()
             .AddSingleton<FixedStepAccumulator>()
-            .AddSingleton<ApplyMotion>()
-            .AddSingleton<MovePlayerHorizontally>()
+            .AddSingleton<ParseLevelMap>()
+            .AddSingleton<FindSolidTiles>()
+            .AddSingleton<SpawnPlayer>()
+            .AddSingleton<SetPlayerHorizontalVelocity>()
+            .AddSingleton<StartPlayerJump>()
+            .AddSingleton<ApplyGravity>()
+            .AddSingleton<MoveWithTileCollision>()
             .AddSingleton<StepSimulation>()
-            .AddSingleton<AccumulateFixedSteps>();
+            .AddSingleton<AccumulateFixedSteps>()
+            .AddSingleton<Camera>()
+            .AddSingleton<FollowPlayerWithCamera>()
+            .AddSingleton<CenterCameraOnPlayer>()
+            .AddSingleton<FitViewToWindow>();
 }

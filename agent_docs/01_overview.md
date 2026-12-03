@@ -1,3 +1,7 @@
 # OVERVIEW
 
-<!-- TODO(agent): one paragraph — what beacon is, who it is for, and the main idea an engineer needs in their head before touching it. Keep it under ~350 tokens: it is read at the start of every agent session. -->
+Beacon is a 2D platformer with one interconnected, transition-free world, where difficulty rises with distance from a lit Beacon. The player defeats bosses to earn Light Charges and spends them lighting more Beacons, which makes more of the world safe. Progression is gated by skill only. It is written in C# on .NET 10 with Raylib-cs, shipping to the web (WASM) first.
+
+The main idea to hold in your head: game logic lives in `Beacon.Core`, which has no raylib reference. It is split into stateful **Models**, stateless **Commands** with a single `Execute` method, and **Interfaces** (see `03_coding_guidelines.md`), and it simulates at a fixed 60 Hz. `Beacon.Web` is a thin host that supplies input and frame time, then draws.
+
+**Current state:** a placeholder player that walks and jumps on solid placeholder tiles loaded from an ASCII map, seen through a follow camera at 320x180 scaled to the window; light and monsters exist only as design documents.

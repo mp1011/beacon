@@ -1,5 +1,5 @@
 ---
-status: Not Started
+status: Ready for Review
 subtask_of: plans/december_2026/initial_project/plan.md
 ---
 
@@ -40,3 +40,27 @@ The level from an ASCII map appears as solid placeholder tiles. The player falls
 - `dotnet test`: all pass.
 - `scripts/work_dot_bat/run-checks.sh`: passes.
 - The user publishes, serves and plays the map.
+
+## Research
+- Medium-sized change: followed `agent_docs/instructions/high_trust/small-enhancement-tdd.md`.
+- Baseline before the change: 18 tests and `run-checks.sh` passing; `wasm-tools` installed.
+- `ApplyMotion` integrates both axes at once, so it can't serve axis-separated collision. `MoveWithTileCollision` replaces it.
+- `MovePlayerHorizontally` becomes `SetPlayerHorizontalVelocity`: it no longer moves anything itself.
+- A key *press* can land on a frame that runs zero fixed steps (displays above 60 Hz). The host latches `InputState.JumpPressed` and the step consumes it.
+- The map ships as an embedded resource of `Beacon.Web`; the test project links the same file so the shipped level is parsed in tests.
+- Until `03_camera_follow.md`, the 640x360 window shows only the left 40 tiles of the map.
+
+## Verification Notes
+- `dotnet test Beacon.slnx`: 51 passed, 0 failed. The new tests failed with `NotImplementedException` before implementation.
+- `dotnet publish src/Beacon.Web -c Release`: succeeded; `level01.txt` is embedded in the published assembly.
+- A temporary search over walk/jump inputs (not kept) landed on all 82 surface tiles of `level01.txt`.
+- No heavy test: the project has no heavy suite configured.
+- **Not verified:** nothing was run in a browser (agents don't start servers). Tile drawing and reading Space (`DrawFrame`, `ReadKeyboardInput`, `Program`) have no automated test.
+
+## Manual Verification
+1. `dotnet publish src/Beacon.Web -c Release`
+2. `python -m http.server 8000 --directory src/Beacon.Web/bin/Release/net10.0/publish/wwwroot`, then open http://localhost:8000 (hard-refresh to drop cached files).
+3. Grey tiles appear and the player stands on the ground at the left.
+4. Walking left is stopped by the end wall; the steps block walking until jumped.
+5. Space jumps onto the steps and platforms. Pressing it mid-air does nothing, and holding it does not repeat the jump.
+6. The player can walk off the right side of the screen: scrolling is `03_camera_follow.md`.

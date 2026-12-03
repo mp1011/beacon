@@ -1,6 +1,6 @@
 # WELCOME TO THE beacon AGENT DOCS
 
-<!-- TODO(agent): replace this paragraph with one or two sentences on what beacon is and who the docs are for. Keep this file short: agents read it at the start of every session. -->
+Beacon is a 2D platformer in C# (.NET 10 + Raylib-cs, web first) where lighting Beacons makes the world safer. These docs are for AI agents and the engineers working with them.
 
 Agents: read the **Critical Rules** and the **Session Startup Protocol** below, then route your task through the **Task Quick Reference** table. Read the specialized guides and deep dives strictly on demand, never as onboarding.
 
@@ -26,7 +26,11 @@ Start every session by reading **only**:
 
 ### Top-Level Repository Layout
 
-<!-- TODO(agent): one bullet per top-level folder that matters, e.g. `src/` — what lives there. Keep it to ~6 lines; the full file listing is in agent_docs/02_project_structure.md. -->
+- `src/Beacon.Core/`: platform-free game logic (Models, Commands, Interfaces, DI registration).
+- `src/Beacon.Web/`: browser-wasm host (input, main loop, rendering).
+- `tests/Beacon.Core.Tests/`: xUnit tests, mirroring Core's folder structure.
+- `agent_docs/`: documentation, design documents and plans.
+- `scripts/work_dot_bat/`: managed tooling for plan status and checks (do not edit).
 
 ### Task Quick Reference
 
@@ -42,8 +46,12 @@ Start every session by reading **only**:
 | Assess whether a plan is really done | `agent_docs/instructions/high_trust/assess-done.md` |
 | Project health review | `agent_docs/instructions/high_trust/project-health-assessment.md` |
 | Where is a file / what does it do? | `agent_docs/02_project_structure.md` |
-
-<!-- TODO(agent): add a row for each guide in agent_docs/ (architecture, testing, CI/CD, domain notes) as they are written. -->
+| Writing code or tests | `agent_docs/03_coding_guidelines.md` |
+| Tech choices, pinned versions, constraints | `agent_docs/documentation/tech_stack/readme.md` |
+| Web host, native link, publish | `agent_docs/deep_dives/web_host_toolchain.md` |
+| Tile collision, jumping, level files | `agent_docs/deep_dives/tile_collision_and_movement.md` |
+| Camera, pixel snapping, window scaling | `agent_docs/deep_dives/camera_and_scaling.md` |
+| Game design (world, tiles, light, monsters) | `agent_docs/documentation/design_documents/readme.md` and its subfolders |
 
 ## How to run things
 
