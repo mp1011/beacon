@@ -47,8 +47,10 @@ Start every session by reading **only**:
 
 ## How to run things
 
-- Install: (none configured)
-- Build and static checks: (none configured)
-- Light tests: (none configured)
+- Install (once, from an **elevated** terminal): `dotnet workload install wasm-tools`. The .NET SDK version is pinned in `global.json`.
+- Build and static checks: `dotnet build Beacon.slnx`
+- Light tests: `dotnet test Beacon.slnx` (without `wasm-tools`, use `dotnet test tests/Beacon.Core.Tests`)
 - Heavy tests: (none configured)
+- Publish: `dotnet publish src/Beacon.Web -c Release`
+- Serve (user only, see Critical Rule 1): `python -m http.server 8000 --directory src/Beacon.Web/bin/Release/net10.0/publish/wwwroot`, then open http://localhost:8000
 - Mechanical gate (what the pre-push hook and CI run): `scripts/work_dot_bat/run-checks.sh`

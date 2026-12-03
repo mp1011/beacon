@@ -17,6 +17,22 @@ Decided 2026-12-02 (interview, `agent_docs/plans/december_2026/tech_stack_decisi
 | CI | GitHub Actions: core tests + web publish |
 | Performance baseline | 60 fps on a mid-range laptop in current Chrome, Firefox and Safari; WebGL2 is the baseline, so no WebGPU dependency |
 
+## Pinned Versions
+| Component | Version | Pinned by |
+|---|---|---|
+| .NET SDK | 10.0.401 (patch roll-forward) | `global.json` |
+| Raylib-cs | 8.1.0 | `src/Beacon.Web/Beacon.Web.csproj` |
+| raylib | 6.0 (prebuilt `browser-wasm/native/raylib.a` shipped in the Raylib-cs package) | Raylib-cs version |
+| emscripten | 3.1.56 (from the `wasm-tools` workload, manifest 10.0.115/10.0.100) | installed workload |
+| Microsoft.Extensions.DependencyInjection | 10.0.12 | project files |
+
+**Native link:** verified (`dotnet build Beacon.slnx` and `dotnet publish src/Beacon.Web -c Release` both link `raylib.a` cleanly; requires `<EmccLinkOptimizationFlag>-O1</EmccLinkOptimizationFlag>` because `raylib.a` carries newer LLVM target features that Emscripten 3.1.56's `wasm-opt` rejects at `-O2` — see `agent_docs/deep_dives/web_host_toolchain.md`).
+**Published size (`src/Beacon.Web/bin/Release/net10.0/publish/wwwroot`):**
+- Uncompressed assets (18 files): **7.35 MB** (7,708,242 bytes) — largest: `dotnet.native.wasm` (3.06 MB), `System.Private.CoreLib.wasm` (1.11 MB), ICU data shards (2.55 MB combined, only one fetched per locale)
+- Gzip (`.gz`): **2.66 MB** (2,784,558 bytes)
+- Brotli (`.br`): **2.02 MB** (2,116,146 bytes)
+- Total on disk (uncompressed + `.gz` + `.br`, 54 files): **12.02 MB** (12,608,946 bytes)
+
 ## Why
 - **Web first:** zero-install play, easy playtest sharing, itch.io/portfolio hosting.
 - **Raylib-cs over a full engine:** C#-to-web support in full engines is the weak point, and the game's distinctive systems (sparse infinite world, light rays with reflection/refraction, light-driven shading) are custom code anyway. Raylib gives us the window, input, audio, texture/sprite drawing and GLSL shaders on both web and desktop.
@@ -41,4 +57,4 @@ Rendering code that both hosts would share can move to a `Beacon.Render` library
 - **Shader dialects:** web needs GLSL ES (`#version 100`/`300 es`), desktop needs GLSL 330. Keep shader sources per dialect, or generate them from one source.
 - **Determinism:** Core must not depend on wall-clock time or unseeded randomness, so that tests and procgen are reproducible.
 - **Download size / startup:** watch the published WASM size; enable trimming and AOT/relinking where it helps.
-- **Toolchain unproven here:** the Raylib-cs + browser-wasm pipeline has to be confirmed with a spike (see `agent_docs/plans/agent_suggestions/raylib_wasm_spike.md`) before game code depends on it. Fallback if it fails: keep Core unchanged and swap the web host for .NET browser-wasm + JS interop to WebGL2/WebAudio.
+- **Toolchain unproven here:** the Raylib-cs + browser-wasm pipeline has to be confirmed with a spike (see `agent_docs/plans/december_2026/initial_project/01_toolchain_skeleton.md`) before game code depends on it. Fallback if it fails: keep Core unchanged and swap the web host for .NET browser-wasm + JS interop to WebGL2/WebAudio.

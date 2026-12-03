@@ -15,5 +15,3 @@ Decisions recorded in `agent_docs/documentation/tech_stack/readme.md`:
 - Raylib-free `Beacon.Core` + host projects; xUnit; GitHub Actions.
 - Custom collision; hybrid light (CPU authoritative, GPU visual shading); light changes only on events.
 - Procedural world + hand edits; baseline is a mid-range laptop on Chrome/Firefox/Safari with WebGL2.
-
-Follow-up: `agent_docs/plans/agent_suggestions/raylib_wasm_spike.md` checks that the toolchain works.
