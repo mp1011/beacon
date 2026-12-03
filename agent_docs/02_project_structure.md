@@ -10,19 +10,25 @@ This is a practical map of the repository. Summaries are intentionally brief.
     - `Commands\`
       - `Simulation\`
         - `AccumulateFixedSteps.cs` - banks real frame time and returns how many fixed steps are due (clamped)
-        - `StepSimulation.cs` - advances the game by exactly one fixed step (input, physics, camera); entry point for per-step game logic
+        - `StepSimulation.cs` - advances the game by exactly one fixed step (input, NPC behavior, physics, camera); entry point for per-step game logic
       - `Level\`
         - `FindSolidTiles.cs` - returns the solid tiles overlapping a rectangle in world pixels
-        - `ParseLevelMap.cs` - loads an ASCII level into `TileMap`, including the spawn tile
-        - `SpawnPlayer.cs` - places the player at rest on the spawn tile
+        - `ParseLevelMap.cs` - loads an ASCII level into `TileMap`, including the player and NPC spawn tiles
+        - `PlaceOnTile.cs` - places an `ICollidable` at rest on a tile
+        - `SpawnActors.cs` - places the player and NPC on their spawn tiles
       - `Movement\`
         - `ApplyGravity.cs` - accelerates an `IMovable` downward, up to the maximum fall speed
         - `MoveWithTileCollision.cs` - moves an `ICollidable` X then Y, stopping flush on solid tiles and setting grounded
         - `SetPlayerHorizontalVelocity.cs` - sets the player's horizontal velocity from held keys
-        - `StartPlayerJump.cs` - consumes a jump press and launches the player if grounded
+        - `StartPlayerJump.cs` - consumes a jump press and starts the player's jump
+        - `ApplyPlayerInput.cs` - turns one step's input into player velocity: walking, then jumping
+        - `DriveDummyTestNPC.cs` - one step of NPC behavior: walk toward the player, jump every three seconds
+        - `MoveActors.cs` - runs `MoveBody` for every actor
+        - `MoveBody.cs` - one step of physics for an `ICollidable`: gravity, then tile collision
+        - `StartJump.cs` - launches a grounded `IJumper` to its jump height
       - `View\`
         - `CenterCameraOnPlayer.cs` - jumps the camera to centre the player (used after spawning)
-        - `FitViewToWindow.cs` - largest integer scale and letterbox offsets for a window size
+        - `FitViewToWindow.cs` - centred rectangle that fills the window width or height at the view's aspect ratio
         - `FollowPlayerWithCamera.cs` - one fixed step of smoothed camera motion that keeps the player in the deadzone
     - `Composition\`
       - `BeaconCoreRegistration.cs` - `AddBeaconCore()` registers Core Models and Commands as DI singletons
@@ -32,20 +38,23 @@ This is a practical map of the repository. Summaries are intentionally brief.
         - `IMovable.cs` - positioned object with subpixels and a velocity, plus the `AddSubpixels` extension
         - `IPositioned.cs` - object with a 2D position in whole world pixels
         - `ICollidable.cs` - moving box that solid tiles stop, with a grounded flag
+        - `IJumper.cs` - collidable body with a jump height
+        - `IWalker.cs` - moving object with a walk speed, plus the `Walk` extension
     - `Models\`
       - `Actors\`
         - `Player.cs` - player state: position, velocity, grounded, hitbox size, move speed and jump height
+        - `DummyTestNPC.cs` - placeholder NPC state: movement, hitbox size, speeds and jump timer
       - `Input\`
         - `InputState.cs` - held arrow keys and the pending jump press, written by the host
       - `Time\`
         - `FixedStepAccumulator.cs` - unsimulated real time, plus the step length and per-frame step cap
       - `Level\`
         - `TileCoordinate.cs` - integer address of a tile
-        - `TileMap.cs` - sparse tile store, tile size and spawn tile
+        - `TileMap.cs` - sparse tile store, tile size and spawn tiles
         - `TileType.cs` - empty or solid (enum, so slopes can be added)
       - `View\`
         - `Camera.cs` - whole-pixel view position, and view, deadzone and follow constants
-        - `ViewPlacement.cs` - integer scale and window offset of the scaled view
+        - `ViewPlacement.cs` - size and window offset of the scaled view
   - `Beacon.Web\`
     - `Beacon.Web.csproj` - browser-wasm host project: Raylib-cs and native link settings
     - `Commands\`
@@ -56,6 +65,10 @@ This is a practical map of the repository. Summaries are intentionally brief.
       - `Rendering\`
         - `DrawFrame.cs` - one frame of drawing: `DrawWorld`, then `DrawToWindow`
         - `CreateVirtualScreen.cs` - loads the point-filtered 320x180 render texture
+        - `DrawToWindow.cs` - scales the virtual screen to the window, letterboxed
+        - `DrawWorld.cs` - draws tiles and actors through the camera to the virtual screen
+        - `DrawActors.cs` - draws each actor as a placeholder rectangle, the player on top
+        - `DrawTiles.cs` - draws the solid tiles
     - `Program.cs` - host entry point: builds DI, opens the window, exports `Frame` and `Resize` to JS
     - `Properties\`
       - `AssemblyInfo.cs` - marks the web assembly as browser-only

@@ -1,3 +1,4 @@
+using Beacon.Core.Interfaces.Spatial;
 using Beacon.Core.Models.Actors;
 using Beacon.Core.Models.Input;
 
@@ -9,6 +10,6 @@ public sealed class SetPlayerHorizontalVelocity(Player player, InputState input)
     public void Execute()
     {
         var direction = (input.RightHeld ? 1 : 0) - (input.LeftHeld ? 1 : 0);
-        player.VelocityX = direction * Player.MoveSpeed;
+        player.Walk(direction);
     }
 }

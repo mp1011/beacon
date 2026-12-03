@@ -23,6 +23,8 @@ public static partial class Program
             .AddSingleton<ReadKeyboardInput>()
             .AddSingleton<VirtualScreen>()
             .AddSingleton<CreateVirtualScreen>()
+            .AddSingleton<DrawTiles>()
+            .AddSingleton<DrawActors>()
             .AddSingleton<DrawWorld>()
             .AddSingleton<DrawToWindow>()
             .AddSingleton<DrawFrame>()
@@ -30,7 +32,7 @@ public static partial class Program
             .BuildServiceProvider();
 
         provider.GetRequiredService<ParseLevelMap>().Execute(ReadEmbeddedLevel("level01.txt"));
-        provider.GetRequiredService<SpawnPlayer>().Execute();
+        provider.GetRequiredService<SpawnActors>().Execute();
         provider.GetRequiredService<CenterCameraOnPlayer>().Execute();
 
         // main.js calls Resize with the real size before the first frame.
@@ -53,5 +55,11 @@ public static partial class Program
 
     /// <summary>Called by main.js with the browser window's size in device pixels.</summary>
     [JSExport]
-    internal static void Resize(int width, int height) => Raylib.SetWindowSize(width, height);
+    internal static void Resize(int width, int height)
+    {
+        // Emscripten's GLFW records the CSS-stretched canvas size before raylib listens for resizes, then ignores
+        // a request for that same size, leaving raylib at 320x180. Asking for another size first forces the report.
+        Raylib.SetWindowSize(width + 1, height);
+        Raylib.SetWindowSize(width, height);
+    }
 }

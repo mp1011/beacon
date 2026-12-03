@@ -5,19 +5,19 @@ using Beacon.Core.Models.Level;
 
 namespace Beacon.Core.Tests.Commands.Movement;
 
-public class MovePlayerTests
+public class MoveBodyTests
 {
     private const int FloorTop = 10 * TileMap.TileSize;
 
     private readonly TileMap _map = new();
     private readonly Player _player = new() { X = 40 };
-    private readonly MovePlayer _command;
+    private readonly MoveBody _command;
 
-    public MovePlayerTests()
+    public MoveBodyTests()
     {
         _map.Tiles[new TileCoordinate(2, 10)] = TileType.Solid;
         _map.Tiles[new TileCoordinate(3, 10)] = TileType.Solid;
-        _command = new MovePlayer(_player, new ApplyGravity(), new MoveWithTileCollision(new FindSolidTiles(_map)));
+        _command = new MoveBody(new ApplyGravity(), new MoveWithTileCollision(new FindSolidTiles(_map)));
     }
 
     [Fact]
@@ -25,7 +25,7 @@ public class MovePlayerTests
     {
         _player.Y = 20;
 
-        _command.Execute();
+        _command.Execute(_player);
 
         Assert.Equal(ApplyGravity.Gravity, _player.VelocityY);
         Assert.Equal(ApplyGravity.Gravity, _player.SubpixelY);
@@ -33,11 +33,11 @@ public class MovePlayerTests
     }
 
     [Fact]
-    public void APlayerRestingOnTheFloorStaysGroundedWithoutSinking()
+    public void ABodyRestingOnTheFloorStaysGroundedWithoutSinking()
     {
         _player.Y = FloorTop - _player.Height;
 
-        _command.Execute();
+        _command.Execute(_player);
 
         Assert.Equal(FloorTop, _player.Y + _player.Height);
         Assert.True(_player.IsGrounded);

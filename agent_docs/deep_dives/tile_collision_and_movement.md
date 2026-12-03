@@ -1,8 +1,14 @@
-# Tile Collision and Player Movement
+# Tile Collision and Actor Movement
 
 ## Coordinates
-- World pixels, Y grows downward. `Player.X/Y` is the top-left of the 12x24 hitbox, in whole pixels. Drawing, collision and game logic use only these.
+- World pixels, Y grows downward. An actor's `X/Y` is the top-left of its hitbox (12x24 for both actors), in whole pixels. Drawing, collision and game logic use only these.
 - Tiles are `TileMap.TileSize` (16) px. `TileMap.Tiles` is sparse: a missing key is empty, so lookups anywhere are safe.
+
+## Actors
+- Movement is written against interfaces, not actor classes: `IMovable` (gravity), `ICollidable` (tile collision, `MoveBody`, `PlaceOnTile`), `IWalker` (`Walk`) and `IJumper` (`StartJump`).
+- `Player` and `DummyTestNPC` implement all of these. What differs is who decides: input Commands for the player, `DriveDummyTestNPC` for the NPC.
+- A new actor needs its Model, a behavior Command, and a line each in `MoveActors`, `SpawnActors` and `DrawActors`.
+- Actors do not collide with each other.
 
 ## Subpixels
 - Motion is integer only. Each axis has an `sbyte` subpixel in -127..127; 1 pixel = 255 subpixels (`IMovable.SubpixelsPerPixel`).
@@ -14,21 +20,27 @@
 1. `ApplyPlayerInput`
     1. `SetPlayerHorizontalVelocity`
     2. `StartPlayerJump` (uses `IsGrounded` from the previous step)
-2. `MovePlayer`
+2. `DriveDummyTestNPC` (same `IsGrounded` rule; sees the player's position before this step's movement)
+3. `MoveActors`: `MoveBody` for the player, then the NPC
     1. `ApplyGravity`
     2. `MoveWithTileCollision` (X, then Y)
-3. `FollowPlayerWithCamera`
+4. `FollowPlayerWithCamera`
+
+## NPC behavior
+- Walks toward the player's hitbox centre and stands still when level. Its speed is under 1 px per step, so it cannot overshoot and jitter; a faster walker would need a tolerance.
+- Jumps every `JumpIntervalSteps` (180 fixed steps). A jump falling due in the air is skipped.
+- It is drawn behind the player, so it is hidden when exactly level with them.
 
 ## Invariants
-- **Each axis moves less than one tile per step.** Collision only tests the destination box, so a faster body tunnels. Raising `MaxFallSpeed`, `MoveSpeed` or `JumpHeight` must keep this true.
+- **Each axis moves less than one tile per step.** Collision only tests the destination box, so a faster body tunnels. Raising `MaxFallSpeed` or any `MoveSpeed` or `JumpHeight` must keep this true.
 - `FindSolidTiles` treats touching edges as not overlapping. This is what lets a body sit flush on a floor and still slide along it.
 - `IsGrounded` means a downward move was blocked, or the body did not move up and has solid pixels directly under it. The second case is needed because one step of gravity (64) does not change the pixel.
-- The jump launch speed is the smallest whose stepped arc reaches `Player.JumpHeight`. Changing the step order changes the apex.
+- The jump launch speed (`StartJump`) is the smallest whose stepped arc reaches the jumper's `JumpHeight`. Changing the step order changes the apex.
 
 ## Jump input
 The host ORs the Space press into `InputState.JumpPressed`; `StartPlayerJump` clears it. A frame can run zero fixed steps (displays above 60 Hz), so assigning the flag per frame would drop presses. A press in the air is discarded, not buffered.
 
 ## Level files
-- `src/Beacon.Web/Levels/level01.txt`: `#` solid, `.` empty, exactly one `P`. Row 1 is world Y 0.
+- `src/Beacon.Web/Levels/level01.txt`: `#` solid, `.` empty, exactly one `P` (player spawn), at most one `N` (NPC spawn; defaults to `P`). Row 1 is world Y 0.
 - Embedded in the web assembly; the test project links the same file (`ShippedLevelTests`).
 - A 52 px jump climbs at most a three-tile step.

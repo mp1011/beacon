@@ -33,7 +33,26 @@ public class ParseLevelMapTests
         Assert.Equal(new TileCoordinate(1, 0), _map.Spawn);
     }
 
+    [Fact]
+    public void StoresTheNpcSpawnFromItsMarker()
+    {
+        Parse("P.N\n###");
+
+        Assert.Equal(new TileCoordinate(2, 0), _map.NpcSpawn);
+        Assert.Equal(3, _map.Tiles.Count);
+    }
+
+    [Fact]
+    public void WithoutAnNpcMarkerTheNpcSpawnsWithThePlayerEvenAfterAMapThatHadOne()
+    {
+        Parse("P.N");
+        Parse(".P.");
+
+        Assert.Equal(new TileCoordinate(1, 0), _map.NpcSpawn);
+    }
+
     [Theory]
+    [InlineData("P.N.N")]
     [InlineData("###")]
     [InlineData("P.P")]
     [InlineData("P.x")]

@@ -230,11 +230,88 @@ public sealed class StepSimulationTests : IDisposable
         }
     }
 
+    private DummyTestNPC StandNpcAt(int x)
+    {
+        var npc = _provider.GetRequiredService<DummyTestNPC>();
+        npc.X = x;
+        npc.Y = FloorTop - npc.Height;
+        return npc;
+    }
+
+    [Fact]
+    public void AFallingNpcComesToRestExactlyOnTheFloor()
+    {
+        var npc = StandNpcAt(40);
+        npc.Y = 20;
+
+        Step(120);
+
+        Assert.Equal(FloorTop, npc.Y + npc.Height);
+        Assert.True(npc.IsGrounded);
+        Assert.Equal(0, npc.VelocityY);
+    }
+
+    [Theory]
+    [InlineData(100)]
+    [InlineData(4)]
+    public void TheNpcWalksUpToThePlayerAndThenHoldsStill(int startX)
+    {
+        var npc = StandNpcAt(startX);
+
+        Step(100);
+
+        for (var i = 0; i < 30; i++)
+        {
+            Step();
+            Assert.Equal(_player.X, npc.X);
+        }
+    }
+
+    [Fact]
+    public void AWallStopsTheNpc()
+    {
+        for (var y = 5; y < 10; y++)
+        {
+            Solid(6, y);
+        }
+
+        var npc = StandNpcAt(130);
+
+        for (var i = 0; i < 170; i++)
+        {
+            Step();
+            Assert.True(npc.X >= 7 * TileMap.TileSize);
+        }
+
+        Assert.Equal(7 * TileMap.TileSize, npc.X);
+    }
+
+    [Fact]
+    public void TheNpcJumpsToItsJumpHeightAfterThreeSecondsAndLandsAgain()
+    {
+        var npc = StandNpcAt(40);
+        var startY = npc.Y;
+
+        Step(179);
+        Assert.Equal(startY, npc.Y);
+
+        var apex = startY;
+        for (var i = 0; i < 120; i++)
+        {
+            Step();
+            apex = Math.Min(apex, npc.Y);
+        }
+
+        Assert.Equal(DummyTestNPC.JumpHeight, startY - apex);
+        Assert.Equal(startY, npc.Y);
+        Assert.True(npc.IsGrounded);
+    }
+
     [Fact]
     public void ASpawnedPlayerStandsWhereTheMapPutsThem()
     {
         _provider.GetRequiredService<ParseLevelMap>().Execute("P\n.\n#");
-        _provider.GetRequiredService<SpawnPlayer>().Execute();
+        _provider.GetRequiredService<SpawnActors>().Execute();
 
         Step(60);
 

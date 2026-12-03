@@ -13,7 +13,7 @@ try {
   status.textContent = 'Arrow keys move. Space jumps.';
   canvas.focus();
 
-  // The canvas backing store matches device pixels, so the browser never resamples the integer-scaled image.
+  // The canvas backing store matches device pixels, so the browser never resamples the already-scaled image.
   const resize = () => {
     const ratio = window.devicePixelRatio || 1;
     exports.Beacon.Web.Program.Resize(

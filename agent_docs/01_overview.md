@@ -4,4 +4,4 @@ Beacon is a 2D platformer with one interconnected, transition-free world, where 
 
 The main idea to hold in your head: game logic lives in `Beacon.Core`, which has no raylib reference. It is split into stateful **Models**, stateless **Commands** with a single `Execute` method, and **Interfaces** (see `03_coding_guidelines.md`), and it simulates at a fixed 60 Hz. `Beacon.Web` is a thin host that supplies input and frame time, then draws.
 
-**Current state:** a placeholder player that walks and jumps on solid placeholder tiles loaded from an ASCII map, seen through a follow camera at 320x180 scaled to the window; light and monsters exist only as design documents.
+**Current state:** a placeholder player and a test NPC that walk and jump on solid placeholder tiles loaded from an ASCII map, seen through a follow camera at 320x180 scaled to the window; light and monsters exist only as design documents.

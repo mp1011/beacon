@@ -12,7 +12,7 @@ public class ApplyPlayerInputTests
         var player = new Player { IsGrounded = true };
         var input = new InputState { RightHeld = true, JumpPressed = true };
 
-        new ApplyPlayerInput(new SetPlayerHorizontalVelocity(player, input), new StartPlayerJump(player, input)).Execute();
+        new ApplyPlayerInput(new SetPlayerHorizontalVelocity(player, input), new StartPlayerJump(player, input, new StartJump())).Execute();
 
         Assert.Equal(Player.MoveSpeed, player.VelocityX);
         Assert.True(player.VelocityY < 0);

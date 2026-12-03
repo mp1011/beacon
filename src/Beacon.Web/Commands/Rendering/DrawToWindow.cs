@@ -19,7 +19,7 @@ public sealed class DrawToWindow(VirtualScreen virtualScreen, FitViewToWindow fi
         Raylib.DrawTexturePro(
             virtualScreen.Target.Texture,
             new Rectangle(0, 0, Camera.ViewWidth, -Camera.ViewHeight),
-            new Rectangle(placement.OffsetX, placement.OffsetY, Camera.ViewWidth * placement.Scale, Camera.ViewHeight * placement.Scale),
+            new Rectangle(placement.OffsetX, placement.OffsetY, placement.Width, placement.Height),
             Vector2.Zero,
             0f,
             Color.White);

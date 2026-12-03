@@ -9,4 +9,6 @@ public sealed class TileMap
     public Dictionary<TileCoordinate, TileType> Tiles { get; } = [];
 
     public TileCoordinate Spawn { get; set; }
+
+    public TileCoordinate NpcSpawn { get; set; }
 }

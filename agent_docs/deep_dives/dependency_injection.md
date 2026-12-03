@@ -12,10 +12,12 @@ Find the natural phases in what the class does and give each its own Command. Cu
 
 | Composing Command | Dependencies | Replaces |
 |---|---|---|
-| `StepSimulation` | `ApplyPlayerInput`, `MovePlayer`, `FollowPlayerWithCamera` | six dependencies |
+| `StepSimulation` | `ApplyPlayerInput`, `DriveDummyTestNPC`, `MoveActors`, `FollowPlayerWithCamera` | |
 | `ApplyPlayerInput` | `SetPlayerHorizontalVelocity`, `StartPlayerJump` | |
-| `MovePlayer` | `Player`, `ApplyGravity`, `MoveWithTileCollision` | |
+| `MoveActors` | `Player`, `DummyTestNPC`, `MoveBody` | |
+| `MoveBody` | `ApplyGravity`, `MoveWithTileCollision` | |
 | `DrawFrame` (Web) | `DrawWorld`, `DrawToWindow` | five dependencies |
+| `DrawWorld` (Web) | `DrawTiles`, `DrawActors`, `Camera`, `VirtualScreen` | five dependencies |
 
 The sequence stays visible in `Execute`, which matters wherever order is behavior (the jump apex depends on gravity running before movement; the camera must follow after the player moves).
 
@@ -23,4 +25,4 @@ The sequence stays visible in `Execute`, which matters wherever order is behavio
 `IEnumerable<T>` resolves every registration of `T`, in registration order. Use it only when the implementations are interchangeable or order-insensitive. If order matters, a collection hides it in the composition root, where a reordered `AddSingleton` line silently changes behavior — prefer option 1. No Beacon class uses a collection yet.
 
 ## Testing composing Commands
-Build them from real sub-commands over hand-built Models (see `MovePlayerTests`, `ApplyPlayerInputTests`) and assert on the combined effect. Whole-pipeline behavior through the container is covered by `StepSimulationTests`.
+Build them from real sub-commands over hand-built Models (see `MoveBodyTests`, `ApplyPlayerInputTests`) and assert on the combined effect. Whole-pipeline behavior through the container is covered by `StepSimulationTests`.

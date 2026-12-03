@@ -15,7 +15,7 @@ public class StartPlayerJumpTests
         var player = new Player { IsGrounded = grounded };
         var input = new InputState { JumpPressed = pressed };
 
-        new StartPlayerJump(player, input).Execute();
+        new StartPlayerJump(player, input, new StartJump()).Execute();
 
         Assert.Equal(jumps, player.VelocityY < 0);
         Assert.False(input.JumpPressed);
