@@ -1,7 +1,3 @@
-using Beacon.Core.Interfaces.Spatial;
-using Beacon.Core.Models.Spatial;
-using Beacon.Core.Models.Time;
-
 namespace Beacon.Core.Models.Actors;
 
 /// <summary>A placeholder NPC. Position and velocity are as for <see cref="Player"/>.</summary>

@@ -60,6 +60,7 @@ This is a practical map of the repository. Summaries are intentionally brief.
         - `IntVector.cs` - mutable integer X/Y pair, exposed get-only by its owner
         - `Motion.cs` - a body's subpixel and velocity
         - `SByteVector.cs` - mutable `sbyte` X/Y pair, used for subpixels
+    - `GlobalUsings.cs` - every namespace import for the Core project, as global usings
   - `Beacon.Web\`
     - `Beacon.Web.csproj` - browser-wasm host project: Raylib-cs and native link settings
     - `Commands\`
@@ -85,4 +86,5 @@ This is a practical map of the repository. Summaries are intentionally brief.
     - `Models\`
       - `Rendering\`
         - `VirtualScreen.cs` - holds the render texture the world is drawn to
+    - `GlobalUsings.cs` - every namespace import for the web host project, as global usings
 <!-- END GENERATED FILE LISTING -->

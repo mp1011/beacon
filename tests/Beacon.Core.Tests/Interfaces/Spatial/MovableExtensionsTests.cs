@@ -1,6 +1,3 @@
-using Beacon.Core.Interfaces.Spatial;
-using Beacon.Core.Models.Actors;
-
 namespace Beacon.Core.Tests.Interfaces.Spatial;
 
 public class MovableExtensionsTests

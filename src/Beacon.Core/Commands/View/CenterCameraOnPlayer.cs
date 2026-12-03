@@ -1,6 +1,3 @@
-using Beacon.Core.Models.Actors;
-using Beacon.Core.Models.View;
-
 namespace Beacon.Core.Commands.View;
 
 /// <summary>Jumps the camera so the player is in the middle of the view.</summary>

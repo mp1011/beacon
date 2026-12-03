@@ -1,7 +1,3 @@
-using Beacon.Core.Commands.View;
-using Beacon.Core.Models.Actors;
-using Beacon.Core.Models.View;
-
 namespace Beacon.Core.Tests.Commands.View;
 
 public sealed class FollowPlayerWithCameraTests

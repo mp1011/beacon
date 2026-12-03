@@ -1,6 +1,3 @@
-using Beacon.Core.Models.Level;
-using Raylib_cs;
-
 namespace Beacon.Web.Commands.Rendering;
 
 /// <summary>Draws the tile map in world coordinates. Needs an active camera.</summary>

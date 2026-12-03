@@ -1,14 +1,3 @@
-using Beacon.Core.Commands.Level;
-using Beacon.Core.Commands.Movement;
-using Beacon.Core.Commands.Simulation;
-using Beacon.Core.Commands.View;
-using Beacon.Core.Models.Actors;
-using Beacon.Core.Models.Input;
-using Beacon.Core.Models.Level;
-using Beacon.Core.Models.Time;
-using Beacon.Core.Models.View;
-using Microsoft.Extensions.DependencyInjection;
-
 namespace Beacon.Core.Composition;
 
 public static class BeaconCoreRegistration

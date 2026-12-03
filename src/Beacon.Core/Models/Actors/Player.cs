@@ -1,6 +1,3 @@
-using Beacon.Core.Interfaces.Spatial;
-using Beacon.Core.Models.Spatial;
-
 namespace Beacon.Core.Models.Actors;
 
 /// <summary>Position is the top-left corner of the hitbox, in pixels; velocity is in subpixels per fixed step.</summary>

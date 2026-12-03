@@ -1,0 +1,12 @@
+global using Beacon.Core.Commands.Level;
+global using Beacon.Core.Commands.Movement;
+global using Beacon.Core.Commands.Simulation;
+global using Beacon.Core.Commands.View;
+global using Beacon.Core.Interfaces.Spatial;
+global using Beacon.Core.Models.Actors;
+global using Beacon.Core.Models.Input;
+global using Beacon.Core.Models.Level;
+global using Beacon.Core.Models.Spatial;
+global using Beacon.Core.Models.Time;
+global using Beacon.Core.Models.View;
+global using Microsoft.Extensions.DependencyInjection;

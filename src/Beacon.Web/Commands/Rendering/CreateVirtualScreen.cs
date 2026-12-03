@@ -1,7 +1,3 @@
-using Beacon.Core.Models.View;
-using Beacon.Web.Models.Rendering;
-using Raylib_cs;
-
 namespace Beacon.Web.Commands.Rendering;
 
 /// <summary>Loads the virtual screen's render texture. Needs the window to be open.</summary>

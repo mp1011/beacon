@@ -1,7 +1,3 @@
-using Beacon.Core.Interfaces.Spatial;
-using Beacon.Core.Models.Actors;
-using Raylib_cs;
-
 namespace Beacon.Web.Commands.Rendering;
 
 /// <summary>Draws each actor as a placeholder rectangle, the player on top. Needs an active camera.</summary>

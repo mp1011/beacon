@@ -1,7 +1,3 @@
-using Beacon.Core.Commands.Simulation;
-using Beacon.Web.Commands.Input;
-using Beacon.Web.Commands.Rendering;
-
 namespace Beacon.Web.Commands.Loop;
 
 /// <summary>One browser animation frame: read input, run the due simulation steps, draw.</summary>

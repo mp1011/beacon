@@ -1,5 +1,3 @@
-using Beacon.Core.Models.Spatial;
-
 namespace Beacon.Core.Tests.Models.Spatial;
 
 public class SpatialOwnershipTests

@@ -1,6 +1,3 @@
-using Beacon.Core.Commands.Simulation;
-using Beacon.Core.Models.Time;
-
 namespace Beacon.Core.Tests.Commands.Simulation;
 
 public class AccumulateFixedStepsTests

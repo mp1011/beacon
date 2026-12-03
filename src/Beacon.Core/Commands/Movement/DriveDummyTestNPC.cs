@@ -1,6 +1,3 @@
-using Beacon.Core.Interfaces.Spatial;
-using Beacon.Core.Models.Actors;
-
 namespace Beacon.Core.Commands.Movement;
 
 /// <summary>One fixed step of the NPC's behavior: walk toward the player, and jump on a fixed interval.</summary>

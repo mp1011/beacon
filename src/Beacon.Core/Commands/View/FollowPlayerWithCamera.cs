@@ -1,6 +1,3 @@
-using Beacon.Core.Models.Actors;
-using Beacon.Core.Models.View;
-
 namespace Beacon.Core.Commands.View;
 
 /// <summary>Moves the camera one fixed step toward keeping the player inside the deadzone.</summary>

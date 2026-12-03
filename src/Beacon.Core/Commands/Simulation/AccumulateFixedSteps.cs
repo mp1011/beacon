@@ -1,5 +1,3 @@
-using Beacon.Core.Models.Time;
-
 namespace Beacon.Core.Commands.Simulation;
 
 /// <summary>Banks elapsed real time and returns how many fixed steps are now due.</summary>

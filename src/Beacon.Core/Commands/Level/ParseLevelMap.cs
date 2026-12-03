@@ -1,5 +1,3 @@
-using Beacon.Core.Models.Level;
-
 namespace Beacon.Core.Commands.Level;
 
 /// <summary>

@@ -1,6 +1,3 @@
-using Beacon.Core.Interfaces.Spatial;
-using Beacon.Core.Models.Level;
-
 namespace Beacon.Core.Commands.Level;
 
 /// <summary>Places a body at rest on a tile: centred, feet on the tile's bottom edge.</summary>

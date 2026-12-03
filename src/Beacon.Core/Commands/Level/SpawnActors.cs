@@ -1,6 +1,3 @@
-using Beacon.Core.Models.Actors;
-using Beacon.Core.Models.Level;
-
 namespace Beacon.Core.Commands.Level;
 
 /// <summary>Places every actor on its spawn tile.</summary>

@@ -1,5 +1,3 @@
-using Beacon.Core.Models.Level;
-
 namespace Beacon.Core.Commands.Level;
 
 /// <summary>Returns the solid tiles overlapping a rectangle in world pixels. Touching an edge is not overlapping.</summary>

@@ -1,7 +1,3 @@
-using Beacon.Core.Commands.Movement;
-using Beacon.Core.Interfaces.Spatial;
-using Beacon.Core.Models.Actors;
-
 namespace Beacon.Core.Tests.Commands.Movement;
 
 public class DriveDummyTestNPCTests

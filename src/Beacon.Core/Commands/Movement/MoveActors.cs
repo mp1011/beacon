@@ -1,5 +1,3 @@
-using Beacon.Core.Models.Actors;
-
 namespace Beacon.Core.Commands.Movement;
 
 /// <summary>Advances the physics of every actor by one fixed step.</summary>

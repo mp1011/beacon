@@ -1,6 +1,3 @@
-using Beacon.Core.Interfaces.Spatial;
-using Beacon.Core.Models.Spatial;
-
 namespace Beacon.Core.Models.View;
 
 /// <summary>Position is the top-left corner of the view, in whole world pixels.</summary>

@@ -1,0 +1,17 @@
+global using System.Numerics;
+global using System.Runtime.InteropServices.JavaScript;
+global using Beacon.Core.Commands.Level;
+global using Beacon.Core.Commands.Simulation;
+global using Beacon.Core.Commands.View;
+global using Beacon.Core.Composition;
+global using Beacon.Core.Interfaces.Spatial;
+global using Beacon.Core.Models.Actors;
+global using Beacon.Core.Models.Input;
+global using Beacon.Core.Models.Level;
+global using Beacon.Core.Models.View;
+global using Beacon.Web.Commands.Input;
+global using Beacon.Web.Commands.Loop;
+global using Beacon.Web.Commands.Rendering;
+global using Beacon.Web.Models.Rendering;
+global using Microsoft.Extensions.DependencyInjection;
+global using Raylib_cs;

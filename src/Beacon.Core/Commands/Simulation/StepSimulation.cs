@@ -1,6 +1,3 @@
-using Beacon.Core.Commands.Movement;
-using Beacon.Core.Commands.View;
-
 namespace Beacon.Core.Commands.Simulation;
 
 /// <summary>Advances the game by exactly one fixed step: input and NPC behavior, then physics, then the view.</summary>

@@ -38,6 +38,10 @@ Constructor parameters are a class's dependencies. Keep the list short enough to
 
 See `agent_docs/deep_dives/dependency_injection.md` for the reasoning and current examples.
 
+# Namespace Imports
+- Each project declares every `using` as a `global using` in its `GlobalUsings.cs`; source files have no `using` directives of their own.
+- When code needs a new namespace, add it to that project's `GlobalUsings.cs`.
+
 # Unit Test Guidelines
 - follow the pattern in which the test project mirrors the structure of the system under test
 - Models only require tests if they have computed properties. Otherwise, all testing occurs through Commands

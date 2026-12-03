@@ -1,6 +1,3 @@
-using Beacon.Core.Models.Actors;
-using Beacon.Core.Models.Input;
-
 namespace Beacon.Core.Commands.Movement;
 
 /// <summary>Consumes a pending jump press, launching the player if grounded. A press in the air is discarded.</summary>

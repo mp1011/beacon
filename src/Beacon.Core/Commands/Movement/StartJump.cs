@@ -1,5 +1,3 @@
-using Beacon.Core.Interfaces.Spatial;
-
 namespace Beacon.Core.Commands.Movement;
 
 /// <summary>Launches a grounded body so that it peaks at its jump height. Does nothing in the air.</summary>

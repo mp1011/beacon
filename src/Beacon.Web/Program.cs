@@ -1,15 +1,3 @@
-using System.Runtime.InteropServices.JavaScript;
-using Beacon.Core.Commands.Level;
-using Beacon.Core.Commands.View;
-using Beacon.Core.Composition;
-using Beacon.Core.Models.View;
-using Beacon.Web.Commands.Input;
-using Beacon.Web.Commands.Loop;
-using Beacon.Web.Commands.Rendering;
-using Beacon.Web.Models.Rendering;
-using Microsoft.Extensions.DependencyInjection;
-using Raylib_cs;
-
 namespace Beacon.Web;
 
 public static partial class Program

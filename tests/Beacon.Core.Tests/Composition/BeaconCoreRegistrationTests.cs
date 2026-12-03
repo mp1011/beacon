@@ -1,9 +1,3 @@
-using Beacon.Core.Commands.Simulation;
-using Beacon.Core.Composition;
-using Beacon.Core.Models.Actors;
-using Beacon.Core.Models.Input;
-using Microsoft.Extensions.DependencyInjection;
-
 namespace Beacon.Core.Tests.Composition;
 
 public class BeaconCoreRegistrationTests

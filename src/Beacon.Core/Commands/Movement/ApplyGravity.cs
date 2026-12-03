@@ -1,5 +1,3 @@
-using Beacon.Core.Interfaces.Spatial;
-
 namespace Beacon.Core.Commands.Movement;
 
 /// <summary>Accelerates an object downward for one fixed step, up to the maximum fall speed.</summary>

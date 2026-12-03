@@ -1,8 +1,3 @@
-using System.Numerics;
-using Beacon.Core.Models.View;
-using Beacon.Web.Models.Rendering;
-using Raylib_cs;
-
 namespace Beacon.Web.Commands.Rendering;
 
 /// <summary>Draws the world, as the camera sees it, to the virtual screen.</summary>

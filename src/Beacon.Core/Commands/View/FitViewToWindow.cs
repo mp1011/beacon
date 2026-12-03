@@ -1,5 +1,3 @@
-using Beacon.Core.Models.View;
-
 namespace Beacon.Core.Commands.View;
 
 /// <summary>

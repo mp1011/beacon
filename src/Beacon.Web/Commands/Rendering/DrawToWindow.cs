@@ -1,9 +1,3 @@
-using System.Numerics;
-using Beacon.Core.Commands.View;
-using Beacon.Core.Models.View;
-using Beacon.Web.Models.Rendering;
-using Raylib_cs;
-
 namespace Beacon.Web.Commands.Rendering;
 
 /// <summary>Scales the virtual screen to the window, letterboxed.</summary>

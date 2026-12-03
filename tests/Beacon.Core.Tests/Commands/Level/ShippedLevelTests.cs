@@ -1,10 +1,3 @@
-using Beacon.Core.Composition;
-using Beacon.Core.Commands.Level;
-using Beacon.Core.Commands.Simulation;
-using Beacon.Core.Models.Actors;
-using Beacon.Core.Models.Level;
-using Microsoft.Extensions.DependencyInjection;
-
 namespace Beacon.Core.Tests.Commands.Level;
 
 /// <summary>Loads the map file that Beacon.Web embeds (linked into the test output).</summary>

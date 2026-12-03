@@ -1,7 +1,3 @@
-using Beacon.Core.Interfaces.Spatial;
-using Beacon.Core.Models.Actors;
-using Beacon.Core.Models.Input;
-
 namespace Beacon.Core.Commands.Movement;
 
 /// <summary>Sets the player's horizontal velocity from the held keys.</summary>
