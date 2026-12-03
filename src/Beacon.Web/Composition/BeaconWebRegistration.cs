@@ -6,6 +6,9 @@ public static class BeaconWebRegistration
     public static IServiceCollection AddBeaconWeb(this IServiceCollection services) =>
         services
             .AddSingleton<ReadKeyboardInput>()
+            .AddSingleton<RequestLevelFromKeys>()
+            .AddSingleton<LoadLevel>()
+            .AddSingleton<WarpToRequestedLevel>()
             .AddSingleton<VirtualScreen>()
             .AddSingleton<CreateVirtualScreen>()
             .AddSingleton<DrawTiles>()
@@ -13,5 +16,6 @@ public static class BeaconWebRegistration
             .AddSingleton<DrawWorld>()
             .AddSingleton<DrawToWindow>()
             .AddSingleton<DrawFrame>()
+            .AddSingleton<RunDueSteps>()
             .AddSingleton<RunFrame>();
 }

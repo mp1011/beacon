@@ -24,6 +24,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Levels\level01.txt" LogicalName="level01.txt" />
+    <EmbeddedResource Include="Levels\level02.bmp" LogicalName="level02.bmp" />
   </ItemGroup>
 
   <ItemGroup>

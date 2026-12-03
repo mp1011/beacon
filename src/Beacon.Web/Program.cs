@@ -11,22 +11,12 @@ public static partial class Program
             .AddBeaconWeb()
             .BuildServiceProvider();
 
-        provider.GetRequiredService<ParseLevelMap>().Execute(ReadEmbeddedLevel("level01.txt"));
-        provider.GetRequiredService<SpawnActors>().Execute();
-        provider.GetRequiredService<CenterCameraOnPlayer>().Execute();
+        provider.GetRequiredService<LoadLevel>().Execute(1);
 
         // main.js calls Resize with the real size before the first frame.
         Raylib.InitWindow(Camera.ViewWidth, Camera.ViewHeight, "Beacon");
         provider.GetRequiredService<CreateVirtualScreen>().Execute();
         _runFrame = provider.GetRequiredService<RunFrame>();
-    }
-
-    private static string ReadEmbeddedLevel(string name)
-    {
-        using var stream = typeof(Program).Assembly.GetManifestResourceStream(name)
-            ?? throw new InvalidOperationException($"Level '{name}' is not embedded in the web build.");
-        using var reader = new StreamReader(stream);
-        return reader.ReadToEnd();
     }
 
     /// <summary>Called by main.js from requestAnimationFrame; the browser owns the loop, so nothing here blocks.</summary>

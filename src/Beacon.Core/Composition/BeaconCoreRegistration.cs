@@ -11,6 +11,7 @@ public static class BeaconCoreRegistration
             .AddSingleton<TileMap>()
             .AddSingleton<FixedStepAccumulator>()
             .AddSingleton<ParseLevelMap>()
+            .AddSingleton<ParseBitmapLevelMap>()
             .AddSingleton<FindSolidTiles>()
             .AddSingleton<PlaceOnTile>()
             .AddSingleton<SpawnActors>()

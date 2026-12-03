@@ -14,4 +14,14 @@ public class SpawnActorsTests
         Assert.Equal((3 * 16 + 2, 6 * 16 - 24), (player.Position.X, player.Position.Y));
         Assert.Equal((7 * 16 + 2, 3 * 16 - 24), (npc.Position.X, npc.Position.Y));
     }
+
+    [Fact]
+    public void RestartsTheNpcJumpTimer()
+    {
+        var npc = new DummyTestNPC { StepsUntilJump = 1 };
+
+        new SpawnActors(new TileMap(), new Player(), npc, new PlaceOnTile()).Execute();
+
+        Assert.Equal(DummyTestNPC.JumpIntervalSteps, npc.StepsUntilJump);
+    }
 }

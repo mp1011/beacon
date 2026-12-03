@@ -11,5 +11,6 @@ public sealed class PlaceOnTile
         body.Subpixel.Y = 0;
         body.Velocity.X = 0;
         body.Velocity.Y = 0;
+        body.Collision.IsGrounded = false;
     }
 }

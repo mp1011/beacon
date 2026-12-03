@@ -1,3 +1,4 @@
+global using System.Buffers.Binary;
 global using Beacon.Core.Commands.Level;
 global using Beacon.Core.Commands.Movement;
 global using Beacon.Core.Commands.Simulation;

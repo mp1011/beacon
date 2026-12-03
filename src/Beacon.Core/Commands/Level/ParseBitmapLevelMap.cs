@@ -1,0 +1,103 @@
+namespace Beacon.Core.Commands.Level;
+
+/// <summary>
+/// Replaces the tile map with a level drawn as a 16 colour (4 bits per pixel, uncompressed) Windows bitmap: one pixel
+/// per tile. (128,0,0) is solid, (0,0,0) is empty and exactly one (0,128,0) pixel marks the player spawn. At most one
+/// (0,0,128) pixel marks the NPC spawn; without it the NPC spawns with the player.
+/// </summary>
+public sealed class ParseBitmapLevelMap(TileMap tileMap)
+{
+    private const int FileHeaderSize = 14;
+    private const int MinInfoHeaderSize = 40;
+    private const int BitsPerPixel = 4;
+    private const int MaxColours = 1 << BitsPerPixel;
+    private const int PaletteEntrySize = 4;
+
+    private const int Empty = 0x000000;
+    private const int Solid = 0x800000;
+    private const int PlayerStart = 0x008000;
+    private const int NpcStart = 0x000080;
+
+    public void Execute(byte[] bitmap)
+    {
+        if (bitmap.Length < FileHeaderSize + MinInfoHeaderSize || bitmap[0] != 'B' || bitmap[1] != 'M')
+        {
+            throw new FormatException("The level map is not a Windows bitmap.");
+        }
+
+        var pixelOffset = ReadInt32(bitmap, 10);
+        var infoHeaderSize = ReadInt32(bitmap, 14);
+        var width = ReadInt32(bitmap, 18);
+        var signedHeight = ReadInt32(bitmap, 22);
+        var bitsPerPixel = BinaryPrimitives.ReadInt16LittleEndian(bitmap.AsSpan(28));
+        var compression = ReadInt32(bitmap, 30);
+        var coloursUsed = ReadInt32(bitmap, 46);
+
+        if (infoHeaderSize < MinInfoHeaderSize || bitsPerPixel != BitsPerPixel || compression != 0)
+        {
+            throw new FormatException("The level map must be an uncompressed 16 colour bitmap.");
+        }
+
+        // A positive height stores the bottom row first.
+        var bottomUp = signedHeight > 0;
+        var height = Math.Abs((long)signedHeight);
+        var colourCount = coloursUsed == 0 ? MaxColours : coloursUsed;
+        var paletteOffset = (long)FileHeaderSize + infoHeaderSize;
+        var stride = ((long)width * BitsPerPixel + 31) / 32 * 4;
+
+        if (width <= 0 || height == 0 || colourCount is < 0 or > MaxColours
+            || paletteOffset + colourCount * PaletteEntrySize > pixelOffset
+            || pixelOffset > bitmap.Length || height > (bitmap.Length - pixelOffset) / stride)
+        {
+            throw new FormatException("The level map bitmap is truncated or has an invalid header.");
+        }
+
+        // Palette entries are stored blue, green, red, reserved: as an integer, 0x__RRGGBB.
+        var palette = new int[colourCount];
+        for (var i = 0; i < colourCount; i++)
+        {
+            palette[i] = ReadInt32(bitmap, (int)paletteOffset + i * PaletteEntrySize) & 0xFFFFFF;
+        }
+
+        tileMap.Tiles.Clear();
+        TileCoordinate? spawn = null;
+        TileCoordinate? npcSpawn = null;
+
+        for (var y = 0; y < height; y++)
+        {
+            var row = pixelOffset + (int)((bottomUp ? height - 1 - y : y) * stride);
+
+            for (var x = 0; x < width; x++)
+            {
+                // The left pixel of each pair is in the high half of the byte.
+                var pair = bitmap[row + x / 2];
+                var index = x % 2 == 0 ? pair >> BitsPerPixel : pair & (MaxColours - 1);
+                var colour = index < palette.Length ? palette[index] : -1;
+
+                switch (colour)
+                {
+                    case Empty:
+                        break;
+                    case Solid:
+                        tileMap.Tiles[new TileCoordinate(x, y)] = TileType.Solid;
+                        break;
+                    case PlayerStart when spawn is null:
+                        spawn = new TileCoordinate(x, y);
+                        break;
+                    case NpcStart when npcSpawn is null:
+                        npcSpawn = new TileCoordinate(x, y);
+                        break;
+                    default:
+                        var found = colour < 0 ? $"palette index {index}" : $"colour #{colour:X6}";
+                        throw new FormatException($"Unexpected {found} at row {y + 1}, column {x + 1} of the level map.");
+                }
+            }
+        }
+
+        tileMap.Spawn = spawn ?? throw new FormatException("The level map has no player start pixel.");
+        tileMap.NpcSpawn = npcSpawn ?? tileMap.Spawn;
+    }
+
+    private static int ReadInt32(byte[] bytes, int offset) =>
+        BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(offset));
+}

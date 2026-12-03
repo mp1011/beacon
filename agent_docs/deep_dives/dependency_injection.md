@@ -22,6 +22,7 @@ Find the natural phases in what the class does and give each its own Command. Cu
 | `ApplyPlayerInput` | `SetPlayerHorizontalVelocity`, `StartPlayerJump` | |
 | `MoveActors` | `Player`, `DummyTestNPC`, `MoveBody` | |
 | `MoveBody` | `ApplyGravity`, `MoveWithTileCollision` | |
+| `RunDueSteps` (Web) | `AccumulateFixedSteps`, `StepSimulation` | made room in `RunFrame` for level warping |
 | `DrawFrame` (Web) | `DrawWorld`, `DrawToWindow` | five dependencies |
 | `DrawWorld` (Web) | `DrawTiles`, `DrawActors`, `Camera`, `VirtualScreen` | five dependencies |
 

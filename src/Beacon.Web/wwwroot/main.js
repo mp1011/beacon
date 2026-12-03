@@ -10,7 +10,7 @@ try {
   await runMain();
   const exports = await getAssemblyExports(getConfig().mainAssemblyName);
 
-  status.textContent = 'Arrow keys move. Space jumps.';
+  status.textContent = 'Arrow keys move. Space jumps. 1 and 2 warp to a level.';
   canvas.focus();
 
   // The canvas backing store matches device pixels, so the browser never resamples the already-scaled image.

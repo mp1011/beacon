@@ -13,4 +13,14 @@ public class PlaceOnTileTests
         Assert.Equal((0, 0), (player.Velocity.X, player.Velocity.Y));
         Assert.Equal(((sbyte)0, (sbyte)0), (player.Subpixel.X, player.Subpixel.Y));
     }
+
+    [Fact]
+    public void ForgetsThatTheBodyWasGrounded()
+    {
+        var player = new Player { Collision = { IsGrounded = true } };
+
+        new PlaceOnTile().Execute(player, new TileCoordinate(3, 5));
+
+        Assert.False(player.Collision.IsGrounded);
+    }
 }

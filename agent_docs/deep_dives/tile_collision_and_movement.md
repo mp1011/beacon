@@ -43,6 +43,10 @@
 The host ORs the Space press into `InputState.JumpPressed`; `StartPlayerJump` clears it. A frame can run zero fixed steps (displays above 60 Hz), so assigning the flag per frame would drop presses. A press in the air is discarded, not buffered.
 
 ## Level files
-- `src/Beacon.Web/Levels/level01.txt`: `#` solid, `.` empty, exactly one `P` (player spawn), at most one `N` (NPC spawn; defaults to `P`). Row 1 is world Y 0.
-- Embedded in the web assembly; the test project links the same file (`ShippedLevelTests`).
+- `src/Beacon.Web/Levels/`, embedded in the web assembly; the test project links the same files (`ShippedLevelTests`). Both formats need exactly one player spawn and at most one NPC spawn (defaults to the player's), and reject anything unrecognised.
+- Text (`level01.txt`, `ParseLevelMap`): one character per tile; `#` solid, `.` empty, `P` player spawn, `N` NPC spawn. Row 1 is world Y 0.
+- Bitmap (`level02.bmp`, `ParseBitmapLevelMap`): one pixel per tile; the top-left pixel is tile (0,0). Colours, matched exactly by RGB (not palette index): (128,0,0) solid, (0,0,0) empty, (0,128,0) player spawn, (0,0,128) NPC spawn.
+- Only 4 bpp uncompressed Windows bitmaps ("16 Color Bitmap" in Paint) are read. The decoder is hand-written so that Core stays platform-free and testable without a browser.
+- A new level needs an `EmbeddedResource` line in `Beacon.Web.csproj` and a case in `LoadLevel`. Keys 1 and 2 warp (`RequestLevelFromKeys`).
+- A level can be loaded mid-game, so spawning must reset any actor state that carries over (`PlaceOnTile`, `SpawnActors`).
 - A 52 px jump climbs at most a three-tile step.

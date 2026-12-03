@@ -1,22 +1,17 @@
 namespace Beacon.Web.Commands.Loop;
 
-/// <summary>One browser animation frame: read input, run the due simulation steps, draw.</summary>
+/// <summary>One browser animation frame: read input, warp if asked, run the due simulation steps, draw.</summary>
 public sealed class RunFrame(
     ReadKeyboardInput readKeyboardInput,
-    AccumulateFixedSteps accumulateFixedSteps,
-    StepSimulation stepSimulation,
+    WarpToRequestedLevel warpToRequestedLevel,
+    RunDueSteps runDueSteps,
     DrawFrame drawFrame)
 {
     public void Execute(double elapsedSeconds)
     {
         readKeyboardInput.Execute();
-
-        var due = accumulateFixedSteps.Execute(elapsedSeconds);
-        for (var i = 0; i < due; i++)
-        {
-            stepSimulation.Execute();
-        }
-
+        warpToRequestedLevel.Execute();
+        runDueSteps.Execute(elapsedSeconds);
         drawFrame.Execute();
     }
 }

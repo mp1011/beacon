@@ -15,7 +15,8 @@ This is a practical map of the repository. Summaries are intentionally brief.
         - `FindSolidTiles.cs` - returns the solid tiles overlapping a rectangle in world pixels
         - `ParseLevelMap.cs` - loads an ASCII level into `TileMap`, including the player and NPC spawn tiles
         - `PlaceOnTile.cs` - places an `ICollidable` at rest on a tile
-        - `SpawnActors.cs` - places the player and NPC on their spawn tiles
+        - `SpawnActors.cs` - places the player and NPC on their spawn tiles and restarts the NPC jump timer
+        - `ParseBitmapLevelMap.cs` - loads a 16 colour bitmap level into `TileMap`, one pixel per tile
       - `Movement\`
         - `ApplyGravity.cs` - accelerates an `IMovable` downward, up to the maximum fall speed
         - `MoveWithTileCollision.cs` - moves an `ICollidable` X then Y, stopping flush on solid tiles and setting grounded
@@ -65,9 +66,11 @@ This is a practical map of the repository. Summaries are intentionally brief.
     - `Beacon.Web.csproj` - browser-wasm host project: Raylib-cs and native link settings
     - `Commands\`
       - `Input\`
-        - `ReadKeyboardInput.cs` - copies raylib key state into `InputState`
+        - `ReadKeyboardInput.cs` - copies raylib key state, including level warp keys, into `InputState`
+        - `RequestLevelFromKeys.cs` - turns the 1 and 2 keys into a level warp request
       - `Loop\`
-        - `RunFrame.cs` - one animation frame: read input, run due steps, draw
+        - `RunFrame.cs` - one animation frame: read input, warp if asked, run due steps, draw
+        - `RunDueSteps.cs` - runs the fixed simulation steps that have come due
       - `Rendering\`
         - `DrawFrame.cs` - one frame of drawing: `DrawWorld`, then `DrawToWindow`
         - `CreateVirtualScreen.cs` - loads the point-filtered 320x180 render texture
@@ -75,6 +78,9 @@ This is a practical map of the repository. Summaries are intentionally brief.
         - `DrawWorld.cs` - draws tiles and actors through the camera to the virtual screen
         - `DrawActors.cs` - draws each actor as a placeholder rectangle, the player on top
         - `DrawTiles.cs` - draws the solid tiles
+      - `Level\`
+        - `LoadLevel.cs` - loads a numbered embedded level, spawns the actors and centres the camera
+        - `WarpToRequestedLevel.cs` - loads the requested level, if any, and consumes the request
     - `Program.cs` - host entry point: builds DI, opens the window, exports `Frame` and `Resize` to JS
     - `Properties\`
       - `AssemblyInfo.cs` - marks the web assembly as browser-only
@@ -83,6 +89,7 @@ This is a practical map of the repository. Summaries are intentionally brief.
       - `main.js` - boots the .NET runtime, reports the window size and drives `Frame` from `requestAnimationFrame`
     - `Levels\`
       - `level01.txt` - ASCII map of the first level, embedded in the web build
+      - `level02.bmp` - bitmap map of the second level, embedded in the web build
     - `Models\`
       - `Rendering\`
         - `VirtualScreen.cs` - holds the render texture the world is drawn to

@@ -1,0 +1,120 @@
+namespace Beacon.Core.Tests.Commands.Level;
+
+public class ParseBitmapLevelMapTests
+{
+    private readonly TileMap _map = new();
+
+    /// <summary>Palette order is deliberately unlike the Windows one: the colour matters, not its index.</summary>
+    private static readonly (char Marker, byte R, byte G, byte B)[] Palette =
+    [
+        ('N', 0, 0, 128),
+        ('#', 128, 0, 0),
+        ('.', 0, 0, 0),
+        ('P', 0, 128, 0),
+        ('?', 255, 255, 255),
+    ];
+
+    private void Parse(params string[] rows) => Parse(Bitmap(rows));
+
+    private void Parse(byte[] bitmap) => new ParseBitmapLevelMap(_map).Execute(bitmap);
+
+    /// <summary>A 4 bpp uncompressed Windows bitmap with one pixel per character, top row first.</summary>
+    private static byte[] Bitmap(string[] rows, bool topDown = false)
+    {
+        var width = rows[0].Length;
+        var stride = (width * 4 + 31) / 32 * 4;
+        var pixelOffset = 14 + 40 + Palette.Length * 4;
+        using var stream = new MemoryStream();
+        using var writer = new BinaryWriter(stream);
+
+        writer.Write("BM"u8);
+        writer.Write(pixelOffset + stride * rows.Length);
+        writer.Write(0);
+        writer.Write(pixelOffset);
+        writer.Write(40);
+        writer.Write(width);
+        writer.Write(topDown ? -rows.Length : rows.Length);
+        writer.Write((short)1);
+        writer.Write((short)4);
+        writer.Write(0); // BI_RGB
+        writer.Write(stride * rows.Length);
+        writer.Write(0);
+        writer.Write(0);
+        writer.Write(Palette.Length);
+        writer.Write(0);
+
+        foreach (var colour in Palette)
+        {
+            writer.Write([colour.B, colour.G, colour.R, (byte)0]);
+        }
+
+        foreach (var row in topDown ? rows : rows.Reverse())
+        {
+            var line = new byte[stride];
+            for (var x = 0; x < width; x++)
+            {
+                var index = Array.FindIndex(Palette, c => c.Marker == row[x]);
+                line[x / 2] |= (byte)(x % 2 == 0 ? index << 4 : index);
+            }
+
+            writer.Write(line);
+        }
+
+        return stream.ToArray();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void MapsEachPixelToATileByColourInEitherRowOrder(bool topDown)
+    {
+        // Five pixels wide, so rows end mid-byte and are padded.
+        Parse(Bitmap([".....", ".P..#", "##.N."], topDown));
+
+        Assert.Equal(
+            [new TileCoordinate(0, 2), new TileCoordinate(1, 2), new TileCoordinate(4, 1)],
+            _map.Tiles.Keys.OrderBy(c => c.X));
+        Assert.All(_map.Tiles.Values, type => Assert.Equal(TileType.Solid, type));
+        Assert.Equal(new TileCoordinate(1, 1), _map.Spawn);
+        Assert.Equal(new TileCoordinate(3, 2), _map.NpcSpawn);
+    }
+
+    [Fact]
+    public void ParsingAgainReplacesThePreviousMapAndNpcSpawn()
+    {
+        Parse("P##N");
+        Parse("#P");
+
+        Assert.Equal([new TileCoordinate(0, 0)], _map.Tiles.Keys);
+        Assert.Equal(new TileCoordinate(1, 0), _map.Spawn);
+        Assert.Equal(new TileCoordinate(1, 0), _map.NpcSpawn);
+    }
+
+    [Theory]
+    [InlineData("##.")]
+    [InlineData("P.P")]
+    [InlineData("PNN")]
+    [InlineData("P.?")]
+    public void RejectsAMapWithoutExactlyOneSpawnOrWithUnknownColours(string row) =>
+        Assert.Throws<FormatException>(() => Parse(row));
+
+    [Theory]
+    [InlineData(0, 'X')] // signature
+    [InlineData(28, 8)] // bits per pixel
+    [InlineData(30, 2)] // RLE4 compression
+    public void RejectsAnythingButAnUncompressedSixteenColourBitmap(int offset, int value)
+    {
+        var bitmap = Bitmap(["P#"]);
+        bitmap[offset] = (byte)value;
+
+        Assert.Throws<FormatException>(() => Parse(bitmap));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(20)]
+    [InlineData(60)]
+    [InlineData(75)]
+    public void RejectsATruncatedBitmap(int length) =>
+        Assert.Throws<FormatException>(() => Parse(Bitmap(["P#"])[..length]));
+}
