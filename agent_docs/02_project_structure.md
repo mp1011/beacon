@@ -87,4 +87,6 @@ This is a practical map of the repository. Summaries are intentionally brief.
       - `Rendering\`
         - `VirtualScreen.cs` - holds the render texture the world is drawn to
     - `GlobalUsings.cs` - every namespace import for the web host project, as global usings
+    - `Composition\`
+      - `BeaconWebRegistration.cs` - `AddBeaconWeb()` registers web host Models and Commands as DI singletons
 <!-- END GENERATED FILE LISTING -->

@@ -1,5 +1,5 @@
 ---
-status: Not Started
+status: Done
 subtask_of: plans/december_2026/2026_12_03_health_followup/plan.md
 ---
 
@@ -24,3 +24,11 @@ No code changes, so no tests. Correctness is checked by comparing each corrected
 
 ## Verification Plan
 `scripts/work_dot_bat/run-checks.sh --skip-tests` passes, including the Plan Drift check.
+
+## Outcome
+Everything found was fixed; nothing is left to list.
+
+- Tech stack doc: CI row; Tests row and project layout now include `Beacon.Web.Tests`; Core's loop entry points (there is no `Update(dt)`); the "Toolchain unproven" risk; published size labelled as an earlier measurement (not re-measured).
+- `00_start_here.md`: the mechanical gate line no longer mentions CI (the managed `run-checks.sh` header still does and was not edited); also the "(none configured)" dev server in Critical Rule 1.
+- `02_project_structure.md`: no change; the file summaries match the source.
+- `verify_web_toolchain.md` is flagged as stale in the health report (§2) and the parent plan. Only the user can cancel it.

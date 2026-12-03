@@ -1,5 +1,5 @@
 ---
-status: Not Started
+status: Done
 subtask_of: plans/december_2026/2026_12_03_health_followup/plan.md
 ---
 
@@ -26,3 +26,8 @@ No code changes, so no tests. For requirement 2, the evidence is a fresh short s
 
 ## Verification Plan
 `scripts/work_dot_bat/run-checks.sh --skip-tests` passes. The instruction file (or the doc it links to) lists the metrics.
+
+## Outcome (2026-12-03)
+- Metrics and session-log notes are under item 5 of `project-health-assessment.md` (no DO-NOT-EDIT header, not in the `sync` manifest).
+- No logs were lost. work_dot_bat writes `.work_dot_bat/logs` only for agy and codex agents; Claude sessions are in `~/.claude/projects/`. All 22 Claude rows in the ledger had a transcript when checked.
+- **For the user to confirm:** the documented location and retention setting. Without `cleanupPeriodDays`, Claude Code deletes transcripts after 30 days. No settings were changed.

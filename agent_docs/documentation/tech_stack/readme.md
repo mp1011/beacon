@@ -13,8 +13,8 @@ Decided 2026-12-02 (interview, `agent_docs/plans/december_2026/tech_stack_decisi
 | Physics / collision | Custom (tiles, slopes, SAT for convex polygons) |
 | Light | Hybrid: CPU gives the authoritative light values for gameplay; GPU shaders only do visual shading |
 | Map authoring | Procedural generation plus hand edits (in-repo tooling, no external editor) |
-| Tests | xUnit on `Beacon.Core` (`dotnet test`, headless) |
-| CI | GitHub Actions: core tests + web publish |
+| Tests | xUnit (`dotnet test`, headless): `Beacon.Core.Tests` for game logic, `Beacon.Web.Tests` for web host parts that need no browser |
+| CI | None: local checks only. The pre-push hook runs `scripts/work_dot_bat/run-checks.sh`. GitHub Actions is deferred (`agent_docs/plans/december_2026/initial_project/plan.md`, Decisions) |
 | Performance baseline | 60 fps on a mid-range laptop in current Chrome, Firefox and Safari; WebGL2 is the baseline, so no WebGPU dependency |
 
 ## Pinned Versions
@@ -27,7 +27,7 @@ Decided 2026-12-02 (interview, `agent_docs/plans/december_2026/tech_stack_decisi
 | Microsoft.Extensions.DependencyInjection | 10.0.12 | project files |
 
 **Native link:** verified (`dotnet build Beacon.slnx` and `dotnet publish src/Beacon.Web -c Release` both link `raylib.a` cleanly; requires `<EmccLinkOptimizationFlag>-O1</EmccLinkOptimizationFlag>` because `raylib.a` carries newer LLVM target features that Emscripten 3.1.56's `wasm-opt` rejects at `-O2` — see `agent_docs/deep_dives/web_host_toolchain.md`).
-**Published size (`src/Beacon.Web/bin/Release/net10.0/publish/wwwroot`):**
+**Published size (`src/Beacon.Web/bin/Release/net10.0/publish/wwwroot`), as measured for `agent_docs/plans/december_2026/initial_project/01_toolchain_skeleton.md`; later builds differ:**
 - Uncompressed assets (18 files): **7.35 MB** (7,708,242 bytes) — largest: `dotnet.native.wasm` (3.06 MB), `System.Private.CoreLib.wasm` (1.11 MB), ICU data shards (2.55 MB combined, only one fetched per locale)
 - Gzip (`.gz`): **2.66 MB** (2,784,558 bytes)
 - Brotli (`.br`): **2.02 MB** (2,116,146 bytes)
@@ -48,13 +48,14 @@ src/
   Beacon.Desktop/   (later) native host sharing the rendering code with Web
 tests/
   Beacon.Core.Tests/  xUnit
+  Beacon.Web.Tests/   xUnit, web host parts that need no browser
 ```
 Rendering code that both hosts would share can move to a `Beacon.Render` library (it references raylib-cs) once the desktop host exists.
 
 ## Constraints and Known Risks
-- **Main loop on web:** the browser must not be blocked. The frame loop runs as a per-frame callback (emscripten main loop / `requestAnimationFrame`), not as `while (!WindowShouldClose())`. Hosts own the loop; Core exposes `Update(dt)`.
+- **Main loop on web:** the browser must not be blocked. The frame loop runs as a per-frame `requestAnimationFrame` callback, not as `while (!WindowShouldClose())`. Hosts own the loop; Core exposes `AccumulateFixedSteps` (how many fixed steps are due) and `StepSimulation` (run one).
 - **Single-threaded:** treat .NET WASM as single-threaded (multithreading is still experimental). The light solver must be incremental and keep its work per frame within budget. Do not rely on `Task.Run` running in parallel.
 - **Shader dialects:** web needs GLSL ES (`#version 100`/`300 es`), desktop needs GLSL 330. Keep shader sources per dialect, or generate them from one source.
 - **Determinism:** Core must not depend on wall-clock time or unseeded randomness, so that tests and procgen are reproducible.
 - **Download size / startup:** watch the published WASM size; enable trimming and AOT/relinking where it helps.
-- **Toolchain unproven here:** the Raylib-cs + browser-wasm pipeline has to be confirmed with a spike (see `agent_docs/plans/december_2026/initial_project/01_toolchain_skeleton.md`) before game code depends on it. Fallback if it fails: keep Core unchanged and swap the web host for .NET browser-wasm + JS interop to WebGL2/WebAudio.
+- **Toolchain:** the Raylib-cs + browser-wasm pipeline is proven for native link and Release publish, and the user has confirmed the published build in a browser (`agent_docs/plans/agent_suggestions/check_web_view_scaling.md`). No Firefox or Safari check is recorded. See `agent_docs/deep_dives/web_host_toolchain.md`.

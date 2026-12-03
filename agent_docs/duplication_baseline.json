@@ -1,3 +1,4 @@
 {
-  "totalDuplicatedBlocks": 0
+  "totalDuplicatedBlocks": 1,
+  "note": "See scripts/work_dot_bat/lib/check-duplication.mjs for the exact method. Lower is better; this file is a ratchet."
 }

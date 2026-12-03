@@ -8,15 +8,7 @@ public static partial class Program
     {
         var provider = new ServiceCollection()
             .AddBeaconCore()
-            .AddSingleton<ReadKeyboardInput>()
-            .AddSingleton<VirtualScreen>()
-            .AddSingleton<CreateVirtualScreen>()
-            .AddSingleton<DrawTiles>()
-            .AddSingleton<DrawActors>()
-            .AddSingleton<DrawWorld>()
-            .AddSingleton<DrawToWindow>()
-            .AddSingleton<DrawFrame>()
-            .AddSingleton<RunFrame>()
+            .AddBeaconWeb()
             .BuildServiceProvider();
 
         provider.GetRequiredService<ParseLevelMap>().Execute(ReadEmbeddedLevel("level01.txt"));

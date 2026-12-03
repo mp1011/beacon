@@ -1,5 +1,5 @@
 ---
-status: Not Started
+status: Done
 subtask_of: plans/december_2026/2026_12_03_health_followup/plan.md
 ---
 
@@ -27,3 +27,11 @@ The new test resolves `RunFrame` from a validated provider and passes. Deleting 
 
 ## Verification Plan
 `dotnet test Beacon.slnx` is green. Show the failing run with a registration removed.
+
+## Outcome (2026-12-03)
+- `AddBeaconWeb()` lives in `src/Beacon.Web/Composition/BeaconWebRegistration.cs`, and `Program.Main` calls it.
+- The test is in a new project, `tests/Beacon.Web.Tests`, added to `Beacon.slnx`. A desktop test project can reference the browser-wasm host, so requirement 4 did not apply. The project suppresses CA1416 (browser-only API).
+- Building that project needs `wasm-tools`. `dotnet test tests/Beacon.Core.Tests` still works without it.
+- With `ValidateOnBuild`, removing `DrawActors` throws an `AggregateException` whose inner `InvalidOperationException`s name the missing service, not a bare `InvalidOperationException`: "Unable to resolve service for type 'Beacon.Web.Commands.Rendering.DrawActors' while attempting to activate 'Beacon.Web.Commands.Rendering.DrawWorld'".
+- A class that only `Program.Main` resolves is invisible to `ValidateOnBuild`, so the test resolves each by name. Before the registrations moved, it failed with a bare `InvalidOperationException`: "No service for type 'Beacon.Web.Commands.Rendering.CreateVirtualScreen' has been registered."
+- Verification: `run-checks.sh --no-tighten` exits 0 (118 Core tests and 1 Web test pass), and the Release publish succeeds. The game was not run in a browser.

@@ -12,6 +12,7 @@ global using Beacon.Core.Models.View;
 global using Beacon.Web.Commands.Input;
 global using Beacon.Web.Commands.Loop;
 global using Beacon.Web.Commands.Rendering;
+global using Beacon.Web.Composition;
 global using Beacon.Web.Models.Rendering;
 global using Microsoft.Extensions.DependencyInjection;
 global using Raylib_cs;

@@ -5,11 +5,11 @@ Beacon is a 2D platformer in C# (.NET 10 + Raylib-cs, web first) where lighting 
 Agents: read the **Critical Rules** and the **Session Startup Protocol** below, then route your task through the **Task Quick Reference** table. Read the specialized guides and deep dives strictly on demand, never as onboarding.
 
 > **CRITICAL RULES FOR ALL AI AGENTS**:
-> 1. **Never start long-running servers.** Starting and managing the dev server ((none configured)) is **always the user's responsibility**.
+> 1. **Never start long-running servers.** Starting and managing the dev server (the **Serve** command under How to run things) is **always the user's responsibility**.
 > 2. **Never commit or push.** Git commits and pushes are made by the user, by hand.
 > 3. **Keep plan status in sync.** Every plan file under `agent_docs/plans/` carries its status in a YAML frontmatter block (`---\nstatus: <value>\n---`) at the top. Always change it through `scripts/work_dot_bat/plan-status.sh` — never hand-edit a plan file's frontmatter block.
 >    - Starting work on a plan: `scripts/work_dot_bat/plan-status.sh set <path> "In Progress"`.
->    - You believe the work is complete: `scripts/work_dot_bat/plan-status.sh set <path> "Ready for Review"` (never `"Done"` — only the user confirms that).
+>    - You believe the work is complete: `scripts/work_dot_bat/run-checks.sh --skip-tests` must pass first, then `scripts/work_dot_bat/plan-status.sh set <path> "Ready for Review"` (never `"Done"` — only the user confirms that).
 >    - The user agrees it is complete: `scripts/work_dot_bat/plan-status.sh set <path> "Done"`.
 >    - Intentionally not finished, declined or abandoned: flag it to the user, who runs `scripts/work_dot_bat/plan-status.sh set <path> "Cancelled" --human`.
 >    - Needs a human decision to proceed: `scripts/work_dot_bat/plan-status.sh set <path> "Blocked - User Input Required"`.
@@ -29,6 +29,7 @@ Start every session by reading **only**:
 - `src/Beacon.Core/`: platform-free game logic (Models, Commands, Interfaces, DI registration).
 - `src/Beacon.Web/`: browser-wasm host (input, main loop, rendering).
 - `tests/Beacon.Core.Tests/`: xUnit tests, mirroring Core's folder structure.
+- `tests/Beacon.Web.Tests/`: xUnit tests for the web host that need no browser (needs `wasm-tools`).
 - `agent_docs/`: documentation, design documents and plans.
 - `scripts/work_dot_bat/`: managed tooling for plan status and checks (do not edit).
 
@@ -62,4 +63,4 @@ Start every session by reading **only**:
 - Heavy tests: (none configured)
 - Publish: `dotnet publish src/Beacon.Web -c Release`
 - Serve (user only, see Critical Rule 1): `python -m http.server 8000 --directory src/Beacon.Web/bin/Release/net10.0/publish/wwwroot`, then open http://localhost:8000
-- Mechanical gate (what the pre-push hook and CI run): `scripts/work_dot_bat/run-checks.sh`
+- Mechanical gate (what the pre-push hook runs; there is no CI): `scripts/work_dot_bat/run-checks.sh`

@@ -1,5 +1,10 @@
 ---
-status: Not Started
+status: Done
+plan_order:
+  - plans/december_2026/2026_12_03_health_followup/01_clear_duplication_gate.md
+  - plans/december_2026/2026_12_03_health_followup/02_validate_di_registrations.md
+  - plans/december_2026/2026_12_03_health_followup/03_doc_drift.md
+  - plans/december_2026/2026_12_03_health_followup/04_csharp_health_metrics.md
 ---
 
 # Health follow-up — 2026-12-03
@@ -20,3 +25,8 @@ Act on the recommendations of `agent_docs/project_health/project_health_2026_12_
 
 ## Verification Plan
 Every subtask is Done, and `scripts/work_dot_bat/run-checks.sh --no-tighten` exits 0.
+
+## Outcome (2026-12-03)
+- All four subtasks are implemented: 01 is Done; 02, 03 and 04 await the user's review.
+- `run-checks.sh --no-tighten` exits 0 (118 Core tests and 1 Web test pass).
+- The Verification Plan is not yet fully met: 02, 03 and 04 must be marked Done.

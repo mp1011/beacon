@@ -1,5 +1,5 @@
 ---
-status: Not Started
+status: Done
 subtask_of: plans/december_2026/2026_12_03_health_followup/plan.md
 ---
 
@@ -28,3 +28,10 @@ The existing `MoveActorsTests`, `DriveDummyTestNPCTests`, `ShippedLevelTests` an
 
 ## Verification Plan
 `scripts/work_dot_bat/run-checks.sh --no-tighten` exits 0 with every check passing, including the light tests.
+
+## Outcome (2026-12-03)
+- **Actor duplication:** removed by `plans/december_2026/duplication_cleanup.md`, which moved body state into the `IntVector`, `Motion` and `Collision` Models. That plan rules out a base class, so it replaces the example in requirement 2. Each actor still declares its own `Position`, `Motion`, `Collision`, hitbox size and interface mappings.
+- **Baseline:** deliberately raised from 0 to 1 (the user's decision). The one remaining block is the `global using` list shared by `src/Beacon.Core/GlobalUsings.cs` and `tests/Beacon.Core.Tests/GlobalUsings.cs`, introduced by commit `16afff6`.
+- **Requirement 4:** Critical Rule 3 in `agent_docs/00_start_here.md` now requires `run-checks.sh --skip-tests` to pass before "Ready for Review".
+- **Verification:** `run-checks.sh --no-tighten` exits 0, with 118 light tests passing.
+- `Player` and `DummyTestNPC` share 7 consecutive non-blank lines, one short of the 8-line window, so another shared member next to them could trip the gate.
