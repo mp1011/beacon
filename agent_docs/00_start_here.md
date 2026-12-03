@@ -50,7 +50,8 @@ Start every session by reading **only**:
 | Tech choices, pinned versions, constraints | `agent_docs/documentation/tech_stack/readme.md` |
 | Web host, native link, publish | `agent_docs/deep_dives/web_host_toolchain.md` |
 | Tile collision, jumping, level files | `agent_docs/deep_dives/tile_collision_and_movement.md` |
-| Camera, pixel snapping, window scaling | `agent_docs/deep_dives/camera_and_scaling.md` |
+| Camera, shimmer, window scaling | `agent_docs/deep_dives/camera_and_scaling.md` |
+| Constructor dependencies, DI registration | `agent_docs/deep_dives/dependency_injection.md` |
 | Game design (world, tiles, light, monsters) | `agent_docs/documentation/design_documents/readme.md` and its subfolders |
 
 ## How to run things

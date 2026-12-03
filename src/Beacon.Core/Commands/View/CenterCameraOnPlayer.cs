@@ -8,7 +8,7 @@ public sealed class CenterCameraOnPlayer(Camera camera, Player player)
 {
     public void Execute()
     {
-        camera.X = player.X + player.Width / 2f - Camera.ViewWidth / 2f;
-        camera.Y = player.Y + player.Height / 2f - Camera.ViewHeight / 2f;
+        camera.X = player.X + player.Width / 2 - Camera.ViewWidth / 2;
+        camera.Y = player.Y + player.Height / 2 - Camera.ViewHeight / 2;
     }
 }

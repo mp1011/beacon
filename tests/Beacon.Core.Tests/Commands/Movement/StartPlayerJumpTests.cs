@@ -17,7 +17,7 @@ public class StartPlayerJumpTests
 
         new StartPlayerJump(player, input).Execute();
 
-        Assert.Equal(jumps, player.VelocityY < 0f);
+        Assert.Equal(jumps, player.VelocityY < 0);
         Assert.False(input.JumpPressed);
     }
 }

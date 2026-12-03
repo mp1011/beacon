@@ -8,15 +8,16 @@ public sealed class FollowPlayerWithCamera(Camera camera, Player player)
 {
     public void Execute()
     {
-        camera.X = Follow(camera.X, player.X + player.Width / 2f, Camera.ViewWidth, Camera.DeadzoneWidth);
-        camera.Y = Follow(camera.Y, player.Y + player.Height / 2f, Camera.ViewHeight, Camera.DeadzoneHeight);
+        camera.X = Follow(camera.X, player.X + player.Width / 2, Camera.ViewWidth, Camera.DeadzoneWidth);
+        camera.Y = Follow(camera.Y, player.Y + player.Height / 2, Camera.ViewHeight, Camera.DeadzoneHeight);
     }
 
-    private static float Follow(float position, float focus, float viewSize, float deadzoneSize)
+    private static int Follow(int position, int focus, int viewSize, int deadzoneSize)
     {
         // The nearest camera position that has the focus inside the deadzone; unchanged if it already is.
-        var target = Math.Clamp(position, focus - (viewSize + deadzoneSize) / 2f, focus - (viewSize - deadzoneSize) / 2f);
+        var target = Math.Clamp(position, focus - (viewSize + deadzoneSize) / 2, focus - (viewSize - deadzoneSize) / 2);
         var remaining = target - position;
-        return MathF.Abs(remaining) <= Camera.SnapDistance ? target : position + remaining * Camera.FollowFactor;
+        var step = (Math.Abs(remaining) + Camera.FollowDivisor - 1) / Camera.FollowDivisor;
+        return position + Math.Sign(remaining) * step;
     }
 }

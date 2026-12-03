@@ -1,5 +1,5 @@
 ---
-status: Ready for Review
+status: Done
 plan_order:
   - plans/december_2026/initial_project/01_toolchain_skeleton.md
   - plans/december_2026/initial_project/02_ground_and_jump.md

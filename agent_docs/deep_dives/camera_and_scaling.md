@@ -1,16 +1,15 @@
 # Camera and Screen Scaling
 
 ## Camera (Core)
-- `Camera.X/Y` is the top-left of the 320x180 view in world pixels. `StepSimulation` runs `FollowPlayerWithCamera` last, after the player has moved.
+- `Camera.X/Y` is the top-left of the 320x180 view in whole world pixels; it has no subpixel. `StepSimulation` runs `FollowPlayerWithCamera` last, after the player has moved.
+- Each step it covers 1/`FollowDivisor` of the distance to its target, rounded up, so it always arrives and never overshoots.
 - The deadzone applies to the centre of the player's hitbox. `Program` runs `CenterCameraOnPlayer` once after spawning.
 - The camera is not clamped to the map, so it can show empty space past the edges.
 
-## Pixel snapping
-- Tiles are drawn through a `Camera2D` targeting `PixelX/PixelY`. The player is drawn outside it, at `ScreenX/ScreenY`.
-- Do not draw a moving object at `round(position) - PixelX`: rounding the two separately flickers by 1 px per step whenever the camera trails it by a fraction near .5.
-- `ScreenX` rounds halves down so that a whole world pixel always lands where the tiles put it.
-- While following at constant speed the camera trails by `stepDistance * (1 - FollowFactor) / FollowFactor`. Keep that whole for `Player.MoveSpeed` and `ApplyGravity.MaxFallSpeed` (6 px and 24 px now). `AWalkingPlayerDoesNotShimmerOnScreenOnceTheCameraIsFollowing` guards walking.
-- While the camera is still speeding up or settling, the player can still move 1 px back and forth on screen.
+## Shimmer
+- Tiles and the player are drawn through one `Camera2D` at `Camera.X/Y`, so the player's screen position is `player pixel - camera pixel`.
+- A subpixel speed moves the player `k` or `k+1` pixels per step. The rounded-up follow then settles on a trail of `(FollowDivisor - 1) * k` px (4 px walking, 24 px at full fall speed) that holds for both step sizes, so the player holds still on screen.
+- Giving the camera subpixels, or changing the rounding, can break this. `AWalkingPlayerDoesNotShimmerOnScreenOnceTheCameraIsFollowing` and `APlayerFallingAtFullSpeedHoldsStillOnScreen` guard it.
 
 ## Window scaling (Web)
 - The world is drawn to a point-filtered render texture (`VirtualScreen`), then scaled by `FitViewToWindow`. Render textures are bottom-up, so the source height is negative.

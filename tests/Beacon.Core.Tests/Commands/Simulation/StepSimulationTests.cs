@@ -1,4 +1,5 @@
 using Beacon.Core.Commands.Level;
+using Beacon.Core.Commands.Movement;
 using Beacon.Core.Commands.Simulation;
 using Beacon.Core.Commands.View;
 using Beacon.Core.Composition;
@@ -13,7 +14,7 @@ namespace Beacon.Core.Tests.Commands.Simulation;
 
 public sealed class StepSimulationTests : IDisposable
 {
-    private const float FloorTop = 10 * TileMap.TileSize;
+    private const int FloorTop = 10 * TileMap.TileSize;
 
     private readonly ServiceProvider _provider = new ServiceCollection().AddBeaconCore().BuildServiceProvider();
     private readonly Player _player;
@@ -30,7 +31,7 @@ public sealed class StepSimulationTests : IDisposable
             Solid(x, 10);
         }
 
-        _player.X = 40f;
+        _player.X = 40;
         _player.Y = FloorTop - _player.Height;
     }
 
@@ -50,13 +51,36 @@ public sealed class StepSimulationTests : IDisposable
     [Fact]
     public void AFallingPlayerComesToRestExactlyOnTheFloor()
     {
-        _player.Y = 20f;
+        _player.Y = 20;
 
         Step(120);
 
         Assert.Equal(FloorTop, _player.Y + _player.Height);
         Assert.True(_player.IsGrounded);
-        Assert.Equal(0f, _player.VelocityY);
+        Assert.Equal(0, _player.VelocityY);
+    }
+
+    [Fact]
+    public void AStandingPlayerIsGroundedOnEveryStep()
+    {
+        for (var i = 0; i < 30; i++)
+        {
+            Step();
+            Assert.True(_player.IsGrounded);
+            Assert.Equal(FloorTop, _player.Y + _player.Height);
+        }
+    }
+
+    [Fact]
+    public void WalkingOffALedgeStartsAFall()
+    {
+        _player.X = 19 * TileMap.TileSize;
+        _input.RightHeld = true;
+
+        Step(30);
+
+        Assert.False(_player.IsGrounded);
+        Assert.True(_player.Y + _player.Height > FloorTop);
     }
 
     [Fact]
@@ -82,7 +106,8 @@ public sealed class StepSimulationTests : IDisposable
 
         Step(60);
 
-        Assert.Equal(40f + Player.MoveSpeed, _player.X, 3);
+        // 60 * 383 subpixels is 90 px and 30 over.
+        Assert.Equal((130, (sbyte)30), (_player.X, _player.SubpixelX));
     }
 
     [Fact]
@@ -99,7 +124,7 @@ public sealed class StepSimulationTests : IDisposable
             apex = Math.Min(apex, _player.Y);
         }
 
-        Assert.InRange(startY - apex, Player.JumpHeight - 0.5f, Player.JumpHeight + 0.5f);
+        Assert.Equal(Player.JumpHeight, startY - apex);
         Assert.Equal(startY, _player.Y);
         Assert.True(_player.IsGrounded);
     }
@@ -107,13 +132,13 @@ public sealed class StepSimulationTests : IDisposable
     [Fact]
     public void PressingJumpInTheAirNeitherJumpsNorIsRememberedForLanding()
     {
-        _player.Y = FloorTop - _player.Height - 20f;
+        _player.Y = FloorTop - _player.Height - 20;
         _input.JumpPressed = true;
 
         for (var i = 0; i < 60; i++)
         {
             Step();
-            Assert.True(_player.VelocityY >= 0f);
+            Assert.True(_player.VelocityY >= 0);
         }
 
         Assert.True(_player.IsGrounded);
@@ -135,7 +160,7 @@ public sealed class StepSimulationTests : IDisposable
         }
 
         Assert.Equal(8 * TileMap.TileSize, apex);
-        Assert.True(_player.VelocityY > 0f || _player.IsGrounded);
+        Assert.True(_player.VelocityY > 0 || _player.IsGrounded);
 
         Step(30);
         Assert.Equal(FloorTop, _player.Y + _player.Height);
@@ -148,32 +173,60 @@ public sealed class StepSimulationTests : IDisposable
         _provider.GetRequiredService<CenterCameraOnPlayer>().Execute();
         var startX = camera.X;
         // Centre starts on the deadzone's right edge, so only this step's movement takes it past.
-        camera.X -= Camera.DeadzoneWidth / 2f;
+        camera.X -= Camera.DeadzoneWidth / 2;
         _input.RightHeld = true;
 
         Step();
 
-        var moved = Player.MoveSpeed * (float)FixedStepAccumulator.StepSeconds;
-        Assert.Equal(startX - Camera.DeadzoneWidth / 2f + moved * Camera.FollowFactor, camera.X, 3);
+        Assert.Equal(startX - Camera.DeadzoneWidth / 2 + 1, camera.X);
     }
 
     [Theory]
-    [InlineData(40f, false)]
-    [InlineData(250f, true)]
-    public void AWalkingPlayerDoesNotShimmerOnScreenOnceTheCameraIsFollowing(float startX, bool left)
+    [InlineData(40, false, Player.MoveSpeed)]
+    [InlineData(250, true, Player.MoveSpeed)]
+    [InlineData(40, false, 100)] // slower than a pixel per step
+    [InlineData(40, false, 640)]
+    public void AWalkingPlayerDoesNotShimmerOnScreenOnceTheCameraIsFollowing(int startX, bool left, int speed)
     {
         var camera = _provider.GetRequiredService<Camera>();
+        var move = _provider.GetRequiredService<MoveWithTileCollision>();
+        var follow = _provider.GetRequiredService<FollowPlayerWithCamera>();
         _player.X = startX;
         _provider.GetRequiredService<CenterCameraOnPlayer>().Execute();
-        _input.LeftHeld = left;
-        _input.RightHeld = !left;
-        Step(80);
-        var column = camera.ScreenX(_player.X);
+
+        void Walk()
+        {
+            _player.VelocityX = left ? -speed : speed;
+            move.Execute(_player);
+            follow.Execute();
+        }
+
+        for (var i = 0; i < 200; i++)
+        {
+            Walk();
+        }
+
+        var column = _player.X - camera.X;
+        for (var i = 0; i < 60; i++)
+        {
+            Walk();
+            Assert.Equal(column, _player.X - camera.X);
+        }
+    }
+
+    [Fact]
+    public void APlayerFallingAtFullSpeedHoldsStillOnScreen()
+    {
+        var camera = _provider.GetRequiredService<Camera>();
+        _player.X = 1000; // clear of the floor
+        _provider.GetRequiredService<CenterCameraOnPlayer>().Execute();
+        Step(120);
+        var row = _player.Y - camera.Y;
 
         for (var i = 0; i < 30; i++)
         {
             Step();
-            Assert.Equal(column, camera.ScreenX(_player.X));
+            Assert.Equal(row, _player.Y - camera.Y);
         }
     }
 

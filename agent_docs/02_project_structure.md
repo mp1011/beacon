@@ -10,7 +10,7 @@ This is a practical map of the repository. Summaries are intentionally brief.
     - `Commands\`
       - `Simulation\`
         - `AccumulateFixedSteps.cs` - banks real frame time and returns how many fixed steps are due (clamped)
-        - `StepSimulation.cs` - advances the game by exactly one fixed step; entry point for per-step game logic
+        - `StepSimulation.cs` - advances the game by exactly one fixed step (input, physics, camera); entry point for per-step game logic
       - `Level\`
         - `FindSolidTiles.cs` - returns the solid tiles overlapping a rectangle in world pixels
         - `ParseLevelMap.cs` - loads an ASCII level into `TileMap`, including the spawn tile
@@ -29,8 +29,8 @@ This is a practical map of the repository. Summaries are intentionally brief.
     - `Interfaces\`
       - `Spatial\`
         - `IBounded.cs` - positioned object with a width and height in pixels
-        - `IMovable.cs` - positioned object with a velocity in pixels per second
-        - `IPositioned.cs` - object with a 2D position in world pixels
+        - `IMovable.cs` - positioned object with subpixels and a velocity, plus the `AddSubpixels` extension
+        - `IPositioned.cs` - object with a 2D position in whole world pixels
         - `ICollidable.cs` - moving box that solid tiles stop, with a grounded flag
     - `Models\`
       - `Actors\`
@@ -44,7 +44,7 @@ This is a practical map of the repository. Summaries are intentionally brief.
         - `TileMap.cs` - sparse tile store, tile size and spawn tile
         - `TileType.cs` - empty or solid (enum, so slopes can be added)
       - `View\`
-        - `Camera.cs` - view position, pixel-snapped position, and view, deadzone and smoothing constants
+        - `Camera.cs` - whole-pixel view position, and view, deadzone and follow constants
         - `ViewPlacement.cs` - integer scale and window offset of the scaled view
   - `Beacon.Web\`
     - `Beacon.Web.csproj` - browser-wasm host project: Raylib-cs and native link settings
@@ -54,7 +54,7 @@ This is a practical map of the repository. Summaries are intentionally brief.
       - `Loop\`
         - `RunFrame.cs` - one animation frame: read input, run due steps, draw
       - `Rendering\`
-        - `DrawFrame.cs` - draws the world to the virtual screen through the camera, then scales it to the window
+        - `DrawFrame.cs` - one frame of drawing: `DrawWorld`, then `DrawToWindow`
         - `CreateVirtualScreen.cs` - loads the point-filtered 320x180 render texture
     - `Program.cs` - host entry point: builds DI, opens the window, exports `Frame` and `Resize` to JS
     - `Properties\`

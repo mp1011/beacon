@@ -23,6 +23,8 @@ public static partial class Program
             .AddSingleton<ReadKeyboardInput>()
             .AddSingleton<VirtualScreen>()
             .AddSingleton<CreateVirtualScreen>()
+            .AddSingleton<DrawWorld>()
+            .AddSingleton<DrawToWindow>()
             .AddSingleton<DrawFrame>()
             .AddSingleton<RunFrame>()
             .BuildServiceProvider();

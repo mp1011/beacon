@@ -1,6 +1,7 @@
 using Beacon.Core.Commands.Movement;
+using Beacon.Core.Interfaces.Spatial;
 using Beacon.Core.Models.Actors;
-using Beacon.Core.Models.Time;
+using Beacon.Core.Models.Level;
 
 namespace Beacon.Core.Tests.Commands.Movement;
 
@@ -13,7 +14,7 @@ public class ApplyGravityTests
 
         new ApplyGravity().Execute(player);
 
-        Assert.Equal(ApplyGravity.Gravity * (float)FixedStepAccumulator.StepSeconds, player.VelocityY, 4);
+        Assert.Equal(ApplyGravity.Gravity, player.VelocityY);
     }
 
     [Fact]
@@ -32,5 +33,5 @@ public class ApplyGravityTests
 
     [Fact]
     public void TheCappedSpeedCannotSkipOverATile() =>
-        Assert.True(ApplyGravity.MaxFallSpeed * FixedStepAccumulator.StepSeconds < Beacon.Core.Models.Level.TileMap.TileSize);
+        Assert.True(ApplyGravity.MaxFallSpeed < TileMap.TileSize * IMovable.SubpixelsPerPixel);
 }

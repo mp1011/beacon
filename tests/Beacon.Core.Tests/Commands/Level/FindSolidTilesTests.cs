@@ -17,27 +17,27 @@ public class FindSolidTilesTests
     }
 
     [Theory]
-    [InlineData(16f, 16f)]
-    [InlineData(31.5f, 31.5f)]
-    [InlineData(4.5f, 4.5f)]
-    public void FindsASolidTileTheRectangleOverlaps(float left, float top) =>
-        Assert.Equal([new TileCoordinate(1, 1)], _command.Execute(left, top, 12f, 12f));
+    [InlineData(16, 16)]
+    [InlineData(31, 31)]
+    [InlineData(5, 5)]
+    public void FindsASolidTileTheRectangleOverlaps(int left, int top) =>
+        Assert.Equal([new TileCoordinate(1, 1)], _command.Execute(left, top, 12, 12));
 
     [Theory]
-    [InlineData(4f, 16f)]
-    [InlineData(32f, 16f)]
-    [InlineData(16f, 4f)]
-    [InlineData(16f, 32f)]
-    public void TouchingAnEdgeIsNotOverlapping(float left, float top) =>
-        Assert.Empty(_command.Execute(left, top, 12f, 12f));
+    [InlineData(4, 16)]
+    [InlineData(32, 16)]
+    [InlineData(16, 4)]
+    [InlineData(16, 32)]
+    public void TouchingAnEdgeIsNotOverlapping(int left, int top) =>
+        Assert.Empty(_command.Execute(left, top, 12, 12));
 
     [Fact]
     public void NegativeCoordinatesAreSupported() =>
-        Assert.Equal([new TileCoordinate(-1, -1)], _command.Execute(-8f, -8f, 4f, 4f));
+        Assert.Equal([new TileCoordinate(-1, -1)], _command.Execute(-8, -8, 4, 4));
 
     [Theory]
-    [InlineData(1_000_000f, 1_000_000f)]
-    [InlineData(-1_000_000f, 0f)]
-    public void FarOutsideTheMapIsEmpty(float left, float top) =>
-        Assert.Empty(_command.Execute(left, top, 12f, 24f));
+    [InlineData(1_000_000, 1_000_000)]
+    [InlineData(-1_000_000, 0)]
+    public void FarOutsideTheMapIsEmpty(int left, int top) =>
+        Assert.Empty(_command.Execute(left, top, 12, 24));
 }

@@ -7,31 +7,31 @@ namespace Beacon.Core.Tests.Commands.View;
 public sealed class FollowPlayerWithCameraTests
 {
     // Camera positions at which the player's centre sits on each deadzone edge, relative to the view.
-    private const float DeadzoneLeft = (Camera.ViewWidth - Camera.DeadzoneWidth) / 2f;
-    private const float DeadzoneRight = (Camera.ViewWidth + Camera.DeadzoneWidth) / 2f;
-    private const float DeadzoneTop = (Camera.ViewHeight - Camera.DeadzoneHeight) / 2f;
-    private const float DeadzoneBottom = (Camera.ViewHeight + Camera.DeadzoneHeight) / 2f;
+    private const int DeadzoneLeft = (Camera.ViewWidth - Camera.DeadzoneWidth) / 2;
+    private const int DeadzoneRight = (Camera.ViewWidth + Camera.DeadzoneWidth) / 2;
+    private const int DeadzoneTop = (Camera.ViewHeight - Camera.DeadzoneHeight) / 2;
+    private const int DeadzoneBottom = (Camera.ViewHeight + Camera.DeadzoneHeight) / 2;
 
-    private readonly Camera _camera = new() { X = 100f, Y = 50f };
+    private readonly Camera _camera = new() { X = 100, Y = 50 };
     private readonly Player _player = new();
     private readonly FollowPlayerWithCamera _follow;
 
     public FollowPlayerWithCameraTests()
     {
         _follow = new FollowPlayerWithCamera(_camera, _player);
-        PlaceInView(Camera.ViewWidth / 2f, Camera.ViewHeight / 2f);
+        PlaceInView(Camera.ViewWidth / 2, Camera.ViewHeight / 2);
     }
 
     /// <summary>Puts the player's hitbox centre at a point relative to the camera's top-left.</summary>
-    private void PlaceInView(float x, float y)
+    private void PlaceInView(int x, int y)
     {
-        _player.X = _camera.X + x - _player.Width / 2f;
-        _player.Y = _camera.Y + y - _player.Height / 2f;
+        _player.X = _camera.X + x - _player.Width / 2;
+        _player.Y = _camera.Y + y - _player.Height / 2;
     }
 
-    private float CentreInViewX => _player.X + _player.Width / 2f - _camera.X;
+    private int CentreInViewX => _player.X + _player.Width / 2 - _camera.X;
 
-    private float CentreInViewY => _player.Y + _player.Height / 2f - _camera.Y;
+    private int CentreInViewY => _player.Y + _player.Height / 2 - _camera.Y;
 
     private void Step(int count = 1)
     {
@@ -42,26 +42,26 @@ public sealed class FollowPlayerWithCameraTests
     }
 
     [Theory]
-    [InlineData(Camera.ViewWidth / 2f, Camera.ViewHeight / 2f)]
+    [InlineData(Camera.ViewWidth / 2, Camera.ViewHeight / 2)]
     [InlineData(DeadzoneLeft, DeadzoneTop)]
     [InlineData(DeadzoneRight, DeadzoneBottom)]
-    public void APlayerInsideTheDeadzoneLeavesTheCameraWhereItIs(float x, float y)
+    public void APlayerInsideTheDeadzoneLeavesTheCameraWhereItIs(int x, int y)
     {
         PlaceInView(x, y);
 
         Step();
 
-        Assert.Equal((100f, 50f), (_camera.X, _camera.Y));
+        Assert.Equal((100, 50), (_camera.X, _camera.Y));
     }
 
     [Fact]
     public void APlayerPastTheRightEdgePullsTheCameraRightWithoutOvershootingTheTarget()
     {
-        PlaceInView(DeadzoneRight + 80f, Camera.ViewHeight / 2f);
-        var target = _camera.X + 80f;
+        PlaceInView(DeadzoneRight + 80, Camera.ViewHeight / 2);
+        var target = _camera.X + 80;
 
         Step();
-        Assert.Equal(100f + 80f * Camera.FollowFactor, _camera.X, 3);
+        Assert.Equal(100 + 80 / Camera.FollowDivisor, _camera.X);
 
         var previous = _camera.X;
         for (var i = 0; i < 120; i++)
@@ -72,28 +72,42 @@ public sealed class FollowPlayerWithCameraTests
         }
 
         Assert.Equal(target, _camera.X);
-        Assert.Equal(DeadzoneRight, CentreInViewX, 3);
-        Assert.Equal(50f, _camera.Y);
+        Assert.Equal(DeadzoneRight, CentreInViewX);
+        Assert.Equal(50, _camera.Y);
     }
 
     [Theory]
-    [InlineData(DeadzoneLeft - 60f, Camera.ViewHeight / 2f, DeadzoneLeft, Camera.ViewHeight / 2f)]
-    [InlineData(Camera.ViewWidth / 2f, DeadzoneTop - 40f, Camera.ViewWidth / 2f, DeadzoneTop)]
-    [InlineData(Camera.ViewWidth / 2f, DeadzoneBottom + 40f, Camera.ViewWidth / 2f, DeadzoneBottom)]
-    public void APlayerPastAnyOtherEdgeEndsUpBackOnThatEdge(float x, float y, float restX, float restY)
+    [InlineData(DeadzoneLeft - 60, Camera.ViewHeight / 2, DeadzoneLeft, Camera.ViewHeight / 2)]
+    [InlineData(Camera.ViewWidth / 2, DeadzoneTop - 40, Camera.ViewWidth / 2, DeadzoneTop)]
+    [InlineData(Camera.ViewWidth / 2, DeadzoneBottom + 40, Camera.ViewWidth / 2, DeadzoneBottom)]
+    public void APlayerPastAnyOtherEdgeEndsUpBackOnThatEdge(int x, int y, int restX, int restY)
     {
         PlaceInView(x, y);
 
         Step(120);
 
-        Assert.Equal(restX, CentreInViewX, 3);
-        Assert.Equal(restY, CentreInViewY, 3);
+        Assert.Equal(restX, CentreInViewX);
+        Assert.Equal(restY, CentreInViewY);
+    }
+
+    [Theory]
+    [InlineData(1, 1)]
+    [InlineData(-1, -1)]
+    [InlineData(6, 2)]  // a fifth, rounded up
+    [InlineData(-6, -2)]
+    public void TheLastFewPixelsAreRoundedUpSoTheCameraArrives(int past, int moved)
+    {
+        PlaceInView((past > 0 ? DeadzoneRight : DeadzoneLeft) + past, Camera.ViewHeight / 2);
+
+        Step();
+
+        Assert.Equal(100 + moved, _camera.X);
     }
 
     [Fact]
     public void AStationaryPlayerWithTheCameraAtItsTargetCausesNoChange()
     {
-        PlaceInView(DeadzoneRight + 33.3f, DeadzoneBottom + 21.7f);
+        PlaceInView(DeadzoneRight + 33, DeadzoneBottom + 21);
         Step(120);
         var settled = (_camera.X, _camera.Y);
 

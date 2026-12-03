@@ -8,8 +8,10 @@ public sealed class SpawnPlayer(TileMap tileMap, Player player)
 {
     public void Execute()
     {
-        player.X = tileMap.Spawn.X * TileMap.TileSize + (TileMap.TileSize - player.Width) / 2f;
+        player.X = tileMap.Spawn.X * TileMap.TileSize + (TileMap.TileSize - player.Width) / 2;
         player.Y = (tileMap.Spawn.Y + 1) * TileMap.TileSize - player.Height;
+        player.SubpixelX = 0;
+        player.SubpixelY = 0;
         player.VelocityX = 0;
         player.VelocityY = 0;
     }

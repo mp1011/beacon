@@ -1,24 +1,18 @@
 using Beacon.Core.Commands.Movement;
 using Beacon.Core.Commands.View;
-using Beacon.Core.Models.Actors;
 
 namespace Beacon.Core.Commands.Simulation;
 
-/// <summary>Advances the game by exactly one fixed step.</summary>
+/// <summary>Advances the game by exactly one fixed step: input, then physics, then the view.</summary>
 public sealed class StepSimulation(
-    Player player,
-    SetPlayerHorizontalVelocity setPlayerHorizontalVelocity,
-    StartPlayerJump startPlayerJump,
-    ApplyGravity applyGravity,
-    MoveWithTileCollision moveWithTileCollision,
+    ApplyPlayerInput applyPlayerInput,
+    MovePlayer movePlayer,
     FollowPlayerWithCamera followPlayerWithCamera)
 {
     public void Execute()
     {
-        setPlayerHorizontalVelocity.Execute();
-        startPlayerJump.Execute();
-        applyGravity.Execute(player);
-        moveWithTileCollision.Execute(player);
+        applyPlayerInput.Execute();
+        movePlayer.Execute();
         followPlayerWithCamera.Execute();
     }
 }

@@ -13,12 +13,12 @@ public class SetPlayerHorizontalVelocityTests
     [InlineData(true, true, 0)]
     public void PointsTheVelocityInTheHeldDirection(bool left, bool right, int direction)
     {
-        var player = new Player { VelocityX = 123f, VelocityY = 7f };
+        var player = new Player { VelocityX = 123, VelocityY = 7 };
         var input = new InputState { LeftHeld = left, RightHeld = right };
 
         new SetPlayerHorizontalVelocity(player, input).Execute();
 
         Assert.Equal(direction * Player.MoveSpeed, player.VelocityX);
-        Assert.Equal(7f, player.VelocityY);
+        Assert.Equal(7, player.VelocityY);
     }
 }

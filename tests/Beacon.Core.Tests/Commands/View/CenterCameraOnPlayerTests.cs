@@ -10,11 +10,11 @@ public sealed class CenterCameraOnPlayerTests
     public void ThePlayersCentreLandsInTheMiddleOfTheView()
     {
         var camera = new Camera();
-        var player = new Player { X = 500f, Y = 296f };
+        var player = new Player { X = 500, Y = 296 };
 
         new CenterCameraOnPlayer(camera, player).Execute();
 
-        Assert.Equal(506f - Camera.ViewWidth / 2f, camera.X);
-        Assert.Equal(308f - Camera.ViewHeight / 2f, camera.Y);
+        Assert.Equal(506 - Camera.ViewWidth / 2, camera.X);
+        Assert.Equal(308 - Camera.ViewHeight / 2, camera.Y);
     }
 }
