@@ -12,7 +12,7 @@ public class ShippedSpriteSheetTests
     [Fact]
     public void TheHeroIdlesOnFourFramesAlongTheSheetsFirstRow()
     {
-        var idle = LoadHero().Animations[PlayerSprite.Animation][0];
+        var idle = LoadHero().Animations[PlayerAnimations.Idle][0];
 
         Assert.Equal(
             [
@@ -22,6 +22,16 @@ public class ShippedSpriteSheetTests
                 new PixelRect(3 * CellWidth, 0, CellWidth, CellHeight),
             ],
             idle.Select(f => f.Region));
+    }
+
+    [Fact]
+    public void TheHeroWalksOnFourFramesAlongTheSheetsSecondRow()
+    {
+        var walk = LoadHero().Animations[PlayerAnimations.Walk][0];
+
+        Assert.Equal(
+            Enumerable.Range(0, 4).Select(i => new PixelRect(i * CellWidth, CellHeight, CellWidth, CellHeight)),
+            walk.Select(f => f.Region));
     }
 
     [Fact]
@@ -39,8 +49,19 @@ public class ShippedSpriteSheetTests
             // The sheet is at true pixel size: one sprite pixel is one world pixel.
             Assert.Equal((player.Width, player.Height), (frame.Hitbox.Width, frame.Hitbox.Height));
 
-            // The origin is a point fixed across frames: the bottom-middle of the cell.
-            Assert.Equal(new PixelPoint(CellWidth / 2, CellHeight), frame.Origin);
+            // The origin is horizontally centred in every cell, so frames line up from side to side.
+            Assert.Equal(CellWidth / 2, frame.Origin.X);
         }
+    }
+
+    [Fact]
+    public void IdleAndWalkFramesPutTheirFeetAtTheSameHeightFromTheOrigin()
+    {
+        var animations = LoadHero().Animations;
+        var frames = animations[PlayerAnimations.Idle][0].Concat(animations[PlayerAnimations.Walk][0]);
+
+        // A hitbox's bottom is its frame's feet. Frames are drawn by their origin, so a different offset would lift or
+        // sink the hero when the animation changes.
+        Assert.All(frames, f => Assert.Equal(-2, f.Hitbox.Y + f.Hitbox.Height - f.Origin.Y));
     }
 }

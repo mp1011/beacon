@@ -2,7 +2,7 @@ namespace Beacon.Web.Commands.Rendering;
 
 /// <summary>
 /// When the hitbox view is on, draws the player's hitbox as a translucent rectangle and its position (the sprite's
-/// origin, the bottom-middle of its frame) as a yellow dot. Needs an active camera.
+/// origin, between the feet) as a yellow dot. Needs an active camera.
 /// </summary>
 public sealed class DrawHitboxView(DiagnosticsState diagnostics, Player player)
 {

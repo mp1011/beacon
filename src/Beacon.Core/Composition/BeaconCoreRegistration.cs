@@ -8,7 +8,7 @@ public static class BeaconCoreRegistration
             .AddSingleton<InputState>()
             .AddSingleton<Player>()
             .AddSingleton<DummyTestNPC>()
-            .AddSingleton<PlayerSprite>()
+            .AddSingleton<ActorSprite>()
             .AddSingleton<TileMap>()
             .AddSingleton<LightMap>()
             .AddSingleton<FixedStepAccumulator>()
@@ -41,7 +41,8 @@ public static class BeaconCoreRegistration
             .AddSingleton<FindVisibleTiles>()
             .AddSingleton<FitViewToWindow>()
             .AddSingleton<ParseSpriteSheet>()
-            .AddSingleton<AdvancePlayerAnimation>()
+            .AddSingleton<SelectPlayerAnimation>()
+            .AddSingleton<AdvanceActorAnimation>()
             .AddSingleton<PlaceSpriteFrame>()
             .AddSingleton<FitPlayerBoxToSprite>();
 }

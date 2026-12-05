@@ -323,17 +323,49 @@ public sealed class StepSimulationTests : IDisposable
         Assert.Equal(FloorTop + 2, _player.Position.Y);
     }
 
-    [Fact]
-    public void ThePlayersIdleAnimationAdvancesWhileTheyWalk()
+    private ActorSprite LoadSprite()
     {
-        var sprite = _provider.GetRequiredService<PlayerSprite>();
-        sprite.Sheet = TestSpriteSheets.Idle(4);
-        _input.RightHeld = true;
+        var sprite = _provider.GetRequiredService<ActorSprite>();
+        sprite.Sheet = TestSpriteSheets.IdleAndWalk(4);
+        sprite.Animation = PlayerAnimations.Idle;
+        return sprite;
+    }
 
-        Step(PlayerSprite.FrameSteps - 1);
+    [Fact]
+    public void ThePlayersIdleAnimationAdvancesWhileTheyStandStill()
+    {
+        var sprite = LoadSprite();
+
+        Step(ActorSprite.FrameSteps - 1);
         Assert.Equal(0, sprite.Frame);
 
         Step(1);
-        Assert.Equal(1, sprite.Frame);
+        Assert.Equal((PlayerAnimations.Idle, 1), (sprite.Animation, sprite.Frame));
+    }
+
+    [Fact]
+    public void ThePlayerWalksWhileADirectionIsHeldAndIdlesOnRelease()
+    {
+        var sprite = LoadSprite();
+
+        _input.RightHeld = true;
+        Step(ActorSprite.FrameSteps);
+        Assert.Equal((PlayerAnimations.Walk, 1), (sprite.Animation, sprite.Frame));
+
+        _input.RightHeld = false;
+        Step(1);
+        Assert.Equal((PlayerAnimations.Idle, 0), (sprite.Animation, sprite.Frame));
+    }
+
+    [Fact]
+    public void APlayerPushingIntoAWallIdles()
+    {
+        var sprite = LoadSprite();
+        Solid(5, 9);
+        _input.RightHeld = true;
+
+        Step(60);
+
+        Assert.Equal(PlayerAnimations.Idle, sprite.Animation);
     }
 }

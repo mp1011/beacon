@@ -1,7 +1,7 @@
 namespace Beacon.Core.Models.Actors;
 
 /// <summary>
-/// Position is the player's origin (the bottom-middle of its sprite frame) in pixels; the hitbox hangs from it by
+/// Position is the player's origin (its sprite frame's origin, between the feet) in pixels; the hitbox hangs from it by
 /// <see cref="BoxOffset"/>. Velocity is in subpixels per fixed step.
 /// </summary>
 public sealed class Player : IWalker, IJumper

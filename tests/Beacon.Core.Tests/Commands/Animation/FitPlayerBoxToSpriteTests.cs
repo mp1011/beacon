@@ -3,7 +3,7 @@ namespace Beacon.Core.Tests.Commands.Animation;
 public class FitPlayerBoxToSpriteTests
 {
     private readonly Player _player = new() { Position = { X = 100, Y = 50 } };
-    private readonly PlayerSprite _sprite = new();
+    private readonly ActorSprite _sprite = new();
 
     [Fact]
     public void ThePlayersBoxSitsWhereTheFirstFramesHitboxIsRelativeToItsOrigin()
@@ -27,6 +27,23 @@ public class FitPlayerBoxToSpriteTests
     }
 
     [Fact]
+    public void TheBoxComesFromTheIdleFrameWhileAnotherAnimationPlays()
+    {
+        var idle = new SpriteFrame(new PixelRect(0, 0, 32, 48), new PixelRect(10, 22, 12, 24), new PixelPoint(16, 48));
+        var walk = idle with { Hitbox = new PixelRect(10, 20, 12, 24) };
+        _sprite.Sheet = new(new Dictionary<string, IReadOnlyList<IReadOnlyList<SpriteFrame>>>
+        {
+            [PlayerAnimations.Idle] = [[idle]],
+            [PlayerAnimations.Walk] = [[walk]],
+        });
+        _sprite.Animation = PlayerAnimations.Walk;
+
+        new FitPlayerBoxToSprite(_player, _sprite).Execute();
+
+        Assert.Equal(new PixelPoint(-6, -26), _player.BoxOffset);
+    }
+
+    [Fact]
     public void WithoutASheetTheDefaultOffsetIsKept()
     {
         new FitPlayerBoxToSprite(_player, _sprite).Execute();
@@ -35,5 +52,5 @@ public class FitPlayerBoxToSpriteTests
     }
 
     private static SpriteSheet Sheet(SpriteFrame frame) =>
-        new(new Dictionary<string, IReadOnlyList<IReadOnlyList<SpriteFrame>>> { [PlayerSprite.Animation] = [[frame]] });
+        new(new Dictionary<string, IReadOnlyList<IReadOnlyList<SpriteFrame>>> { [PlayerAnimations.Idle] = [[frame]] });
 }

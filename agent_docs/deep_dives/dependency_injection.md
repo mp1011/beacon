@@ -19,7 +19,7 @@ Find the natural phases in what the class does and give each its own Command. Cu
 | Composing Command | Dependencies | Replaces |
 |---|---|---|
 | `StepSimulation` | `ApplyPlayerInput`, `DriveDummyTestNPC`, `MoveActors`, `UpdateView` | |
-| `UpdateView` | `FollowPlayerWithCamera`, `AdvancePlayerAnimation` | five dependencies in `StepSimulation` |
+| `UpdateView` | `FollowPlayerWithCamera`, `SelectPlayerAnimation`, `AdvanceActorAnimation` | five dependencies in `StepSimulation` |
 | `ApplyPlayerInput` | `SetPlayerHorizontalVelocity`, `StartPlayerJump` | |
 | `MoveActors` | `Player`, `DummyTestNPC`, `MoveBody` | |
 | `MoveBody` | `ApplyGravity`, `MoveWithTileCollision` | |

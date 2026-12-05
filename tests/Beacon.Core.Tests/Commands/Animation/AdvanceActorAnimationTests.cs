@@ -1,12 +1,12 @@
 namespace Beacon.Core.Tests.Commands.Animation;
 
-public class AdvancePlayerAnimationTests
+public class AdvanceActorAnimationTests
 {
-    private readonly PlayerSprite _sprite = new() { Sheet = TestSpriteSheets.Idle(3) };
+    private readonly ActorSprite _sprite = new() { Sheet = TestSpriteSheets.Idle(3), Animation = PlayerAnimations.Idle };
 
     private void Step(int count)
     {
-        var advance = new AdvancePlayerAnimation(_sprite);
+        var advance = new AdvanceActorAnimation(_sprite);
         for (var i = 0; i < count; i++)
         {
             advance.Execute();
@@ -16,23 +16,23 @@ public class AdvancePlayerAnimationTests
     [Fact]
     public void EachFrameShowsForAConstantNumberOfSteps()
     {
-        Step(PlayerSprite.FrameSteps - 1);
+        Step(ActorSprite.FrameSteps - 1);
         Assert.Equal(0, _sprite.Frame);
 
         Step(1);
         Assert.Equal(1, _sprite.Frame);
 
-        Step(PlayerSprite.FrameSteps);
+        Step(ActorSprite.FrameSteps);
         Assert.Equal(2, _sprite.Frame);
     }
 
     [Fact]
     public void TheAnimationLoopsBackToTheFirstFrameAfterTheLast()
     {
-        Step(3 * PlayerSprite.FrameSteps);
+        Step(3 * ActorSprite.FrameSteps);
         Assert.Equal(0, _sprite.Frame);
 
-        Step(PlayerSprite.FrameSteps);
+        Step(ActorSprite.FrameSteps);
         Assert.Equal(1, _sprite.Frame);
     }
 
@@ -41,7 +41,7 @@ public class AdvancePlayerAnimationTests
     {
         _sprite.Sheet = SpriteSheet.Empty;
 
-        Step(3 * PlayerSprite.FrameSteps);
+        Step(3 * ActorSprite.FrameSteps);
 
         Assert.Equal((0, 0), (_sprite.Frame, _sprite.StepsOnFrame));
     }

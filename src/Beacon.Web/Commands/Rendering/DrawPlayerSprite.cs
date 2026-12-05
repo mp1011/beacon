@@ -1,7 +1,7 @@
 namespace Beacon.Web.Commands.Rendering;
 
 /// <summary>Draws the player's current animation frame, placed by <see cref="PlaceSpriteFrame"/>. Needs an active camera.</summary>
-public sealed class DrawPlayerSprite(Player player, PlayerSprite sprite, SpriteTextures textures, PlaceSpriteFrame placeSpriteFrame)
+public sealed class DrawPlayerSprite(Player player, ActorSprite sprite, SpriteTextures textures, PlaceSpriteFrame placeSpriteFrame)
 {
     public void Execute()
     {

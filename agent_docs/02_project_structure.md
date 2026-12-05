@@ -18,9 +18,9 @@ This is a practical map of the repository. Summaries are intentionally brief.
         - `SpawnActors.cs` - places the player and NPC on their spawn tiles and restarts the NPC jump timer
         - `ParseBitmapLevelMap.cs` - loads a 16 colour bitmap level into `TileMap`, one pixel per tile
         - `StartLevel.cs` - runs after a level is parsed: spawns the actors, centres the camera, then traces the Beacon's light
-        - `FindTileType.cs` - <!-- TODO: summarize -->
-        - `PlaceTileRegions.cs` - <!-- TODO: summarize -->
-        - `SplitIntoTileRegions.cs` - <!-- TODO: summarize -->
+        - `FindTileType.cs` - the tile type at a Main Layer coordinate; outside every region is solid
+        - `PlaceTileRegions.cs` - validates and sets the tile map's regions and rebuilds its cell index
+        - `SplitIntoTileRegions.cs` - cuts a dense level grid into size-limited `TileRegion`s, padding short axes with solid
       - `Movement\`
         - `ApplyGravity.cs` - accelerates an `IMovable` downward, up to the maximum fall speed
         - `MoveWithTileCollision.cs` - moves an `ICollidable` X then Y, stopping flush on solid tiles and setting grounded
@@ -36,14 +36,16 @@ This is a practical map of the repository. Summaries are intentionally brief.
         - `FitViewToWindow.cs` - centred rectangle that fills the window width or height at the view's aspect ratio
         - `FollowPlayerWithCamera.cs` - one fixed step of smoothed camera motion that keeps the player in the deadzone
         - `FindVisibleTiles.cs` - the first and last tile (inclusive) under the camera's view
-        - `UpdateView.cs` - what the player sees after a step's physics: camera follow, then animation
+        - `UpdateView.cs` - what the player sees after a step's physics: camera follow, then animation selection and advance
       - `Light\`
         - `MeasureTileBrightness.cs` - 0..1 brightness of a tile: straight-line distance for solid tiles, traced light path for empty ones
         - `TraceBeaconLight.cs` - casts reflecting rays from the Beacon (port of the light POC) and fills `LightMap` with shortest path lengths
       - `Animation\`
-        - `AdvancePlayerAnimation.cs` - one fixed step of the player's looping idle animation, constant frame duration
         - `ParseSpriteSheet.cs` - reads a sprite sheet's JSON (animations of frames with region, hitbox and origin) into `SpriteSheet`
         - `PlaceSpriteFrame.cs` - where a frame is drawn in the world so its hitbox covers a body
+        - `FitPlayerBoxToSprite.cs` - sets the player's box offset from the first Idle frame's hitbox and origin
+        - `AdvanceActorAnimation.cs` - one fixed step of an actor's looping animation, constant frame duration
+        - `SelectPlayerAnimation.cs` - plays the player's Walk or Idle animation from their horizontal velocity
     - `Composition\`
       - `BeaconCoreRegistration.cs` - `AddBeaconCore()` registers Core Models and Commands as DI singletons
     - `Interfaces\`
@@ -66,7 +68,7 @@ This is a practical map of the repository. Summaries are intentionally brief.
         - `TileCoordinate.cs` - integer address of a tile
         - `TileMap.cs` - the Main Layer as non-overlapping `TileRegion`s plus their 256-tile cell index, tile size, spawn tiles and the Beacon tile
         - `TileType.cs` - empty or solid (enum, so slopes can be added)
-        - `TileRegion.cs` - <!-- TODO: summarize -->
+        - `TileRegion.cs` - a dense rectangle of tiles at an origin, with its size limits
       - `View\`
         - `Camera.cs` - whole-pixel view position, and view, deadzone and follow constants
         - `ViewPlacement.cs` - size and window offset of the scaled view
@@ -80,9 +82,10 @@ This is a practical map of the repository. Summaries are intentionally brief.
       - `Light\`
         - `LightMap.cs` - dense window of light path lengths (tiles) around the Beacon, plus the falloff radius
       - `Animation\`
-        - `PlayerSprite.cs` - the player's sprite sheet, current frame and steps on it; plays idle
         - `SpriteFrame.cs` - one sprite sheet frame: region, hitbox and fixed origin, in sheet pixels
         - `SpriteSheet.cs` - a sheet's frames by animation name and variant
+        - `ActorSprite.cs` - an actor's sprite sheet, playing animation, current frame and steps on it
+        - `PlayerAnimations.cs` - the names of the Player's animations
     - `GlobalUsings.cs` - every namespace import for the Core project, as global usings
   - `Beacon.Web\`
     - `Beacon.Web.csproj` - browser-wasm host project: Raylib-cs and native link settings
@@ -111,7 +114,7 @@ This is a practical map of the repository. Summaries are intentionally brief.
         - `LoadLevel.cs` - loads a numbered embedded level, then runs `StartLevel`
         - `WarpToRequestedLevel.cs` - loads the requested level, if any, and consumes the request
       - `Content\`
-        - `LoadPlayerSprite.cs` - reads the embedded `hero.pixels.json` into `PlayerSprite`
+        - `LoadPlayerSprite.cs` - reads the embedded `hero.pixels.json` into the player's `ActorSprite`
         - `OpenEmbeddedResource.cs` - opens a file embedded in the web build (levels, sprite sheets)
     - `Program.cs` - host entry point: builds DI, loads the first level and the hero sprite, opens the window, exports `Frame` and `Resize` to JS
     - `Properties\`
@@ -133,4 +136,6 @@ This is a practical map of the repository. Summaries are intentionally brief.
       - `BeaconWebRegistration.cs` - `AddBeaconWeb()` registers web host Models and Commands as DI singletons
   - `Content\`
     - `hero.png` - 8x upscaled hero sheet (1024x1536); source for `hero.pixels.png`, not used by the game
+    - `hero.pixels.json` - frame data (region, hitbox, origin) for `hero.pixels.png`, by animation
+    - `hero.pixels.png` - the hero sprite sheet at true pixel size (4x4 grid of 32x48 cells), embedded by the web build
 <!-- END GENERATED FILE LISTING -->

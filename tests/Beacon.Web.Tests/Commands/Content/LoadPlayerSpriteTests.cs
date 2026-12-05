@@ -7,10 +7,11 @@ public class LoadPlayerSpriteTests
     public void ThePlayerSpriteGetsTheEmbeddedHerosFourIdleFrames()
     {
         using var provider = new ServiceCollection().AddBeaconCore().AddBeaconWeb().BuildServiceProvider();
-        var sprite = provider.GetRequiredService<PlayerSprite>();
+        var sprite = provider.GetRequiredService<ActorSprite>();
 
         provider.GetRequiredService<LoadPlayerSprite>().Execute();
 
+        Assert.Equal(PlayerAnimations.Idle, sprite.Animation);
         Assert.Equal(4, sprite.Frames.Count);
         Assert.Equal(new PixelRect(96, 0, 32, 48), sprite.Frames[3].Region);
     }
