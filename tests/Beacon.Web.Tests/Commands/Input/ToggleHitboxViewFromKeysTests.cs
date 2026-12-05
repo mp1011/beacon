@@ -22,11 +22,20 @@ public class ToggleHitboxViewFromKeysTests
     }
 
     [Fact]
-    public void HAloneOrWithLeftAltDoesNothing()
+    public void RightAltReportedAsLeftAltAlsoToggles()
+    {
+        // Emscripten's GLFW maps both Alt keys to LeftAlt, so in the browser Right Alt + H arrives as this.
+        Frame([KeyboardKey.LeftAlt, KeyboardKey.H], KeyboardKey.H);
+
+        Assert.True(_diagnostics.ShowHitboxes);
+    }
+
+    [Fact]
+    public void HAloneOrAltAloneDoesNothing()
     {
         Frame([KeyboardKey.H], KeyboardKey.H);
-        Frame([KeyboardKey.LeftAlt, KeyboardKey.H], KeyboardKey.H);
         Frame([KeyboardKey.RightAlt], KeyboardKey.RightAlt);
+        Frame([KeyboardKey.LeftAlt], KeyboardKey.LeftAlt);
 
         Assert.False(_diagnostics.ShowHitboxes);
     }

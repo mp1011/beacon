@@ -6,7 +6,7 @@ public sealed class CenterCameraOnPlayerTests
     public void ThePlayersCentreLandsInTheMiddleOfTheView()
     {
         var camera = new Camera();
-        var player = new Player { Position = { X = 500, Y = 296 } };
+        var player = new Player { BoxLeft = 500, BoxTop = 296 };
 
         new CenterCameraOnPlayer(camera, player).Execute();
 

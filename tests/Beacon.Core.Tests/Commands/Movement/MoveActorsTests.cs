@@ -6,7 +6,7 @@ public class MoveActorsTests
     public void MovesThePlayerAndTheNpc()
     {
         var player = new Player();
-        var npc = new DummyTestNPC { Position = { X = 100 } };
+        var npc = new DummyTestNPC { BoxLeft = 100 };
         var moveBody = new MoveBody(new ApplyGravity(), new MoveWithTileCollision(new FindSolidTiles(new FindTileType(TestTileMaps.Open()))));
 
         new MoveActors(player, npc, moveBody).Execute();

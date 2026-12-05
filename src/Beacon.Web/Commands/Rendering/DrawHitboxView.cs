@@ -1,8 +1,8 @@
 namespace Beacon.Web.Commands.Rendering;
 
 /// <summary>
-/// When the hitbox view is on, draws the player's hitbox as a translucent rectangle and its position (the hitbox's
-/// top-left) as a yellow dot. Needs an active camera.
+/// When the hitbox view is on, draws the player's hitbox as a translucent rectangle and its position (the sprite's
+/// origin, the bottom-middle of its frame) as a yellow dot. Needs an active camera.
 /// </summary>
 public sealed class DrawHitboxView(DiagnosticsState diagnostics, Player player)
 {
@@ -15,7 +15,7 @@ public sealed class DrawHitboxView(DiagnosticsState diagnostics, Player player)
             return;
         }
 
-        Raylib.DrawRectangle(player.Position.X, player.Position.Y, player.Width, player.Height, HitboxColor);
+        Raylib.DrawRectangle(player.BoxLeft, player.BoxTop, player.Width, player.Height, HitboxColor);
         Raylib.DrawCircle(player.Position.X, player.Position.Y, 1.5f, Color.Yellow);
     }
 }

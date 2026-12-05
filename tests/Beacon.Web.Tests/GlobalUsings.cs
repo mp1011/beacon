@@ -1,10 +1,12 @@
 global using Beacon.Core.Composition;
+global using Beacon.Core.Interfaces.Spatial;
 global using Beacon.Core.Models.Actors;
 global using Beacon.Core.Models.Animation;
 global using Beacon.Core.Models.Input;
 global using Beacon.Core.Commands.Light;
 global using Beacon.Core.Models.Level;
 global using Beacon.Core.Models.Light;
+global using Beacon.Core.Models.Spatial;
 global using Beacon.Core.Models.View;
 global using Beacon.Web.Commands.Content;
 global using Beacon.Web.Commands.Input;

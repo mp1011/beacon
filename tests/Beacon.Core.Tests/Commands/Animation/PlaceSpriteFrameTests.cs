@@ -2,42 +2,34 @@ namespace Beacon.Core.Tests.Commands.Animation;
 
 public class PlaceSpriteFrameTests
 {
-    private readonly Player _player = new();
-
-    public PlaceSpriteFrameTests()
-    {
-        _player.Position.X = 100;
-        _player.Position.Y = 50;
-    }
+    private readonly Player _player = new() { Position = { X = 100, Y = 50 } };
 
     [Fact]
-    public void AHeroIdleFrameIsShrunkSoItsHitboxCoversThePlayer()
+    public void AHeroFrameIsDrawnAtTrueSizeWithItsOriginOnThePlayersPosition()
     {
-        var frame = new SpriteFrame(new PixelRect(256, 0, 256, 384), new PixelRect(83, 177, 96, 192), new PixelPoint(83, 177));
+        var frame = new SpriteFrame(new PixelRect(32, 0, 32, 48), new PixelRect(10, 22, 12, 24), new PixelPoint(16, 48));
 
         var target = new PlaceSpriteFrame().Execute(_player, frame);
 
-        // 1/8 scale: the 256x384 cell is 32x48, and the origin (83, 177) is 10.375, 22.125 world pixels in, rounded.
-        Assert.Equal(new PixelRect(90, 28, 32, 48), target);
+        Assert.Equal(new PixelRect(84, 2, 32, 48), target);
     }
 
     [Fact]
-    public void AFrameDrawnAtTwiceThePlayersSizeIsHalved()
+    public void FramesWithTheSameOriginDrawAtTheSamePlaceWhateverTheirHitbox()
     {
-        var frame = new SpriteFrame(new PixelRect(0, 0, 40, 60), new PixelRect(8, 12, 24, 48), new PixelPoint(8, 12));
+        var idle = new SpriteFrame(new PixelRect(0, 0, 32, 48), new PixelRect(10, 22, 12, 24), new PixelPoint(16, 48));
+        var jump = new SpriteFrame(new PixelRect(0, 96, 32, 48), new PixelRect(10, 11, 12, 24), new PixelPoint(16, 48));
 
-        var target = new PlaceSpriteFrame().Execute(_player, frame);
-
-        Assert.Equal(new PixelRect(96, 44, 20, 30), target);
+        Assert.Equal(new PlaceSpriteFrame().Execute(_player, idle), new PlaceSpriteFrame().Execute(_player, jump));
     }
 
     [Fact]
-    public void TheOriginLandsOnThePlayersPosition()
+    public void AFrameDrawnAtTwiceThePlayersSizeIsHalvedAroundItsOrigin()
     {
-        var frame = new SpriteFrame(new PixelRect(0, 0, 24, 36), new PixelRect(6, 12, 12, 24), new PixelPoint(6, 12));
+        var frame = new SpriteFrame(new PixelRect(0, 0, 64, 96), new PixelRect(20, 44, 24, 48), new PixelPoint(32, 96));
 
         var target = new PlaceSpriteFrame().Execute(_player, frame);
 
-        Assert.Equal(new PixelRect(94, 38, 24, 36), target);
+        Assert.Equal(new PixelRect(84, 2, 32, 48), target);
     }
 }

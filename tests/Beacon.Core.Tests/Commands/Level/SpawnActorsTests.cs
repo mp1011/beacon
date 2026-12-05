@@ -11,8 +11,8 @@ public class SpawnActorsTests
 
         new SpawnActors(map, player, npc, new PlaceOnTile()).Execute();
 
-        Assert.Equal((3 * 16 + 2, 6 * 16 - 24), (player.Position.X, player.Position.Y));
-        Assert.Equal((7 * 16 + 2, 3 * 16 - 24), (npc.Position.X, npc.Position.Y));
+        Assert.Equal((3 * 16 + 2, 6 * 16 - 24), (player.BoxLeft, player.BoxTop));
+        Assert.Equal((7 * 16 + 2, 3 * 16 - 24), (npc.BoxLeft, npc.BoxTop));
     }
 
     [Fact]

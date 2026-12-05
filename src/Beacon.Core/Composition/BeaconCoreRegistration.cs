@@ -42,5 +42,6 @@ public static class BeaconCoreRegistration
             .AddSingleton<FitViewToWindow>()
             .AddSingleton<ParseSpriteSheet>()
             .AddSingleton<AdvancePlayerAnimation>()
-            .AddSingleton<PlaceSpriteFrame>();
+            .AddSingleton<PlaceSpriteFrame>()
+            .AddSingleton<FitPlayerBoxToSprite>();
 }

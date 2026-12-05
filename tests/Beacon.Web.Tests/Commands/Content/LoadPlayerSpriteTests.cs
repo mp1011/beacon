@@ -12,6 +12,17 @@ public class LoadPlayerSpriteTests
         provider.GetRequiredService<LoadPlayerSprite>().Execute();
 
         Assert.Equal(4, sprite.Frames.Count);
-        Assert.Equal(768, sprite.Frames[3].Region.X);
+        Assert.Equal(new PixelRect(96, 0, 32, 48), sprite.Frames[3].Region);
+    }
+
+    [Fact]
+    public void ThePlayersBoxHangsFromTheHerosOriginLikeItsHitbox()
+    {
+        using var provider = new ServiceCollection().AddBeaconCore().AddBeaconWeb().BuildServiceProvider();
+
+        provider.GetRequiredService<LoadPlayerSprite>().Execute();
+
+        // Idle hitbox 10,22 under origin 16,48: the box's bottom is 2 px above the origin.
+        Assert.Equal(new PixelPoint(-6, -26), provider.GetRequiredService<Player>().BoxOffset);
     }
 }

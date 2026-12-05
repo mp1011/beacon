@@ -2,8 +2,8 @@ namespace Beacon.Core.Tests.Commands.Movement;
 
 public class DriveDummyTestNPCTests
 {
-    private readonly Player _player = new() { Position = { X = 100 } };
-    private readonly DummyTestNPC _npc = new() { Position = { X = 100 }, Collision = { IsGrounded = true } };
+    private readonly Player _player = new() { BoxLeft = 100 };
+    private readonly DummyTestNPC _npc = new() { BoxLeft = 100, Collision = { IsGrounded = true } };
     private readonly DriveDummyTestNPC _command;
 
     public DriveDummyTestNPCTests() => _command = new DriveDummyTestNPC(_npc, _player, new StartJump());
@@ -16,7 +16,7 @@ public class DriveDummyTestNPCTests
     [InlineData(200, -1)]
     public void WalksTowardThePlayer(int npcX, int direction)
     {
-        _npc.Position.X = npcX;
+        _npc.BoxLeft = npcX;
 
         _command.Execute();
 

@@ -1,6 +1,6 @@
 namespace Beacon.Core.Models.Actors;
 
-/// <summary>A placeholder NPC. Position and velocity are as for <see cref="Player"/>.</summary>
+/// <summary>A placeholder NPC with no sprite. Its position is the bottom-centre of its box; velocity is as for <see cref="Player"/>.</summary>
 public sealed class DummyTestNPC : IWalker, IJumper
 {
     /// <summary>Subpixels per fixed step (45 px per second). Under one pixel, so it cannot overshoot its target.</summary>
@@ -13,6 +13,7 @@ public sealed class DummyTestNPC : IWalker, IJumper
 
     public int Width => 12;
     public int Height => 24;
+    public PixelPoint BoxOffset => new(-Width / 2, -Height);
     int IWalker.WalkSpeed => MoveSpeed;
     int IJumper.JumpHeight => JumpHeight;
 

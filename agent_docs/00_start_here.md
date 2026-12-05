@@ -55,6 +55,7 @@ Start every session by reading **only**:
 | Camera, shimmer, window scaling | `agent_docs/deep_dives/camera_and_scaling.md` |
 | Beacon light: tracing, shading, Beacon markers | `agent_docs/deep_dives/beacon_light.md` |
 | Sprite sheets, animation, hitbox view | `agent_docs/deep_dives/sprite_animation.md` |
+| Turn AI-generated "pixel art" into true pixel art (PixelSnap tool) | `agent_docs/deep_dives/pixel_snap.md` |
 | Constructor dependencies, DI registration | `agent_docs/deep_dives/dependency_injection.md` |
 | Game design (world, tiles, light, monsters) | `agent_docs/documentation/design_documents/readme.md` and its subfolders |
 

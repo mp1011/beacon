@@ -3,11 +3,11 @@
 ## Camera (Core)
 - `Camera.X/Y` is the top-left of the 320x180 view in whole world pixels; it has no subpixel. `StepSimulation` runs `FollowPlayerWithCamera` (in `UpdateView`) after the player has moved.
 - Each step it covers 1/`FollowDivisor` of the distance to its target, rounded up, so it always arrives and never overshoots.
-- The deadzone applies to the centre of the player's hitbox. `Program` runs `CenterCameraOnPlayer` once after spawning.
+- The deadzone applies to the centre of the player's box (`BoxCentreX/Y`), not its position. `Program` runs `CenterCameraOnPlayer` once after spawning.
 - The camera is not clamped to the map, so it can show empty space past the edges.
 
 ## Shimmer
-- Tiles and the player are drawn through one `Camera2D` at `Camera.X/Y`, so the player's screen position is `player pixel - camera pixel`.
+- Tiles and the player are drawn through one `Camera2D` at `Camera.X/Y`, so the player's screen position is `player pixel - camera pixel` (the box offset is constant, so position and box move together).
 - A subpixel speed moves the player `k` or `k+1` pixels per step. The rounded-up follow then settles on a trail of `(FollowDivisor - 1) * k` px (4 px walking, 24 px at full fall speed) that holds for both step sizes, so the player holds still on screen.
 - Giving the camera subpixels, or changing the rounding, can break this. `AWalkingPlayerDoesNotShimmerOnScreenOnceTheCameraIsFollowing` and `APlayerFallingAtFullSpeedHoldsStillOnScreen` guard it.
 

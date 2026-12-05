@@ -1,0 +1,23 @@
+namespace Beacon.PixelSnap.Composition;
+
+public static class PixelSnapRegistration
+{
+    /// <summary>Registers the Commands. All are stateless singletons.</summary>
+    public static IServiceCollection AddPixelSnap(this IServiceCollection services) =>
+        services
+            .AddSingleton<ParseArguments>()
+            .AddSingleton<LoadRgbaImage>()
+            .AddSingleton<SaveRgbaImage>()
+            .AddSingleton<NameOutputPath>()
+            .AddSingleton<MeasureEdgeProfile>()
+            .AddSingleton<ScoreGridAxis>()
+            .AddSingleton<DetectPixelGrid>()
+            .AddSingleton<DrawGridOverlay>()
+            .AddSingleton<SampleArtPixels>()
+            .AddSingleton<QuantizePalette>()
+            .AddSingleton<ChoosePalette>()
+            .AddSingleton<SnapToArtPixels>()
+            .AddSingleton<WritePixelSnapOutputs>()
+            .AddSingleton<FormatReport>()
+            .AddSingleton<RunPixelSnap>();
+}

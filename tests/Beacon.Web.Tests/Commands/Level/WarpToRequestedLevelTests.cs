@@ -22,11 +22,11 @@ public class WarpToRequestedLevelTests
     public void WithoutARequestLeavesTheGameAlone()
     {
         var player = Get<Player>();
-        player.Position.X = 123;
+        player.BoxLeft = 123;
 
         Get<WarpToRequestedLevel>().Execute();
 
         Assert.Empty(Get<TileMap>().Regions);
-        Assert.Equal(123, player.Position.X);
+        Assert.Equal(123, player.BoxLeft);
     }
 }

@@ -1,0 +1,73 @@
+namespace Beacon.PixelSnap.Tests.Commands.Cli;
+
+public class ParseArgumentsTests
+{
+    private readonly ParseArguments _sut = new();
+
+    [Fact]
+    public void A_path_alone_gets_the_defaults()
+    {
+        var parsed = _sut.Execute(["hero.png"]);
+
+        Assert.Null(parsed.Error);
+        Assert.Equal(new PixelSnapOptions("hero.png"), parsed.Options);
+    }
+
+    [Fact]
+    public void Reads_every_option()
+    {
+        var parsed = _sut.Execute(
+            ["--pixel-size", "7.5", "hero.png", "--offset", "1.5,3", "--colors", "12", "--tolerance", "4.5", "--alpha-threshold", "64", "--debug"]);
+
+        Assert.Equal(
+            new PixelSnapOptions("hero.png")
+            {
+                PixelSize = 7.5,
+                OffsetX = 1.5,
+                OffsetY = 3,
+                Colors = 12,
+                Tolerance = 4.5,
+                AlphaThreshold = 64,
+                Debug = true,
+            },
+            parsed.Options);
+    }
+
+    [Theory]
+    [InlineData("auto", null)]
+    [InlineData("0", 0)]
+    public void Colors_accepts_auto_and_zero(string value, int? expected)
+    {
+        Assert.Equal(expected, _sut.Execute(["hero.png", "--colors", value]).Options!.Colors);
+    }
+
+    [Fact]
+    public void Help_gives_neither_options_nor_an_error()
+    {
+        var parsed = _sut.Execute(["--help"]);
+
+        Assert.Null(parsed.Options);
+        Assert.Null(parsed.Error);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("a.png b.png")]
+    [InlineData("hero.png --bogus")]
+    [InlineData("hero.png --pixel-size")]
+    [InlineData("hero.png --pixel-size abc")]
+    [InlineData("hero.png --pixel-size 1")]
+    [InlineData("hero.png --offset 3")]
+    [InlineData("hero.png --offset -1,2")]
+    [InlineData("hero.png --colors -2")]
+    [InlineData("hero.png --colors 300")]
+    [InlineData("hero.png --tolerance -1")]
+    [InlineData("hero.png --alpha-threshold 256")]
+    public void Bad_arguments_give_an_error(string args)
+    {
+        var parsed = _sut.Execute(args.Split(' ', StringSplitOptions.RemoveEmptyEntries));
+
+        Assert.Null(parsed.Options);
+        Assert.False(string.IsNullOrWhiteSpace(parsed.Error));
+    }
+}

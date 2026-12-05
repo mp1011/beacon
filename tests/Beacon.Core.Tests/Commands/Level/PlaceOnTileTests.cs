@@ -9,7 +9,7 @@ public class PlaceOnTileTests
 
         new PlaceOnTile().Execute(player, new TileCoordinate(3, 5));
 
-        Assert.Equal((3 * 16 + 2, 6 * 16 - 24), (player.Position.X, player.Position.Y));
+        Assert.Equal((3 * 16 + 2, 6 * 16 - 24), (player.BoxLeft, player.BoxTop));
         Assert.Equal((0, 0), (player.Velocity.X, player.Velocity.Y));
         Assert.Equal(((sbyte)0, (sbyte)0), (player.Subpixel.X, player.Subpixel.Y));
     }

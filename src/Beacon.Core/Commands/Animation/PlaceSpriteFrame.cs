@@ -1,8 +1,8 @@
 namespace Beacon.Core.Commands.Animation;
 
 /// <summary>
-/// Where a frame's region is drawn in the world for a body, in world pixels. The frame is scaled so its hitbox is
-/// the body's size, and placed so its origin lands on the body's position (rounded to a whole pixel).
+/// Where a frame's region is drawn in the world for a body, in world pixels: scaled so its hitbox is the body's size,
+/// and placed so its origin lands on the body's position. Frames sharing an origin therefore line up.
 /// </summary>
 public sealed class PlaceSpriteFrame
 {

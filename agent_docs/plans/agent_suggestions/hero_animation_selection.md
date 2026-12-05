@@ -8,7 +8,7 @@ status: Not Started
 The hero walks, jumps and attacks on screen with the matching rows of `hero.png`, and faces the way they last moved, instead of looping Idle.
 
 ## Context
-- `hero.json` already holds frames for `idle`, `walk`, `jump` and `attack`, but only idle has been checked in game (`agent_docs/deep_dives/sprite_animation.md`). The jump frames' hitboxes are anchored on the feet, so the art's own bounce is cancelled; check that this looks right.
+- `hero.pixels.json` already holds frames for `idle`, `walk`, `jump` and `attack`, but only idle has been checked in game (`agent_docs/deep_dives/sprite_animation.md`). The jump frames' hitboxes are anchored on the feet, so the art's own bounce is cancelled; check that this looks right.
 - `PlayerSprite.Animation` is a constant; changing animation must reset `Frame` and `StepsOnFrame`.
 - Every animation is a list of variants (`"idle": [[...]]`) whose meaning was never decided; only variant 0 is read. Facing could be a variant or a horizontal flip of the frame (mirroring the origin within the region).
 - The player has no facing direction or attack state yet.

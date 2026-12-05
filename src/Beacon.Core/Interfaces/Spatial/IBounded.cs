@@ -1,8 +1,43 @@
 namespace Beacon.Core.Interfaces.Spatial;
 
-/// <summary>A positioned object with an axis-aligned width and height in pixels.</summary>
+/// <summary>
+/// A positioned object with an axis-aligned box (its hitbox) in pixels. <c>Position</c> is the object's origin, the
+/// point its sprite hangs from; <see cref="BoxOffset"/> says where the box's top-left is relative to it.
+/// </summary>
 public interface IBounded : IPositioned
 {
     int Width { get; }
     int Height { get; }
+
+    /// <summary>The box's top-left corner relative to <c>Position</c>, in world pixels.</summary>
+    PixelPoint BoxOffset { get; }
+}
+
+public static class BoundedExtensions
+{
+    extension(IBounded body)
+    {
+        /// <summary>The box's left edge in world pixels. Setting it moves the body.</summary>
+        public int BoxLeft
+        {
+            get => body.Position.X + body.BoxOffset.X;
+            set => body.Position.X = value - body.BoxOffset.X;
+        }
+
+        /// <summary>The box's top edge in world pixels. Setting it moves the body.</summary>
+        public int BoxTop
+        {
+            get => body.Position.Y + body.BoxOffset.Y;
+            set => body.Position.Y = value - body.BoxOffset.Y;
+        }
+
+        /// <summary>One past the box's right-most pixel.</summary>
+        public int BoxRight => body.BoxLeft + body.Width;
+
+        /// <summary>One past the box's bottom-most pixel: the floor line it stands on.</summary>
+        public int BoxBottom => body.BoxTop + body.Height;
+
+        public int BoxCentreX => body.BoxLeft + body.Width / 2;
+        public int BoxCentreY => body.BoxTop + body.Height / 2;
+    }
 }

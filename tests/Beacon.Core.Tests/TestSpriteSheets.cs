@@ -7,7 +7,7 @@ internal static class TestSpriteSheets
     public static SpriteSheet Idle(int frameCount)
     {
         var frames = Enumerable.Range(0, frameCount)
-            .Select(i => new SpriteFrame(new PixelRect(i * 16, 0, 16, 32), new PixelRect(2, 8, 12, 24), new PixelPoint(2, 8)))
+            .Select(i => new SpriteFrame(new PixelRect(i * 16, 0, 16, 32), new PixelRect(2, 8, 12, 24), new PixelPoint(8, 32)))
             .ToList();
         return new SpriteSheet(new Dictionary<string, IReadOnlyList<IReadOnlyList<SpriteFrame>>>
         {

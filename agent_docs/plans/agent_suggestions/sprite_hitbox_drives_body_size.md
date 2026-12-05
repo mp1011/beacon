@@ -8,7 +8,7 @@ status: Not Started
 The player's collision box and the hitbox in its sprite sheet cannot disagree.
 
 ## Context
-- `Player.Width`/`Height` are constants (12x24). `hero.json` also stores a hitbox per frame, but it is only used to work out the drawing scale (`PlaceSpriteFrame`). `ShippedSpriteSheetTests` keeps the two consistent (whole multiple, same on both axes).
+- `Player.Width`/`Height` are constants (12x24). `hero.pixels.json` also stores a hitbox per frame, but it is only used to work out the drawing scale (`PlaceSpriteFrame`). `ShippedSpriteSheetTests` keeps the two consistent (whole multiple, same on both axes).
 - If frames ever get different hitbox sizes (crouching, attack lunges), the drawing scale would change per frame and the art would resize.
 
 ## Requirements

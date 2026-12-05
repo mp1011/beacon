@@ -3,7 +3,7 @@ namespace Beacon.Web.Commands.Rendering;
 /// <summary>Loads the embedded sprite sheet images into point-filtered textures. Needs the window to be open.</summary>
 public sealed class LoadSpriteTextures(OpenEmbeddedResource openEmbeddedResource, SpriteTextures textures)
 {
-    public void Execute() => textures.Hero = Load("hero.png");
+    public void Execute() => textures.Hero = Load("hero.pixels.png");
 
     private Texture2D Load(string name)
     {

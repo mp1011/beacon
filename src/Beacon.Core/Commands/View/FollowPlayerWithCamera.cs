@@ -5,8 +5,8 @@ public sealed class FollowPlayerWithCamera(Camera camera, Player player)
 {
     public void Execute()
     {
-        camera.Position.X = Follow(camera.Position.X, player.Position.X + player.Width / 2, Camera.ViewWidth, Camera.DeadzoneWidth);
-        camera.Position.Y = Follow(camera.Position.Y, player.Position.Y + player.Height / 2, Camera.ViewHeight, Camera.DeadzoneHeight);
+        camera.Position.X = Follow(camera.Position.X, player.BoxCentreX, Camera.ViewWidth, Camera.DeadzoneWidth);
+        camera.Position.Y = Follow(camera.Position.Y, player.BoxCentreY, Camera.ViewHeight, Camera.DeadzoneHeight);
     }
 
     private static int Follow(int position, int focus, int viewSize, int deadzoneSize)

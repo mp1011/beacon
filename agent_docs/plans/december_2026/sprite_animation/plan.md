@@ -1,5 +1,5 @@
 ---
-status: In Progress
+status: Done
 ---
 
 # GOAL
@@ -56,7 +56,7 @@ Example Format:
 - `hero.json` was filled in by measuring the sheet (alpha >= 128 bounding boxes, boot colours in the bottom strip):
   - `region` is the grid cell (`col*256,row*384,256,384`).
   - `hitbox` is 96x192, bottom edge on the frame's lowest opaque pixel (the feet), x = 83 (the idle boots span 86..175, centre ~131). The same x is used for every frame; the grid keeps the body in one column.
-  - `origin` is the hitbox's top-left, relative to the region like `hitbox` (the player's `Position` is the hitbox's top-left). The spec says "location on the image"; region-relative was chosen so frame data does not depend on where the cell sits in the sheet.
+  - `origin` is relative to the region like `hitbox`, and is the same point in every frame: the bottom-middle of the frame (see Review Fixes).
   - All four rows are filled (idle, walk, jump, attack); only idle is used. Walk/jump/attack hitboxes are best-effort (attack frame 3 lunges and its sword bleeds into the next cell).
   - The example format nests each animation's frames in an extra array (`"idle": [[...]]`). The outer array is kept as given and treated as variants; only variant 0 is used.
 - Scale is derived, not hard-coded: world size = source size x (player hitbox size / frame hitbox size), which is 1/8 for this sheet.
@@ -93,3 +93,10 @@ Web
 # Verification Plan
 - `dotnet test Beacon.slnx` green; `dotnet publish src/Beacon.Web -c Release` links.
 - User serves the build: the hero idles in place of the white rectangle, feet on the ground, and Right Alt + H shows the hitbox and the yellow dot.
+
+# Review Fixes
+- Right Alt + H did nothing in the browser: Emscripten's GLFW reports both Alt keys as `LeftAlt`. `ToggleHitboxViewFromKeys` now accepts either Alt (`RightAltReportedAsLeftAltAlsoToggles`).
+- The origin is a fixed point shared by every frame: the bottom-middle of the frame (`128,384`, user decision). Making it the player's position, with the collision box derived from the frame's hitbox, is split out to `plans/december_2026/sprite_origin_collision/plan.md`. Until then `PlaceSpriteFrame` places frames by their hitbox and nothing reads the origin.
+- The sheet is now `src/Content/hero.pixels.png` (user request): the same art at true pixel size, 128x192, 32x48 cells, drawn 1:1. `hero.json` was re-measured: regions `col*32,row*48,32,48`, hitboxes 12x24 at x = 10 with the bottom on each frame's feet (idle `10,22,12,24`), origins `16,48`. The Research notes above describe the original 8x `hero.png`, which is no longer embedded.
+- `hero.json` was renamed `hero.pixels.json` to match its image, as the Model section requires (user request).
+- The origin is now used (user request): `Player.Position` is the origin and the collision box hangs from it. Done here instead of in the separate plan; see `plans/december_2026/sprite_origin_collision/plan.md` for the decisions.

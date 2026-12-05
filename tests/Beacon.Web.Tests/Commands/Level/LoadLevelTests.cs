@@ -15,14 +15,14 @@ public class LoadLevelTests
     {
         var player = Get<Player>();
         var camera = Get<Camera>();
-        player.Position.X = -1000;
+        player.BoxLeft = -1000;
 
         Get<LoadLevel>().Execute(number);
 
         var spawn = Get<TileMap>().Spawn;
         Assert.NotEmpty(Get<TileMap>().Regions);
-        Assert.Equal(spawn.X * TileMap.TileSize + 2, player.Position.X);
-        Assert.Equal(player.Position.X + player.Width / 2 - Camera.ViewWidth / 2, camera.Position.X);
+        Assert.Equal(spawn.X * TileMap.TileSize + 2, player.BoxLeft);
+        Assert.Equal(player.BoxCentreX - Camera.ViewWidth / 2, camera.Position.X);
     }
 
     [Theory]

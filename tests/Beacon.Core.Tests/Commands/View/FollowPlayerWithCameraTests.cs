@@ -21,13 +21,13 @@ public sealed class FollowPlayerWithCameraTests
     /// <summary>Puts the player's hitbox centre at a point relative to the camera's top-left.</summary>
     private void PlaceInView(int x, int y)
     {
-        _player.Position.X = _camera.Position.X + x - _player.Width / 2;
-        _player.Position.Y = _camera.Position.Y + y - _player.Height / 2;
+        _player.BoxLeft = _camera.Position.X + x - _player.Width / 2;
+        _player.BoxTop = _camera.Position.Y + y - _player.Height / 2;
     }
 
-    private int CentreInViewX => _player.Position.X + _player.Width / 2 - _camera.Position.X;
+    private int CentreInViewX => _player.BoxCentreX - _camera.Position.X;
 
-    private int CentreInViewY => _player.Position.Y + _player.Height / 2 - _camera.Position.Y;
+    private int CentreInViewY => _player.BoxCentreY - _camera.Position.Y;
 
     private void Step(int count = 1)
     {

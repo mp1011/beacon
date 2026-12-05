@@ -5,7 +5,7 @@ public sealed class DrawActors(DummyTestNPC npc, DrawPlayerSprite drawPlayerSpri
 {
     public void Execute()
     {
-        Raylib.DrawRectangle(npc.Position.X, npc.Position.Y, npc.Width, npc.Height, Color.Orange);
+        Raylib.DrawRectangle(npc.BoxLeft, npc.BoxTop, npc.Width, npc.Height, Color.Orange);
         drawPlayerSprite.Execute();
         drawHitboxView.Execute();
     }

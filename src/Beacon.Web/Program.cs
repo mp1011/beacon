@@ -11,8 +11,9 @@ public static partial class Program
             .AddBeaconWeb()
             .BuildServiceProvider();
 
-        provider.GetRequiredService<LoadLevel>().Execute(1);
+        // The sprite sets the player's box, which spawning needs.
         provider.GetRequiredService<LoadPlayerSprite>().Execute();
+        provider.GetRequiredService<LoadLevel>().Execute(1);
 
         // main.js calls Resize with the real size before the first frame.
         Raylib.InitWindow(Camera.ViewWidth, Camera.ViewHeight, "Beacon");

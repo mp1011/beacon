@@ -1,7 +1,9 @@
 # Tile Collision and Actor Movement
 
 ## Coordinates
-- World pixels, Y grows downward. An actor's `Position` is the top-left of its hitbox (12x24 for both actors), in whole pixels. Drawing, collision and game logic use only these.
+- World pixels, Y grows downward. An actor's `Position` is its **origin**: the point its sprite hangs from (for the player, the bottom-middle of the sprite frame). Its hitbox (12x24 for both actors) hangs from the position by `IBounded.BoxOffset`.
+- Collision, spawning, the camera and NPC behaviour work on the box through the `BoundedExtensions` in `IBounded.cs`: `BoxLeft`/`BoxTop` (settable; setting moves the position), `BoxRight`/`BoxBottom` (one past the edge), `BoxCentreX`/`BoxCentreY`. Never treat `Position` as a corner.
+- The player's offset comes from its sprite (`FitPlayerBoxToSprite`: first frame's hitbox minus origin, `-6,-26` for the hero), so the hero's origin is 2 px below the floor it stands on. Before a sheet loads, and for the NPC, the box's bottom-centre is on the position. `Program.Main` loads the sprite before the first level, so the spawn uses the right box.
 - Tiles are `TileMap.TileSize` (16) px. Tiles live in `TileRegion`s; read them with `FindTileType`, which is safe anywhere and returns Solid outside every region (see `tile_regions.md`).
 
 ## Actors

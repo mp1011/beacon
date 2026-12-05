@@ -5,7 +5,7 @@ public class MoveBodyTests
     private const int FloorTop = 10 * TileMap.TileSize;
 
     private readonly TileMap _map = TestTileMaps.Open();
-    private readonly Player _player = new() { Position = { X = 40 } };
+    private readonly Player _player = new() { BoxLeft = 40 };
     private readonly MoveBody _command;
 
     public MoveBodyTests()
@@ -18,7 +18,7 @@ public class MoveBodyTests
     [Fact]
     public void AppliesGravityBeforeMovingThroughOpenAir()
     {
-        _player.Position.Y = 20;
+        _player.BoxTop = 20;
 
         _command.Execute(_player);
 
@@ -30,11 +30,11 @@ public class MoveBodyTests
     [Fact]
     public void ABodyRestingOnTheFloorStaysGroundedWithoutSinking()
     {
-        _player.Position.Y = FloorTop - _player.Height;
+        _player.BoxTop = FloorTop - _player.Height;
 
         _command.Execute(_player);
 
-        Assert.Equal(FloorTop, _player.Position.Y + _player.Height);
+        Assert.Equal(FloorTop, _player.BoxBottom);
         Assert.True(_player.Collision.IsGrounded);
         Assert.Equal(0, _player.Velocity.Y);
     }
