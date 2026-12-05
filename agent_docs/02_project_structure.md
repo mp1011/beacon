@@ -10,13 +10,14 @@ This is a practical map of the repository. Summaries are intentionally brief.
     - `Commands\`
       - `Simulation\`
         - `AccumulateFixedSteps.cs` - banks real frame time and returns how many fixed steps are due (clamped)
-        - `StepSimulation.cs` - advances the game by exactly one fixed step (input, NPC behavior, physics, camera); entry point for per-step game logic
+        - `StepSimulation.cs` - advances the game by exactly one fixed step (input, NPC behavior, physics, camera and animation); entry point for per-step game logic
       - `Level\`
         - `FindSolidTiles.cs` - returns the solid tiles overlapping a rectangle in world pixels
-        - `ParseLevelMap.cs` - loads an ASCII level into `TileMap`, including the player and NPC spawn tiles
+        - `ParseLevelMap.cs` - loads an ASCII level into `TileMap`, including the player and NPC spawn tiles and the Beacon tile
         - `PlaceOnTile.cs` - places an `ICollidable` at rest on a tile
         - `SpawnActors.cs` - places the player and NPC on their spawn tiles and restarts the NPC jump timer
         - `ParseBitmapLevelMap.cs` - loads a 16 colour bitmap level into `TileMap`, one pixel per tile
+        - `StartLevel.cs` - runs after a level is parsed: spawns the actors, centres the camera, then traces the Beacon's light
       - `Movement\`
         - `ApplyGravity.cs` - accelerates an `IMovable` downward, up to the maximum fall speed
         - `MoveWithTileCollision.cs` - moves an `ICollidable` X then Y, stopping flush on solid tiles and setting grounded
@@ -31,6 +32,10 @@ This is a practical map of the repository. Summaries are intentionally brief.
         - `CenterCameraOnPlayer.cs` - jumps the camera to centre the player (used after spawning)
         - `FitViewToWindow.cs` - centred rectangle that fills the window width or height at the view's aspect ratio
         - `FollowPlayerWithCamera.cs` - one fixed step of smoothed camera motion that keeps the player in the deadzone
+        - `FindVisibleTiles.cs` - the first and last tile (inclusive) under the camera's view
+      - `Light\`
+        - `MeasureTileBrightness.cs` - 0..1 brightness of a tile: straight-line distance for solid tiles, traced light path for empty ones
+        - `TraceBeaconLight.cs` - casts reflecting rays from the Beacon (port of the light POC) and fills `LightMap` with shortest path lengths
     - `Composition\`
       - `BeaconCoreRegistration.cs` - `AddBeaconCore()` registers Core Models and Commands as DI singletons
     - `Interfaces\`
@@ -51,7 +56,7 @@ This is a practical map of the repository. Summaries are intentionally brief.
         - `FixedStepAccumulator.cs` - unsimulated real time, plus the step length and per-frame step cap
       - `Level\`
         - `TileCoordinate.cs` - integer address of a tile
-        - `TileMap.cs` - sparse tile store, tile size and spawn tiles
+        - `TileMap.cs` - the Main Layer as non-overlapping `TileRegion`s plus their 256-tile cell index, tile size, spawn tiles and the Beacon tile
         - `TileType.cs` - empty or solid (enum, so slopes can be added)
       - `View\`
         - `Camera.cs` - whole-pixel view position, and view, deadzone and follow constants
@@ -61,12 +66,14 @@ This is a practical map of the repository. Summaries are intentionally brief.
         - `IntVector.cs` - mutable integer X/Y pair, exposed get-only by its owner
         - `Motion.cs` - a body's subpixel and velocity
         - `SByteVector.cs` - mutable `sbyte` X/Y pair, used for subpixels
+      - `Light\`
+        - `LightMap.cs` - dense window of light path lengths (tiles) around the Beacon, plus the falloff radius
     - `GlobalUsings.cs` - every namespace import for the Core project, as global usings
   - `Beacon.Web\`
     - `Beacon.Web.csproj` - browser-wasm host project: Raylib-cs and native link settings
     - `Commands\`
       - `Input\`
-        - `ReadKeyboardInput.cs` - copies raylib key state, including level warp keys, into `InputState`
+        - `ReadKeyboardInput.cs` - copies raylib key state, including level warp keys, into `InputState`, and toggles the hitbox view
         - `RequestLevelFromKeys.cs` - turns the 1 and 2 keys into a level warp request
       - `Loop\`
         - `RunFrame.cs` - one animation frame: read input, warp if asked, run due steps, draw
@@ -75,13 +82,16 @@ This is a practical map of the repository. Summaries are intentionally brief.
         - `DrawFrame.cs` - one frame of drawing: `DrawWorld`, then `DrawToWindow`
         - `CreateVirtualScreen.cs` - loads the point-filtered 320x180 render texture
         - `DrawToWindow.cs` - scales the virtual screen to the window, letterboxed
-        - `DrawWorld.cs` - draws tiles and actors through the camera to the virtual screen
-        - `DrawActors.cs` - draws each actor as a placeholder rectangle, the player on top
-        - `DrawTiles.cs` - draws the solid tiles
+        - `DrawWorld.cs` - draws the level and actors through the camera to the virtual screen
+        - `DrawActors.cs` - draws the NPC as a placeholder rectangle, then the player sprite, then the hitbox view
+        - `DrawTiles.cs` - draws the visible tiles, solid and empty, shaded by their light
+        - `DrawBeacon.cs` - draws the Beacon as a small unshaded yellow square
+        - `DrawLevel.cs` - draws the lit tiles, then the Beacon
+        - `ShadeColor.cs` - scales a colour's RGB by a 0..1 light brightness
       - `Level\`
-        - `LoadLevel.cs` - loads a numbered embedded level, spawns the actors and centres the camera
+        - `LoadLevel.cs` - loads a numbered embedded level, then runs `StartLevel`
         - `WarpToRequestedLevel.cs` - loads the requested level, if any, and consumes the request
-    - `Program.cs` - host entry point: builds DI, opens the window, exports `Frame` and `Resize` to JS
+    - `Program.cs` - host entry point: builds DI, loads the first level and the hero sprite, opens the window, exports `Frame` and `Resize` to JS
     - `Properties\`
       - `AssemblyInfo.cs` - marks the web assembly as browser-only
     - `wwwroot\`

@@ -1,5 +1,5 @@
 ---
-status: Blocked - User Input Required
+status: Done
 ---
 
 # GOAL
@@ -51,9 +51,7 @@ This does not remove the ability to portray test maps as text files.
 - `02_project_structure.md` was regenerated with the new files added to a temporary git index, because the script only lists files git knows about.
 - Heavy tests: none configured.
 
-## Blocked — Needs User Input
-`scripts/work_dot_bat/run-checks.sh --skip-tests` fails on the Duplication Check only: 3 duplicated 8-line blocks (baseline 1). The two new ones are `global using` lines shared by `src/Beacon.Web/GlobalUsings.cs` and `tests/Beacon.Web.Tests/GlobalUsings.cs`; the new tests need every one of those imports. This is the same kind of overlap as the Core one already in the baseline.
-
-Options:
-1. (Recommended) Accept it: `scripts/work_dot_bat/check-duplication.sh update --allow-regression`.
-2. Ask for the duplication to be removed another way.
+## Unblocked (2026-12-03)
+- The plan was blocked on the Duplication Check. `scripts/work_dot_bat/run-checks.sh --skip-tests` now passes in full (0 duplicated blocks, baseline 0).
+- Re-verified on the current working tree, which also holds later light mechanic work: 173 light tests pass (156 Core, 17 Web), the build has no warnings and the Release publish succeeds.
+- The browser checks listed under Testing Plan are still for the user.

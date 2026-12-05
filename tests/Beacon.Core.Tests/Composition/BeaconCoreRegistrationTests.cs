@@ -6,6 +6,7 @@ public class BeaconCoreRegistrationTests
     public void ResolvedCommandsShareTheRegisteredModels()
     {
         using var provider = new ServiceCollection().AddBeaconCore().BuildServiceProvider();
+        provider.GetRequiredService<PlaceTileRegions>().Execute(TestTileMaps.Open().Regions);
         provider.GetRequiredService<InputState>().RightHeld = true;
 
         var due = provider.GetRequiredService<AccumulateFixedSteps>().Execute(1.0 / 30.0);

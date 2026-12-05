@@ -1,7 +1,7 @@
 # Camera and Screen Scaling
 
 ## Camera (Core)
-- `Camera.X/Y` is the top-left of the 320x180 view in whole world pixels; it has no subpixel. `StepSimulation` runs `FollowPlayerWithCamera` last, after the player has moved.
+- `Camera.X/Y` is the top-left of the 320x180 view in whole world pixels; it has no subpixel. `StepSimulation` runs `FollowPlayerWithCamera` (in `UpdateView`) after the player has moved.
 - Each step it covers 1/`FollowDivisor` of the distance to its target, rounded up, so it always arrives and never overshoots.
 - The deadzone applies to the centre of the player's hitbox. `Program` runs `CenterCameraOnPlayer` once after spawning.
 - The camera is not clamped to the map, so it can show empty space past the edges.

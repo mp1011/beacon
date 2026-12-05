@@ -12,10 +12,12 @@ public static partial class Program
             .BuildServiceProvider();
 
         provider.GetRequiredService<LoadLevel>().Execute(1);
+        provider.GetRequiredService<LoadPlayerSprite>().Execute();
 
         // main.js calls Resize with the real size before the first frame.
         Raylib.InitWindow(Camera.ViewWidth, Camera.ViewHeight, "Beacon");
         provider.GetRequiredService<CreateVirtualScreen>().Execute();
+        provider.GetRequiredService<LoadSpriteTextures>().Execute();
         _runFrame = provider.GetRequiredService<RunFrame>();
     }
 

@@ -4,15 +4,15 @@ public class MoveBodyTests
 {
     private const int FloorTop = 10 * TileMap.TileSize;
 
-    private readonly TileMap _map = new();
+    private readonly TileMap _map = TestTileMaps.Open();
     private readonly Player _player = new() { Position = { X = 40 } };
     private readonly MoveBody _command;
 
     public MoveBodyTests()
     {
-        _map.Tiles[new TileCoordinate(2, 10)] = TileType.Solid;
-        _map.Tiles[new TileCoordinate(3, 10)] = TileType.Solid;
-        _command = new MoveBody(new ApplyGravity(), new MoveWithTileCollision(new FindSolidTiles(_map)));
+        _map.SetSolid(2, 10);
+        _map.SetSolid(3, 10);
+        _command = new MoveBody(new ApplyGravity(), new MoveWithTileCollision(new FindSolidTiles(new FindTileType(_map))));
     }
 
     [Fact]

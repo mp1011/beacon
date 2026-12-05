@@ -2,14 +2,14 @@
 
 ## Coordinates
 - World pixels, Y grows downward. An actor's `Position` is the top-left of its hitbox (12x24 for both actors), in whole pixels. Drawing, collision and game logic use only these.
-- Tiles are `TileMap.TileSize` (16) px. `TileMap.Tiles` is sparse: a missing key is empty, so lookups anywhere are safe.
+- Tiles are `TileMap.TileSize` (16) px. Tiles live in `TileRegion`s; read them with `FindTileType`, which is safe anywhere and returns Solid outside every region (see `tile_regions.md`).
 
 ## Actors
 - Movement is written against interfaces, not actor classes: `IMovable` (gravity), `ICollidable` (tile collision, `MoveBody`, `PlaceOnTile`), `IWalker` (`Walk`) and `IJumper` (`StartJump`).
 - State is grouped in `Models/Spatial/`: `Position` (`IntVector`), `Motion` (`Subpixel`, `Velocity`) and `Collision` (`IsGrounded`). All are get-only: assign components (`player.Position.X = npc.Position.X`), never the whole object. `SpatialOwnershipTests` enforces this.
 - `body.Subpixel` and `body.Velocity` are extension properties for `body.Motion.*`; they need `using Beacon.Core.Interfaces.Spatial;`.
 - `Player` and `DummyTestNPC` implement all of these. What differs is who decides: input Commands for the player, `DriveDummyTestNPC` for the NPC.
-- A new actor needs its Model, a behavior Command, and a line each in `MoveActors`, `SpawnActors` and `DrawActors`.
+- A new actor needs its Model, a behavior Command, and a line each in `MoveActors`, `SpawnActors` and `DrawActors` (the player is drawn by `DrawPlayerSprite`, see `sprite_animation.md`).
 - Actors do not collide with each other.
 
 ## Subpixels
@@ -26,7 +26,9 @@
 3. `MoveActors`: `MoveBody` for the player, then the NPC
     1. `ApplyGravity`
     2. `MoveWithTileCollision` (X, then Y)
-4. `FollowPlayerWithCamera`
+4. `UpdateView`
+    1. `FollowPlayerWithCamera`
+    2. `AdvancePlayerAnimation`
 
 ## NPC behavior
 - Walks toward the player's hitbox centre and stands still when level. Its speed is under 1 px per step, so it cannot overshoot and jitter; a faster walker would need a tolerance.
@@ -44,9 +46,10 @@ The host ORs the Space press into `InputState.JumpPressed`; `StartPlayerJump` cl
 
 ## Level files
 - `src/Beacon.Web/Levels/`, embedded in the web assembly; the test project links the same files (`ShippedLevelTests`). Both formats need exactly one player spawn and at most one NPC spawn (defaults to the player's), and reject anything unrecognised.
-- Text (`level01.txt`, `ParseLevelMap`): one character per tile; `#` solid, `.` empty, `P` player spawn, `N` NPC spawn. Row 1 is world Y 0.
-- Bitmap (`level02.bmp`, `ParseBitmapLevelMap`): one pixel per tile; the top-left pixel is tile (0,0). Colours, matched exactly by RGB (not palette index): (128,0,0) solid, (0,0,0) empty, (0,128,0) player spawn, (0,0,128) NPC spawn.
+- Text (`level01.txt`, `ParseLevelMap`): one character per tile; `#` solid, `.` empty, `P` player spawn, `N` NPC spawn, `B` Beacon (at most one; (0,0) if absent, see `beacon_light.md`). Row 1 is world Y 0.
+- Both formats become regions through `SplitIntoTileRegions`; outside the file is solid, so a spawn needs an empty tile above it (actors are 24 px).
+- Bitmap (`level02.bmp`, `ParseBitmapLevelMap`): one pixel per tile; the top-left pixel is tile (0,0). Colours, matched exactly by RGB (not palette index): (128,0,0) solid, (0,0,0) empty, (0,128,0) player spawn, (0,0,128) NPC spawn, (128,128,0) Beacon.
 - Only 4 bpp uncompressed Windows bitmaps ("16 Color Bitmap" in Paint) are read. The decoder is hand-written so that Core stays platform-free and testable without a browser.
-- A new level needs an `EmbeddedResource` line in `Beacon.Web.csproj` and a case in `LoadLevel`. Keys 1 and 2 warp (`RequestLevelFromKeys`).
+- A new level needs an `EmbeddedResource` line in `Beacon.Web.csproj` and a case in `LoadLevel`. `LoadLevel` then runs `StartLevel` (spawn, camera, light). Keys 1 and 2 warp (`RequestLevelFromKeys`).
 - A level can be loaded mid-game, so spawning must reset any actor state that carries over (`PlaceOnTile`, `SpawnActors`).
 - A 52 px jump climbs at most a three-tile step.

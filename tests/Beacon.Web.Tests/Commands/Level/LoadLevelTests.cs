@@ -20,9 +20,21 @@ public class LoadLevelTests
         Get<LoadLevel>().Execute(number);
 
         var spawn = Get<TileMap>().Spawn;
-        Assert.NotEmpty(Get<TileMap>().Tiles);
+        Assert.NotEmpty(Get<TileMap>().Regions);
         Assert.Equal(spawn.X * TileMap.TileSize + 2, player.Position.X);
         Assert.Equal(player.Position.X + player.Width / 2 - Camera.ViewWidth / 2, camera.Position.X);
+    }
+
+    [Theory]
+    [InlineData(1, 6, 16)]
+    [InlineData(2, 8, 24)]
+    public void TracesTheLightOfTheLoadedLevelsBeacon(int number, int beaconX, int beaconY)
+    {
+        Get<LoadLevel>().Execute(number);
+
+        var beacon = new TileCoordinate(beaconX, beaconY);
+        Assert.Equal(beacon, Get<TileMap>().BeaconTile);
+        Assert.Equal(1f, Get<MeasureTileBrightness>().Execute(beacon));
     }
 
     [Fact]
@@ -31,15 +43,16 @@ public class LoadLevelTests
         var map = Get<TileMap>();
         Get<LoadLevel>().Execute(1);
         var firstSpawn = map.Spawn;
-        var firstTiles = map.Tiles.Count;
+        var firstRegions = map.Regions.Count;
 
         Get<LoadLevel>().Execute(2);
         Assert.Equal(new TileCoordinate(12, 28), map.Spawn);
         Assert.Equal(new TileCoordinate(19, 25), map.NpcSpawn);
+        Assert.Equal(16, map.Regions.Count);
 
         Get<LoadLevel>().Execute(1);
         Assert.Equal(firstSpawn, map.Spawn);
-        Assert.Equal(firstTiles, map.Tiles.Count);
+        Assert.Equal(firstRegions, map.Regions.Count);
     }
 
     [Fact]

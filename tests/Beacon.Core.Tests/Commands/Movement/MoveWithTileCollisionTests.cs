@@ -2,12 +2,12 @@ namespace Beacon.Core.Tests.Commands.Movement;
 
 public class MoveWithTileCollisionTests
 {
-    private readonly TileMap _map = new();
+    private readonly TileMap _map = TestTileMaps.Open();
     private readonly MoveWithTileCollision _command;
 
-    public MoveWithTileCollisionTests() => _command = new MoveWithTileCollision(new FindSolidTiles(_map));
+    public MoveWithTileCollisionTests() => _command = new MoveWithTileCollision(new FindSolidTiles(new FindTileType(_map)));
 
-    private void Solid(int x, int y) => _map.Tiles[new TileCoordinate(x, y)] = TileType.Solid;
+    private void Solid(int x, int y) => _map.SetSolid(x, y);
 
     [Fact]
     public void IntegratesVelocityInOpenSpaceKeepingTheFraction()

@@ -2,7 +2,7 @@ namespace Beacon.Web.Commands.Rendering;
 
 /// <summary>Draws the world, as the camera sees it, to the virtual screen.</summary>
 public sealed class DrawWorld(
-    DrawTiles drawTiles,
+    DrawLevel drawLevel,
     DrawActors drawActors,
     Camera camera,
     VirtualScreen virtualScreen)
@@ -13,7 +13,7 @@ public sealed class DrawWorld(
         Raylib.ClearBackground(Color.Black);
         Raylib.BeginMode2D(new Camera2D(Vector2.Zero, new Vector2(camera.Position.X, camera.Position.Y), 0f, 1f));
 
-        drawTiles.Execute();
+        drawLevel.Execute();
         drawActors.Execute();
         Raylib.EndMode2D();
         Raylib.EndTextureMode();

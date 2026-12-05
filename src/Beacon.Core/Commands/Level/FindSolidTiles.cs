@@ -1,7 +1,7 @@
 namespace Beacon.Core.Commands.Level;
 
 /// <summary>Returns the solid tiles overlapping a rectangle in world pixels. Touching an edge is not overlapping.</summary>
-public sealed class FindSolidTiles(TileMap tileMap)
+public sealed class FindSolidTiles(FindTileType findTileType)
 {
     public IReadOnlyList<TileCoordinate> Execute(int left, int top, int width, int height)
     {
@@ -16,7 +16,7 @@ public sealed class FindSolidTiles(TileMap tileMap)
             for (var x = firstX; x <= lastX; x++)
             {
                 var coordinate = new TileCoordinate(x, y);
-                if (tileMap.Tiles.GetValueOrDefault(coordinate) == TileType.Solid)
+                if (findTileType.Execute(coordinate) == TileType.Solid)
                 {
                     found.Add(coordinate);
                 }

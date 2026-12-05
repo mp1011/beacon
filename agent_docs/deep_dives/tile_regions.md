@@ -1,0 +1,20 @@
+# Tile Regions
+
+How the Main Layer stores tiles. Plan: `agent_docs/plans/december_2026/tile_regions/plan.md`.
+
+## Model
+- `TileMap.Regions`: non-overlapping `TileRegion`s. Each region has an `Origin` (upper left tile) and a dense `TileType[,] Tiles` indexed **`[x, y]`** relative to that origin. Each axis is 16 to 256 tiles (`TileRegion.MinSize` / `MaxSize`).
+- **Outside every region is Solid.** Light stops there and actors cannot leave the authored area. A level's padding and the void beyond it read the same.
+- `TileMap.RegionsByCell` maps each 256x256 world cell, keyed `(x >> 8, y >> 8)`, to the regions overlapping it. A region spans at most 2x2 cells, so a lookup checks at most four regions. `>>` is floor division for negative ints too.
+- Spawn, NpcSpawn and BeaconTile are still on `TileMap`. **Where they should live is an open decision for the user**; do not move them without asking.
+
+## Commands
+- `PlaceTileRegions`: the only writer. It validates sizes, the int range and overlap (`ArgumentException`, map unchanged), then replaces the regions and rebuilds the index. Overlaps are found through the index, since two overlapping regions share a cell.
+- `FindTileType`: the only reader. `FindSolidTiles`, `MeasureTileBrightness`, `TraceBeaconLight` and `DrawTiles` all go through it.
+- `SplitIntoTileRegions`: a dense level grid becomes regions with origins from (0,0). An axis over 256 is cut into the fewest even pieces (1024 → 4×256, 257 → 128+129), so no piece is ever under 16. An axis under 16 is padded with Solid.
+- The parsers (`ParseLevelMap`, `ParseBitmapLevelMap`) build a dense grid, then split and place it. A text level's short rows end in Empty tiles, and a final line break does not add a row.
+
+## Gotchas
+- An actor is 24 px tall, and `PlaceOnTile` stands it on the bottom of its spawn tile, so it reaches into the tile above. A spawn on a level's top row is now inside the solid outside. Leave an empty row above spawns.
+- `DrawTiles` draws everything outside the level as solid tiles.
+- Tests: an empty `TileMap` is solid everywhere. Use `TestTileMaps.Open()` (Core tests, root namespace) for open space (400x400 from (-200,-200), split into regions), and `SetSolid(x, y)` to place walls inside it.

@@ -14,6 +14,7 @@ public sealed class StepSimulationTests : IDisposable
         _player = _provider.GetRequiredService<Player>();
         _input = _provider.GetRequiredService<InputState>();
         _map = _provider.GetRequiredService<TileMap>();
+        _provider.GetRequiredService<PlaceTileRegions>().Execute(TestTileMaps.Open().Regions);
         for (var x = 0; x < 20; x++)
         {
             Solid(x, 10);
@@ -25,7 +26,7 @@ public sealed class StepSimulationTests : IDisposable
 
     public void Dispose() => _provider.Dispose();
 
-    private void Solid(int x, int y) => _map.Tiles[new TileCoordinate(x, y)] = TileType.Solid;
+    private void Solid(int x, int y) => _map.SetSolid(x, y);
 
     private void Step(int count = 1)
     {
@@ -298,12 +299,27 @@ public sealed class StepSimulationTests : IDisposable
     [Fact]
     public void ASpawnedPlayerStandsWhereTheMapPutsThem()
     {
-        _provider.GetRequiredService<ParseLevelMap>().Execute("P\n.\n#");
+        // Outside the level is solid, so the 24 px player needs the empty row above its spawn tile.
+        _provider.GetRequiredService<ParseLevelMap>().Execute(".\nP\n.\n#");
         _provider.GetRequiredService<SpawnActors>().Execute();
 
         Step(60);
 
-        Assert.Equal(2 * TileMap.TileSize, _player.Position.Y + _player.Height);
+        Assert.Equal(3 * TileMap.TileSize, _player.Position.Y + _player.Height);
         Assert.True(_player.Collision.IsGrounded);
+    }
+
+    [Fact]
+    public void ThePlayersIdleAnimationAdvancesWhileTheyWalk()
+    {
+        var sprite = _provider.GetRequiredService<PlayerSprite>();
+        sprite.Sheet = TestSpriteSheets.Idle(4);
+        _input.RightHeld = true;
+
+        Step(PlayerSprite.FrameSteps - 1);
+        Assert.Equal(0, sprite.Frame);
+
+        Step(1);
+        Assert.Equal(1, sprite.Frame);
     }
 }

@@ -11,12 +11,13 @@ public class ParseBitmapLevelMapTests
         ('#', 128, 0, 0),
         ('.', 0, 0, 0),
         ('P', 0, 128, 0),
+        ('B', 128, 128, 0),
         ('?', 255, 255, 255),
     ];
 
     private void Parse(params string[] rows) => Parse(Bitmap(rows));
 
-    private void Parse(byte[] bitmap) => new ParseBitmapLevelMap(_map).Execute(bitmap);
+    private void Parse(byte[] bitmap) => TestTileMaps.BitmapParser(_map).Execute(bitmap);
 
     /// <summary>A 4 bpp uncompressed Windows bitmap with one pixel per character, top row first.</summary>
     private static byte[] Bitmap(string[] rows, bool topDown = false)
@@ -73,8 +74,7 @@ public class ParseBitmapLevelMapTests
 
         Assert.Equal(
             [new TileCoordinate(0, 2), new TileCoordinate(1, 2), new TileCoordinate(4, 1)],
-            _map.Tiles.Keys.OrderBy(c => c.X));
-        Assert.All(_map.Tiles.Values, type => Assert.Equal(TileType.Solid, type));
+            _map.SolidsWithin(5, 3));
         Assert.Equal(new TileCoordinate(1, 1), _map.Spawn);
         Assert.Equal(new TileCoordinate(3, 2), _map.NpcSpawn);
     }
@@ -85,12 +85,32 @@ public class ParseBitmapLevelMapTests
         Parse("P##N");
         Parse("#P");
 
-        Assert.Equal([new TileCoordinate(0, 0)], _map.Tiles.Keys);
+        Assert.Equal([new TileCoordinate(0, 0)], _map.SolidsWithin(2, 1));
+        Assert.Equal(TileType.Solid, new FindTileType(_map).Execute(new TileCoordinate(2, 0)));
         Assert.Equal(new TileCoordinate(1, 0), _map.Spawn);
         Assert.Equal(new TileCoordinate(1, 0), _map.NpcSpawn);
     }
 
+    [Fact]
+    public void StoresTheBeaconTileFromItsColourAsAnEmptyTile()
+    {
+        Parse(".P.", "#.B");
+
+        Assert.Equal(new TileCoordinate(2, 1), _map.BeaconTile);
+        Assert.Equal([new TileCoordinate(0, 1)], _map.SolidsWithin(3, 2));
+    }
+
+    [Fact]
+    public void WithoutABeaconColourTheBeaconDefaultsToTheOriginEvenAfterAMapThatHadOne()
+    {
+        Parse("P.B");
+        Parse(".P.");
+
+        Assert.Equal(new TileCoordinate(0, 0), _map.BeaconTile);
+    }
+
     [Theory]
+    [InlineData("PBB")]
     [InlineData("##.")]
     [InlineData("P.P")]
     [InlineData("PNN")]

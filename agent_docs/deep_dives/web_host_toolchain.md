@@ -9,6 +9,7 @@ How `Beacon.Web` is put together. Native link (`dotnet build Beacon.slnx`) and R
 - The browser owns the loop: `wwwroot/main.js` calls the `[JSExport]` `Program.Frame` from `requestAnimationFrame`. Never call `WindowShouldClose` in a loop or `SetTargetFPS`.
 - `main.js` sets `Module.canvas` before `runMain()`, because `InitWindow` runs in `Main`.
 - `WasmFingerprintAssets=false` lets `main.js` import `./_framework/dotnet.js` without an import map.
+  - The cost: `_framework/` file names never change, so after a republish the browser can mix cached and new files. This shows up as a low-level WASM failure at startup (abort/unreachable/integrity), not a .NET exception. Fix: DevTools → Network → Disable cache + Ctrl+Shift+R, or Application → Clear site data. Rule this out before debugging code.
 
 ## Fixed step
 `AccumulateFixedSteps` returns how many steps are due; the host runs `StepSimulation` that many times. At most 5 steps run per frame, and a longer backlog is dropped.

@@ -18,13 +18,17 @@ Find the natural phases in what the class does and give each its own Command. Cu
 
 | Composing Command | Dependencies | Replaces |
 |---|---|---|
-| `StepSimulation` | `ApplyPlayerInput`, `DriveDummyTestNPC`, `MoveActors`, `FollowPlayerWithCamera` | |
+| `StepSimulation` | `ApplyPlayerInput`, `DriveDummyTestNPC`, `MoveActors`, `UpdateView` | |
+| `UpdateView` | `FollowPlayerWithCamera`, `AdvancePlayerAnimation` | five dependencies in `StepSimulation` |
 | `ApplyPlayerInput` | `SetPlayerHorizontalVelocity`, `StartPlayerJump` | |
 | `MoveActors` | `Player`, `DummyTestNPC`, `MoveBody` | |
 | `MoveBody` | `ApplyGravity`, `MoveWithTileCollision` | |
 | `RunDueSteps` (Web) | `AccumulateFixedSteps`, `StepSimulation` | made room in `RunFrame` for level warping |
 | `DrawFrame` (Web) | `DrawWorld`, `DrawToWindow` | five dependencies |
-| `DrawWorld` (Web) | `DrawTiles`, `DrawActors`, `Camera`, `VirtualScreen` | five dependencies |
+| `DrawWorld` (Web) | `DrawLevel`, `DrawActors`, `Camera`, `VirtualScreen` | five dependencies |
+| `DrawLevel` (Web) | `DrawTiles`, `DrawBeacon` | five dependencies in `DrawWorld` |
+| `DrawActors` (Web) | `DummyTestNPC`, `DrawPlayerSprite`, `DrawHitboxView` | |
+| `StartLevel` | `SpawnActors`, `CenterCameraOnPlayer`, `TraceBeaconLight` | five dependencies in `LoadLevel` |
 
 The sequence stays visible in `Execute`, which matters wherever order is behavior (the jump apex depends on gravity running before movement; the camera must follow after the player moves).
 

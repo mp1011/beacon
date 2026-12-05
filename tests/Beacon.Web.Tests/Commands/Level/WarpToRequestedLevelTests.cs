@@ -26,7 +26,7 @@ public class WarpToRequestedLevelTests
 
         Get<WarpToRequestedLevel>().Execute();
 
-        Assert.Empty(Get<TileMap>().Tiles);
+        Assert.Empty(Get<TileMap>().Regions);
         Assert.Equal(123, player.Position.X);
     }
 }

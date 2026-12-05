@@ -2,15 +2,14 @@ namespace Beacon.Core.Tests.Commands.Level;
 
 public class FindSolidTilesTests
 {
-    private readonly TileMap _map = new();
+    private readonly TileMap _map = TestTileMaps.Open();
     private readonly FindSolidTiles _command;
 
     public FindSolidTilesTests()
     {
-        _map.Tiles[new TileCoordinate(1, 1)] = TileType.Solid;
-        _map.Tiles[new TileCoordinate(-1, -1)] = TileType.Solid;
-        _map.Tiles[new TileCoordinate(2, 2)] = TileType.Empty;
-        _command = new FindSolidTiles(_map);
+        _map.SetSolid(1, 1);
+        _map.SetSolid(-1, -1);
+        _command = new FindSolidTiles(new FindTileType(_map));
     }
 
     [Theory]
@@ -35,6 +34,6 @@ public class FindSolidTilesTests
     [Theory]
     [InlineData(1_000_000, 1_000_000)]
     [InlineData(-1_000_000, 0)]
-    public void FarOutsideTheMapIsEmpty(int left, int top) =>
-        Assert.Empty(_command.Execute(left, top, 12, 24));
+    public void FarOutsideEveryRegionIsSolid(int left, int top) =>
+        Assert.Equal(2, _command.Execute(left, top, 12, 24).Count);
 }
