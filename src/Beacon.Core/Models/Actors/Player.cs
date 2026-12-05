@@ -18,8 +18,16 @@ public sealed class Player : IWalker, IJumper
     /// <summary>Before a sprite sheet sets it: the box's bottom-centre is on the position.</summary>
     public static readonly PixelPoint DefaultBoxOffset = new(-6, -24);
 
-    /// <summary>Set from the sprite sheet's hitbox and origin when the sheet loads.</summary>
-    public PixelPoint BoxOffset { get; set; } = DefaultBoxOffset;
+    /// <summary>The box offset while facing right. Set from the sprite sheet's hitbox and origin when the sheet loads.</summary>
+    public PixelPoint RightFacingBoxOffset { get; set; } = DefaultBoxOffset;
+
+    /// <summary>The sprite art faces right, so facing left mirrors it.</summary>
+    public bool FacingLeft { get; set; }
+
+    /// <summary><see cref="RightFacingBoxOffset"/>, mirrored about the position while facing left.</summary>
+    public PixelPoint BoxOffset => FacingLeft
+        ? RightFacingBoxOffset with { X = -(RightFacingBoxOffset.X + Width) }
+        : RightFacingBoxOffset;
     int IWalker.WalkSpeed => MoveSpeed;
     int IJumper.JumpHeight => JumpHeight;
 

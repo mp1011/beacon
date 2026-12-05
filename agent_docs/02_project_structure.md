@@ -31,6 +31,7 @@ This is a practical map of the repository. Summaries are intentionally brief.
         - `MoveActors.cs` - runs `MoveBody` for every actor
         - `MoveBody.cs` - one step of physics for an `ICollidable`: gravity, then tile collision
         - `StartJump.cs` - launches a grounded `IJumper` to its jump height
+        - `TurnPlayer.cs` - faces the player the way they walk, keeping their box in place
       - `View\`
         - `CenterCameraOnPlayer.cs` - jumps the camera to centre the player (used after spawning)
         - `FitViewToWindow.cs` - centred rectangle that fills the window width or height at the view's aspect ratio

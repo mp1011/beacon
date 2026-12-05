@@ -1,6 +1,9 @@
 namespace Beacon.Web.Commands.Rendering;
 
-/// <summary>Draws the player's current animation frame, placed by <see cref="PlaceSpriteFrame"/>. Needs an active camera.</summary>
+/// <summary>
+/// Draws the player's current animation frame, placed by <see cref="PlaceSpriteFrame"/> and mirrored while they face
+/// left. Needs an active camera.
+/// </summary>
 public sealed class DrawPlayerSprite(Player player, ActorSprite sprite, SpriteTextures textures, PlaceSpriteFrame placeSpriteFrame)
 {
     public void Execute()
@@ -12,10 +15,11 @@ public sealed class DrawPlayerSprite(Player player, ActorSprite sprite, SpriteTe
         }
 
         var frame = frames[sprite.Frame];
-        var target = placeSpriteFrame.Execute(player, frame);
+        var source = frame.SourceRegion(player.FacingLeft);
+        var target = placeSpriteFrame.Execute(player, frame, player.FacingLeft);
         Raylib.DrawTexturePro(
             textures.Hero,
-            new Rectangle(frame.Region.X, frame.Region.Y, frame.Region.Width, frame.Region.Height),
+            new Rectangle(source.X, source.Y, source.Width, source.Height),
             new Rectangle(target.X, target.Y, target.Width, target.Height),
             Vector2.Zero,
             0f,

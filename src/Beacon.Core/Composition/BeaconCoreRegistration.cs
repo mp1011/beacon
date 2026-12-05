@@ -29,6 +29,7 @@ public static class BeaconCoreRegistration
             .AddSingleton<DriveDummyTestNPC>()
             .AddSingleton<SetPlayerHorizontalVelocity>()
             .AddSingleton<StartPlayerJump>()
+            .AddSingleton<TurnPlayer>()
             .AddSingleton<ApplyPlayerInput>()
             .AddSingleton<ApplyGravity>()
             .AddSingleton<MoveWithTileCollision>()

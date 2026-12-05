@@ -3,7 +3,7 @@
 ## Coordinates
 - World pixels, Y grows downward. An actor's `Position` is its **origin**: the point its sprite hangs from (for the player, the bottom-middle of the sprite frame). Its hitbox (12x24 for both actors) hangs from the position by `IBounded.BoxOffset`.
 - Collision, spawning, the camera and NPC behaviour work on the box through the `BoundedExtensions` in `IBounded.cs`: `BoxLeft`/`BoxTop` (settable; setting moves the position), `BoxRight`/`BoxBottom` (one past the edge), `BoxCentreX`/`BoxCentreY`. Never treat `Position` as a corner.
-- The player's offset comes from its sprite (`FitPlayerBoxToSprite`: first Idle frame's hitbox minus origin, `-6,-26` for the hero), so the hero's origin is 2 px below the floor it stands on. Before a sheet loads, and for the NPC, the box's bottom-centre is on the position. `Program.Main` loads the sprite before the first level, so the spawn uses the right box.
+- The player's offset comes from its sprite (`FitPlayerBoxToSprite`: first Idle frame's hitbox minus origin, `-6,-26` for the hero), so the hero's origin is 2 px below the floor it stands on. It is mirrored while the player faces left (see `sprite_animation.md`, Facing). Before a sheet loads, and for the NPC, the box's bottom-centre is on the position. `Program.Main` loads the sprite before the first level, so the spawn uses the right box.
 - Tiles are `TileMap.TileSize` (16) px. Tiles live in `TileRegion`s; read them with `FindTileType`, which is safe anywhere and returns Solid outside every region (see `tile_regions.md`).
 
 ## Actors
@@ -23,7 +23,8 @@
 ## Step order (`StepSimulation`)
 1. `ApplyPlayerInput`
     1. `SetPlayerHorizontalVelocity`
-    2. `StartPlayerJump` (uses `Collision.IsGrounded` from the previous step)
+    2. `TurnPlayer` (faces the walk velocity before collision can zero it; see `sprite_animation.md`)
+    3. `StartPlayerJump` (uses `Collision.IsGrounded` from the previous step)
 2. `DriveDummyTestNPC` (same `Collision.IsGrounded` rule; sees the player's position before this step's movement)
 3. `MoveActors`: `MoveBody` for the player, then the NPC
     1. `ApplyGravity`

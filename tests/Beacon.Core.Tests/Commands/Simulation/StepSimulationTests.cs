@@ -313,7 +313,7 @@ public sealed class StepSimulationTests : IDisposable
     public void AHeroStandsWithItsBoxOnTheFloorAndItsOriginWhereTheSpriteSaysBelowIt()
     {
         // The hero sheet's hitbox ends 2 px above its origin (the frame's bottom-middle).
-        _player.BoxOffset = new PixelPoint(-6, -26);
+        _player.RightFacingBoxOffset = new PixelPoint(-6, -26);
         _player.BoxTop = FloorTop - _player.Height - 10;
 
         Step(60);
@@ -321,6 +321,19 @@ public sealed class StepSimulationTests : IDisposable
         Assert.True(_player.Collision.IsGrounded);
         Assert.Equal(FloorTop, _player.BoxBottom);
         Assert.Equal(FloorTop + 2, _player.Position.Y);
+    }
+
+    [Fact]
+    public void PressingTowardAWallBehindTurnsThePlayerWithoutMovingThem()
+    {
+        Solid(1, 9);
+        _player.BoxLeft = 2 * TileMap.TileSize;
+        _input.LeftHeld = true;
+
+        Step();
+
+        Assert.True(_player.FacingLeft);
+        Assert.Equal(2 * TileMap.TileSize, _player.BoxLeft);
     }
 
     private ActorSprite LoadSprite()

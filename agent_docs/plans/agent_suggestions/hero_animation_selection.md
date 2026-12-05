@@ -9,9 +9,9 @@ The hero walks, jumps and attacks on screen with the matching rows of `hero.png`
 
 ## Context
 - `hero.pixels.json` already holds frames for `idle`, `walk`, `jump` and `attack`, but only idle has been checked in game (`agent_docs/deep_dives/sprite_animation.md`). The jump frames' hitboxes are anchored on the feet, so the art's own bounce is cancelled; check that this looks right.
-- Idle and Walk selection is done (`SelectPlayerAnimation`, see `plans/december_2026/sprite_animation/walk_animation.md`); jump and facing remain. Facing is also planned in `sprite_flip.md` beside that plan.
+- Idle and Walk selection is done (`SelectPlayerAnimation`, see `plans/december_2026/sprite_animation/walk_animation.md`); jump remains. Facing is done (`TurnPlayer`, see `plans/december_2026/sprite_animation/sprite_flip.md`).
 - Every animation is a list of variants (`"idle": [[...]]`) whose meaning was never decided; only variant 0 is read. Facing could be a variant or a horizontal flip of the frame (mirroring the origin within the region).
-- The player has no facing direction or attack state yet.
+- The player has no attack state yet.
 
 ## Requirements
 1. Grounded and still: idle. Grounded and moving: walk. Airborne: jump. Attack is out of scope until there is an attack.

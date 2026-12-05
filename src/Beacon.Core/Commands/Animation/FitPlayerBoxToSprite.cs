@@ -15,7 +15,7 @@ public sealed class FitPlayerBoxToSprite(Player player, ActorSprite sprite)
         }
 
         var frame = idle[0];
-        player.BoxOffset = new PixelPoint(
+        player.RightFacingBoxOffset = new PixelPoint(
             (int)Math.Round((double)(frame.Hitbox.X - frame.Origin.X) * player.Width / frame.Hitbox.Width),
             (int)Math.Round((double)(frame.Hitbox.Y - frame.Origin.Y) * player.Height / frame.Hitbox.Height));
     }

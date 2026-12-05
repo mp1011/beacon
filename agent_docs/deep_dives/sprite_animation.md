@@ -16,6 +16,11 @@
 - Only idle is verified by eye in game. Walk was checked in game before its origin was corrected; jump and attack are filled in but unused.
 - The walk art sits 2 px higher in its cells than idle (feet end at row 44, idle at 46), hence its origin. `ShippedSpriteSheetTests` requires idle and walk feet to be at the same height from the origin; otherwise the hero floats or sinks on an animation change.
 
+## Facing
+- The art faces right (hard-coded). `Player.FacingLeft` mirrors it: `SpriteFrame.SourceRegion` gives `DrawPlayerSprite` a negative-width source rectangle (raylib's way to mirror), `PlaceSpriteFrame` measures the origin from the frame's right edge, and `Player.BoxOffset` mirrors `RightFacingBoxOffset` about the position.
+- `TurnPlayer` (run by `ApplyPlayerInput`) sets facing from the input's walk velocity before the physics, so turning against a wall works; standing still keeps the facing.
+- A turn leaves the box where it is and moves `Position` to the mirrored side of it. Mirroring about a fixed position would shift an off-centre box, possibly into a wall. The hero's box is centred, so its position does not move.
+
 ## Animation
 - `ActorSprite` (Core Model) holds a sheet, the playing animation's name, the frame index and steps on that frame. It is not player-specific ("Actor" is the term for characters in general), but the one registered instance is the player's; a second animated actor needs its own instance, which a singleton registration cannot give it.
 - The Player's animation names are in `PlayerAnimations`.
