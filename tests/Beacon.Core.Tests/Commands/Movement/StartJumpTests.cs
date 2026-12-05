@@ -9,7 +9,7 @@ public class StartJumpTests
     {
         var npc = new DummyTestNPC { Collision = { IsGrounded = grounded } };
 
-        new StartJump().Execute(npc);
+        new StartJump(new LaunchJump()).Execute(npc);
 
         Assert.Equal(grounded, npc.Velocity.Y < 0);
     }

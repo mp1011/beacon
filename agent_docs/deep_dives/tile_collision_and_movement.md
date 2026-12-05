@@ -22,9 +22,10 @@
 
 ## Step order (`StepSimulation`)
 1. `ApplyPlayerInput`
-    1. `SetPlayerHorizontalVelocity`
-    2. `TurnPlayer` (faces the walk velocity before collision can zero it; see `sprite_animation.md`)
+    1. `SetPlayerHorizontalVelocity` (see Player control)
+    2. `TurnPlayer` (faces the held direction, not the velocity; see `sprite_animation.md`)
     3. `StartPlayerJump` (uses `Collision.IsGrounded` from the previous step)
+    4. `CutPlayerJump` (after the launch, so a tap that is already released is cut on its first step)
 2. `DriveDummyTestNPC` (same `Collision.IsGrounded` rule; sees the player's position before this step's movement)
 3. `MoveActors`: `MoveBody` for the player, then the NPC
     1. `ApplyGravity`
@@ -43,10 +44,20 @@
 - **Each axis moves less than one tile per step.** Collision only tests the destination box, so a faster body tunnels. Raising `MaxFallSpeed` or any `MoveSpeed` or `JumpHeight` must keep this true.
 - `FindSolidTiles` treats touching edges as not overlapping. This is what lets a body sit flush on a floor and still slide along it.
 - `Collision.IsGrounded` means a downward move was blocked, or the body did not move up and has solid pixels directly under it. The second case is needed because one step of gravity (64) does not change the pixel.
-- The jump launch speed (`StartJump`) is the smallest whose stepped arc reaches the jumper's `JumpHeight`. Changing the step order changes the apex.
+- A body touching a wall and heading into it has its X velocity and subpixel zeroed, even though its pixel would not change yet. Without this an accelerating body alternates between 0 and a small speed, flickering Walk/Idle.
+- The jump launch speed (`LaunchJump`) is the smallest whose stepped arc reaches the jumper's `JumpHeight`. Changing the step order changes the apex.
+
+## Player control
+The NPC has none of this: it walks at full speed at once and jumps only when grounded (`StartJump`). The tuning values are constants on `Player`.
+
+- **Acceleration:** velocity gains `Acceleration` per step up to `MoveSpeed`. With no direction held, or one against the current motion, it loses `Deceleration` per step and stops at zero before setting off. Ground and air are the same.
+- **Variable height:** while the jump key is up, `CutPlayerJump` caps the rising speed at `ReleasedJumpSpeed`. A tap rises about 17 px, so it still clears one tile; `JumpHeight` needs the key held.
+- **Early press:** remembered for `JumpBufferSteps` steps before landing. If the key is already up by then, the jump is the short one.
+- **Late press (coyote time):** accepted for `CoyoteSteps` steps after leaving the ground, rising `JumpHeight` from wherever the player has fallen to. A jump uses the allowance up.
+- `SpawnActors` clears both timers, so neither carries into another level.
 
 ## Jump input
-The host ORs the Space press into `InputState.JumpPressed`; `StartPlayerJump` clears it. A frame can run zero fixed steps (displays above 60 Hz), so assigning the flag per frame would drop presses. A press in the air is discarded, not buffered.
+`ReadMovementKeys` sets `InputState.JumpHeld` each frame but ORs the Space press into `JumpPressed`, which `StartPlayerJump` clears. A frame can run zero fixed steps (displays above 60 Hz), so assigning the press per frame would drop presses.
 
 ## Level files
 - `src/Beacon.Web/Levels/`, embedded in the web assembly; the test project links the same files (`ShippedLevelTests`). Both formats need exactly one player spawn and at most one NPC spawn (defaults to the player's), and reject anything unrecognised.
@@ -56,4 +67,4 @@ The host ORs the Space press into `InputState.JumpPressed`; `StartPlayerJump` cl
 - Only 4 bpp uncompressed Windows bitmaps ("16 Color Bitmap" in Paint) are read. The decoder is hand-written so that Core stays platform-free and testable without a browser.
 - A new level needs an `EmbeddedResource` line in `Beacon.Web.csproj` and a case in `LoadLevel`. `LoadLevel` then runs `StartLevel` (spawn, camera, light). Keys 1 and 2 warp (`RequestLevelFromKeys`).
 - A level can be loaded mid-game, so spawning must reset any actor state that carries over (`PlaceOnTile`, `SpawnActors`).
-- A 52 px jump climbs at most a three-tile step.
+- The player's 68 px jump climbs at most a four-tile step; the NPC's 52 px jump, three.

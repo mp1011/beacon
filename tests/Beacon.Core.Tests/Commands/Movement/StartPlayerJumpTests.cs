@@ -2,18 +2,74 @@ namespace Beacon.Core.Tests.Commands.Movement;
 
 public class StartPlayerJumpTests
 {
+    private readonly Player _player = new();
+    private readonly InputState _input = new();
+
+    /// <summary>Runs one step's jump handling and says whether it launched the player.</summary>
+    private bool Step(bool grounded, bool pressed = false)
+    {
+        _player.Collision.IsGrounded = grounded;
+        _player.Velocity.Y = 0;
+        _input.JumpPressed = pressed;
+
+        new StartPlayerJump(_player, _input, new LaunchJump()).Execute();
+
+        Assert.False(_input.JumpPressed);
+        return _player.Velocity.Y < 0;
+    }
+
+    private void Airborne(int steps)
+    {
+        for (var i = 0; i < steps; i++)
+        {
+            Assert.False(Step(grounded: false));
+        }
+    }
+
     [Theory]
     [InlineData(true, true, true)]
     [InlineData(true, false, false)]
     [InlineData(false, true, false)]
-    public void JumpsOnlyWhenPressedWhileGroundedAndAlwaysConsumesThePress(bool pressed, bool grounded, bool jumps)
+    public void JumpsWhenPressedWhileGrounded(bool pressed, bool grounded, bool jumps) =>
+        Assert.Equal(jumps, Step(grounded, pressed));
+
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(Player.CoyoteSteps, true)]
+    [InlineData(Player.CoyoteSteps + 1, false)]
+    public void APressShortlyAfterLeavingTheGroundStillJumps(int airborneStep, bool jumps)
     {
-        var player = new Player { Collision = { IsGrounded = grounded } };
-        var input = new InputState { JumpPressed = pressed };
+        Step(grounded: true);
+        Airborne(airborneStep - 1);
 
-        new StartPlayerJump(player, input, new StartJump()).Execute();
+        Assert.Equal(jumps, Step(grounded: false, pressed: true));
+    }
 
-        Assert.Equal(jumps, player.Velocity.Y < 0);
-        Assert.False(input.JumpPressed);
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(Player.JumpBufferSteps, true)]
+    [InlineData(Player.JumpBufferSteps + 1, false)]
+    public void APressShortlyBeforeLandingJumpsOnLanding(int stepsBeforeLanding, bool jumps)
+    {
+        Assert.False(Step(grounded: false, pressed: true));
+        Airborne(stepsBeforeLanding - 1);
+
+        Assert.Equal(jumps, Step(grounded: true));
+    }
+
+    [Fact]
+    public void OnePressJumpsOnlyOnce()
+    {
+        Assert.True(Step(grounded: true, pressed: true));
+
+        Assert.False(Step(grounded: true));
+    }
+
+    [Fact]
+    public void AJumpUsesUpTheTimeAllowedAfterLeavingTheGround()
+    {
+        Assert.True(Step(grounded: true, pressed: true));
+
+        Assert.False(Step(grounded: false, pressed: true));
     }
 }

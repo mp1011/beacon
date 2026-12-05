@@ -24,6 +24,18 @@ public sealed class MoveWithTileCollision(FindSolidTiles findSolidTiles)
             body.Subpixel.X = 0;
             body.Velocity.X = 0;
         }
+        else if (body.Velocity.X != 0 && IsAgainstWall(body))
+        {
+            // A speed too low to change pixel would otherwise build up into a wall the body is already touching.
+            body.Subpixel.X = 0;
+            body.Velocity.X = 0;
+        }
+    }
+
+    private bool IsAgainstWall(ICollidable body)
+    {
+        var column = body.Velocity.X > 0 ? body.BoxRight : body.BoxLeft - 1;
+        return findSolidTiles.Execute(column, body.BoxTop, 1, body.Height).Count > 0;
     }
 
     private void MoveVertically(ICollidable body)

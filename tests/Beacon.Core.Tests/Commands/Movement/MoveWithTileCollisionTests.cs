@@ -76,6 +76,33 @@ public class MoveWithTileCollisionTests
         Assert.Equal(64, player.Velocity.Y);
     }
 
+    // Too slow to change pixel, but already against the wall at tile (3, 3).
+    [Theory]
+    [InlineData(36, 48)]
+    [InlineData(64, -48)]
+    public void ABodyFlushAgainstAWallCannotBuildUpSpeedIntoIt(int x, int velocityX)
+    {
+        Solid(3, 3);
+        var player = new Player { BoxLeft = x, BoxTop = 44, Velocity = { X = velocityX } };
+
+        _command.Execute(player);
+
+        Assert.Equal((x, (sbyte)0, 0), (player.BoxLeft, player.Subpixel.X, player.Velocity.X));
+    }
+
+    [Theory]
+    [InlineData(36, -48)]
+    [InlineData(64, 48)]
+    public void ABodyFlushAgainstAWallCanMoveAwayFromIt(int x, int velocityX)
+    {
+        Solid(3, 3);
+        var player = new Player { BoxLeft = x, BoxTop = 44, Velocity = { X = velocityX } };
+
+        _command.Execute(player);
+
+        Assert.Equal(velocityX, player.Velocity.X);
+    }
+
     [Fact]
     public void SlidingAlongAFloorIsNotBlockedAtTileSeams()
     {

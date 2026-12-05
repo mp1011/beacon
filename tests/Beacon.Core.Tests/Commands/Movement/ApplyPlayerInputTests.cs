@@ -6,11 +6,11 @@ public class ApplyPlayerInputTests
     public void WalksAndJumpsFromTheSameStepsInput()
     {
         var player = new Player { Collision = { IsGrounded = true } };
-        var input = new InputState { RightHeld = true, JumpPressed = true };
+        var input = new InputState { RightHeld = true, JumpPressed = true, JumpHeld = true };
 
-        new ApplyPlayerInput(new SetPlayerHorizontalVelocity(player, input), new TurnPlayer(player), new StartPlayerJump(player, input, new StartJump())).Execute();
+        new ApplyPlayerInput(new SetPlayerHorizontalVelocity(player, input), new TurnPlayer(player, input), new StartPlayerJump(player, input, new LaunchJump()), new CutPlayerJump(player, input)).Execute();
 
-        Assert.Equal(Player.MoveSpeed, player.Velocity.X);
+        Assert.Equal(Player.Acceleration, player.Velocity.X);
         Assert.True(player.Velocity.Y < 0);
         Assert.False(input.JumpPressed);
     }
@@ -21,7 +21,7 @@ public class ApplyPlayerInputTests
         var player = new Player();
         var input = new InputState { LeftHeld = true };
 
-        new ApplyPlayerInput(new SetPlayerHorizontalVelocity(player, input), new TurnPlayer(player), new StartPlayerJump(player, input, new StartJump())).Execute();
+        new ApplyPlayerInput(new SetPlayerHorizontalVelocity(player, input), new TurnPlayer(player, input), new StartPlayerJump(player, input, new LaunchJump()), new CutPlayerJump(player, input)).Execute();
 
         Assert.True(player.FacingLeft);
     }

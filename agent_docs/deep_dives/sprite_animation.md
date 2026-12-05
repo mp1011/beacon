@@ -18,13 +18,13 @@
 
 ## Facing
 - The art faces right (hard-coded). `Player.FacingLeft` mirrors it: `SpriteFrame.SourceRegion` gives `DrawPlayerSprite` a negative-width source rectangle (raylib's way to mirror), `PlaceSpriteFrame` measures the origin from the frame's right edge, and `Player.BoxOffset` mirrors `RightFacingBoxOffset` about the position.
-- `TurnPlayer` (run by `ApplyPlayerInput`) sets facing from the input's walk velocity before the physics, so turning against a wall works; standing still keeps the facing.
+- `TurnPlayer` (run by `ApplyPlayerInput`) sets facing from the held direction, so the sprite flips on the key press, before a sliding player has reversed, and turning against a wall works. No direction held keeps the facing.
 - A turn leaves the box where it is and moves `Position` to the mirrored side of it. Mirroring about a fixed position would shift an off-centre box, possibly into a wall. The hero's box is centred, so its position does not move.
 
 ## Animation
 - `ActorSprite` (Core Model) holds a sheet, the playing animation's name, the frame index and steps on that frame. It is not player-specific ("Actor" is the term for characters in general), but the one registered instance is the player's; a second animated actor needs its own instance, which a singleton registration cannot give it.
 - The Player's animation names are in `PlayerAnimations`.
-- `SelectPlayerAnimation` picks Walk when the player's horizontal velocity is non-zero, else Idle, and restarts on frame 0 when that changes. It runs after the physics, so pushing into a wall is Idle (collision zeroes the velocity). Airborne has no animation of its own: Idle going straight up or down, Walk when drifting.
+- `SelectPlayerAnimation` picks Walk when the player's horizontal velocity is non-zero, else Idle, and restarts on frame 0 when that changes. It runs after the physics, so pushing into a wall is Idle (collision zeroes the velocity). A player sliding to a stop still shows Walk. Airborne has no animation of its own: Idle going straight up or down, Walk when drifting.
 - `AdvanceActorAnimation` runs once per fixed step from `UpdateView`, after the camera and the selection; each frame shows for `ActorSprite.FrameSteps` (10 steps, 1/6 s), then wraps. With no sheet loaded it does nothing, so Core tests need no sheet.
 - Load order in `Program.Main`: `LoadPlayerSprite` (JSON, no raylib) before the window; `LoadSpriteTextures` (raylib `LoadImageFromMemory`, since the browser build has no file system for content) after `InitWindow`.
 

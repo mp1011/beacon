@@ -6,7 +6,7 @@ public class DriveDummyTestNPCTests
     private readonly DummyTestNPC _npc = new() { BoxLeft = 100, Collision = { IsGrounded = true } };
     private readonly DriveDummyTestNPC _command;
 
-    public DriveDummyTestNPCTests() => _command = new DriveDummyTestNPC(_npc, _player, new StartJump());
+    public DriveDummyTestNPCTests() => _command = new DriveDummyTestNPC(_npc, _player, new StartJump(new LaunchJump()));
 
     [Theory]
     [InlineData(40, 1)]

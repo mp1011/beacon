@@ -15,7 +15,7 @@ This is a practical map of the repository. Summaries are intentionally brief.
         - `FindSolidTiles.cs` - returns the solid tiles overlapping a rectangle in world pixels
         - `ParseLevelMap.cs` - loads an ASCII level into `TileMap`, including the player and NPC spawn tiles and the Beacon tile
         - `PlaceOnTile.cs` - places an `ICollidable` at rest on a tile
-        - `SpawnActors.cs` - places the player and NPC on their spawn tiles and restarts the NPC jump timer
+        - `SpawnActors.cs` - places the player and NPC on their spawn tiles and resets their jump timers
         - `ParseBitmapLevelMap.cs` - loads a 16 colour bitmap level into `TileMap`, one pixel per tile
         - `StartLevel.cs` - runs after a level is parsed: spawns the actors, centres the camera, then traces the Beacon's light
         - `FindTileType.cs` - the tile type at a Main Layer coordinate; outside every region is solid
@@ -23,15 +23,17 @@ This is a practical map of the repository. Summaries are intentionally brief.
         - `SplitIntoTileRegions.cs` - cuts a dense level grid into size-limited `TileRegion`s, padding short axes with solid
       - `Movement\`
         - `ApplyGravity.cs` - accelerates an `IMovable` downward, up to the maximum fall speed
-        - `MoveWithTileCollision.cs` - moves an `ICollidable` X then Y, stopping flush on solid tiles and setting grounded
-        - `SetPlayerHorizontalVelocity.cs` - sets the player's horizontal velocity from held keys
-        - `StartPlayerJump.cs` - consumes a jump press and starts the player's jump
-        - `ApplyPlayerInput.cs` - turns one step's input into player velocity: walking, then jumping
+        - `MoveWithTileCollision.cs` - moves an `ICollidable` X then Y, stopping flush on solid tiles (and when resting on a wall or floor) and setting grounded
+        - `SetPlayerHorizontalVelocity.cs` - accelerates or brakes the player's horizontal velocity from the held keys
+        - `StartPlayerJump.cs` - starts the player's jump, with early-press buffering and coyote time
+        - `ApplyPlayerInput.cs` - turns one step's input into player velocity: walking, facing, jumping, then the jump cut
         - `DriveDummyTestNPC.cs` - one step of NPC behavior: walk toward the player, jump every three seconds
         - `MoveActors.cs` - runs `MoveBody` for every actor
         - `MoveBody.cs` - one step of physics for an `ICollidable`: gravity, then tile collision
-        - `StartJump.cs` - launches a grounded `IJumper` to its jump height
+        - `StartJump.cs` - launches an `IJumper` only if it is grounded
         - `TurnPlayer.cs` - faces the player the way they walk, keeping their box in place
+        - `CutPlayerJump.cs` - caps the player's rising speed once the jump key is up, shortening the jump
+        - `LaunchJump.cs` - launches an `IJumper` upward to its jump height, grounded or not
       - `View\`
         - `CenterCameraOnPlayer.cs` - jumps the camera to centre the player (used after spawning)
         - `FitViewToWindow.cs` - centred rectangle that fills the window width or height at the view's aspect ratio
@@ -62,7 +64,7 @@ This is a practical map of the repository. Summaries are intentionally brief.
         - `Player.cs` - player state: position (sprite origin), box offset, velocity, grounded, hitbox size, move speed and jump height
         - `DummyTestNPC.cs` - placeholder NPC state: movement, hitbox size, speeds and jump timer
       - `Input\`
-        - `InputState.cs` - held arrow keys and the pending jump press, written by the host
+        - `InputState.cs` - held walk and jump keys, the pending jump press and the level warp request, written by the host
       - `Time\`
         - `FixedStepAccumulator.cs` - unsimulated real time, plus the step length and per-frame step cap
       - `Level\`
@@ -92,9 +94,10 @@ This is a practical map of the repository. Summaries are intentionally brief.
     - `Beacon.Web.csproj` - browser-wasm host project: Raylib-cs and native link settings
     - `Commands\`
       - `Input\`
-        - `ReadKeyboardInput.cs` - copies raylib key state, including level warp keys, into `InputState`, and toggles the hitbox view
+        - `ReadKeyboardInput.cs` - feeds raylib key state to the movement, level warp and hitbox view Commands
         - `RequestLevelFromKeys.cs` - turns the 1 and 2 keys into a level warp request
         - `ToggleHitboxViewFromKeys.cs` - Alt + H toggles the hitbox view (the browser reports Right Alt as Left Alt)
+        - `ReadMovementKeys.cs` - copies the walk and jump keys into `InputState`
       - `Loop\`
         - `RunFrame.cs` - one animation frame: read input, warp if asked, run due steps, draw
         - `RunDueSteps.cs` - runs the fixed simulation steps that have come due

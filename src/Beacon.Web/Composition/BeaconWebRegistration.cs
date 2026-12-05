@@ -11,6 +11,7 @@ public static class BeaconWebRegistration
             .AddSingleton<LoadPlayerSprite>()
             .AddSingleton<LoadSpriteTextures>()
             .AddSingleton<ToggleHitboxViewFromKeys>()
+            .AddSingleton<ReadMovementKeys>()
             .AddSingleton<ReadKeyboardInput>()
             .AddSingleton<RequestLevelFromKeys>()
             .AddSingleton<LoadLevel>()

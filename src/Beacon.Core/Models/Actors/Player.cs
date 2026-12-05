@@ -9,8 +9,32 @@ public sealed class Player : IWalker, IJumper
     /// <summary>Subpixels per fixed step: about 1.5 px, or 90 px per second.</summary>
     public const int MoveSpeed = 383;
 
-    /// <summary>Apex of a jump above the ground, in pixels. Clears a three-tile step.</summary>
-    public const int JumpHeight = 52;
+    /// <summary>Apex of a jump above the ground, in pixels. Clears a four-tile step.</summary>
+    public const int JumpHeight = 68;
+
+    /// <summary>Subpixels per fixed step, gained each step while a direction is held: full speed in 8 steps.</summary>
+    public const int Acceleration = 48;
+
+    /// <summary>Subpixels per fixed step, lost each step while stopping or turning around: 6 steps from full speed.</summary>
+    public const int Deceleration = 64;
+
+    /// <summary>
+    /// The fastest the player keeps rising once the jump key is up, in subpixels per fixed step. A tapped jump rises
+    /// about 17 px, which still clears a one-tile step.
+    /// </summary>
+    public const int ReleasedJumpSpeed = 768;
+
+    /// <summary>Fixed steps after leaving the ground in which a jump is still accepted.</summary>
+    public const int CoyoteSteps = 6;
+
+    /// <summary>Fixed steps before landing in which a jump press is still remembered.</summary>
+    public const int JumpBufferSteps = 6;
+
+    /// <summary>Steps left in which an airborne player may still jump, having walked off the ground.</summary>
+    public int CoyoteStepsLeft { get; set; }
+
+    /// <summary>Steps left in which a jump press that could not be used yet is still remembered.</summary>
+    public int JumpBufferStepsLeft { get; set; }
 
     public int Width => 12;
     public int Height => 24;

@@ -4,12 +4,14 @@ namespace Beacon.Core.Commands.Movement;
 public sealed class ApplyPlayerInput(
     SetPlayerHorizontalVelocity setPlayerHorizontalVelocity,
     TurnPlayer turnPlayer,
-    StartPlayerJump startPlayerJump)
+    StartPlayerJump startPlayerJump,
+    CutPlayerJump cutPlayerJump)
 {
     public void Execute()
     {
         setPlayerHorizontalVelocity.Execute();
         turnPlayer.Execute();
         startPlayerJump.Execute();
+        cutPlayerJump.Execute();
     }
 }

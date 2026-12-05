@@ -2,19 +2,40 @@ namespace Beacon.Core.Tests.Commands.Movement;
 
 public class SetPlayerHorizontalVelocityTests
 {
-    [Theory]
-    [InlineData(false, true, 1)]
-    [InlineData(true, false, -1)]
-    [InlineData(false, false, 0)]
-    [InlineData(true, true, 0)]
-    public void PointsTheVelocityInTheHeldDirection(bool left, bool right, int direction)
+    private static int VelocityAfterOneStep(int velocity, bool left, bool right)
     {
-        var player = new Player { Velocity = { X = 123, Y = 7 } };
-        var input = new InputState { LeftHeld = left, RightHeld = right };
+        var player = new Player { Velocity = { X = velocity, Y = 7 } };
 
-        new SetPlayerHorizontalVelocity(player, input).Execute();
+        new SetPlayerHorizontalVelocity(player, new InputState { LeftHeld = left, RightHeld = right }).Execute();
 
-        Assert.Equal(direction * Player.MoveSpeed, player.Velocity.X);
         Assert.Equal(7, player.Velocity.Y);
+        return player.Velocity.X;
     }
+
+    [Theory]
+    [InlineData(0, false, true, Player.Acceleration)]
+    [InlineData(0, true, false, -Player.Acceleration)]
+    [InlineData(100, false, true, 100 + Player.Acceleration)]
+    [InlineData(-100, true, false, -100 - Player.Acceleration)]
+    [InlineData(Player.MoveSpeed - 1, false, true, Player.MoveSpeed)]
+    [InlineData(-Player.MoveSpeed, true, false, -Player.MoveSpeed)]
+    public void AHeldDirectionAcceleratesUpToWalkingSpeed(int velocity, bool left, bool right, int expected) =>
+        Assert.Equal(expected, VelocityAfterOneStep(velocity, left, right));
+
+    [Theory]
+    [InlineData(300, false, false, 300 - Player.Deceleration)]
+    [InlineData(-300, false, false, -300 + Player.Deceleration)]
+    [InlineData(300, true, true, 300 - Player.Deceleration)]
+    [InlineData(10, false, false, 0)]
+    [InlineData(-10, false, false, 0)]
+    [InlineData(0, false, false, 0)]
+    public void WithNoDirectionTheVelocityDecaysToAStop(int velocity, bool left, bool right, int expected) =>
+        Assert.Equal(expected, VelocityAfterOneStep(velocity, left, right));
+
+    [Theory]
+    [InlineData(300, true, false, 300 - Player.Deceleration)]
+    [InlineData(-300, false, true, -300 + Player.Deceleration)]
+    [InlineData(10, true, false, 0)] // stops before setting off the other way
+    public void ReversingBrakesBeforeAccelerating(int velocity, bool left, bool right, int expected) =>
+        Assert.Equal(expected, VelocityAfterOneStep(velocity, left, right));
 }

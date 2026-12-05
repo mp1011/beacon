@@ -6,6 +6,12 @@ public sealed class InputState
     public bool LeftHeld { get; set; }
     public bool RightHeld { get; set; }
 
+    /// <summary>The way the held keys point: -1 left, 1 right, and 0 for neither or both.</summary>
+    public int WalkDirection => (RightHeld ? 1 : 0) - (LeftHeld ? 1 : 0);
+
+    /// <summary>Whether the jump key is down now. Releasing it early shortens a jump.</summary>
+    public bool JumpHeld { get; set; }
+
     /// <summary>A jump key press that no simulation step has consumed yet.</summary>
     public bool JumpPressed { get; set; }
 
