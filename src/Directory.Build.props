@@ -1,0 +1,8 @@
+<Project>
+
+  <PropertyGroup>
+    <!-- Runs the code style rules .editorconfig marks as errors (IDE0130) as part of the build. -->
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+
+</Project>

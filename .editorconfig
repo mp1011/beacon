@@ -1,0 +1,6 @@
+root = true
+
+[*.cs]
+# A namespace matches its folder (agent_docs/03_coding_guidelines.md). The src projects enforce this at build.
+dotnet_style_namespace_match_folder = true
+dotnet_diagnostic.IDE0130.severity = error

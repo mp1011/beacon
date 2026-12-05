@@ -1,3 +1,7 @@
+global using System.Reflection;
+global using System.Reflection.Emit;
+global using System.Runtime.CompilerServices;
+global using System.Text.RegularExpressions;
 global using Beacon.Core.Composition;
 global using Beacon.Core.Interfaces.Spatial;
 global using Beacon.Core.Models.Actors;
@@ -8,6 +12,7 @@ global using Beacon.Core.Models.Level;
 global using Beacon.Core.Models.Light;
 global using Beacon.Core.Models.Spatial;
 global using Beacon.Core.Models.View;
+global using Beacon.Core.Tests.Architecture;
 global using Beacon.Web.Commands.Content;
 global using Beacon.Web.Commands.Input;
 global using Beacon.Web.Commands.Level;

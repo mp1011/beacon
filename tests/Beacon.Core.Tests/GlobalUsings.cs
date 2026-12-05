@@ -1,3 +1,7 @@
+global using System.Reflection;
+global using System.Reflection.Emit;
+global using System.Runtime.CompilerServices;
+global using System.Text.RegularExpressions;
 global using Beacon.Core.Commands.Animation;
 global using Beacon.Core.Commands.Level;
 global using Beacon.Core.Commands.Light;

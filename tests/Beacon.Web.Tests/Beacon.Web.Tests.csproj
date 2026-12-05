@@ -18,6 +18,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The rule logic is shared with Beacon.Core.Tests, not copied. -->
+    <Compile Include="..\Beacon.Core.Tests\Architecture\ArchitectureRules.cs" Link="Architecture\ArchitectureRules.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\Beacon.Web\Beacon.Web.csproj" />
   </ItemGroup>
 

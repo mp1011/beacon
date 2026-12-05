@@ -7,11 +7,12 @@
 ## Catching a missing registration
 `BeaconWebRegistrationTests` builds the Core + Web provider with `ValidateOnBuild` and `ValidateScopes`, so `dotnet test` catches a missing registration without a browser.
 - `ValidateOnBuild` checks the constructor dependencies of registered classes. It cannot see a class that only `Program.Main` asks for, so the test resolves those by name. When `Main` starts resolving another class, add it to the test.
+- `ValidateOnBuild` also cannot see a Command or Model that nothing registers and nothing depends on. The architecture tests (`architecture_tests.md`) check that every one is registered.
 - The test only runs constructors. Keep raylib calls out of them, or the test will call native code that a desktop host does not have.
 - The test project references the browser-wasm host, so building it needs the `wasm-tools` workload. It suppresses CA1416 (browser-only API) for that reason.
 
 ## The four-dependency soft limit
-A constructor with more than four parameters is hard to read and usually means the class does several jobs. Exceeding four is allowed when splitting would be artificial; document why.
+A constructor with more than four parameters is hard to read and usually means the class does several jobs. Exceeding four is allowed when splitting would be artificial; mark the class `[ExceedsDependencyLimit("why")]` (`Beacon.Core.Composition`). The architecture tests fail a public constructor with more than four parameters and no non-blank reason. No class uses the attribute yet.
 
 ### Option 1: group by phase into a composing Command (preferred)
 Find the natural phases in what the class does and give each its own Command. Current examples:

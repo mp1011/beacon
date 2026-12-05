@@ -2,6 +2,20 @@
 
 We distinguish between `Models`, `Commands`, and `Interfaces`
 
+## Rules enforced by tests
+Breaking one of these fails `dotnet test` (folder and namespace: `dotnet build`). The tests are in `tests/Beacon.Core.Tests/Architecture/` and `tests/Beacon.Web.Tests/Architecture/`; see `agent_docs/deep_dives/architecture_tests.md`.
+
+- a Command's only public instance method is `Execute`, and it is stateless (readonly fields, no settable properties)
+- no type name ends in `Service`
+- extensions of `IFoo` named `*Extensions` are called `FooExtensions`, in the namespace and file of `IFoo`
+- at most four constructor parameters, unless marked `[ExceedsDependencyLimit]`
+- every Command and Model is registered, or listed in the test's exclusions with a reason
+- no `using` directives outside `GlobalUsings.cs` (`src/` and `tools/`)
+- a test class `XTests` mirrors a type `X`, or is listed in the test's exclusions with a reason
+- a namespace matches its folder (`src/`)
+
+Everything else here is left to review.
+
 - Models are stateful, ideally POCO.
     - Computed properties are permitted but should be limited only to very simple operations.
     - group similar models by folder structure. Do not rely purely on names for organization.
@@ -29,7 +43,7 @@ These are defined in the same file as the interface itself in a static class nam
 # Dependency Injection
 Constructor parameters are a class's dependencies. Keep the list short enough to read at a glance.
 
-- **Soft limit: four dependencies.** Exceeding it is allowed when splitting would be artificial; say why in the class's summary.
+- **Soft limit: four dependencies.** Exceeding it is allowed when splitting would be artificial; mark the class `[ExceedsDependencyLimit("why")]`. A blank reason does not count.
 - When a class needs more, try in order:
     1. **Group similar dependencies** into a composing Command named for what the group does (e.g. `ApplyPlayerInput` runs `SetPlayerHorizontalVelocity` then `StartPlayerJump`). The composing Command keeps the call order explicit in code.
     2. **Inject every implementation of a common interface** as `IEnumerable<T>` — only when the implementations are interchangeable, or their order does not matter. The container yields them in registration order, so order-sensitive steps would be ordered by the composition root, not by the code that runs them.

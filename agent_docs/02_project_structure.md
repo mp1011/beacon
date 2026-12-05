@@ -51,6 +51,7 @@ This is a practical map of the repository. Summaries are intentionally brief.
         - `SelectPlayerAnimation.cs` - plays the player's Walk or Idle animation from their horizontal velocity
     - `Composition\`
       - `BeaconCoreRegistration.cs` - `AddBeaconCore()` registers Core Models and Commands as DI singletons
+      - `ExceedsDependencyLimitAttribute.cs` - allows a constructor over the four-dependency limit, with a reason
     - `Interfaces\`
       - `Spatial\`
         - `IBounded.cs` - positioned object with a box hung from its position by `BoxOffset`, plus the `BoxLeft`/`BoxTop`/... extensions
@@ -142,4 +143,5 @@ This is a practical map of the repository. Summaries are intentionally brief.
     - `hero.png` - 8x upscaled hero sheet (1024x1536); source for `hero.pixels.png`, not used by the game
     - `hero.pixels.json` - frame data (region, hitbox, origin) for `hero.pixels.png`, by animation
     - `hero.pixels.png` - the hero sprite sheet at true pixel size (4x4 grid of 32x48 cells), embedded by the web build
+  - `Directory.Build.props` - enforces code style (folder matches namespace) when building `src/` projects
 <!-- END GENERATED FILE LISTING -->
