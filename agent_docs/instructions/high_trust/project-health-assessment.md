@@ -22,6 +22,7 @@ The baseline is the §5 table of `agent_docs/project_health/project_health_2026_
 | Largest file | line count of the longest `.cs` file under `src/` and `tests/` (not `bin/`, `obj/`) |
 | Open plans / parked suggestions | `scripts/work_dot_bat/plan-status.sh list-tasks`; plans with `status: Suggestion` under `agent_docs/plans/`, noting stale ones |
 | Agent sessions / sub-minute sessions | rows in `.work_dot_bat/session_ledger.json`; those with `endedAt` less than 60 s after `startedAt` |
+| Active / wall agent time since the last assessment | `python -I scripts/health/session_time.py <ISO start, e.g. 2026-12-03T20:30+00:00>` (ledger times are UTC). Wall = `endedAt − startedAt`. Active = sum of gaps between consecutive transcript timestamps, each gap capped at 5 min. Transcripts: `claude` rows `~/.claude/projects/<slug>/<sessionId>.jsonl`; `agy`/`codex` rows `.work_dot_bat/logs/<sessionName>.log`. A row with no transcript prints `missing` (likely cleaned up), not 0. A non-zero exit with long idle time before `endedAt` is an abandoned terminal: check the transcript before reporting it as a failure. |
 
 The 2026-12-03 baseline reports 5 sub-minute sessions, but one of them ran 61 s. By the rule above it is 4 of 16.
 

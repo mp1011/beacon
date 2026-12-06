@@ -1,5 +1,5 @@
 ---
-status: Not Started
+status: Cancelled
 ---
 
 # Verify the web toolchain end to end
@@ -20,3 +20,6 @@ Manual: the user serves the publish output and observes the box moving and stopp
 
 ## Verification Plan
 `dotnet test Beacon.slnx` and the publish command both succeed.
+
+# CANCELLED
+Justification: not needed

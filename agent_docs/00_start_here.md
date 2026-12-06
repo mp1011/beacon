@@ -9,7 +9,7 @@ Agents: read the **Critical Rules** and the **Session Startup Protocol** below, 
 > 2. **Never commit or push.** Git commits and pushes are made by the user, by hand.
 > 3. **Keep plan status in sync.** Every plan file under `agent_docs/plans/` carries its status in a YAML frontmatter block (`---\nstatus: <value>\n---`) at the top. Always change it through `scripts/work_dot_bat/plan-status.sh` — never hand-edit a plan file's frontmatter block.
 >    - Starting work on a plan: `scripts/work_dot_bat/plan-status.sh set <path> "In Progress"`.
->    - You believe the work is complete: `scripts/work_dot_bat/run-checks.sh --skip-tests` must pass first, then `scripts/work_dot_bat/plan-status.sh set <path> "Ready for Review"` (never `"Done"` — only the user confirms that).
+>    - You believe the work is complete: `scripts/work_dot_bat/run-checks.sh --skip-tests` must pass first (and if the plan closes a feature, check the "Current state" paragraph of `01_overview.md` and the layout lists), then `scripts/work_dot_bat/plan-status.sh set <path> "Ready for Review"` (never `"Done"` — only the user confirms that).
 >    - The user agrees it is complete: `scripts/work_dot_bat/plan-status.sh set <path> "Done"`.
 >    - Intentionally not finished, declined or abandoned: flag it to the user, who runs `scripts/work_dot_bat/plan-status.sh set <path> "Cancelled" --human`.
 >    - Needs a human decision to proceed: `scripts/work_dot_bat/plan-status.sh set <path> "Blocked - User Input Required"`.
@@ -30,6 +30,8 @@ Start every session by reading **only**:
 - `src/Beacon.Web/`: browser-wasm host (input, main loop, rendering).
 - `tests/Beacon.Core.Tests/`: xUnit tests, mirroring Core's folder structure.
 - `tests/Beacon.Web.Tests/`: xUnit tests for the web host that need no browser (needs `wasm-tools`).
+- `tools/`: developer tools (`Beacon.PixelSnap`, see `deep_dives/pixel_snap.md`).
+- `tests/Beacon.PixelSnap.Tests/`: xUnit tests for PixelSnap.
 - `agent_docs/`: documentation, design documents and plans.
 - `scripts/work_dot_bat/`: managed tooling for plan status and checks (do not edit).
 

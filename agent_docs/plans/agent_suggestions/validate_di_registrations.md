@@ -1,5 +1,5 @@
 ---
-status: Not Started
+status: Cancelled
 ---
 
 # Validate DI registrations at build time
@@ -22,3 +22,6 @@ Remove a registration, resolve `RunFrame` from a provider built with `ValidateOn
 
 ## Verification Plan
 `dotnet test Beacon.slnx` green.
+
+# CANCELLED
+Justification: Not needed

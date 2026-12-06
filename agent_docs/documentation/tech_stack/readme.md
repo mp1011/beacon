@@ -13,7 +13,7 @@ Decided 2026-12-02 (interview, `agent_docs/plans/december_2026/tech_stack_decisi
 | Physics / collision | Custom (tiles, slopes, SAT for convex polygons) |
 | Light | Hybrid: CPU gives the authoritative light values for gameplay; GPU shaders only do visual shading |
 | Map authoring | Procedural generation plus hand edits (in-repo tooling, no external editor) |
-| Tests | xUnit (`dotnet test`, headless): `Beacon.Core.Tests` for game logic, `Beacon.Web.Tests` for web host parts that need no browser |
+| Tests | xUnit (`dotnet test`, headless): `Beacon.Core.Tests` for game logic, `Beacon.Web.Tests` for web host parts that need no browser, `Beacon.PixelSnap.Tests` for the PixelSnap tool |
 | CI | None: local checks only. The pre-push hook runs `scripts/work_dot_bat/run-checks.sh`. GitHub Actions is deferred (`agent_docs/plans/december_2026/initial_project/plan.md`, Decisions) |
 | Performance baseline | 60 fps on a mid-range laptop in current Chrome, Firefox and Safari; WebGL2 is the baseline, so no WebGPU dependency |
 
@@ -39,16 +39,19 @@ Decided 2026-12-02 (interview, `agent_docs/plans/december_2026/tech_stack_decisi
 - **Custom collision:** platformer feel needs tight control, the tile shapes are limited (full / empty / four right-triangle orientations), and the same ray/polygon math is shared with light ray tracing.
 - **Hybrid light:** light changes only on events (beacon lit, obstacle placed or rotated), so a CPU pass that is incremental, deterministic and cached per chunk is cheap and fully unit-testable. Shaders just read the result (a light-value texture per visible chunk plus beacon positions) to darken pixels.
 
-## Project Layout (intended)
+## Project Layout
 ```
 src/
   Beacon.Core/      pure C#, no raylib reference: sparse chunked world, tile layers,
                     collision, light solver, monsters/difficulty scaling, procgen
   Beacon.Web/       browser-wasm host: raylib-cs, rendering, input, audio, main loop
-  Beacon.Desktop/   (later) native host sharing the rendering code with Web
+  Beacon.Desktop/   (later, not yet created) native host sharing the rendering code with Web
+tools/
+  Beacon.PixelSnap/ console tool: AI "pixel art" to true pixel art
 tests/
   Beacon.Core.Tests/  xUnit
   Beacon.Web.Tests/   xUnit, web host parts that need no browser
+  Beacon.PixelSnap.Tests/  xUnit, PixelSnap
 ```
 Rendering code that both hosts would share can move to a `Beacon.Render` library (it references raylib-cs) once the desktop host exists.
 

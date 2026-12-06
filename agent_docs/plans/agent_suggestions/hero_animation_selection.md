@@ -2,27 +2,27 @@
 status: Not Started
 ---
 
-# Select the Hero's Animation From What They Are Doing
+# Play the Jump Animation While the Hero Is Airborne
 
 ## Goal
-The hero walks, jumps and attacks on screen with the matching rows of `hero.png`, and faces the way they last moved, instead of looping Idle.
+The hero shows the `jump` frames while airborne, instead of idle or walk.
 
 ## Context
-- `hero.pixels.json` already holds frames for `idle`, `walk`, `jump` and `attack`, but only idle has been checked in game (`agent_docs/deep_dives/sprite_animation.md`). The jump frames' hitboxes are anchored on the feet, so the art's own bounce is cancelled; check that this looks right.
-- Idle and Walk selection is done (`SelectPlayerAnimation`, see `plans/december_2026/sprite_animation/walk_animation.md`); jump remains. Facing is done (`TurnPlayer`, see `plans/december_2026/sprite_animation/sprite_flip.md`).
-- Every animation is a list of variants (`"idle": [[...]]`) whose meaning was never decided; only variant 0 is read. Facing could be a variant or a horizontal flip of the frame (mirroring the origin within the region).
-- The player has no attack state yet.
+- Idle/walk selection (`SelectPlayerAnimation`) and facing (`TurnPlayer`) are done. `PlayerAnimations` has only `Idle` and `Walk`, and `SelectPlayerAnimation` never reads `player.Collision.IsGrounded`.
+- `hero.pixels.json` (`src/Content`) already holds `jump` frames, but they have never been checked in game. Their origins are still `16,48`, so the feet float; settling that belongs to `walk_frames_float.md`.
+- Every animation is a list of variants (`"jump": [[...]]`); only variant 0 is read.
+- The player has no attack state yet; attack stays out of scope.
 
 ## Requirements
-1. Grounded and still: idle. Grounded and moving: walk. Airborne: jump. Attack is out of scope until there is an attack.
-2. Switching animation starts the new one at its first frame.
-3. The sprite faces the last horizontal direction moved.
+1. Airborne (not `IsGrounded`): jump. Grounded keeps today's idle/walk choice.
+2. Entering jump starts it at frame 0 (already how an animation change behaves).
+3. Decide with `walk_frames_float.md` whether the jump frames' origins are fixed before or together with this, so the art's bounce is not doubled by the body's own movement.
 
 ## Implementation Plan
-A Core command chooses the animation name from the player's motion and collision before `AdvancePlayerAnimation`; `PlaceSpriteFrame` mirrors the origin when flipped and `DrawPlayerSprite` draws a negative-width source rectangle.
+Add `PlayerAnimations.Jump` and an airborne branch in `SelectPlayerAnimation`.
 
 ## Testing Plan
-Command tests over hand-built `Player`/`PlayerSprite`: the chosen animation for still, walking and airborne bodies; the frame reset on a change; mirrored placement for a left-facing body.
+Extend `SelectPlayerAnimationTests`: an airborne body picks jump, and landing returns to idle or walk with the frame reset.
 
 ## Verification Plan
-`dotnet test Beacon.slnx` green; in the browser the hero walks, jumps and turns around.
+`dotnet test Beacon.slnx` green; in the browser the hero visibly jumps and lands without a vertical pop.

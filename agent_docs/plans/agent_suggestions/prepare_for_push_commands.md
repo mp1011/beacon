@@ -1,5 +1,5 @@
 ---
-status: Not Started
+status: Cancelled
 ---
 
 # Fill in the build and test steps in prepare-for-push
@@ -13,3 +13,6 @@ status: Not Started
 
 ## Requirements
 1. Steps 3 and 4 name the configured commands. If the file is generated from work_dot_bat configuration, the user fixes it at the source.
+
+# CANCELLED
+Justification: already done

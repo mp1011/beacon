@@ -2,6 +2,8 @@
 
 This is a practical map of the repository. Summaries are intentionally brief.
 
+The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, see `deep_dives/pixel_snap.md`) and `tests/` (`Beacon.Core.Tests`, `Beacon.Web.Tests`, `Beacon.PixelSnap.Tests`) are not listed.
+
 <!-- BEGIN GENERATED FILE LISTING - do not edit by hand; run scripts/work_dot_bat/update-project-structure.sh -->
 
 - `src\`
@@ -143,5 +145,4 @@ This is a practical map of the repository. Summaries are intentionally brief.
     - `hero.png` - 8x upscaled hero sheet (1024x1536); source for `hero.pixels.png`, not used by the game
     - `hero.pixels.json` - frame data (region, hitbox, origin) for `hero.pixels.png`, by animation
     - `hero.pixels.png` - the hero sprite sheet at true pixel size (4x4 grid of 32x48 cells), embedded by the web build
-  - `Directory.Build.props` - enforces code style (folder matches namespace) when building `src/` projects
 <!-- END GENERATED FILE LISTING -->

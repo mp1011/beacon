@@ -1,5 +1,5 @@
 ---
-status: Not Started
+status: Cancelled
 ---
 
 # Draw the Hero From the 1:1 Snapped Sheet
@@ -24,3 +24,6 @@ Either rewrite `hero.json` in snapped pixels, or keep it in source pixels and ad
 
 ## Verification Plan
 `dotnet test Beacon.slnx` green; the user checks the idle hero in the browser.
+
+# CANCELLED
+Justification: already done

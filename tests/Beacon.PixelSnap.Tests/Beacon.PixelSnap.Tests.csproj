@@ -15,6 +15,13 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The rule logic is shared with Beacon.Core.Tests, not copied. -->
+    <Compile Include="..\Beacon.Core.Tests\Architecture\ArchitectureRules.cs" Link="Architecture\ArchitectureRules.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Only for ExceedsDependencyLimitAttribute, which ArchitectureRules reads. -->
+    <ProjectReference Include="..\..\src\Beacon.Core\Beacon.Core.csproj" />
     <ProjectReference Include="..\..\tools\Beacon.PixelSnap\Beacon.PixelSnap.csproj" />
   </ItemGroup>
 
