@@ -25,4 +25,13 @@ public class ReadMovementKeysTests
 
         Assert.True(_input.JumpPressed);
     }
+
+    [Fact]
+    public void AnAttackPressStaysPendingUntilAStepConsumesIt()
+    {
+        Frame([KeyboardKey.A], KeyboardKey.A);
+        Frame([]);
+
+        Assert.True(_input.AttackPressed);
+    }
 }

@@ -1,0 +1,17 @@
+global using System.Drawing.Drawing2D;
+global using System.Drawing.Imaging;
+global using System.Text;
+global using System.Text.Json;
+global using Beacon.AnimationEditor.Commands.Editing;
+global using Beacon.AnimationEditor.Commands.Files;
+global using Beacon.AnimationEditor.Commands.Navigation;
+global using Beacon.AnimationEditor.Commands.Viewing;
+global using Beacon.AnimationEditor.Composition;
+global using Beacon.AnimationEditor.Models.Editing;
+global using Beacon.AnimationEditor.Models.Viewing;
+global using Beacon.AnimationEditor.Views;
+global using Beacon.Core.Commands.Animation;
+global using Beacon.Core.Composition;
+global using Beacon.Core.Models.Animation;
+global using Beacon.Core.Models.Spatial;
+global using Microsoft.Extensions.DependencyInjection;

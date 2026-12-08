@@ -15,6 +15,9 @@ public sealed class InputState
     /// <summary>A jump key press that no simulation step has consumed yet.</summary>
     public bool JumpPressed { get; set; }
 
+    /// <summary>An attack key press that no simulation step has consumed yet.</summary>
+    public bool AttackPressed { get; set; }
+
     /// <summary>Number of a level the player asked to warp to that has not been loaded yet.</summary>
     public int? RequestedLevel { get; set; }
 }

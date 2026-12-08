@@ -5,4 +5,6 @@ public static class PlayerAnimations
 {
     public const string Idle = "idle";
     public const string Walk = "walk";
+    public const string Jump = "jump";
+    public const string Attack = "attack";
 }

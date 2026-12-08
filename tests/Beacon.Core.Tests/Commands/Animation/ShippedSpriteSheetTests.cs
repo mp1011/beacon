@@ -49,16 +49,16 @@ public class ShippedSpriteSheetTests
             // The sheet is at true pixel size: one sprite pixel is one world pixel.
             Assert.Equal((player.Width, player.Height), (frame.Hitbox.Width, frame.Hitbox.Height));
 
-            // The origin is horizontally centred in every cell, so frames line up from side to side.
-            Assert.Equal(CellWidth / 2, frame.Origin.X);
+            // The origin is under the middle of the hitbox, so the art lines up with the one fixed player box.
+            Assert.Equal(frame.Hitbox.X + frame.Hitbox.Width / 2, frame.Origin.X);
         }
     }
 
     [Fact]
-    public void IdleAndWalkFramesPutTheirFeetAtTheSameHeightFromTheOrigin()
+    public void EveryFramePutsItsFeetAtTheSameHeightFromTheOrigin()
     {
         var animations = LoadHero().Animations;
-        var frames = animations[PlayerAnimations.Idle][0].Concat(animations[PlayerAnimations.Walk][0]);
+        var frames = animations.Values.SelectMany(v => v[0]);
 
         // A hitbox's bottom is its frame's feet. Frames are drawn by their origin, so a different offset would lift or
         // sink the hero when the animation changes.

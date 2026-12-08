@@ -17,6 +17,15 @@ public sealed class ActorSprite
     /// <summary>Fixed steps the current frame has been shown for.</summary>
     public int StepsOnFrame { get; set; }
 
+    /// <summary>Whether the animation wraps after its last frame. When false it stops there and sets <see cref="Finished"/>.</summary>
+    public bool Loops { get; set; } = true;
+
+    /// <summary>When set, the animation plays up to this frame and stays on it until a new animation starts.</summary>
+    public int? HoldFrame { get; set; }
+
+    /// <summary>True once a non-looping animation has shown its last frame for its full time.</summary>
+    public bool Finished { get; set; }
+
     /// <summary>The playing animation's frames; empty when the sheet has no such animation.</summary>
     public IReadOnlyList<SpriteFrame> Frames => FramesOf(Animation);
 

@@ -1,6 +1,6 @@
 namespace Beacon.Core.Commands.Animation;
 
-/// <summary>One fixed step of an actor's looping animation: each frame shows for <see cref="ActorSprite.FrameSteps"/>.</summary>
+/// <summary>One fixed step of an actor's animation, which loops unless the sprite says otherwise: each frame shows for <see cref="ActorSprite.FrameSteps"/>.</summary>
 public sealed class AdvanceActorAnimation(ActorSprite sprite)
 {
     public void Execute()
@@ -11,11 +11,24 @@ public sealed class AdvanceActorAnimation(ActorSprite sprite)
             return;
         }
 
-        sprite.StepsOnFrame++;
-        if (sprite.StepsOnFrame >= ActorSprite.FrameSteps)
+        if (sprite.Finished || sprite.Frame >= sprite.HoldFrame)
         {
-            sprite.StepsOnFrame = 0;
-            sprite.Frame = (sprite.Frame + 1) % frameCount;
+            return;
         }
+
+        sprite.StepsOnFrame++;
+        if (sprite.StepsOnFrame < ActorSprite.FrameSteps)
+        {
+            return;
+        }
+
+        if (!sprite.Loops && sprite.Frame >= frameCount - 1)
+        {
+            sprite.Finished = true;
+            return;
+        }
+
+        sprite.StepsOnFrame = 0;
+        sprite.Frame = (sprite.Frame + 1) % frameCount;
     }
 }

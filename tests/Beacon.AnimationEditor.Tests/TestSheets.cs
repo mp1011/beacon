@@ -1,0 +1,35 @@
+namespace Beacon.AnimationEditor.Tests;
+
+/// <summary>Hand-built editor state for the Command tests.</summary>
+internal static class TestSheets
+{
+    /// <summary>Region (20,10,32,48), hitbox (10,22,12,24), origin (16,48): the hitbox spans sheet x 30..42, y 32..56.</summary>
+    public static SpriteFrame Frame { get; } = new(new PixelRect(20, 10, 32, 48), new PixelRect(10, 22, 12, 24), new PixelPoint(16, 48));
+
+    /// <summary>
+    /// 10 screen pixels a sheet pixel, sheet (0,0) at screen (0,0): the region's edges are at screen x 200 and 520, y 100
+    /// and 580; the hitbox's at x 300 and 420, y 320 and 560.
+    /// </summary>
+    public static FrameView View { get; } = new(10, 0, 0);
+
+    /// <summary>One animation "walk" of the given frames (default: three copies of <see cref="Frame"/>) on a 128x192 sheet.</summary>
+    public static EditorState State(EditMode mode = EditMode.None, params SpriteFrame[] frames)
+    {
+        var animations = new OrderedDictionary<string, List<List<SpriteFrame>>>
+        {
+            ["idle"] = [[Frame]],
+            ["walk"] = [frames.Length > 0 ? [.. frames] : [Frame, Frame, Frame]],
+        };
+
+        return new EditorState
+        {
+            Document = new AnimationDocument("unused.json", animations),
+            ImageSize = new Size(128, 192),
+            AnimationName = "walk",
+            Mode = mode,
+        };
+    }
+
+    /// <summary>The shipped hero sheet JSON, copied next to the test assembly.</summary>
+    public static string HeroJsonPath => Path.Combine(AppContext.BaseDirectory, "hero.pixels.json");
+}

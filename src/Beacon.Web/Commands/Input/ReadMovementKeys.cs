@@ -10,5 +10,6 @@ public sealed class ReadMovementKeys(InputState input)
         input.JumpHeld = isDown(KeyboardKey.Space);
         // Latched, not assigned: a frame may run no simulation step, and the press must survive until one does.
         input.JumpPressed |= isPressed(KeyboardKey.Space);
+        input.AttackPressed |= isPressed(KeyboardKey.A);
     }
 }

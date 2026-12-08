@@ -37,6 +37,29 @@ public class AdvanceActorAnimationTests
     }
 
     [Fact]
+    public void ANonLoopingAnimationStopsOnItsLastFrameAndFinishes()
+    {
+        _sprite.Loops = false;
+
+        Step(3 * ActorSprite.FrameSteps - 1);
+        Assert.Equal((2, false), (_sprite.Frame, _sprite.Finished));
+
+        Step(1);
+        Step(5 * ActorSprite.FrameSteps);
+        Assert.Equal((2, true), (_sprite.Frame, _sprite.Finished));
+    }
+
+    [Fact]
+    public void AHeldAnimationStaysOnItsHoldFrame()
+    {
+        _sprite.HoldFrame = 1;
+
+        Step(5 * ActorSprite.FrameSteps);
+
+        Assert.Equal(1, _sprite.Frame);
+    }
+
+    [Fact]
     public void NothingHappensBeforeASheetIsLoaded()
     {
         _sprite.Sheet = SpriteSheet.Empty;

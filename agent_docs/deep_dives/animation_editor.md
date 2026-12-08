@@ -1,0 +1,17 @@
+# Animation Editor
+
+`tools/Beacon.AnimationEditor` is a WinForms tool (Windows only, `net10.0-windows`) for adjusting a sprite sheet's frames by eye: region, hitbox and origin. Run it with `dotnet run --project tools/Beacon.AnimationEditor`. It opens `src/Content/hero.pixels.json` and `hero.pixels.png`, found by walking up from the build output to `Beacon.slnx` (`LocateHeroSheet`); there is no file picker yet.
+
+## Using it
+- The menu bar: **Select Animation**, **Select Frame** (Left/Right also step, wrapping), **Edit** (None/Region/Hitbox/Origin), **Animate** (cycles at the game's 1/6 s a frame and sets Edit to None; choosing an edit mode stops it) and **Save** (Ctrl+S). Closing with unsaved changes asks first.
+- Region mode: drag any edge. Hitbox mode: drag a corner to resize it, or drag the inside to move it. Origin mode: click (or drag) where the origin goes. The cursor changes over a handle.
+- The status bar shows the frame's values; `(unsaved)` and the `*` in the title mark unsaved changes.
+- No game rule is enforced (the 12x24 hitbox, the feet height): `ShippedSpriteSheetTests` catches a bad save.
+
+## Design notes
+- It references `Beacon.Core` and reuses `ParseSpriteSheet`, `SpriteFrame`, `PixelRect` and `PixelPoint`, so the editor and the game read the same format. Only variant 0 is edited; other variants are written back unchanged.
+- `FormatAnimationJson` reproduces the shipped layout exactly (LF, 4-space indent, name and `[` on their own lines), so an unedited save is byte-identical and an edit is a small diff. Animation order comes from the file (`OpenAnimationDocument` reads the property order itself; `SpriteSheet.Animations` is an unordered dictionary).
+- Coordinates: `FrameView` maps sheet pixels to the screen (whole-number scale, sheet (0,0) position). Points and edges sit on grid lines, so mouse positions round to the nearest one rather than floor. `ChooseFrameView` picks the view on every paint: while editing, `FitFrameView` fits the region with a 32 px margin; while animating, frame 1 is fitted and every frame keeps that scale with its origin on frame 1's origin on screen (as the game draws it at the actor's position), so the art moves only as it will in game. During a drag neither applies: `DragState` holds the view the drag began with, so the dragged edge stays under the mouse. Each move is measured from the drag's start frame, not added up.
+- Moving the region's left or top edge shifts the hitbox and origin the other way, so they stay on the same art. Region edges stay inside the image and 1 px apart; hitbox corners stay 1 px apart; the hitbox itself is not clamped.
+- Only the region's pixels are shown (`DrawFrameView`): `InterpolationMode.NearestNeighbor` with `PixelOffsetMode.Half` and a `TileFlipXY` wrap mode give unblended squares. A checkerboard with one square per sheet pixel shows the grid in transparent areas. Overlay lines are filled rectangles 2 px wide straddling the grid line they mark (no pens, so the pixels are exact and tests can check them). The item being edited is drawn in full colour, the others faintly.
+- `Views/EditorForm` and `Views/PixelCanvas` only wire menus, keys, the timer and the mouse to Commands. They are not unit tested, and are marked `[ExceedsDependencyLimit]` (one Command per action). All behaviour is in Commands tested by `tests/Beacon.AnimationEditor.Tests`; `DrawFrameView` is tested by drawing into a `Bitmap` and reading pixels.

@@ -2,7 +2,7 @@
 
 This is a practical map of the repository. Summaries are intentionally brief.
 
-The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, see `deep_dives/pixel_snap.md`) and `tests/` (`Beacon.Core.Tests`, `Beacon.Web.Tests`, `Beacon.PixelSnap.Tests`) are not listed.
+The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, see `deep_dives/pixel_snap.md`), `tools/Beacon.AnimationEditor/` (WinForms tool, see `deep_dives/animation_editor.md`) and `tests/` (`Beacon.Core.Tests`, `Beacon.Web.Tests`, `Beacon.PixelSnap.Tests`, `Beacon.AnimationEditor.Tests`) are not listed.
 
 <!-- BEGIN GENERATED FILE LISTING - do not edit by hand; run scripts/work_dot_bat/update-project-structure.sh -->
 

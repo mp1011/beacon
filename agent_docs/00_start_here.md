@@ -30,8 +30,9 @@ Start every session by reading **only**:
 - `src/Beacon.Web/`: browser-wasm host (input, main loop, rendering).
 - `tests/Beacon.Core.Tests/`: xUnit tests, mirroring Core's folder structure.
 - `tests/Beacon.Web.Tests/`: xUnit tests for the web host that need no browser (needs `wasm-tools`).
-- `tools/`: developer tools (`Beacon.PixelSnap`, see `deep_dives/pixel_snap.md`).
+- `tools/`: developer tools (`Beacon.PixelSnap`, see `deep_dives/pixel_snap.md`; `Beacon.AnimationEditor`, see `deep_dives/animation_editor.md`).
 - `tests/Beacon.PixelSnap.Tests/`: xUnit tests for PixelSnap.
+- `tests/Beacon.AnimationEditor.Tests/`: xUnit tests for the animation editor (Windows only).
 - `agent_docs/`: documentation, design documents and plans.
 - `scripts/work_dot_bat/`: managed tooling for plan status and checks (do not edit).
 
@@ -57,6 +58,7 @@ Start every session by reading **only**:
 | Camera, shimmer, window scaling | `agent_docs/deep_dives/camera_and_scaling.md` |
 | Beacon light: tracing, shading, Beacon markers | `agent_docs/deep_dives/beacon_light.md` |
 | Sprite sheets, animation, hitbox view | `agent_docs/deep_dives/sprite_animation.md` |
+| Edit a sprite sheet's regions, hitboxes, origins (Animation Editor) | `agent_docs/deep_dives/animation_editor.md` |
 | Turn AI-generated "pixel art" into true pixel art (PixelSnap tool) | `agent_docs/deep_dives/pixel_snap.md` |
 | Constructor dependencies, DI registration | `agent_docs/deep_dives/dependency_injection.md` |
 | Game design (world, tiles, light, monsters) | `agent_docs/documentation/design_documents/readme.md` and its subfolders |

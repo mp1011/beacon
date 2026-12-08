@@ -1,0 +1,24 @@
+namespace Beacon.AnimationEditor.Tests.Commands.Viewing;
+
+public class DescribeFrameTests
+{
+    private readonly DescribeFrame _describe = new();
+
+    [Fact]
+    public void NamesTheFrameAndItsValues()
+    {
+        var state = TestSheets.State();
+        state.FrameIndex = 1;
+
+        Assert.Equal("walk 2/3   region 20,10,32,48   hitbox 10,22,12,24   origin 16,48", _describe.Execute(state));
+    }
+
+    [Fact]
+    public void MarksUnsavedChanges()
+    {
+        var state = TestSheets.State();
+        state.Dirty = true;
+
+        Assert.EndsWith("   (unsaved)", _describe.Execute(state));
+    }
+}
