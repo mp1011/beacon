@@ -27,6 +27,8 @@
     <EmbeddedResource Include="Levels\level02.bmp" LogicalName="level02.bmp" />
     <EmbeddedResource Include="..\Content\hero.pixels.json" LogicalName="hero.pixels.json" />
     <EmbeddedResource Include="..\Content\hero.pixels.png" LogicalName="hero.pixels.png" />
+    <EmbeddedResource Include="..\Content\hero2.pixels.json" LogicalName="hero2.pixels.json" />
+    <EmbeddedResource Include="..\Content\hero2.pixels.png" LogicalName="hero2.pixels.png" />
   </ItemGroup>
 
   <ItemGroup>

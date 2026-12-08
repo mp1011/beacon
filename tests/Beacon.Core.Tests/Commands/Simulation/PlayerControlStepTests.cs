@@ -109,6 +109,101 @@ public sealed class PlayerControlStepTests : StepSimulationFixture
     }
 
     [Fact]
+    public void HoldingDownStopsThePlayerAndStillLetsThemTurn()
+    {
+        _input.RightHeld = true;
+        Step(30);
+        _input.DownHeld = true;
+        var crouched = _player.BoxLeft;
+        Step(10);
+        _input.RightHeld = false;
+        _input.LeftHeld = true;
+
+        Step(10);
+
+        Assert.True(_player.FacingLeft);
+        Assert.Equal(crouched, _player.BoxLeft);
+
+        _input.DownHeld = false;
+        Step(10);
+        Assert.True(_player.BoxLeft < crouched);
+    }
+
+    [Fact]
+    public void ReversingAtSpeedPlaysTheWholeTurnThenWalks()
+    {
+        var sprite = _provider.GetRequiredService<ActorSprite>();
+        sprite.Sheets = [TestSpriteSheets.Turning(4)];
+        _input.RightHeld = true;
+        Step(30);
+        _input.RightHeld = false;
+        _input.LeftHeld = true;
+
+        for (var i = 0; i < 4 * SpriteSheet.DefaultFrameDuration; i++)
+        {
+            Step();
+            Assert.Equal((PlayerAnimations.Turn, (bool?)false), (sprite.Animation, sprite.MirrorOverride));
+        }
+
+        Step();
+        Assert.Equal((PlayerAnimations.Walk, (bool?)null), (sprite.Animation, sprite.MirrorOverride));
+    }
+
+    [Fact]
+    public void ATurnOfOneStepFramesShowsEveryFrameOnce()
+    {
+        var turning = TestSpriteSheets.Turning(4);
+        var sprite = _provider.GetRequiredService<ActorSprite>();
+        sprite.Sheets = [new SpriteSheet(turning.Animations, animationDurations: new Dictionary<string, int> { [PlayerAnimations.Turn] = 1 })];
+        Step(30);
+        _input.LeftHeld = true;
+
+        var shown = new List<(string, int)>();
+        for (var i = 0; i < 5; i++)
+        {
+            Step();
+            shown.Add((sprite.Animation, sprite.Frame));
+        }
+
+        var turn = PlayerAnimations.Turn;
+        Assert.Equal([(turn, 0), (turn, 1), (turn, 2), (turn, 3), (PlayerAnimations.Walk, 0)], shown);
+    }
+
+    [Fact]
+    public void ReversingFromLeftToRightPlaysTheWholeTurnMirrored()
+    {
+        var sprite = _provider.GetRequiredService<ActorSprite>();
+        sprite.Sheets = [TestSpriteSheets.Turning(4)];
+        _player.BoxLeft = 200;
+        _input.LeftHeld = true;
+        Step(20);
+        _input.LeftHeld = false;
+        _input.RightHeld = true;
+
+        for (var i = 0; i < 4 * SpriteSheet.DefaultFrameDuration; i++)
+        {
+            Step();
+            Assert.Equal((PlayerAnimations.Turn, (bool?)true), (sprite.Animation, sprite.MirrorOverride));
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ChangingDirectionFromAStandstillPlaysTheTurn(bool crouching)
+    {
+        var sprite = _provider.GetRequiredService<ActorSprite>();
+        sprite.Sheets = [TestSpriteSheets.Turning(4)];
+        _input.DownHeld = crouching;
+        Step(30);
+        _input.LeftHeld = true;
+
+        Step();
+
+        Assert.Equal((PlayerAnimations.Turn, (bool?)false), (sprite.Animation, sprite.MirrorOverride));
+    }
+
+    [Fact]
     public void ReleasingTheDirectionSlidesToAStop()
     {
         _input.RightHeld = true;

@@ -2,35 +2,38 @@ namespace Beacon.AnimationEditor.Views;
 
 /// <summary>
 /// The editor window: the menu bar, the frame canvas and a status line. It only wires menus, keys and a timer to
-/// Commands. Left and Right step through the frames; Ctrl+S saves.
+/// Commands. Left and Right step through the frames; Ctrl+O opens another sheet and
+/// Ctrl+S saves.
 /// </summary>
 [ExceedsDependencyLimit("the window wires each menu item to its own Command; grouping them would be artificial")]
 public sealed class EditorForm : Form
 {
-    /// <summary>The game shows each frame for 10 fixed steps of 1/60 s.</summary>
-    private const int FrameMilliseconds = 1000 / 6;
-
     private readonly EditorState _state;
     private readonly PixelCanvas _canvas;
     private readonly SaveAnimationDocument _saveAnimationDocument;
+    private readonly OpenSpriteSheet _openSpriteSheet;
+    private readonly ResolveUnsavedChanges _resolveUnsavedChanges;
     private readonly SelectAnimation _selectAnimation;
     private readonly StepFrame _stepFrame;
     private readonly SetEditMode _setEditMode;
     private readonly ToggleAnimation _toggleAnimation;
     private readonly DescribeFrame _describeFrame;
 
+    private readonly ToolStripMenuItem _openItem = new("&Open...");
     private readonly ToolStripMenuItem _animationMenu = new("Select &Animation");
     private readonly ToolStripMenuItem _frameMenu = new("Select &Frame");
     private readonly ToolStripMenuItem _editMenu = new("&Edit");
     private readonly ToolStripMenuItem _animateItem = new("A&nimate");
     private readonly ToolStripMenuItem _saveItem = new("&Save");
     private readonly ToolStripStatusLabel _status = new();
-    private readonly System.Windows.Forms.Timer _timer = new() { Interval = FrameMilliseconds };
+    private readonly System.Windows.Forms.Timer _timer = new();
 
     public EditorForm(
         EditorState state,
         PixelCanvas canvas,
         SaveAnimationDocument saveAnimationDocument,
+        OpenSpriteSheet openSpriteSheet,
+        ResolveUnsavedChanges resolveUnsavedChanges,
         SelectAnimation selectAnimation,
         StepFrame stepFrame,
         SetEditMode setEditMode,
@@ -40,6 +43,8 @@ public sealed class EditorForm : Form
         _state = state;
         _canvas = canvas;
         _saveAnimationDocument = saveAnimationDocument;
+        _openSpriteSheet = openSpriteSheet;
+        _resolveUnsavedChanges = resolveUnsavedChanges;
         _selectAnimation = selectAnimation;
         _stepFrame = stepFrame;
         _setEditMode = setEditMode;
@@ -66,12 +71,13 @@ public sealed class EditorForm : Form
             }
         };
         _animateItem.Click += (_, _) => Run(() => _toggleAnimation.Execute(_state));
+        _openItem.Click += (_, _) => Open();
         _saveItem.Click += (_, _) => Save();
         _timer.Tick += (_, _) => Run(() => _stepFrame.Execute(_state, 1));
         _canvas.FrameEdited += (_, _) => ShowState();
 
         var menu = new MenuStrip();
-        menu.Items.AddRange([_animationMenu, _frameMenu, _editMenu, _animateItem, _saveItem]);
+        menu.Items.AddRange([_openItem, _animationMenu, _frameMenu, _editMenu, _animateItem, _saveItem]);
         var statusBar = new StatusStrip();
         statusBar.Items.Add(_status);
         Controls.Add(_canvas);
@@ -91,6 +97,9 @@ public sealed class EditorForm : Form
             case Keys.Right:
                 Run(() => _stepFrame.Execute(_state, 1));
                 return true;
+            case Keys.Control | Keys.O:
+                Open();
+                return true;
             case Keys.Control | Keys.S:
                 Save();
                 return true;
@@ -102,18 +111,7 @@ public sealed class EditorForm : Form
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
         base.OnFormClosing(e);
-        if (!_state.Dirty)
-        {
-            return;
-        }
-
-        var answer = MessageBox.Show(this, "Save changes before closing?", Text, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
-        if (answer == DialogResult.Yes)
-        {
-            Save();
-        }
-
-        e.Cancel = answer == DialogResult.Cancel;
+        e.Cancel = !MayDiscardDocument("closing");
     }
 
     protected override void Dispose(bool disposing)
@@ -151,6 +149,55 @@ public sealed class EditorForm : Form
         }
     }
 
+    private void Open()
+    {
+        _timer.Stop();
+        using var dialog = new OpenFileDialog
+        {
+            Filter = "Sprite sheets (*.json)|*.json",
+            InitialDirectory = Path.GetDirectoryName(_state.Document.Path),
+        };
+
+        if (dialog.ShowDialog(this) == DialogResult.OK && MayDiscardDocument("opening another sheet"))
+        {
+            try
+            {
+                _openSpriteSheet.Execute(_state, dialog.FileName);
+            }
+            catch (Exception exception)
+            {
+                // Any unreadable or malformed file: say why and keep the open sheet.
+                MessageBox.Show(this, exception.Message, "Open failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        ShowState();
+    }
+
+    /// <summary>False if the user cancels, or asks to save and the save fails.</summary>
+    private bool MayDiscardDocument(string action)
+    {
+        try
+        {
+            return _resolveUnsavedChanges.Execute(_state, () => MessageBox.Show(
+                this,
+                $"Save changes before {action}? No discards them.",
+                Text,
+                MessageBoxButtons.YesNoCancel,
+                MessageBoxIcon.Question) switch
+            {
+                DialogResult.Yes => UnsavedChoice.Save,
+                DialogResult.No => UnsavedChoice.Discard,
+                _ => UnsavedChoice.Cancel,
+            });
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            MessageBox.Show(this, exception.Message, "Save failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return false;
+        }
+    }
+
     private void Save()
     {
         try
@@ -174,6 +221,7 @@ public sealed class EditorForm : Form
         Text = $"Beacon Animation Editor - {Path.GetFileName(_state.Document.Path)}{(_state.Dirty ? " *" : "")}";
         _status.Text = $"{_describeFrame.Execute(_state)}   [edit: {_state.Mode}]";
         _animateItem.Checked = _state.Animating;
+        _timer.Interval = _state.FrameMilliseconds;
         _timer.Enabled = _state.Animating;
         _canvas.Invalidate();
     }

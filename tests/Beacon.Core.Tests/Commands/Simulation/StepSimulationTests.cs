@@ -237,7 +237,7 @@ public sealed class StepSimulationTests : StepSimulationFixture
     private ActorSprite LoadSprite()
     {
         var sprite = _provider.GetRequiredService<ActorSprite>();
-        sprite.Sheet = TestSpriteSheets.IdleAndWalk(4);
+        sprite.Sheets = [TestSpriteSheets.IdleAndWalk(4)];
         sprite.Animation = PlayerAnimations.Idle;
         return sprite;
     }
@@ -247,7 +247,7 @@ public sealed class StepSimulationTests : StepSimulationFixture
     {
         var sprite = LoadSprite();
 
-        Step(ActorSprite.FrameSteps - 1);
+        Step(SpriteSheet.DefaultFrameDuration);
         Assert.Equal(0, sprite.Frame);
 
         Step(1);
@@ -260,7 +260,7 @@ public sealed class StepSimulationTests : StepSimulationFixture
         var sprite = LoadSprite();
 
         _input.RightHeld = true;
-        Step(ActorSprite.FrameSteps);
+        Step(SpriteSheet.DefaultFrameDuration + 1);
         Assert.Equal((PlayerAnimations.Walk, 1), (sprite.Animation, sprite.Frame));
 
         _input.RightHeld = false;

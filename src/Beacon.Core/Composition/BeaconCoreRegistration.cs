@@ -32,6 +32,8 @@ public static class BeaconCoreRegistration
             .AddSingleton<SetPlayerHorizontalVelocity>()
             .AddSingleton<StartPlayerJump>()
             .AddSingleton<TurnPlayer>()
+            .AddSingleton<SetPlayerCrouch>()
+            .AddSingleton<ApplyPlayerJump>()
             .AddSingleton<ApplyPlayerInput>()
             .AddSingleton<ApplyGravity>()
             .AddSingleton<MoveWithTileCollision>()

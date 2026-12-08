@@ -9,6 +9,14 @@ internal static class TestSpriteSheets
     /// <summary>As <see cref="Idle"/>, with a Walk animation of the same frames.</summary>
     public static SpriteSheet IdleAndWalk(int frameCount) => Sheet(frameCount, PlayerAnimations.Idle, PlayerAnimations.Walk);
 
+    /// <summary>As <see cref="Idle"/>, with Walk and Turn animations of the same frames.</summary>
+    public static SpriteSheet Turning(int frameCount) =>
+        Sheet(frameCount, PlayerAnimations.Idle, PlayerAnimations.Walk, PlayerAnimations.Turn);
+
+    /// <summary>A sheet with one animation of the given frames.</summary>
+    public static SpriteSheet Of(string animation, params SpriteFrame[] frames) =>
+        new(new Dictionary<string, IReadOnlyList<IReadOnlyList<SpriteFrame>>> { [animation] = [frames] });
+
     private static SpriteSheet Sheet(int frameCount, params string[] animations)
     {
         var frames = Enumerable.Range(0, frameCount)

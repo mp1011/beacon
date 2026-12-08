@@ -1,14 +1,12 @@
 namespace Beacon.Core.Models.Animation;
 
-/// <summary>An actor's sprite sheet, the animation it is playing and where it is in it.</summary>
+/// <summary>An actor's sprite sheets, the animation it is playing and where it is in it.</summary>
 public sealed class ActorSprite
 {
-    /// <summary>Fixed steps each frame is shown for: 1/6 s.</summary>
-    public const int FrameSteps = 10;
+    /// <summary>The actor's animations may be spread over several sheets. A name in more than one is taken from the first.</summary>
+    public IReadOnlyList<SpriteSheet> Sheets { get; set; } = [];
 
-    public SpriteSheet Sheet { get; set; } = SpriteSheet.Empty;
-
-    /// <summary>Name of the playing animation in <see cref="Sheet"/>.</summary>
+    /// <summary>Name of the playing animation in <see cref="Sheets"/>.</summary>
     public string Animation { get; set; } = "";
 
     /// <summary>Index of the shown frame in <see cref="Frames"/>.</summary>
@@ -26,10 +24,24 @@ public sealed class ActorSprite
     /// <summary>True once a non-looping animation has shown its last frame for its full time.</summary>
     public bool Finished { get; set; }
 
-    /// <summary>The playing animation's frames; empty when the sheet has no such animation.</summary>
+    /// <summary>
+    /// When set, whether to draw the art mirrored regardless of the actor's facing: a turn's art starts on the old facing
+    /// and ends on the new one.
+    /// </summary>
+    public bool? MirrorOverride { get; set; }
+
+    /// <summary>The playing animation's frames; empty when no sheet has such an animation.</summary>
     public IReadOnlyList<SpriteFrame> Frames => FramesOf(Animation);
 
-    /// <summary>The frames of the named animation; empty when the sheet has no such animation.</summary>
+    /// <summary>Fixed steps the shown frame lasts (see <see cref="SpriteSheet.ResolveDuration"/>).</summary>
+    public int FrameDuration => SheetOf(Animation) is { } sheet && Frame < Frames.Count
+        ? SpriteSheet.ResolveDuration(Frames[Frame], Animation, sheet.AnimationDurations, sheet.Duration)
+        : SpriteSheet.DefaultFrameDuration;
+
+    /// <summary>The frames of the named animation; empty when no sheet has such an animation.</summary>
     public IReadOnlyList<SpriteFrame> FramesOf(string animation) =>
-        Sheet.Animations.TryGetValue(animation, out var variants) && variants.Count > 0 ? variants[0] : [];
+        SheetOf(animation) is { } sheet && sheet.Animations[animation].Count > 0 ? sheet.Animations[animation][0] : [];
+
+    /// <summary>The sheet holding the named animation, or null.</summary>
+    public SpriteSheet? SheetOf(string animation) => Sheets.FirstOrDefault(sheet => sheet.Animations.ContainsKey(animation));
 }

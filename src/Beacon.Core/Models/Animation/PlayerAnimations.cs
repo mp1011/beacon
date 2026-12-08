@@ -7,4 +7,7 @@ public static class PlayerAnimations
     public const string Walk = "walk";
     public const string Jump = "jump";
     public const string Attack = "attack";
+    public const string Crouch = "crouch";
+    public const string CrouchAttack = "crouch_attack";
+    public const string Turn = "turn";
 }

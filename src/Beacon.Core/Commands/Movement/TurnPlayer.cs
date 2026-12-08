@@ -14,8 +14,10 @@ public sealed class TurnPlayer(Player player, InputState input)
             return;
         }
 
+        var facingLeft = input.WalkDirection < 0;
+        player.TurnPending |= facingLeft != player.FacingLeft;
         var boxLeft = player.BoxLeft;
-        player.FacingLeft = input.WalkDirection < 0;
+        player.FacingLeft = facingLeft;
         player.BoxLeft = boxLeft;
     }
 }

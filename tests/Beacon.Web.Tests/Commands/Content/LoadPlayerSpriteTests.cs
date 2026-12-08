@@ -16,6 +16,22 @@ public class LoadPlayerSpriteTests
         Assert.Equal(new PixelRect(96, 0, 32, 48), sprite.Frames[3].Region);
     }
 
+    [Theory]
+    [InlineData(PlayerAnimations.Idle, "hero.pixels.png")]
+    [InlineData(PlayerAnimations.Crouch, "hero2.pixels.png")]
+    [InlineData(PlayerAnimations.CrouchAttack, "hero2.pixels.png")]
+    [InlineData(PlayerAnimations.Turn, "hero2.pixels.png")]
+    public void ThePlayersAnimationsComeFromBothSheetsWithTheirImagesEmbedded(string animation, string image)
+    {
+        using var provider = new ServiceCollection().AddBeaconCore().AddBeaconWeb().BuildServiceProvider();
+
+        provider.GetRequiredService<LoadPlayerSprite>().Execute();
+
+        Assert.Equal(image, provider.GetRequiredService<ActorSprite>().SheetOf(animation)?.Image);
+        using var stream = provider.GetRequiredService<OpenEmbeddedResource>().Execute(image);
+        Assert.True(stream.Length > 0);
+    }
+
     [Fact]
     public void ThePlayersBoxHangsFromTheHerosOriginLikeItsHitbox()
     {
@@ -23,7 +39,7 @@ public class LoadPlayerSpriteTests
 
         provider.GetRequiredService<LoadPlayerSprite>().Execute();
 
-        // Idle hitbox 10,22 under origin 16,48: the box's bottom is 2 px above the origin.
-        Assert.Equal(new PixelPoint(-6, -26), provider.GetRequiredService<Player>().BoxOffset);
+        // Idle hitbox 10,22 under origin 16,46: the box's bottom is on the origin.
+        Assert.Equal(new PixelPoint(-6, -24), provider.GetRequiredService<Player>().BoxOffset);
     }
 }

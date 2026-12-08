@@ -18,6 +18,16 @@ public class ReadMovementKeysTests
     }
 
     [Fact]
+    public void TheDownKeyIsHeldOnlyWhileItIsDown()
+    {
+        Frame([KeyboardKey.Down]);
+        Assert.True(_input.DownHeld);
+
+        Frame([]);
+        Assert.False(_input.DownHeld);
+    }
+
+    [Fact]
     public void AJumpPressStaysPendingUntilAStepConsumesIt()
     {
         Frame([KeyboardKey.Space], KeyboardKey.Space);

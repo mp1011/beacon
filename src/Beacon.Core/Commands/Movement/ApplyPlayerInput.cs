@@ -1,17 +1,17 @@
 namespace Beacon.Core.Commands.Movement;
 
-/// <summary>Turns this step's input into player velocity: walking and facing, then any pending jump.</summary>
+/// <summary>Turns this step's input into player velocity: crouching first, then walking and facing, then jumping.</summary>
 public sealed class ApplyPlayerInput(
+    SetPlayerCrouch setPlayerCrouch,
     SetPlayerHorizontalVelocity setPlayerHorizontalVelocity,
     TurnPlayer turnPlayer,
-    StartPlayerJump startPlayerJump,
-    CutPlayerJump cutPlayerJump)
+    ApplyPlayerJump applyPlayerJump)
 {
     public void Execute()
     {
+        setPlayerCrouch.Execute();
         setPlayerHorizontalVelocity.Execute();
         turnPlayer.Execute();
-        startPlayerJump.Execute();
-        cutPlayerJump.Execute();
+        applyPlayerJump.Execute();
     }
 }

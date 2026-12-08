@@ -8,7 +8,7 @@ public class ApplyPlayerInputTests
         var player = new Player { Collision = { IsGrounded = true } };
         var input = new InputState { RightHeld = true, JumpPressed = true, JumpHeld = true };
 
-        new ApplyPlayerInput(new SetPlayerHorizontalVelocity(player, input), new TurnPlayer(player, input), new StartPlayerJump(player, input, new LaunchJump()), new CutPlayerJump(player, input)).Execute();
+        Apply(player, input);
 
         Assert.Equal(Player.Acceleration, player.Velocity.X);
         Assert.True(player.Velocity.Y < 0);
@@ -21,8 +21,28 @@ public class ApplyPlayerInputTests
         var player = new Player();
         var input = new InputState { LeftHeld = true };
 
-        new ApplyPlayerInput(new SetPlayerHorizontalVelocity(player, input), new TurnPlayer(player, input), new StartPlayerJump(player, input, new LaunchJump()), new CutPlayerJump(player, input)).Execute();
+        Apply(player, input);
 
         Assert.True(player.FacingLeft);
     }
+
+    [Fact]
+    public void ACrouchingPlayerTurnsButNeitherWalksNorJumps()
+    {
+        var player = new Player { Collision = { IsGrounded = true } };
+        player.Velocity.X = Player.MoveSpeed;
+        var input = new InputState { DownHeld = true, LeftHeld = true, JumpPressed = true, JumpHeld = true };
+
+        Apply(player, input);
+
+        Assert.True(player.IsCrouching);
+        Assert.True(player.FacingLeft);
+        Assert.Equal((0, 0, false), (player.Velocity.X, player.Velocity.Y, input.JumpPressed));
+    }
+
+    private static void Apply(Player player, InputState input) => new ApplyPlayerInput(
+        new SetPlayerCrouch(player, input),
+        new SetPlayerHorizontalVelocity(player, input),
+        new TurnPlayer(player, input),
+        new ApplyPlayerJump(new StartPlayerJump(player, input, new LaunchJump()), new CutPlayerJump(player, input))).Execute();
 }

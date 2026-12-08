@@ -14,4 +14,5 @@ global using Beacon.Core.Commands.Animation;
 global using Beacon.Core.Composition;
 global using Beacon.Core.Models.Animation;
 global using Beacon.Core.Models.Spatial;
+global using Beacon.Core.Models.Time;
 global using Microsoft.Extensions.DependencyInjection;

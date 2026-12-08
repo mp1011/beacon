@@ -19,6 +19,7 @@
     <!-- The rule logic is shared with Beacon.Core.Tests, not copied. -->
     <Compile Include="..\Beacon.Core.Tests\Architecture\ArchitectureRules.cs" Link="Architecture\ArchitectureRules.cs" />
     <Content Include="..\..\src\Content\hero.pixels.json" Link="hero.pixels.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\src\Content\hero2.pixels.json" Link="hero2.pixels.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

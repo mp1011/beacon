@@ -2,7 +2,7 @@ namespace Beacon.AnimationEditor;
 
 public static class Program
 {
-    /// <summary>Opens <c>src/Content/hero.pixels.json</c> and its image from the repository the tool was built in.</summary>
+    /// <summary>Starts on <c>src/Content/hero.pixels.json</c> from the repository the tool was built in; File &gt; Open changes it.</summary>
     [STAThread]
     public static void Main()
     {
@@ -10,9 +10,7 @@ public static class Program
         using var provider = new ServiceCollection().AddAnimationEditor().BuildServiceProvider();
 
         var jsonPath = provider.GetRequiredService<LocateHeroSheet>().Execute(AppContext.BaseDirectory);
-        using var image = new Bitmap(Path.ChangeExtension(jsonPath, ".png"));
-        provider.GetRequiredService<SheetImage>().Image = image;
-        provider.GetRequiredService<OpenAnimationDocument>().Execute(provider.GetRequiredService<EditorState>(), jsonPath, image.Size);
+        provider.GetRequiredService<OpenSpriteSheet>().Execute(provider.GetRequiredService<EditorState>(), jsonPath);
 
         Application.Run(provider.GetRequiredService<EditorForm>());
     }

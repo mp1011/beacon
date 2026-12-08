@@ -45,7 +45,7 @@ Constructor parameters are a class's dependencies. Keep the list short enough to
 
 - **Soft limit: four dependencies.** Exceeding it is allowed when splitting would be artificial; mark the class `[ExceedsDependencyLimit("why")]`. A blank reason does not count.
 - When a class needs more, try in order:
-    1. **Group similar dependencies** into a composing Command named for what the group does (e.g. `ApplyPlayerInput` runs `SetPlayerHorizontalVelocity` then `StartPlayerJump`). The composing Command keeps the call order explicit in code.
+    1. **Group similar dependencies** into a composing Command named for what the group does (e.g. `ApplyPlayerJump` runs `StartPlayerJump` then `CutPlayerJump`). The composing Command keeps the call order explicit in code.
     2. **Inject every implementation of a common interface** as `IEnumerable<T>` — only when the implementations are interchangeable, or their order does not matter. The container yields them in registration order, so order-sensitive steps would be ordered by the composition root, not by the code that runs them.
 - A Model passed to sub-commands does not need to be a dependency of the composing Command too; let each sub-command take what it uses.
 - Register every new Command and Model in the composition root (`AddBeaconCore` in `BeaconCoreRegistration` for Core, `AddBeaconWeb` in `BeaconWebRegistration` for Web).

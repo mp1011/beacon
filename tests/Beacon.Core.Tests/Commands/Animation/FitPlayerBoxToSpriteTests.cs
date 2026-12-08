@@ -8,7 +8,7 @@ public class FitPlayerBoxToSpriteTests
     [Fact]
     public void ThePlayersBoxSitsWhereTheFirstFramesHitboxIsRelativeToItsOrigin()
     {
-        _sprite.Sheet = Sheet(new SpriteFrame(new PixelRect(0, 0, 32, 48), new PixelRect(10, 22, 12, 24), new PixelPoint(16, 48)));
+        _sprite.Sheets = [Sheet(new SpriteFrame(new PixelRect(0, 0, 32, 48), new PixelRect(10, 22, 12, 24), new PixelPoint(16, 48)))];
 
         new FitPlayerBoxToSprite(_player, _sprite).Execute();
 
@@ -19,7 +19,7 @@ public class FitPlayerBoxToSpriteTests
     [Fact]
     public void AnOversizedFramesOffsetIsScaledToThePlayer()
     {
-        _sprite.Sheet = Sheet(new SpriteFrame(new PixelRect(0, 0, 64, 96), new PixelRect(20, 44, 24, 48), new PixelPoint(32, 96)));
+        _sprite.Sheets = [Sheet(new SpriteFrame(new PixelRect(0, 0, 64, 96), new PixelRect(20, 44, 24, 48), new PixelPoint(32, 96)))];
 
         new FitPlayerBoxToSprite(_player, _sprite).Execute();
 
@@ -31,11 +31,11 @@ public class FitPlayerBoxToSpriteTests
     {
         var idle = new SpriteFrame(new PixelRect(0, 0, 32, 48), new PixelRect(10, 22, 12, 24), new PixelPoint(16, 48));
         var walk = idle with { Hitbox = new PixelRect(10, 20, 12, 24) };
-        _sprite.Sheet = new(new Dictionary<string, IReadOnlyList<IReadOnlyList<SpriteFrame>>>
+        _sprite.Sheets = [new(new Dictionary<string, IReadOnlyList<IReadOnlyList<SpriteFrame>>>
         {
             [PlayerAnimations.Idle] = [[idle]],
             [PlayerAnimations.Walk] = [[walk]],
-        });
+        })];
         _sprite.Animation = PlayerAnimations.Walk;
 
         new FitPlayerBoxToSprite(_player, _sprite).Execute();

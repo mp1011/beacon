@@ -1,23 +1,29 @@
 namespace Beacon.Core.Commands.Animation;
 
 /// <summary>
-/// Reads a sprite sheet's JSON: animation name to variants to frames, each frame with a <c>region</c> and
-/// <c>hitbox</c> as <c>"X,Y,Width,Height"</c> and an <c>origin</c> as <c>"X,Y"</c>.
+/// Reads a sprite sheet's JSON: <c>animations</c> maps each name to its <c>cells</c>, a list of variants that are each a list of frames, each frame
+/// with a <c>region</c> and <c>hitbox</c> as <c>"X,Y,Width,Height"</c> and an <c>origin</c> as <c>"X,Y"</c>. The sheet,
+/// an animation and a frame may each have a <c>duration</c> in fixed steps, a positive whole number.
 /// </summary>
 public sealed class ParseSpriteSheet
 {
-    public SpriteSheet Execute(string json)
+    public SpriteSheet Execute(string json, string image = "")
     {
         using var document = JsonDocument.Parse(json);
         var animations = new Dictionary<string, IReadOnlyList<IReadOnlyList<SpriteFrame>>>();
-        foreach (var animation in document.RootElement.EnumerateObject())
+        var animationDurations = new Dictionary<string, int>();
+        foreach (var animation in document.RootElement.GetProperty("animations").EnumerateObject())
         {
-            animations[animation.Name] = animation.Value.EnumerateArray()
+            animations[animation.Name] = animation.Value.GetProperty("cells").EnumerateArray()
                 .Select(variant => (IReadOnlyList<SpriteFrame>)variant.EnumerateArray().Select(ReadFrame).ToList())
                 .ToList();
+            if (ReadDuration(animation.Value) is { } duration)
+            {
+                animationDurations[animation.Name] = duration;
+            }
         }
 
-        return new SpriteSheet(animations);
+        return new SpriteSheet(animations, image, ReadDuration(document.RootElement), animationDurations);
     }
 
     private static SpriteFrame ReadFrame(JsonElement frame)
@@ -28,7 +34,23 @@ public sealed class ParseSpriteSheet
         return new SpriteFrame(
             new PixelRect(region[0], region[1], region[2], region[3]),
             new PixelRect(hitbox[0], hitbox[1], hitbox[2], hitbox[3]),
-            new PixelPoint(origin[0], origin[1]));
+            new PixelPoint(origin[0], origin[1]),
+            ReadDuration(frame));
+    }
+
+    private static int? ReadDuration(JsonElement owner)
+    {
+        if (!owner.TryGetProperty("duration", out var value))
+        {
+            return null;
+        }
+
+        if (value.ValueKind != JsonValueKind.Number || !value.TryGetInt32(out var steps) || steps < 1)
+        {
+            throw new FormatException($"Sprite duration '{value}' needs to be a positive whole number of steps.");
+        }
+
+        return steps;
     }
 
     private static int[] ReadNumbers(JsonElement frame, string property, int count)

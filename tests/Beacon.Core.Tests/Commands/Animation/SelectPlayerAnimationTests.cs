@@ -15,6 +15,7 @@ public class SelectPlayerAnimationTests
     [InlineData(Player.MoveSpeed)]
     public void AMovingPlayerWalks(int velocity)
     {
+        _player.FacingLeft = velocity < 0;
         _player.Velocity.X = velocity;
 
         Select();
@@ -131,6 +132,134 @@ public class SelectPlayerAnimationTests
         Select();
 
         Assert.Equal((2, false), (_sprite.Frame, _input.AttackPressed));
+    }
+
+    [Fact]
+    public void ACrouchingPlayerPlaysCrouchAndHoldsItsThirdFrame()
+    {
+        _player.IsCrouching = true;
+
+        Select();
+
+        Assert.Equal((PlayerAnimations.Crouch, 0, 2), (_sprite.Animation, _sprite.Frame, _sprite.HoldFrame));
+
+        _sprite.Frame = 2;
+        Select();
+        Assert.Equal((PlayerAnimations.Crouch, 2), (_sprite.Animation, _sprite.Frame));
+    }
+
+    [Fact]
+    public void StandingUpShowsTheLastCrouchFrameOnce()
+    {
+        _player.IsCrouching = true;
+        Select();
+
+        _player.IsCrouching = false;
+        Select();
+
+        Assert.Equal((PlayerAnimations.Crouch, 3, null), (_sprite.Animation, _sprite.Frame, _sprite.HoldFrame));
+
+        Select();
+        Assert.Equal(PlayerAnimations.Crouch, _sprite.Animation);
+
+        _sprite.Finished = true;
+        Select();
+        Assert.Equal(PlayerAnimations.Idle, _sprite.Animation);
+    }
+
+    [Fact]
+    public void AttackingWhileCrouchedPlaysCrouchAttackThenReturnsToTheHeldCrouch()
+    {
+        _player.IsCrouching = true;
+        Select();
+        _input.AttackPressed = true;
+
+        Select();
+
+        Assert.Equal((PlayerAnimations.CrouchAttack, 0, false), (_sprite.Animation, _sprite.Frame, _sprite.Loops));
+
+        _sprite.Frame = 2;
+        _input.AttackPressed = true;
+        Select();
+        Assert.Equal((PlayerAnimations.CrouchAttack, 2), (_sprite.Animation, _sprite.Frame));
+
+        _sprite.Finished = true;
+        Select();
+        Assert.Equal((PlayerAnimations.Crouch, 2, 2), (_sprite.Animation, _sprite.Frame, _sprite.HoldFrame));
+    }
+
+    [Fact]
+    public void ACrouchAttackPlaysOutAfterStandingUp()
+    {
+        _player.IsCrouching = true;
+        _input.AttackPressed = true;
+        Select();
+        _player.IsCrouching = false;
+
+        Select();
+
+        Assert.Equal(PlayerAnimations.CrouchAttack, _sprite.Animation);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AChangeOfFacingPlaysTurnOnceMirroredByTheOldFacing(bool facingLeft)
+    {
+        Turn(facingLeft);
+
+        Assert.Equal(
+            (PlayerAnimations.Turn, 0, false, (bool?)!facingLeft),
+            (_sprite.Animation, _sprite.Frame, _sprite.Loops, _sprite.MirrorOverride));
+    }
+
+    [Fact]
+    public void TurnPlaysOutThenWalkTakesOver()
+    {
+        Turn(facingLeft: true);
+        _sprite.Frame = 1;
+        _player.Velocity.X = -Player.MoveSpeed;
+
+        Select();
+
+        Assert.Equal((PlayerAnimations.Turn, 1), (_sprite.Animation, _sprite.Frame));
+
+        _sprite.Finished = true;
+        Select();
+        Assert.Equal((PlayerAnimations.Walk, (bool?)null), (_sprite.Animation, _sprite.MirrorOverride));
+    }
+
+    [Fact]
+    public void ReversingAgainDuringATurnStartsTheOppositeTurn()
+    {
+        Turn(facingLeft: true);
+        _sprite.Frame = 2;
+
+        Turn(facingLeft: false);
+
+        Assert.Equal((PlayerAnimations.Turn, 0, (bool?)true), (_sprite.Animation, _sprite.Frame, _sprite.MirrorOverride));
+    }
+
+    [Fact]
+    public void LeavingTheGroundOrAttackingEndsATurn()
+    {
+        Turn(facingLeft: true);
+        _player.Collision.IsGrounded = false;
+        Select();
+        Assert.Equal((PlayerAnimations.Jump, (bool?)null), (_sprite.Animation, _sprite.MirrorOverride));
+
+        _player.Collision.IsGrounded = true;
+        Turn(facingLeft: true);
+        _input.AttackPressed = true;
+        Select();
+        Assert.Equal((PlayerAnimations.Attack, (bool?)null), (_sprite.Animation, _sprite.MirrorOverride));
+    }
+
+    private void Turn(bool facingLeft)
+    {
+        _player.FacingLeft = facingLeft;
+        _player.TurnPending = true;
+        Select();
     }
 
     [Fact]

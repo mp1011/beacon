@@ -36,6 +36,9 @@ public sealed class Player : IWalker, IJumper
     /// <summary>Steps left in which a jump press that could not be used yet is still remembered.</summary>
     public int JumpBufferStepsLeft { get; set; }
 
+    /// <summary>Crouching players cannot walk or jump, but can turn.</summary>
+    public bool IsCrouching { get; set; }
+
     public int Width => 12;
     public int Height => 24;
 
@@ -47,6 +50,9 @@ public sealed class Player : IWalker, IJumper
 
     /// <summary>The sprite art faces right, so facing left mirrors it.</summary>
     public bool FacingLeft { get; set; }
+
+    /// <summary>A change of facing that the animation has not consumed yet.</summary>
+    public bool TurnPending { get; set; }
 
     /// <summary><see cref="RightFacingBoxOffset"/>, mirrored about the position while facing left.</summary>
     public PixelPoint BoxOffset => FacingLeft

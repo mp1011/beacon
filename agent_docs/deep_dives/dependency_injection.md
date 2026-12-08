@@ -21,7 +21,8 @@ Find the natural phases in what the class does and give each its own Command. Cu
 |---|---|---|
 | `StepSimulation` | `ApplyPlayerInput`, `DriveDummyTestNPC`, `MoveActors`, `UpdateView` | |
 | `UpdateView` | `FollowPlayerWithCamera`, `SelectPlayerAnimation`, `AdvanceActorAnimation` | five dependencies in `StepSimulation` |
-| `ApplyPlayerInput` | `SetPlayerHorizontalVelocity`, `TurnPlayer`, `StartPlayerJump`, `CutPlayerJump` | |
+| `ApplyPlayerInput` | `SetPlayerCrouch`, `SetPlayerHorizontalVelocity`, `TurnPlayer`, `ApplyPlayerJump` | |
+| `ApplyPlayerJump` | `StartPlayerJump`, `CutPlayerJump` | |
 | `MoveActors` | `Player`, `DummyTestNPC`, `MoveBody` | |
 | `MoveBody` | `ApplyGravity`, `MoveWithTileCollision` | |
 | `RunDueSteps` (Web) | `AccumulateFixedSteps`, `StepSimulation` | made room in `RunFrame` for level warping |

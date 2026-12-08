@@ -4,13 +4,16 @@ public class FormatAnimationJsonTests
 {
     private readonly FormatAnimationJson _format = new();
 
-    [Fact]
-    public void AnUneditedShippedSheetComesOutUnchanged()
+    [Theory]
+    [InlineData("hero.pixels.json")]
+    [InlineData("hero2.pixels.json")]
+    public void AnUneditedShippedSheetComesOutUnchanged(string name)
     {
+        var path = Path.Combine(AppContext.BaseDirectory, name);
         var state = new EditorState();
-        new OpenAnimationDocument(new ParseSpriteSheet()).Execute(state, TestSheets.HeroJsonPath, new Size(128, 192));
+        new OpenAnimationDocument(new ParseSpriteSheet()).Execute(state, path, new Size(128, 192));
 
-        var original = File.ReadAllText(TestSheets.HeroJsonPath).Replace("\r\n", "\n");
+        var original = File.ReadAllText(path).Replace("\r\n", "\n");
 
         Assert.Equal(original, _format.Execute(state.Document));
     }
@@ -28,38 +31,85 @@ public class FormatAnimationJsonTests
 
         const string expected = """
             {
-                "one":
-                [
-                    [
-                        {
-                            "region": "1,2,3,4",
-                            "hitbox": "5,6,7,8",
-                            "origin": "9,10"
-                        },
-                        {
-                            "region": "0,0,1,1",
-                            "hitbox": "0,0,1,1",
-                            "origin": "0,1"
-                        }
-                    ],
-                    [
-                        {
-                            "region": "0,0,1,1",
-                            "hitbox": "0,0,1,1",
-                            "origin": "0,1"
-                        }
-                    ]
-                ],
-                "two":
-                [
-                    [
-                        {
-                            "region": "1,2,3,4",
-                            "hitbox": "5,6,7,8",
-                            "origin": "9,10"
-                        }
-                    ]
-                ]
+                "animations":
+                {
+                    "one":
+                    {
+                        "cells":
+                        [
+                            [
+                                {
+                                    "region": "1,2,3,4",
+                                    "hitbox": "5,6,7,8",
+                                    "origin": "9,10"
+                                },
+                                {
+                                    "region": "0,0,1,1",
+                                    "hitbox": "0,0,1,1",
+                                    "origin": "0,1"
+                                }
+                            ],
+                            [
+                                {
+                                    "region": "0,0,1,1",
+                                    "hitbox": "0,0,1,1",
+                                    "origin": "0,1"
+                                }
+                            ]
+                        ]
+                    },
+                    "two":
+                    {
+                        "cells":
+                        [
+                            [
+                                {
+                                    "region": "1,2,3,4",
+                                    "hitbox": "5,6,7,8",
+                                    "origin": "9,10"
+                                }
+                            ]
+                        ]
+                    }
+                }
+            }
+
+            """;
+
+        Assert.Equal(expected.Replace("\r\n", "\n"), _format.Execute(document));
+    }
+
+    [Fact]
+    public void WritesTheDurationsThatAreSetAtEachLevel()
+    {
+        var frame = new SpriteFrame(new PixelRect(1, 2, 3, 4), new PixelRect(5, 6, 7, 8), new PixelPoint(9, 10), Duration: 3);
+        var document = new AnimationDocument(
+            "unused.json",
+            new OrderedDictionary<string, List<List<SpriteFrame>>> { ["one"] = [[frame]] },
+            duration: 6,
+            animationDurations: new Dictionary<string, int> { ["one"] = 4 });
+
+        const string expected = """
+            {
+                "duration": 6,
+                "animations":
+                {
+                    "one":
+                    {
+                        "duration": 4,
+                        "cells":
+                        [
+                            [
+                                {
+                                    "region": "1,2,3,4",
+                                    "hitbox": "5,6,7,8",
+                                    "origin": "9,10",
+                                    "duration": 3
+                                }
+                            ]
+                        ]
+                    }
+                }
             }
 
             """;

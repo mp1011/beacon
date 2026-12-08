@@ -22,10 +22,10 @@
 
 ## Step order (`StepSimulation`)
 1. `ApplyPlayerInput`
-    1. `SetPlayerHorizontalVelocity` (see Player control)
-    2. `TurnPlayer` (faces the held direction, not the velocity; see `sprite_animation.md`)
-    3. `StartPlayerJump` (uses `Collision.IsGrounded` from the previous step)
-    4. `CutPlayerJump` (after the launch, so a tap that is already released is cut on its first step)
+    1. `SetPlayerCrouch` (Down held and `Collision.IsGrounded`; first, as walking and jumping respect it)
+    2. `SetPlayerHorizontalVelocity` (see Player control; a crouching player stops at once)
+    3. `TurnPlayer` (faces the held direction, not the velocity, crouched or not; see `sprite_animation.md`)
+    4. `ApplyPlayerJump`: `StartPlayerJump` (uses `Collision.IsGrounded` from the previous step; a press while crouching is dropped), then `CutPlayerJump` (after the launch, so a tap that is already released is cut on its first step)
 2. `DriveDummyTestNPC` (same `Collision.IsGrounded` rule; sees the player's position before this step's movement)
 3. `MoveActors`: `MoveBody` for the player, then the NPC
     1. `ApplyGravity`

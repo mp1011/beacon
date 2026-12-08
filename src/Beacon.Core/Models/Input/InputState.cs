@@ -9,6 +9,9 @@ public sealed class InputState
     /// <summary>The way the held keys point: -1 left, 1 right, and 0 for neither or both.</summary>
     public int WalkDirection => (RightHeld ? 1 : 0) - (LeftHeld ? 1 : 0);
 
+    /// <summary>Whether the down key is held now, which crouches a player on the ground.</summary>
+    public bool DownHeld { get; set; }
+
     /// <summary>Whether the jump key is down now. Releasing it early shortens a jump.</summary>
     public bool JumpHeld { get; set; }
 

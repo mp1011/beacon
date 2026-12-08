@@ -1,11 +1,12 @@
 # Animation Editor
 
-`tools/Beacon.AnimationEditor` is a WinForms tool (Windows only, `net10.0-windows`) for adjusting a sprite sheet's frames by eye: region, hitbox and origin. Run it with `dotnet run --project tools/Beacon.AnimationEditor`. It opens `src/Content/hero.pixels.json` and `hero.pixels.png`, found by walking up from the build output to `Beacon.slnx` (`LocateHeroSheet`); there is no file picker yet.
+`tools/Beacon.AnimationEditor` is a WinForms tool (Windows only, `net10.0-windows`) for adjusting a sprite sheet's frames by eye: region, hitbox and origin. Run it with `dotnet run --project tools/Beacon.AnimationEditor`. It starts on `src/Content/hero.pixels.json`, found by walking up from the build output to `Beacon.slnx` (`LocateHeroSheet`). **Open...** (Ctrl+O) switches to any other sheet JSON, with the `.png` of the same name beside it (`OpenSpriteSheet`); if either cannot be read, the open sheet stays.
 
 ## Using it
-- The menu bar: **Select Animation**, **Select Frame** (Left/Right also step, wrapping), **Edit** (None/Region/Hitbox/Origin), **Animate** (cycles at the game's 1/6 s a frame and sets Edit to None; choosing an edit mode stops it) and **Save** (Ctrl+S). Closing with unsaved changes asks first.
+- The menu bar: **Open...**, **Select Animation**, **Select Frame** (Left/Right also step, wrapping), **Edit** (None/Region/Hitbox/Origin), **Animate** (cycles at each frame's duration in the game and sets Edit to None; choosing an edit mode stops it) and **Save** (Ctrl+S). Closing or opening another sheet with unsaved changes asks to save or discard them, or cancel (`ResolveUnsavedChanges`).
 - Region mode: drag any edge. Hitbox mode: drag a corner to resize it, or drag the inside to move it. Origin mode: click (or drag) where the origin goes. The cursor changes over a handle.
 - The status bar shows the frame's values; `(unsaved)` and the `*` in the title mark unsaved changes.
+- Durations are not editable here: change them in the JSON, then reopen. A save keeps them. The preview timer is coarse (about 15 ms on Windows), so durations of a step or two play slower than in game.
 - No game rule is enforced (the 12x24 hitbox, the feet height): `ShippedSpriteSheetTests` catches a bad save.
 
 ## Design notes

@@ -1,3 +1,4 @@
+global using System.Drawing.Imaging;
 global using System.Reflection;
 global using System.Reflection.Emit;
 global using System.Runtime.CompilerServices;

@@ -22,6 +22,13 @@ public sealed class EditorState
 
     public DragState? Drag { get; set; }
 
+    /// <summary>How long the game shows the current frame, in milliseconds.</summary>
+    public int FrameMilliseconds => (int)(1000
+        * FixedStepAccumulator.StepSeconds
+        * (FrameIndex < Frames.Count
+            ? SpriteSheet.ResolveDuration(Frames[FrameIndex], AnimationName, Document.AnimationDurations, Document.Duration)
+            : SpriteSheet.DefaultFrameDuration));
+
     /// <summary>The frames of the animation being edited (variant 0), or none.</summary>
     public List<SpriteFrame> Frames =>
         Document.Animations.TryGetValue(AnimationName, out var variants) && variants.Count > 0 ? variants[0] : [];

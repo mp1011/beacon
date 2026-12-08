@@ -6,8 +6,42 @@ public class ShippedSpriteSheetTests
     private const int CellWidth = 32;
     private const int CellHeight = 48;
 
-    private static SpriteSheet LoadHero() =>
-        new ParseSpriteSheet().Execute(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "hero.pixels.json")));
+    private static SpriteSheet LoadHero(string name = "hero") =>
+        new ParseSpriteSheet().Execute(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, $"{name}.pixels.json")));
+
+    private static IEnumerable<SpriteFrame> EveryFrame() =>
+        new[] { LoadHero(), LoadHero("hero2") }.SelectMany(sheet => sheet.Animations.Values).SelectMany(v => v[0]);
+
+    [Fact]
+    public void TheSecondSheetAddsFourFrameCrouchAndTurnAnimationsWithoutRepeatingAName()
+    {
+        var second = LoadHero("hero2").Animations;
+
+        Assert.All(
+            [PlayerAnimations.Crouch, PlayerAnimations.CrouchAttack, PlayerAnimations.Turn],
+            name => Assert.Equal(4, second[name][0].Count));
+        Assert.Empty(second.Keys.Intersect(LoadHero().Animations.Keys));
+    }
+
+    [Theory]
+    [InlineData(PlayerAnimations.Idle, SpriteSheet.DefaultFrameDuration)]
+    [InlineData(PlayerAnimations.Walk, SpriteSheet.DefaultFrameDuration)]
+    [InlineData(PlayerAnimations.Jump, SpriteSheet.DefaultFrameDuration)]
+    [InlineData(PlayerAnimations.Crouch, SpriteSheet.DefaultFrameDuration)]
+    [InlineData(PlayerAnimations.Turn, 1)]
+    [InlineData(PlayerAnimations.Attack, 2)]
+    [InlineData(PlayerAnimations.CrouchAttack, 2)]
+    public void EveryFrameOfAHeroAnimationLastsItsIntendedSteps(string animation, int steps)
+    {
+        var sprite = new ActorSprite { Sheets = [LoadHero(), LoadHero("hero2")], Animation = animation };
+
+        Assert.All(Enumerable.Range(0, sprite.Frames.Count), frame =>
+        {
+            sprite.Frame = frame;
+            Assert.Equal(steps, sprite.FrameDuration);
+        });
+        Assert.NotEmpty(sprite.Frames);
+    }
 
     [Fact]
     public void TheHeroIdlesOnFourFramesAlongTheSheetsFirstRow()
@@ -35,14 +69,12 @@ public class ShippedSpriteSheetTests
     }
 
     [Fact]
-    public void EveryHeroFrameHasAPlayerSizedHitboxInsideItsCell()
+    public void EveryHeroFrameHasAPlayerSizedHitboxInsideItsRegion()
     {
         var player = new Player();
 
-        foreach (var frame in LoadHero().Animations.Values.SelectMany(v => v[0]))
+        foreach (var frame in EveryFrame())
         {
-            Assert.Equal(0, frame.Region.X % CellWidth);
-            Assert.Equal(0, frame.Region.Y % CellHeight);
             Assert.InRange(frame.Hitbox.X, 0, frame.Region.Width - frame.Hitbox.Width);
             Assert.InRange(frame.Hitbox.Y, 0, frame.Region.Height - frame.Hitbox.Height);
 
@@ -57,11 +89,8 @@ public class ShippedSpriteSheetTests
     [Fact]
     public void EveryFramePutsItsFeetAtTheSameHeightFromTheOrigin()
     {
-        var animations = LoadHero().Animations;
-        var frames = animations.Values.SelectMany(v => v[0]);
-
         // A hitbox's bottom is its frame's feet. Frames are drawn by their origin, so a different offset would lift or
         // sink the hero when the animation changes.
-        Assert.All(frames, f => Assert.Equal(-2, f.Hitbox.Y + f.Hitbox.Height - f.Origin.Y));
+        Assert.All(EveryFrame(), f => Assert.Equal(0, f.Hitbox.Y + f.Hitbox.Height - f.Origin.Y));
     }
 }

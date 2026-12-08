@@ -27,8 +27,8 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `ApplyGravity.cs` - accelerates an `IMovable` downward, up to the maximum fall speed
         - `MoveWithTileCollision.cs` - moves an `ICollidable` X then Y, stopping flush on solid tiles (and when resting on a wall or floor) and setting grounded
         - `SetPlayerHorizontalVelocity.cs` - accelerates or brakes the player's horizontal velocity from the held keys
-        - `StartPlayerJump.cs` - starts the player's jump, with early-press buffering and coyote time
-        - `ApplyPlayerInput.cs` - turns one step's input into player velocity: walking, facing, jumping, then the jump cut
+        - `StartPlayerJump.cs` - starts the player's jump, with early-press buffering and coyote time; not while crouching
+        - `ApplyPlayerInput.cs` - turns one step's input into player velocity: crouching, walking, facing, then jumping
         - `DriveDummyTestNPC.cs` - one step of NPC behavior: walk toward the player, jump every three seconds
         - `MoveActors.cs` - runs `MoveBody` for every actor
         - `MoveBody.cs` - one step of physics for an `ICollidable`: gravity, then tile collision
@@ -50,7 +50,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `PlaceSpriteFrame.cs` - where a frame is drawn in the world so its hitbox covers a body
         - `FitPlayerBoxToSprite.cs` - sets the player's box offset from the first Idle frame's hitbox and origin
         - `AdvanceActorAnimation.cs` - one fixed step of an actor's looping animation, constant frame duration
-        - `SelectPlayerAnimation.cs` - plays the player's Walk or Idle animation from their horizontal velocity
+        - `SelectPlayerAnimation.cs` - picks the player's animation: attacks, jump, crouch, turn, walk or idle
     - `Composition\`
       - `BeaconCoreRegistration.cs` - `AddBeaconCore()` registers Core Models and Commands as DI singletons
       - `ExceedsDependencyLimitAttribute.cs` - allows a constructor over the four-dependency limit, with a reason
@@ -67,7 +67,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `Player.cs` - player state: position (sprite origin), box offset, velocity, grounded, hitbox size, move speed and jump height
         - `DummyTestNPC.cs` - placeholder NPC state: movement, hitbox size, speeds and jump timer
       - `Input\`
-        - `InputState.cs` - held walk and jump keys, the pending jump press and the level warp request, written by the host
+        - `InputState.cs` - held walk, down and jump keys, pending jump and attack presses and the level warp request, written by the host
       - `Time\`
         - `FixedStepAccumulator.cs` - unsimulated real time, plus the step length and per-frame step cap
       - `Level\`
@@ -90,7 +90,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
       - `Animation\`
         - `SpriteFrame.cs` - one sprite sheet frame: region, hitbox and fixed origin, in sheet pixels
         - `SpriteSheet.cs` - a sheet's frames by animation name and variant
-        - `ActorSprite.cs` - an actor's sprite sheet, playing animation, current frame and steps on it
+        - `ActorSprite.cs` - an actor's sprite sheets, playing animation, current frame and steps on it
         - `PlayerAnimations.cs` - the names of the Player's animations
     - `GlobalUsings.cs` - every namespace import for the Core project, as global usings
   - `Beacon.Web\`
@@ -100,7 +100,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `ReadKeyboardInput.cs` - feeds raylib key state to the movement, level warp and hitbox view Commands
         - `RequestLevelFromKeys.cs` - turns the 1 and 2 keys into a level warp request
         - `ToggleHitboxViewFromKeys.cs` - Alt + H toggles the hitbox view (the browser reports Right Alt as Left Alt)
-        - `ReadMovementKeys.cs` - copies the walk and jump keys into `InputState`
+        - `ReadMovementKeys.cs` - copies the walk, crouch, jump and attack keys into `InputState`
       - `Loop\`
         - `RunFrame.cs` - one animation frame: read input, warp if asked, run due steps, draw
         - `RunDueSteps.cs` - runs the fixed simulation steps that have come due
@@ -115,13 +115,13 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `DrawLevel.cs` - draws the lit tiles, then the Beacon
         - `ShadeColor.cs` - scales a colour's RGB by a 0..1 light brightness
         - `DrawHitboxView.cs` - when on, draws the player's hitbox translucent and its position as a yellow dot
-        - `DrawPlayerSprite.cs` - draws the player's current animation frame from the hero texture
+        - `DrawPlayerSprite.cs` - draws the player's current animation frame from its sheet's texture
         - `LoadSpriteTextures.cs` - decodes the embedded sprite sheet images into point-filtered textures (after `InitWindow`)
       - `Level\`
         - `LoadLevel.cs` - loads a numbered embedded level, then runs `StartLevel`
         - `WarpToRequestedLevel.cs` - loads the requested level, if any, and consumes the request
       - `Content\`
-        - `LoadPlayerSprite.cs` - reads the embedded `hero.pixels.json` into the player's `ActorSprite`
+        - `LoadPlayerSprite.cs` - reads the embedded `hero` and `hero2` sheet JSON into the player's `ActorSprite`
         - `OpenEmbeddedResource.cs` - opens a file embedded in the web build (levels, sprite sheets)
     - `Program.cs` - host entry point: builds DI, loads the first level and the hero sprite, opens the window, exports `Frame` and `Resize` to JS
     - `Properties\`

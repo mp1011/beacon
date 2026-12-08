@@ -12,6 +12,8 @@ public static class AnimationEditorRegistration
             .AddSingleton<OpenAnimationDocument>()
             .AddSingleton<FormatAnimationJson>()
             .AddSingleton<SaveAnimationDocument>()
+            .AddSingleton<OpenSpriteSheet>()
+            .AddSingleton<ResolveUnsavedChanges>()
             .AddSingleton<SelectAnimation>()
             .AddSingleton<StepFrame>()
             .AddSingleton<SetEditMode>()

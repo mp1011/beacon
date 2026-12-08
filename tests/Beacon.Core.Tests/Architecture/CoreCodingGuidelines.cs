@@ -9,7 +9,7 @@ public class CoreCodingGuidelines
     private static readonly Dictionary<Type, string> Unregistered = new()
     {
         [typeof(SpriteFrame)] = "Immutable data parsed from a sprite sheet, held by SpriteSheet.",
-        [typeof(SpriteSheet)] = "Parsed at load time and held by ActorSprite.Sheet.",
+        [typeof(SpriteSheet)] = "Parsed at load time and held by ActorSprite.Sheets.",
         [typeof(TileCoordinate)] = "Value type created wherever a tile is addressed.",
         [typeof(TileRegion)] = "Built from level data and held by TileMap.",
         [typeof(TileType)] = "Enum.",

@@ -10,33 +10,59 @@ public sealed class FormatAnimationJson
     {
         var json = new StringBuilder();
         Line(json, 0, "{");
+        if (document.Duration is { } sheetDuration)
+        {
+            Line(json, 1, $"\"duration\": {sheetDuration},");
+        }
+
+        Line(json, 1, "\"animations\":");
+        Line(json, 1, "{");
         var animations = document.Animations.ToList();
         for (var a = 0; a < animations.Count; a++)
         {
-            Line(json, 1, $"{JsonSerializer.Serialize(animations[a].Key)}:");
-            Line(json, 1, "[");
-            var variants = animations[a].Value;
-            for (var v = 0; v < variants.Count; v++)
+            var (name, variants) = animations[a];
+            Line(json, 2, $"{JsonSerializer.Serialize(name)}:");
+            Line(json, 2, "{");
+            if (document.AnimationDurations.TryGetValue(name, out var animationDuration))
             {
-                Line(json, 2, "[");
-                for (var f = 0; f < variants[v].Count; f++)
-                {
-                    var frame = variants[v][f];
-                    Line(json, 3, "{");
-                    Line(json, 4, $"\"region\": \"{Numbers(frame.Region)}\",");
-                    Line(json, 4, $"\"hitbox\": \"{Numbers(frame.Hitbox)}\",");
-                    Line(json, 4, $"\"origin\": \"{frame.Origin.X},{frame.Origin.Y}\"");
-                    Line(json, 3, f < variants[v].Count - 1 ? "}," : "}");
-                }
-
-                Line(json, 2, v < variants.Count - 1 ? "]," : "]");
+                Line(json, 3, $"\"duration\": {animationDuration},");
             }
 
-            Line(json, 1, a < animations.Count - 1 ? "]," : "]");
+            Line(json, 3, "\"cells\":");
+            Line(json, 3, "[");
+            for (var v = 0; v < variants.Count; v++)
+            {
+                Line(json, 4, "[");
+                for (var f = 0; f < variants[v].Count; f++)
+                {
+                    WriteFrame(json, variants[v][f], last: f == variants[v].Count - 1);
+                }
+
+                Line(json, 4, v < variants.Count - 1 ? "]," : "]");
+            }
+
+            Line(json, 3, "]");
+            Line(json, 2, a < animations.Count - 1 ? "}," : "}");
         }
 
+        Line(json, 1, "}");
         Line(json, 0, "}");
         return json.ToString();
+    }
+
+    private static void WriteFrame(StringBuilder json, SpriteFrame frame, bool last)
+    {
+        Line(json, 5, "{");
+        Line(json, 6, $"\"region\": \"{Numbers(frame.Region)}\",");
+        Line(json, 6, $"\"hitbox\": \"{Numbers(frame.Hitbox)}\",");
+        var comma = frame.Duration is null ? "" : ",";
+        Line(json, 6, $"\"origin\": \"{frame.Origin.X},{frame.Origin.Y}\"{comma}");
+        if (frame.Duration is { } duration)
+        {
+            Line(json, 6, $"\"duration\": {duration}");
+        }
+
+        Line(json, 5, last ? "}" : "},");
     }
 
     private static void Line(StringBuilder json, int depth, string text) =>

@@ -5,7 +5,7 @@ namespace Beacon.Core.Models.Animation;
 /// <see cref="Hitbox"/> and <see cref="Origin"/> are relative to the region's top-left. The origin is drawn at the
 /// actor's <c>Position</c>, so frames line up when their art sits at the same place relative to it.
 /// </summary>
-public sealed record SpriteFrame(PixelRect Region, PixelRect Hitbox, PixelPoint Origin)
+public sealed record SpriteFrame(PixelRect Region, PixelRect Hitbox, PixelPoint Origin, int? Duration = null)
 {
     /// <summary>The image area to draw from. A negative width draws it mirrored left to right.</summary>
     public PixelRect SourceRegion(bool mirrored) => mirrored ? Region with { Width = -Region.Width } : Region;

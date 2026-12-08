@@ -17,6 +17,7 @@ public class AnimationEditorCodingGuidelines
         [typeof(FrameView)] = "a data record created by FitFrameView",
         [typeof(EditMode)] = "an enum",
         [typeof(DragHandle)] = "an enum",
+        [typeof(UnsavedChoice)] = "an enum",
     };
 
     /// <summary>Test classes that cover behavior spanning several types, and why.</summary>
