@@ -6,10 +6,12 @@ public class RunDueStepsTests
     public void RunsOneSimulationStepForEachDueStep()
     {
         using var provider = new ServiceCollection().AddBeaconCore().AddBeaconWeb().BuildServiceProvider();
-        var npc = provider.GetRequiredService<DummyTestNPC>();
+        provider.GetRequiredService<LoadOrcSprite>().Execute();
+        var orc = provider.GetRequiredService<Orc>();
 
         provider.GetRequiredService<RunDueSteps>().Execute(2.5 / 60);
 
-        Assert.Equal(DummyTestNPC.JumpIntervalSteps - 2, npc.StepsUntilJump);
+        // Each step shows the orc's idle frame for one more step.
+        Assert.Equal(2, orc.Sprite.StepsOnFrame);
     }
 }

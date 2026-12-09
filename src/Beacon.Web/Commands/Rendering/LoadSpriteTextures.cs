@@ -1,11 +1,11 @@
 namespace Beacon.Web.Commands.Rendering;
 
 /// <summary>Loads the embedded sprite sheet images into point-filtered textures. Needs the window to be open and the sheets read.</summary>
-public sealed class LoadSpriteTextures(OpenEmbeddedResource openEmbeddedResource, SpriteTextures textures, ActorSprite sprite)
+public sealed class LoadSpriteTextures(OpenEmbeddedResource openEmbeddedResource, SpriteTextures textures, ActorSprite sprite, Orc orc)
 {
     public void Execute()
     {
-        foreach (var sheet in sprite.Sheets)
+        foreach (var sheet in sprite.Sheets.Concat(orc.Sprite.Sheets))
         {
             textures.ByImage[sheet.Image] = Load(sheet.Image);
         }

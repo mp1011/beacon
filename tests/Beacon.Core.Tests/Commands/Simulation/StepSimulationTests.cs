@@ -130,81 +130,71 @@ public sealed class StepSimulationTests : StepSimulationFixture
         }
     }
 
-    private DummyTestNPC StandNpcAt(int x)
+    private Orc StandOrcAt(int x)
     {
-        var npc = _provider.GetRequiredService<DummyTestNPC>();
-        npc.BoxLeft = x;
-        npc.BoxTop = FloorTop - npc.Height;
-        return npc;
+        var orc = _provider.GetRequiredService<Orc>();
+        orc.BoxLeft = x;
+        orc.BoxTop = FloorTop - orc.Height;
+        return orc;
     }
 
     [Fact]
-    public void AFallingNpcComesToRestExactlyOnTheFloor()
+    public void AFallingOrcComesToRestExactlyOnTheFloor()
     {
-        var npc = StandNpcAt(40);
-        npc.BoxTop = 20;
+        var orc = StandOrcAt(40);
+        orc.BoxTop = 20;
 
         Step(120);
 
-        Assert.Equal(FloorTop, npc.BoxBottom);
-        Assert.True(npc.Collision.IsGrounded);
-        Assert.Equal(0, npc.Velocity.Y);
-    }
-
-    [Theory]
-    [InlineData(100)]
-    [InlineData(4)]
-    public void TheNpcWalksUpToThePlayerAndThenHoldsStill(int startX)
-    {
-        var npc = StandNpcAt(startX);
-
-        Step(100);
-
-        for (var i = 0; i < 30; i++)
-        {
-            Step();
-            Assert.Equal(_player.BoxLeft, npc.BoxLeft);
-        }
+        Assert.Equal(FloorTop, orc.BoxBottom);
+        Assert.True(orc.Collision.IsGrounded);
+        Assert.Equal(0, orc.Velocity.Y);
     }
 
     [Fact]
-    public void AWallStopsTheNpc()
+    public void AnOrcStandingAgainstAWallDoesNotMove()
     {
         for (var y = 5; y < 10; y++)
         {
             Solid(6, y);
         }
 
-        var npc = StandNpcAt(130);
+        var orc = StandOrcAt(7 * TileMap.TileSize);
 
-        for (var i = 0; i < 170; i++)
+        for (var i = 0; i < 30; i++)
         {
+            orc.Walk(-1);
             Step();
-            Assert.True(npc.BoxLeft >= 7 * TileMap.TileSize);
+            Assert.Equal(7 * TileMap.TileSize, orc.BoxLeft);
         }
-
-        Assert.Equal(7 * TileMap.TileSize, npc.BoxLeft);
     }
 
     [Fact]
-    public void TheNpcJumpsToItsJumpHeightAfterThreeSecondsAndLandsAgain()
+    public void AnOrcWithTheFarAwayPlayerStaysWhereItStands()
     {
-        var npc = StandNpcAt(40);
-        var startY = npc.BoxTop;
+        var orc = StandOrcAt(100);
+        _player.BoxLeft = 100 + 20 * TileMap.TileSize;
 
-        Step(179);
-        Assert.Equal(startY, npc.BoxTop);
+        Step(60);
 
-        var apex = startY;
-        for (var i = 0; i < 120; i++)
+        Assert.Equal(100, orc.BoxLeft);
+        Assert.Equal(FloorTop, orc.BoxBottom);
+    }
+
+    [Fact]
+    public void TheOrcsIdleAnimationAdvancesWithEachStep()
+    {
+        var orc = _provider.GetRequiredService<Orc>();
+        var animations = new Dictionary<string, IReadOnlyList<IReadOnlyList<SpriteFrame>>>
         {
-            Step();
-            apex = Math.Min(apex, npc.BoxTop);
-        }
+            [OrcAnimations.Idle] = [[new SpriteFrame(new PixelRect(0, 0, 4, 4), new PixelRect(0, 0, 4, 4), new PixelPoint(0, 0)), new SpriteFrame(new PixelRect(4, 0, 4, 4), new PixelRect(0, 0, 4, 4), new PixelPoint(0, 0))]],
+        };
+        orc.Sprite.Sheets = [new SpriteSheet(animations)];
+        orc.Sprite.Animation = OrcAnimations.Idle;
 
-        Assert.Equal(DummyTestNPC.JumpHeight, startY - apex);
-        Assert.Equal(startY, npc.BoxTop);
-        Assert.True(npc.Collision.IsGrounded);
+        Step(SpriteSheet.DefaultFrameDuration + 1);
+
+        Assert.Equal(1, orc.Sprite.Frame);
     }
 
     [Fact]

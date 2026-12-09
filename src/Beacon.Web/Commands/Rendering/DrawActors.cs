@@ -1,11 +1,11 @@
 namespace Beacon.Web.Commands.Rendering;
 
-/// <summary>Draws the NPC as a placeholder rectangle, then the player's sprite, then the hitbox view if on. Needs an active camera.</summary>
-public sealed class DrawActors(DummyTestNPC npc, DrawPlayerSprite drawPlayerSprite, DrawHitboxView drawHitboxView)
+/// <summary>Draws the orc's sprite, then the player's, then the hitbox view if on. Needs an active camera.</summary>
+public sealed class DrawActors(DrawOrcSprite drawOrcSprite, DrawPlayerSprite drawPlayerSprite, DrawHitboxView drawHitboxView)
 {
     public void Execute()
     {
-        Raylib.DrawRectangle(npc.BoxLeft, npc.BoxTop, npc.Width, npc.Height, Color.Orange);
+        drawOrcSprite.Execute();
         drawPlayerSprite.Execute();
         drawHitboxView.Execute();
     }

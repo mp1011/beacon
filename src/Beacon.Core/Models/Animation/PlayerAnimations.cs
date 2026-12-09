@@ -10,4 +10,5 @@ public static class PlayerAnimations
     public const string Crouch = "crouch";
     public const string CrouchAttack = "crouch_attack";
     public const string Turn = "turn";
+    public const string Hurt = "hurt";
 }

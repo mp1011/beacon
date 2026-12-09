@@ -1,7 +1,7 @@
 namespace Beacon.Core.Commands.Animation;
 
 /// <summary>
-/// Picks the player's animation. An attack, started by the attack key, plays through once: CrouchAttack if crouching,
+/// Picks the player's animation. Hurt (see <see cref="HurtPlayerWithOrcAttack"/>) plays through once first, dropping any attack press. An attack, started by the attack key, plays through once: CrouchAttack if crouching,
 /// Attack otherwise. Failing that: in the air, Jump (from its first frame after a jump, held on frame 3/4 after walking
 /// off an edge or reaching the top). On the ground: Turn, once, whenever the facing changes; then Crouch, held on frame
 /// 3/4, while crouching; otherwise Walk while moving horizontally and Idle. Landing and standing up show the last Jump or
@@ -29,6 +29,12 @@ public sealed class SelectPlayerAnimation(Player player, ActorSprite sprite, Inp
         var turned = player.TurnPending;
         player.TurnPending = false;
 
+        if (sprite.Animation == PlayerAnimations.Hurt && !sprite.Finished)
+        {
+            // Hurt plays through; a key pressed meanwhile is dropped.
+            return;
+        }
+
         if (sprite.Animation is PlayerAnimations.Attack or PlayerAnimations.CrouchAttack)
         {
             if (!sprite.Finished)
@@ -38,6 +44,7 @@ public sealed class SelectPlayerAnimation(Player player, ActorSprite sprite, Inp
         }
         else if (attackPressed)
         {
+            player.AttackHitRegistered = false;
             Play(player.IsCrouching ? PlayerAnimations.CrouchAttack : PlayerAnimations.Attack, loops: false);
             return;
         }

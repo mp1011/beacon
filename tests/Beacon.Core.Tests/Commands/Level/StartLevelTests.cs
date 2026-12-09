@@ -7,7 +7,7 @@ public class StartLevelTests
     {
         var map = new TileMap();
         var player = new Player();
-        var npc = new DummyTestNPC();
+        var orc = new Orc();
         var camera = new Camera();
         var light = new LightMap();
         var placeOnTile = new PlaceOnTile();
@@ -15,7 +15,7 @@ public class StartLevelTests
         player.BoxLeft = -1000;
 
         new StartLevel(
-                new SpawnActors(map, player, npc, placeOnTile),
+                new SpawnActors(map, player, orc, placeOnTile),
                 new CenterCameraOnPlayer(camera, player),
                 new TraceBeaconLight(map, light, new FindTileType(map)))
             .Execute();

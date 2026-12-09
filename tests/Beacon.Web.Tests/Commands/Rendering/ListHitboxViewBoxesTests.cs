@@ -9,13 +9,14 @@ public class ListHitboxViewBoxesTests
 
     private readonly DiagnosticsState _diagnostics = new() { ShowHitboxes = true };
     private readonly Player _player = new() { Position = { X = 100, Y = 50 } };
+    private readonly Orc _orc = new() { Position = { X = 200, Y = 50 } };
     private readonly ActorSprite _sprite = new() { Animation = "attack" };
 
     private IReadOnlyList<(PixelRect Box, Color Color)> List(SpriteFrame frame)
     {
         var animations = new Dictionary<string, IReadOnlyList<IReadOnlyList<SpriteFrame>>> { ["attack"] = [[frame]] };
         _sprite.Sheets = [new SpriteSheet(animations)];
-        return new ListHitboxViewBoxes(_diagnostics, _player, _sprite, new PlaceSecondaryHitbox(new PlaceSpriteFrame())).Execute();
+        return new ListHitboxViewBoxes(_diagnostics, _player, _orc, _sprite, new PlaceSecondaryHitbox(new PlaceSpriteFrame())).Execute();
     }
 
     [Fact]
@@ -23,13 +24,13 @@ public class ListHitboxViewBoxesTests
     {
         var boxes = List(Frame);
 
-        Assert.Equal([new PixelRect(94, 26, 12, 24), new PixelRect(108, 22, 6, 8)], boxes.Select(b => b.Box));
-        Assert.Equal([new Color(255, 0, 255, 96), new Color(255, 0, 0, 96)], boxes.Select(b => b.Color));
+        Assert.Equal([new PixelRect(94, 26, 12, 24), new PixelRect(190, 12, 20, 38), new PixelRect(108, 22, 6, 8)], boxes.Select(b => b.Box));
+        Assert.Equal([new Color(255, 0, 255, 96), new Color(255, 0, 255, 96), new Color(255, 0, 0, 96)], boxes.Select(b => b.Color));
     }
 
     [Fact]
-    public void AFrameWithoutASecondaryHitboxListsOnlyTheBodysBox() =>
-        Assert.Equal(new PixelRect(94, 26, 12, 24), Assert.Single(List(Frame with { SecondaryHitbox = null })).Box);
+    public void AFrameWithoutASecondaryHitboxListsOnlyTheBodyBoxes() =>
+        Assert.Equal([new PixelRect(94, 26, 12, 24), new PixelRect(190, 12, 20, 38)], List(Frame with { SecondaryHitbox = null }).Select(b => b.Box));
 
     [Theory]
     [InlineData(true, null, 86)]
@@ -40,7 +41,7 @@ public class ListHitboxViewBoxesTests
         _player.FacingLeft = facingLeft;
         _sprite.MirrorOverride = mirrorOverride;
 
-        Assert.Equal(left, List(Frame)[1].Box.X);
+        Assert.Equal(left, List(Frame)[2].Box.X);
     }
 
     [Fact]
@@ -52,6 +53,6 @@ public class ListHitboxViewBoxesTests
     }
 
     [Fact]
-    public void WithNoSheetOnlyTheBodysBoxIsListed() =>
-        Assert.Single(new ListHitboxViewBoxes(_diagnostics, _player, new ActorSprite(), new PlaceSecondaryHitbox(new PlaceSpriteFrame())).Execute());
+    public void WithNoSheetOnlyTheBodyBoxesAreListed() =>
+        Assert.Equal(2, new ListHitboxViewBoxes(_diagnostics, _player, _orc, new ActorSprite(), new PlaceSecondaryHitbox(new PlaceSpriteFrame())).Execute().Count);
 }

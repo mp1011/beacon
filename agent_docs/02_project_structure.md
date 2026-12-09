@@ -53,6 +53,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `FitPlayerBoxToSprite.cs` - sets the player's box offset from the first Idle frame's hitbox and origin
         - `AdvanceActorAnimation.cs` - one fixed step of an actor's looping animation, constant frame duration
         - `SelectPlayerAnimation.cs` - picks the player's animation: attacks, jump, crouch, turn, walk or idle
+        - `PlaceSecondaryHitbox.cs` - puts a frame's secondary (weapon) hitbox in the world, scaled and mirrored with the art
     - `Composition\`
       - `BeaconCoreRegistration.cs` - `AddBeaconCore()` registers Core Models and Commands as DI singletons
       - `ExceedsDependencyLimitAttribute.cs` - allows a constructor over the four-dependency limit, with a reason
@@ -119,6 +120,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `DrawHitboxView.cs` - when on, draws the player's hitbox translucent and its position as a yellow dot
         - `DrawPlayerSprite.cs` - draws the player's current animation frame from its sheet's texture
         - `LoadSpriteTextures.cs` - decodes the embedded sprite sheet images into point-filtered textures (after `InitWindow`)
+        - `ListHitboxViewBoxes.cs` - the boxes the hitbox view shows: player and orc bodies, the shown secondary hitbox
       - `Level\`
         - `LoadLevel.cs` - loads a numbered embedded level, then runs `StartLevel`
         - `WarpToRequestedLevel.cs` - loads the requested level, if any, and consumes the request

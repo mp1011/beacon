@@ -39,6 +39,9 @@ public sealed class Player : IWalker, IJumper
     /// <summary>Crouching players cannot walk or jump, but can turn.</summary>
     public bool IsCrouching { get; set; }
 
+    /// <summary>Whether the current attack has already hurt the orc, so one swing hits once. Cleared when an attack starts.</summary>
+    public bool AttackHitRegistered { get; set; }
+
     public int Width => 12;
     public int Height => 24;
 

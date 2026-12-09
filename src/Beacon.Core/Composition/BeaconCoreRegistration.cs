@@ -7,6 +7,7 @@ public static class BeaconCoreRegistration
         services
             .AddSingleton<InputState>()
             .AddSingleton<Player>()
+            .AddSingleton<Orc>()
             .AddSingleton<DummyTestNPC>()
             .AddSingleton<ActorSprite>()
             .AddSingleton<TileMap>()
@@ -48,7 +49,15 @@ public static class BeaconCoreRegistration
             .AddSingleton<ParseSpriteSheet>()
             .AddSingleton<SelectPlayerAnimation>()
             .AddSingleton<AdvanceActorAnimation>()
+            .AddSingleton<AdvanceOrcAnimation>()
+            .AddSingleton<SelectOrcAnimation>()
+            .AddSingleton<HitOrcWithPlayerAttack>()
+            .AddSingleton<HurtPlayerWithOrcAttack>()
+            .AddSingleton<ResolveAttacks>()
+            .AddSingleton<ApplyOrcKnockback>()
+            .AddSingleton<DriveOrc>()
             .AddSingleton<PlaceSpriteFrame>()
             .AddSingleton<PlaceSecondaryHitbox>()
-            .AddSingleton<FitPlayerBoxToSprite>();
+            .AddSingleton<FitPlayerBoxToSprite>()
+            .AddSingleton<FitOrcBoxToSprite>();
 }

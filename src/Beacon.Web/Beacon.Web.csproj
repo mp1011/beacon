@@ -29,6 +29,8 @@
     <EmbeddedResource Include="..\Content\hero.pixels.png" LogicalName="hero.pixels.png" />
     <EmbeddedResource Include="..\Content\hero2.pixels.json" LogicalName="hero2.pixels.json" />
     <EmbeddedResource Include="..\Content\hero2.pixels.png" LogicalName="hero2.pixels.png" />
+    <EmbeddedResource Include="..\Content\orc.pixels.json" LogicalName="orc.pixels.json" />
+    <EmbeddedResource Include="..\Content\orc.pixels.png" LogicalName="orc.pixels.png" />
   </ItemGroup>
 
   <ItemGroup>

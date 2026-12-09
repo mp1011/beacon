@@ -13,7 +13,7 @@ public class ShippedLevelTests
         var map = provider.GetRequiredService<TileMap>();
         var player = provider.GetRequiredService<Player>();
         var spawnY = player.BoxTop;
-        var npc = provider.GetRequiredService<DummyTestNPC>();
+        var npc = provider.GetRequiredService<Orc>();
         var npcSpawn = (X: npc.BoxLeft, Y: npc.BoxTop);
 
         Step(provider, 60);
@@ -24,7 +24,6 @@ public class ShippedLevelTests
         Assert.NotEqual(map.Spawn, map.NpcSpawn);
         Assert.True(npc.Collision.IsGrounded);
         Assert.Equal(npcSpawn.Y, npc.BoxTop);
-        Assert.True(npc.BoxLeft < npcSpawn.X); // it has started toward the player
     }
 
     [Fact]
@@ -35,7 +34,7 @@ public class ShippedLevelTests
             .Execute(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "level02.bmp")));
         provider.GetRequiredService<SpawnActors>().Execute();
         var player = provider.GetRequiredService<Player>();
-        var npc = provider.GetRequiredService<DummyTestNPC>();
+        var npc = provider.GetRequiredService<Orc>();
         var spawnY = (Player: player.BoxTop, Npc: npc.BoxTop);
 
         Step(provider, 1);
@@ -44,10 +43,9 @@ public class ShippedLevelTests
         Assert.True(npc.Collision.IsGrounded);
         Assert.Equal(spawnY, (player.BoxTop, npc.BoxTop));
 
-        // The NPC walks off a ledge toward the player, so after a second only the player is still at spawn height.
         Step(provider, 59);
 
-        Assert.Equal(spawnY.Player, player.BoxTop);
+        Assert.Equal(spawnY, (player.BoxTop, npc.BoxTop));
         Assert.True(npc.Collision.IsGrounded);
     }
 
