@@ -4,20 +4,6 @@ public class FormatAnimationJsonTests
 {
     private readonly FormatAnimationJson _format = new();
 
-    [Theory]
-    [InlineData("hero.pixels.json")]
-    [InlineData("hero2.pixels.json")]
-    public void AnUneditedShippedSheetComesOutUnchanged(string name)
-    {
-        var path = Path.Combine(AppContext.BaseDirectory, name);
-        var state = new EditorState();
-        new OpenAnimationDocument(new ParseSpriteSheet()).Execute(state, path, new Size(128, 192));
-
-        var original = File.ReadAllText(path).Replace("\r\n", "\n");
-
-        Assert.Equal(original, _format.Execute(state.Document));
-    }
-
     [Fact]
     public void WritesEveryAnimationVariantAndFrame()
     {

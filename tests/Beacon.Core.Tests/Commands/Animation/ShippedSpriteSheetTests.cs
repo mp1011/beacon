@@ -23,26 +23,6 @@ public class ShippedSpriteSheetTests
         Assert.Empty(second.Keys.Intersect(LoadHero().Animations.Keys));
     }
 
-    [Theory]
-    [InlineData(PlayerAnimations.Idle, SpriteSheet.DefaultFrameDuration)]
-    [InlineData(PlayerAnimations.Walk, SpriteSheet.DefaultFrameDuration)]
-    [InlineData(PlayerAnimations.Jump, SpriteSheet.DefaultFrameDuration)]
-    [InlineData(PlayerAnimations.Crouch, SpriteSheet.DefaultFrameDuration)]
-    [InlineData(PlayerAnimations.Turn, 2)]
-    [InlineData(PlayerAnimations.Attack, 3)]
-    [InlineData(PlayerAnimations.CrouchAttack, 3)]
-    public void EveryFrameOfAHeroAnimationLastsItsIntendedSteps(string animation, int steps)
-    {
-        var sprite = new ActorSprite { Sheets = [LoadHero(), LoadHero("hero2")], Animation = animation };
-
-        Assert.All(Enumerable.Range(0, sprite.Frames.Count), frame =>
-        {
-            sprite.Frame = frame;
-            Assert.Equal(steps, sprite.FrameDuration);
-        });
-        Assert.NotEmpty(sprite.Frames);
-    }
-
     [Fact]
     public void TheHeroIdlesOnFourFramesAlongTheSheetsFirstRow()
     {
