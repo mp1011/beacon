@@ -6,5 +6,6 @@ public enum EditMode
     None,
     Region,
     Hitbox,
+    SecondaryHitbox,
     Origin,
 }

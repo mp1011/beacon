@@ -22,6 +22,7 @@ public static class AnimationEditorRegistration
             .AddSingleton<BeginDrag>()
             .AddSingleton<ContinueDrag>()
             .AddSingleton<EndDrag>()
+            .AddSingleton<RemoveSecondaryHitbox>()
             .AddSingleton<FitFrameView>()
             .AddSingleton<ChooseFrameView>()
             .AddSingleton<DrawFrameView>()

@@ -28,9 +28,9 @@ public class ShippedSpriteSheetTests
     [InlineData(PlayerAnimations.Walk, SpriteSheet.DefaultFrameDuration)]
     [InlineData(PlayerAnimations.Jump, SpriteSheet.DefaultFrameDuration)]
     [InlineData(PlayerAnimations.Crouch, SpriteSheet.DefaultFrameDuration)]
-    [InlineData(PlayerAnimations.Turn, 1)]
-    [InlineData(PlayerAnimations.Attack, 2)]
-    [InlineData(PlayerAnimations.CrouchAttack, 2)]
+    [InlineData(PlayerAnimations.Turn, 2)]
+    [InlineData(PlayerAnimations.Attack, 3)]
+    [InlineData(PlayerAnimations.CrouchAttack, 3)]
     public void EveryFrameOfAHeroAnimationLastsItsIntendedSteps(string animation, int steps)
     {
         var sprite = new ActorSprite { Sheets = [LoadHero(), LoadHero("hero2")], Animation = animation };
@@ -69,17 +69,12 @@ public class ShippedSpriteSheetTests
     }
 
     [Fact]
-    public void EveryHeroFrameHasAPlayerSizedHitboxInsideItsRegion()
+    public void EveryHeroFrameHasACentredHitboxInsideItsRegion()
     {
-        var player = new Player();
-
         foreach (var frame in EveryFrame())
         {
             Assert.InRange(frame.Hitbox.X, 0, frame.Region.Width - frame.Hitbox.Width);
             Assert.InRange(frame.Hitbox.Y, 0, frame.Region.Height - frame.Hitbox.Height);
-
-            // The sheet is at true pixel size: one sprite pixel is one world pixel.
-            Assert.Equal((player.Width, player.Height), (frame.Hitbox.Width, frame.Hitbox.Height));
 
             // The origin is under the middle of the hitbox, so the art lines up with the one fixed player box.
             Assert.Equal(frame.Hitbox.X + frame.Hitbox.Width / 2, frame.Origin.X);
@@ -92,5 +87,23 @@ public class ShippedSpriteSheetTests
         // A hitbox's bottom is its frame's feet. Frames are drawn by their origin, so a different offset would lift or
         // sink the hero when the animation changes.
         Assert.All(EveryFrame(), f => Assert.Equal(0, f.Hitbox.Y + f.Hitbox.Height - f.Origin.Y));
+    }
+
+    [Theory]
+    [InlineData(PlayerAnimations.Attack)]
+    [InlineData(PlayerAnimations.CrouchAttack)]
+    public void AnAttackHasASwordHitboxInsideItsRegion(string animation)
+    {
+        var frames = new ActorSprite { Sheets = [LoadHero(), LoadHero("hero2")] }.FramesOf(animation);
+
+        var swords = frames.Where(f => f.SecondaryHitbox is not null).ToList();
+
+        Assert.NotEmpty(swords);
+        Assert.All(swords, f =>
+        {
+            var sword = f.SecondaryHitbox!.Value;
+            Assert.InRange(sword.X, 0, f.Region.Width - sword.Width);
+            Assert.InRange(sword.Y, 0, f.Region.Height - sword.Height);
+        });
     }
 }

@@ -149,4 +149,71 @@ public class ContinueDragTests
         Assert.Equal(TestSheets.Frame, state.Frames[0]);
         Assert.False(state.Dirty);
     }
+
+    private static EditorState DraggingSword(DragHandle handle, int startX, int startY)
+    {
+        var state = TestSheets.State(EditMode.SecondaryHitbox, TestSheets.SwordFrame);
+        state.Drag = new DragState(handle, TestSheets.SwordFrame, startX / 10.0, startY / 10.0, TestSheets.View);
+        return state;
+    }
+
+    [Fact]
+    public void MovingTheSecondaryHitboxLeavesTheHitboxAlone()
+    {
+        var state = DraggingSword(DragHandle.HitboxMove, 460, 240);
+
+        _continue.Execute(state, new Point(480, 230));
+
+        Assert.Equal(TestSheets.Frame with { SecondaryHitbox = new PixelRect(25, 9, 6, 8) }, state.Frames[0]);
+        Assert.True(state.Dirty);
+    }
+
+    [Fact]
+    public void ACornerResizesTheSecondaryHitbox()
+    {
+        var state = DraggingSword(DragHandle.HitboxBottomRight, 490, 280);
+
+        _continue.Execute(state, new Point(510, 270));
+
+        Assert.Equal(TestSheets.Frame with { SecondaryHitbox = new PixelRect(23, 10, 8, 7) }, state.Frames[0]);
+    }
+
+    [Theory]
+    [InlineData(300, 200, 360, 250)]
+    [InlineData(360, 250, 300, 200)]
+    public void DraggingOutANewHitboxMakesTheSecondaryHitbox(int startX, int startY, int endX, int endY)
+    {
+        var state = Dragging(EditMode.SecondaryHitbox, DragHandle.NewHitbox, startX, startY);
+
+        _continue.Execute(state, new Point(endX, endY));
+
+        Assert.Equal(TestSheets.Frame with { SecondaryHitbox = new PixelRect(10, 10, 6, 5) }, state.Frames[0]);
+        Assert.True(state.Dirty);
+    }
+
+    [Theory]
+    [InlineData(300, 200)]
+    [InlineData(360, 200)]
+    public void AClickOrAFlatDragMakesNoSecondaryHitbox(int endX, int endY)
+    {
+        var state = Dragging(EditMode.SecondaryHitbox, DragHandle.NewHitbox, 300, 200);
+
+        _continue.Execute(state, new Point(endX, endY));
+
+        Assert.Null(state.Frames[0].SecondaryHitbox);
+        Assert.False(state.Dirty);
+    }
+
+    [Theory]
+    [InlineData(DragHandle.RegionLeft, 170, 300, 26, 10)]
+    [InlineData(DragHandle.RegionTop, 200, 80, 23, 12)]
+    public void MovingARegionEdgeKeepsTheSecondaryHitboxOnTheArt(DragHandle edge, int endX, int endY, int x, int y)
+    {
+        var state = TestSheets.State(EditMode.Region, TestSheets.SwordFrame);
+        state.Drag = new DragState(edge, TestSheets.SwordFrame, 20.0, edge == DragHandle.RegionTop ? 10.0 : 30.0, TestSheets.View);
+
+        _continue.Execute(state, new Point(endX, endY));
+
+        Assert.Equal(new PixelRect(x, y, 6, 8), state.Frames[0].SecondaryHitbox);
+    }
 }

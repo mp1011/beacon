@@ -6,6 +6,9 @@ internal static class TestSheets
     /// <summary>Region (20,10,32,48), hitbox (10,22,12,24), origin (16,48): the hitbox spans sheet x 30..42, y 32..56.</summary>
     public static SpriteFrame Frame { get; } = new(new PixelRect(20, 10, 32, 48), new PixelRect(10, 22, 12, 24), new PixelPoint(16, 48));
 
+    /// <summary><see cref="Frame"/> with a secondary hitbox at sheet x 43..49, y 20..28 (screen 430..490, 200..280).</summary>
+    public static SpriteFrame SwordFrame { get; } = Frame with { SecondaryHitbox = new PixelRect(23, 10, 6, 8) };
+
     /// <summary>
     /// 10 screen pixels a sheet pixel, sheet (0,0) at screen (0,0): the region's edges are at screen x 200 and 520, y 100
     /// and 580; the hitbox's at x 300 and 420, y 320 and 560.

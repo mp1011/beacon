@@ -3,7 +3,7 @@ namespace Beacon.AnimationEditor.Commands.Viewing;
 /// <summary>
 /// Draws the current frame's region, each sheet pixel a solid square (nearest neighbour, no smoothing), over a
 /// checkerboard of the same squares so transparent pixels show the grid. On top: the region's border in Region mode,
-/// the hitbox and the origin, full colour when being edited and faint otherwise. Lines straddle the grid lines they
+/// the hitbox, the secondary hitbox (red) if any and the origin, full colour when being edited and faint otherwise. Lines straddle the grid lines they
 /// mark, so they show where a value really is.
 /// </summary>
 public sealed class DrawFrameView
@@ -11,6 +11,7 @@ public sealed class DrawFrameView
     public static readonly Color BackgroundColor = Color.FromArgb(255, 32, 32, 36);
     public static readonly Color RegionColor = Color.FromArgb(255, 0, 220, 255);
     public static readonly Color HitboxColor = Color.FromArgb(255, 255, 0, 255);
+    public static readonly Color SecondaryHitboxColor = Color.FromArgb(255, 255, 0, 0);
     public static readonly Color OriginColor = Color.FromArgb(255, 255, 230, 0);
 
     private static readonly Color CheckerLight = Color.FromArgb(255, 92, 92, 100);
@@ -41,7 +42,12 @@ public sealed class DrawFrameView
             Outline(graphics, regionBrush, Rectangle.Inflate(screenRegion, 2, 2), 2);
         }
 
-        DrawHitbox(graphics, view, frame, state.Mode == EditMode.Hitbox);
+        DrawHitbox(graphics, view, region, frame.Hitbox, HitboxColor, state.Mode == EditMode.Hitbox);
+        if (frame.SecondaryHitbox is { } secondary)
+        {
+            DrawHitbox(graphics, view, region, secondary, SecondaryHitboxColor, state.Mode == EditMode.SecondaryHitbox);
+        }
+
         DrawOrigin(graphics, view, frame, state.Mode == EditMode.Origin);
     }
 
@@ -68,13 +74,13 @@ public sealed class DrawFrameView
         graphics.DrawImage(sheet, screenRegion, region.X, region.Y, region.Width, region.Height, GraphicsUnit.Pixel, attributes);
     }
 
-    private static void DrawHitbox(Graphics graphics, FrameView view, SpriteFrame frame, bool editing)
+    private static void DrawHitbox(Graphics graphics, FrameView view, PixelRect region, PixelRect box, Color color, bool editing)
     {
-        var hitbox = ScreenRect(view, frame.Hitbox with { X = frame.Region.X + frame.Hitbox.X, Y = frame.Region.Y + frame.Hitbox.Y });
-        using var line = new SolidBrush(editing ? HitboxColor : Color.FromArgb(FaintAlpha, HitboxColor));
+        var hitbox = ScreenRect(view, box with { X = region.X + box.X, Y = region.Y + box.Y });
+        using var line = new SolidBrush(editing ? color : Color.FromArgb(FaintAlpha, color));
         if (editing)
         {
-            using var fill = new SolidBrush(Color.FromArgb(48, HitboxColor));
+            using var fill = new SolidBrush(Color.FromArgb(48, color));
             graphics.FillRectangle(fill, hitbox);
         }
 

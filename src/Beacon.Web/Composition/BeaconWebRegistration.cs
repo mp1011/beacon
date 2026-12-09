@@ -23,6 +23,7 @@ public static class BeaconWebRegistration
             .AddSingleton<DrawBeacon>()
             .AddSingleton<DrawLevel>()
             .AddSingleton<DrawPlayerSprite>()
+            .AddSingleton<ListHitboxViewBoxes>()
             .AddSingleton<DrawHitboxView>()
             .AddSingleton<DrawActors>()
             .AddSingleton<DrawWorld>()

@@ -36,6 +36,8 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `TurnPlayer.cs` - faces the player the way they walk, keeping their box in place
         - `CutPlayerJump.cs` - caps the player's rising speed once the jump key is up, shortening the jump
         - `LaunchJump.cs` - launches an `IJumper` upward to its jump height, grounded or not
+        - `ApplyPlayerJump.cs` - starts any pending jump, then cuts one whose key is up
+        - `SetPlayerCrouch.cs` - crouches the player while Down is held on the ground
       - `View\`
         - `CenterCameraOnPlayer.cs` - jumps the camera to centre the player (used after spawning)
         - `FitViewToWindow.cs` - centred rectangle that fills the window width or height at the view's aspect ratio
@@ -143,6 +145,9 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
       - `BeaconWebRegistration.cs` - `AddBeaconWeb()` registers web host Models and Commands as DI singletons
   - `Content\`
     - `hero.png` - 8x upscaled hero sheet (1024x1536); source for `hero.pixels.png`, not used by the game
-    - `hero.pixels.json` - frame data (region, hitbox, origin) for `hero.pixels.png`, by animation
+    - `hero.pixels.json` - frame data (region, hitboxes, origin) for `hero.pixels.png`, by animation
     - `hero.pixels.png` - the hero sprite sheet at true pixel size (4x4 grid of 32x48 cells), embedded by the web build
+    - `hero2.pixels.json` - frame data for `hero2.pixels.png`: crouch, crouch_attack, turn, hurt
+    - `hero2.pixels.png` - the second hero sprite sheet at true pixel size, embedded by the web build
+    - `hero2.png` - upscale of the second hero sheet, not used by the game
 <!-- END GENERATED FILE LISTING -->

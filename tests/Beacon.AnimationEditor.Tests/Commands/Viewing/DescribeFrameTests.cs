@@ -21,4 +21,10 @@ public class DescribeFrameTests
 
         Assert.EndsWith("   (unsaved)", _describe.Execute(state));
     }
+
+    [Fact]
+    public void IncludesTheSecondaryHitboxWhenThereIsOne() =>
+        Assert.Equal(
+            "walk 1/1   region 20,10,32,48   hitbox 10,22,12,24   secondary 23,10,6,8   origin 16,48",
+            _describe.Execute(TestSheets.State(EditMode.None, TestSheets.SwordFrame)));
 }

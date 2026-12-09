@@ -55,6 +55,11 @@ public sealed class FormatAnimationJson
         Line(json, 5, "{");
         Line(json, 6, $"\"region\": \"{Numbers(frame.Region)}\",");
         Line(json, 6, $"\"hitbox\": \"{Numbers(frame.Hitbox)}\",");
+        if (frame.SecondaryHitbox is { } secondary)
+        {
+            Line(json, 6, $"\"secondary_hitbox\": \"{Numbers(secondary)}\",");
+        }
+
         var comma = frame.Duration is null ? "" : ",";
         Line(json, 6, $"\"origin\": \"{frame.Origin.X},{frame.Origin.Y}\"{comma}");
         if (frame.Duration is { } duration)

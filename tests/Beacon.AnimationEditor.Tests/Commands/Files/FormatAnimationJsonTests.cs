@@ -116,4 +116,28 @@ public class FormatAnimationJsonTests
 
         Assert.Equal(expected.Replace("\r\n", "\n"), _format.Execute(document));
     }
+
+    [Fact]
+    public void WritesASecondaryHitboxAfterTheHitbox()
+    {
+        var frame = new SpriteFrame(
+            new PixelRect(1, 2, 3, 4), new PixelRect(5, 6, 7, 8), new PixelPoint(9, 10)) { SecondaryHitbox = new PixelRect(11, 12, 13, 14) };
+        var document = new AnimationDocument("unused.json", new OrderedDictionary<string, List<List<SpriteFrame>>> { ["one"] = [[frame]] });
+
+        var lines = _format.Execute(document).Split('\n').Select(line => line.Trim()).ToList();
+
+        var hitbox = lines.IndexOf("""
+            "hitbox": "5,6,7,8",
+            """);
+        Assert.Equal(
+            [
+                """
+                "secondary_hitbox": "11,12,13,14",
+                """,
+                """
+                "origin": "9,10"
+                """,
+            ],
+            lines.Skip(hitbox + 1).Take(2));
+    }
 }

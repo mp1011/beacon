@@ -105,7 +105,7 @@ public sealed class PixelCanvas : Panel
         DragHandle.HitboxTopLeft or DragHandle.HitboxBottomRight => Cursors.SizeNWSE,
         DragHandle.HitboxTopRight or DragHandle.HitboxBottomLeft => Cursors.SizeNESW,
         DragHandle.HitboxMove => Cursors.SizeAll,
-        DragHandle.Origin => Cursors.Cross,
+        DragHandle.Origin or DragHandle.NewHitbox => Cursors.Cross,
         _ => Cursors.Default,
     };
 }

@@ -3,6 +3,7 @@
     {
         "crouch":
         {
+             "duration": 2,
             "cells":
             [
                 [
@@ -47,7 +48,8 @@
                     },
                     {
                         "region": "64,48,34,48",
-                        "hitbox": "9,18,12,24",
+                        "hitbox": "6,18,12,24",
+                        "secondary_hitbox": "24,27,9,8",
                         "origin": "12,42"
                     },
                     {

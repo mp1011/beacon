@@ -94,4 +94,20 @@ public class DrawFrameViewTests
 
         Assert.Equal(DrawFrameView.OriginColor.ToArgb(), canvas.GetPixel(60, 60).ToArgb());
     }
+
+    [Fact]
+    public void SecondaryHitboxModeOutlinesTheSecondaryHitboxInRed()
+    {
+        var frame = new SpriteFrame(new PixelRect(1, 1, 2, 2), new PixelRect(0, 0, 1, 1), new PixelPoint(2, 2)) { SecondaryHitbox = new PixelRect(1, 1, 1, 1) };
+        var state = TestSheets.State(EditMode.SecondaryHitbox, frame);
+        using var canvas = new Bitmap(100, 100);
+        using var graphics = Graphics.FromImage(canvas);
+        using var sheet = Sheet();
+
+        _draw.Execute(graphics, state, sheet, new FrameView(20, 0, 0));
+
+        // The secondary hitbox covers screen 40..59; its left edge is the grid line at screen x 40.
+        Assert.Equal(DrawFrameView.SecondaryHitboxColor.ToArgb(), canvas.GetPixel(40, 50).ToArgb());
+        Assert.Equal(Color.Red.ToArgb(), DrawFrameView.SecondaryHitboxColor.ToArgb());
+    }
 }

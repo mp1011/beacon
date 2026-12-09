@@ -2,8 +2,8 @@ namespace Beacon.AnimationEditor.Views;
 
 /// <summary>
 /// The editor window: the menu bar, the frame canvas and a status line. It only wires menus, keys and a timer to
-/// Commands. Left and Right step through the frames; Ctrl+O opens another sheet and
-/// Ctrl+S saves.
+/// Commands. Left and Right step through the frames; Delete removes the secondary
+/// hitbox while editing it; Ctrl+O opens another sheet and Ctrl+S saves.
 /// </summary>
 [ExceedsDependencyLimit("the window wires each menu item to its own Command; grouping them would be artificial")]
 public sealed class EditorForm : Form
@@ -18,6 +18,7 @@ public sealed class EditorForm : Form
     private readonly SetEditMode _setEditMode;
     private readonly ToggleAnimation _toggleAnimation;
     private readonly DescribeFrame _describeFrame;
+    private readonly RemoveSecondaryHitbox _removeSecondaryHitbox;
 
     private readonly ToolStripMenuItem _openItem = new("&Open...");
     private readonly ToolStripMenuItem _animationMenu = new("Select &Animation");
@@ -38,7 +39,8 @@ public sealed class EditorForm : Form
         StepFrame stepFrame,
         SetEditMode setEditMode,
         ToggleAnimation toggleAnimation,
-        DescribeFrame describeFrame)
+        DescribeFrame describeFrame,
+        RemoveSecondaryHitbox removeSecondaryHitbox)
     {
         _state = state;
         _canvas = canvas;
@@ -50,6 +52,7 @@ public sealed class EditorForm : Form
         _setEditMode = setEditMode;
         _toggleAnimation = toggleAnimation;
         _describeFrame = describeFrame;
+        _removeSecondaryHitbox = removeSecondaryHitbox;
 
         ClientSize = new Size(560, 800);
         KeyPreview = true;
@@ -60,7 +63,7 @@ public sealed class EditorForm : Form
         _frameMenu.DropDownItems.Add("(none)");
         foreach (var mode in Enum.GetValues<EditMode>())
         {
-            _editMenu.DropDownItems.Add(new ToolStripMenuItem(mode.ToString(), null, (_, _) => Run(() => _setEditMode.Execute(_state, mode))) { Tag = mode });
+            _editMenu.DropDownItems.Add(new ToolStripMenuItem(mode == EditMode.SecondaryHitbox ? "Secondary Hitbox" : mode.ToString(), null, (_, _) => Run(() => _setEditMode.Execute(_state, mode))) { Tag = mode });
         }
 
         _editMenu.DropDownOpening += (_, _) =>
@@ -96,6 +99,9 @@ public sealed class EditorForm : Form
                 return true;
             case Keys.Right:
                 Run(() => _stepFrame.Execute(_state, 1));
+                return true;
+            case Keys.Delete:
+                Run(() => _removeSecondaryHitbox.Execute(_state));
                 return true;
             case Keys.Control | Keys.O:
                 Open();

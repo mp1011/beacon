@@ -8,8 +8,8 @@ status: Not Started
 The player's collision box and the hitbox in its sprite sheet cannot disagree.
 
 ## Context
-- `Player.Width`/`Height` are constants (12x24). `hero.pixels.json` also stores a hitbox per frame, but it is only used to work out the drawing scale (`PlaceSpriteFrame`). `ShippedSpriteSheetTests` keeps the two consistent (whole multiple, same on both axes).
-- If frames ever get different hitbox sizes (crouching, attack lunges), the drawing scale would change per frame and the art would resize.
+- `Player.Width`/`Height` are constants (12x24). `hero.pixels.json` also stores a hitbox per frame, but nothing reads it for drawing any more (`PlaceSpriteFrame` draws 1:1). No test keeps the two consistent.
+- The shipped sheets now have hitbox heights from 24 to 32, which used to squash the art; sprites are now always drawn 1:1 (see `plans/december_2026/pixel_scaling/plan.md`).
 
 ## Requirements
 1. Pick one: the body size stays code-owned and frame hitboxes are only a drawing anchor, or the current frame's hitbox (scaled) becomes the body size and the drawing scale becomes a per-sheet constant.

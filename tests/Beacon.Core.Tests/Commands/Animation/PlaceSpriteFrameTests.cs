@@ -35,12 +35,12 @@ public class PlaceSpriteFrameTests
     }
 
     [Fact]
-    public void AFrameDrawnAtTwiceThePlayersSizeIsHalvedAroundItsOrigin()
+    public void AFrameIsNeverScaledToTheBodyWhateverItsHitboxSize()
     {
         var frame = new SpriteFrame(new PixelRect(0, 0, 64, 96), new PixelRect(20, 44, 24, 48), new PixelPoint(32, 96));
 
         var target = new PlaceSpriteFrame().Execute(_player, frame);
 
-        Assert.Equal(new PixelRect(84, 2, 32, 48), target);
+        Assert.Equal(new PixelRect(68, -46, 64, 96), target);
     }
 }

@@ -4,13 +4,14 @@
 - A sheet is an image plus a JSON file of the same name (`src/Content/hero.pixels.png` + `hero.pixels.json`). `hero.png` and `hero2.png` are upscales of the same art and are not used. `src/Content` sits outside both projects: `Beacon.Web` embeds the files by logical name, and the test projects link the JSON into their output.
 - An actor's animations may be spread over several sheets: the player has `hero` (idle, walk, jump, attack) and `hero2` (crouch, crouch_attack, turn, and `hurt`, which nothing plays yet). `ActorSprite.Sheets` is searched in order (`SheetOf`), and each `SpriteSheet.Image` names the texture to draw from (`SpriteTextures.ByImage`).
 - JSON shape: `{ "duration": n, "animations": { "<animation>": { "duration": n, "cells": [ [ frame, ... ] ] } } }`. `cells` is a list of variants (meaning not decided yet), each a list of cells (frames); only variant 0 is read.
-- `duration` is optional on the sheet, an animation and a frame: fixed steps (1/60 s) each frame is shown, a positive whole number. The most specific one wins: frame, animation, sheet, then 10 (`SpriteSheet.ResolveDuration`). A sheet's default covers only its own animations. Shipped: `turn` 1, `attack` and `crouch_attack` 2, the rest unset.
+- `duration` is optional on the sheet, an animation and a frame: fixed steps (1/60 s) each frame is shown, a positive whole number. The most specific one wins: frame, animation, sheet, then 10 (`SpriteSheet.ResolveDuration`). A sheet's default covers only its own animations. Shipped: `turn` 2, `attack` and `crouch_attack` 3, the rest unset.
 - Each frame, in **source image pixels**: `region` `"X,Y,W,H"` relative to the image; `hitbox` `"X,Y,W,H"` and `origin` `"X,Y"` relative to the region. The origin is drawn at the actor's `Position`, so frames line up when their art sits at the same place relative to it. In both hero sheets the origin is on the hitbox bottom (the feet) and under the middle of the hitbox, in every frame, so the art lines up with the one fixed body box. Regions need not sit on the 32x48 grid (some are widened to fit a sword). The player's collision box is derived from the first Idle frame: hitbox minus origin (`FitPlayerBoxToSprite`, run by `LoadPlayerSprite`). It is one box for all frames, crouching included, so a frame change never pushes the body into a wall; per-frame boxes would need overlap resolution. See `tile_collision_and_movement.md` for the box accessors.
+- A frame may also have a `secondary_hitbox`, written like `hitbox` (`SpriteFrame.SecondaryHitbox`). It marks an attack's weapon: shipped on frame 3/4 (the slash) of `attack` and `crouch_attack`. Nothing in the game reacts to it yet. `PlaceSecondaryHitbox` puts it in the world with the art's scale and mirroring, so unlike the body box it differs per frame.
 - `ParseSpriteSheet` (Core) reads it; a rectangle or point with the wrong count or a non-number throws `FormatException`.
 
 ## Scale
-- Nothing hard-codes the scale. `PlaceSpriteFrame` scales a frame so its hitbox is the body's `Width`x`Height`, per axis, places the frame so its origin lands on `Position`, and rounds the origin offset and region size to whole world pixels.
-- `hero.pixels.png` is at true pixel size (128x192, a 4x4 grid of 32x48 cells), so its hitboxes are the player's 12x24 and it draws 1:1. `ShippedSpriteSheetTests` requires every hero hitbox to be exactly the player's size.
+- Sprites are always drawn 1:1. `PlaceSpriteFrame` places a frame so its origin lands on `Position`; the frame hitbox does not affect drawing size.
+- `hero.pixels.png` is at true pixel size (128x192, a 4x4 grid of 32x48 cells). A frame draws 1:1 only if its hitbox is the player's 12x24; any other size stretches or squashes it. Hitbox sizes are free to tune and no test checks them (see `plans/agent_suggestions/sprite_hitbox_drives_body_size.md`).
 - The texture is point filtered.
 
 ## How hero.pixels.json was measured
@@ -28,7 +29,7 @@
 - `ActorSprite` (Core Model) holds the sheets, the playing animation's name, the frame index and steps on that frame. It is not player-specific ("Actor" is the term for characters in general), but the one registered instance is the player's; a second animated actor needs its own instance, which a singleton registration cannot give it.
 - The Player's animation names are in `PlayerAnimations`.
 - `SelectPlayerAnimation` (after the physics) picks the animation and restarts on frame 0 when it changes. In priority order:
-    - Attack on `InputState.AttackPressed` (the A key, latched like `JumpPressed`), or CrouchAttack if crouching. Plays once, even if Down is released; presses during it are ignored; no hitbox or gameplay yet.
+    - Attack on `InputState.AttackPressed` (the A key, latched like `JumpPressed`), or CrouchAttack if crouching. Plays once, even if Down is released; presses during it are ignored; no gameplay yet (see the secondary hitbox above).
     - In the air (`Collision.IsGrounded` false): Jump, from frame 0 when rising (a jump) or straight on frame 3/4 (index 2) when not (walked off an edge).
     - Turn, once, whenever the facing changes on the ground: moving, standing still, against a wall or crouched. It plays out even if Down is pressed or released meanwhile; turning back mid-turn starts the opposite turn. A facing change in the air or during an attack plays none.
     - `Player.IsCrouching` (Down held on the ground): Crouch, held on frame 3/4. After a CrouchAttack it resumes on that frame; after a Turn (standing art) it goes down again from frame 0.
@@ -39,9 +40,9 @@
 - Load order in `Program.Main`: `LoadPlayerSprite` (JSON, no raylib) before the window; `LoadSpriteTextures` (raylib `LoadImageFromMemory`, since the browser build has no file system for content) after `InitWindow`.
 
 ## Hitbox view
-- Right Alt + H toggles `DiagnosticsState.ShowHitboxes` (`ToggleHitboxViewFromKeys`, fed by `ReadKeyboardInput`). `DrawHitboxView` then draws the player's box translucent magenta and a yellow dot at `Position` (the origin, between the feet, on the box's bottom), after the sprite.
+- Right Alt + H toggles `DiagnosticsState.ShowHitboxes` (`ToggleHitboxViewFromKeys`, fed by `ReadKeyboardInput`). `DrawHitboxView` then draws, after the sprite, the boxes listed by `ListHitboxViewBoxes` (the player's box in translucent magenta, the shown frame's secondary hitbox in red) and a yellow dot at `Position` (the origin, between the feet, on the box's bottom).
 - Either Alt works. Emscripten 3.1.56's GLFW (`library_glfw.js`, `DOMToGLFWKeyCode`) maps the DOM Alt key code (18) to `LeftAlt` for both sides, so raylib never reports `RightAlt` in the browser. Telling them apart would need `event.code === "AltRight"` from `main.js`.
 - Some keyboard layouts report Right Alt as AltGr; the browser may then report Ctrl as well, which does not matter here.
 
 ## Editing
-- `tools/Beacon.AnimationEditor` edits a sheet's JSON by eye (region, hitbox, origin); see `animation_editor.md`. Run the tests after saving: it enforces none of the rules above.
+- `tools/Beacon.AnimationEditor` edits a sheet's JSON by eye (region, hitbox, secondary hitbox, origin); see `animation_editor.md`. Run the tests after saving: it enforces none of the rules above, and the tests do not check hitbox size.

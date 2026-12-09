@@ -13,7 +13,7 @@
 
 ## Window scaling (Web)
 - The world is drawn to a point-filtered render texture (`VirtualScreen`), then scaled by `FitViewToWindow`. Render textures are bottom-up, so the source height is negative.
-- The view fills the window's width or height, keeps 16:9 and is centred on the other axis. The scale is usually fractional, so with point filtering some world pixels cover one more window pixel than others (not at exact multiples such as 1280x720 or 1920x1080).
+- The view is scaled by the largest whole multiple that fits the window and centred, letterboxing the rest, so every world pixel covers the same number of window pixels (no dropped or doubled pixels). Only a window smaller than 320x180 falls back to a fractional shrink.
 - `main.js` sends the window size in **device** pixels to `Program.Resize`; CSS stretches the canvas to the window. This stops the browser resampling the image a second time on 125%/150% displays.
 - `Program.Resize` asks for a different size before the real one. At a device pixel ratio of 1, Emscripten's GLFW already records the CSS-stretched canvas size before raylib registers its resize callback, so asking for that size alone leaves raylib at 320x180 (drawn 1x, bottom-left). No automated test covers this.
 - Do not set `FLAG_WINDOW_RESIZABLE`: raylib 6.0 would then resize the canvas itself, in CSS pixels.

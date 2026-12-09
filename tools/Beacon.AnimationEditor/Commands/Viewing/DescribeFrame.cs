@@ -13,7 +13,8 @@ public sealed class DescribeFrame
     private static string Describe(string name, int index, List<SpriteFrame> frames)
     {
         var frame = frames[index];
-        return $"{name} {index + 1}/{frames.Count}   region {Numbers(frame.Region)}   hitbox {Numbers(frame.Hitbox)}"
+        var secondary = frame.SecondaryHitbox is { } box ? $"   secondary {Numbers(box)}" : "";
+        return $"{name} {index + 1}/{frames.Count}   region {Numbers(frame.Region)}   hitbox {Numbers(frame.Hitbox)}{secondary}"
             + $"   origin {frame.Origin.X},{frame.Origin.Y}";
     }
 

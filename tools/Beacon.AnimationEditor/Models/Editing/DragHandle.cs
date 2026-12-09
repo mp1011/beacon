@@ -14,4 +14,5 @@ public enum DragHandle
     HitboxBottomLeft,
     HitboxBottomRight,
     Origin,
+    NewHitbox,
 }

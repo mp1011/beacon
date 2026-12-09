@@ -2,7 +2,8 @@ namespace Beacon.AnimationEditor.Commands.Editing;
 
 /// <summary>
 /// The handle under a screen point in the current edit mode, or None: in Region mode the nearest region edge within
-/// <see cref="GrabDistance"/>; in Hitbox mode a corner within it, else the hitbox's body; in Origin mode anywhere.
+/// <see cref="GrabDistance"/>; in Hitbox mode a corner within it, else the hitbox's body; in SecondaryHitbox mode the same
+/// for the secondary hitbox, or a new one anywhere if the frame has none; in Origin mode anywhere.
 /// </summary>
 public sealed class FindDragHandle
 {
@@ -20,7 +21,10 @@ public sealed class FindDragHandle
         return state.Mode switch
         {
             EditMode.Region => RegionEdge(ScreenRect(view, frame.Region), screen),
-            EditMode.Hitbox => HitboxPart(ScreenRect(view, SheetHitbox(frame)), screen),
+            EditMode.Hitbox => HitboxPart(ScreenRect(view, InSheet(frame, frame.Hitbox)), screen),
+            EditMode.SecondaryHitbox => frame.SecondaryHitbox is { } secondary
+                ? HitboxPart(ScreenRect(view, InSheet(frame, secondary)), screen)
+                : DragHandle.NewHitbox,
             EditMode.Origin => DragHandle.Origin,
             _ => DragHandle.None,
         };
@@ -59,8 +63,8 @@ public sealed class FindDragHandle
         return hitbox.Contains(p) ? DragHandle.HitboxMove : DragHandle.None;
     }
 
-    private static PixelRect SheetHitbox(SpriteFrame frame) =>
-        frame.Hitbox with { X = frame.Region.X + frame.Hitbox.X, Y = frame.Region.Y + frame.Hitbox.Y };
+    private static PixelRect InSheet(SpriteFrame frame, PixelRect box) =>
+        box with { X = frame.Region.X + box.X, Y = frame.Region.Y + box.Y };
 
     private static Rectangle ScreenRect(FrameView view, PixelRect sheet) =>
         new(view.ScreenX(sheet.X), view.ScreenY(sheet.Y), sheet.Width * view.Scale, sheet.Height * view.Scale);

@@ -42,4 +42,16 @@ public class FindDragHandleTests
 
         Assert.Equal(DragHandle.None, _find.Execute(state, TestSheets.View, new Point(201, 300)));
     }
+
+    [Theory]
+    [InlineData(431, 201, DragHandle.HitboxTopLeft)]
+    [InlineData(489, 281, DragHandle.HitboxBottomRight)]
+    [InlineData(460, 240, DragHandle.HitboxMove)]
+    [InlineData(360, 400, DragHandle.None)]
+    public void SecondaryHitboxModeFindsTheSecondaryHitbox(int x, int y, DragHandle expected) =>
+        Assert.Equal(expected, _find.Execute(TestSheets.State(EditMode.SecondaryHitbox, TestSheets.SwordFrame), TestSheets.View, new Point(x, y)));
+
+    [Fact]
+    public void AFrameWithoutASecondaryHitboxOffersANewOneAnywhere() =>
+        Assert.Equal(DragHandle.NewHitbox, _find.Execute(TestSheets.State(EditMode.SecondaryHitbox), TestSheets.View, new Point(5, 5)));
 }

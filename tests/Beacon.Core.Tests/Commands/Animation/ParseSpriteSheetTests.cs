@@ -84,4 +84,24 @@ public class ParseSpriteSheetTests
 
         Assert.Throws<FormatException>(() => new ParseSpriteSheet().Execute(json));
     }
+
+    private static string OneFrame(string extra) => $$"""
+        { "animations": { "attack": { "cells": [[
+            { "region": "0,0,16,32", "hitbox": "4,8,8,24", "origin": "4,8"{{extra}} }
+        ]] } } }
+        """;
+
+    [Theory]
+    [InlineData("", null)]
+    [InlineData(", \"secondary_hitbox\": \"12,10,6,8\"", "12,10,6,8")]
+    public void ReadsAFramesOptionalSecondaryHitbox(string extra, string? expected)
+    {
+        var frame = new ParseSpriteSheet().Execute(OneFrame(extra)).Animations["attack"][0][0];
+
+        Assert.Equal(expected, frame.SecondaryHitbox is { } box ? $"{box.X},{box.Y},{box.Width},{box.Height}" : null);
+    }
+
+    [Fact]
+    public void ASecondaryHitboxNeedsFourNumbers() =>
+        Assert.Throws<FormatException>(() => new ParseSpriteSheet().Execute(OneFrame(", \"secondary_hitbox\": \"1,2,3\"")));
 }

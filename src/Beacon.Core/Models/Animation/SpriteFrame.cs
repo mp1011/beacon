@@ -7,6 +7,9 @@ namespace Beacon.Core.Models.Animation;
 /// </summary>
 public sealed record SpriteFrame(PixelRect Region, PixelRect Hitbox, PixelPoint Origin, int? Duration = null)
 {
+    /// <summary>An optional second box, relative to the region like <see cref="Hitbox"/>: an attack's weapon.</summary>
+    public PixelRect? SecondaryHitbox { get; init; }
+
     /// <summary>The image area to draw from. A negative width draws it mirrored left to right.</summary>
     public PixelRect SourceRegion(bool mirrored) => mirrored ? Region with { Width = -Region.Width } : Region;
 }

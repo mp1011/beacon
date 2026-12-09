@@ -2,7 +2,8 @@ namespace Beacon.Core.Commands.Animation;
 
 /// <summary>
 /// Reads a sprite sheet's JSON: <c>animations</c> maps each name to its <c>cells</c>, a list of variants that are each a list of frames, each frame
-/// with a <c>region</c> and <c>hitbox</c> as <c>"X,Y,Width,Height"</c> and an <c>origin</c> as <c>"X,Y"</c>. The sheet,
+/// with a <c>region</c> and <c>hitbox</c> as <c>"X,Y,Width,Height"</c>, an <c>origin</c> as <c>"X,Y"</c> and optionally a
+/// <c>secondary_hitbox</c> like the <c>hitbox</c>. The sheet,
 /// an animation and a frame may each have a <c>duration</c> in fixed steps, a positive whole number.
 /// </summary>
 public sealed class ParseSpriteSheet
@@ -29,13 +30,21 @@ public sealed class ParseSpriteSheet
     private static SpriteFrame ReadFrame(JsonElement frame)
     {
         var region = ReadNumbers(frame, "region", 4);
-        var hitbox = ReadNumbers(frame, "hitbox", 4);
         var origin = ReadNumbers(frame, "origin", 2);
         return new SpriteFrame(
             new PixelRect(region[0], region[1], region[2], region[3]),
-            new PixelRect(hitbox[0], hitbox[1], hitbox[2], hitbox[3]),
+            ReadRect(frame, "hitbox"),
             new PixelPoint(origin[0], origin[1]),
-            ReadDuration(frame));
+            ReadDuration(frame))
+        {
+            SecondaryHitbox = frame.TryGetProperty("secondary_hitbox", out _) ? ReadRect(frame, "secondary_hitbox") : null,
+        };
+    }
+
+    private static PixelRect ReadRect(JsonElement frame, string property)
+    {
+        var numbers = ReadNumbers(frame, property, 4);
+        return new PixelRect(numbers[0], numbers[1], numbers[2], numbers[3]);
     }
 
     private static int? ReadDuration(JsonElement owner)

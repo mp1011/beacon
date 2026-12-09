@@ -3,7 +3,8 @@ namespace Beacon.AnimationEditor.Commands.Editing;
 /// <summary>
 /// Applies the drag in progress for the mouse's current position, measured from where the drag began and snapped to
 /// the pixel grid. Region edges stay inside the image and at least 1 px apart; moving the left or top edge keeps the
-/// hitbox and origin over the same sheet pixels. Hitbox corners stay at least 1 px apart.
+/// hitboxes and origin over the same sheet pixels. Hitbox corners stay at least 1 px apart. In SecondaryHitbox mode the
+/// hitbox handles change the secondary hitbox, and a new one is the rectangle dragged out, once it has an area.
 /// </summary>
 public sealed class ContinueDrag
 {
@@ -23,10 +24,12 @@ public sealed class ContinueDrag
         {
             DragHandle.RegionLeft or DragHandle.RegionTop or DragHandle.RegionRight or DragHandle.RegionBottom =>
                 MoveRegionEdge(start, drag.Handle, dx, dy, state.ImageSize),
-            DragHandle.HitboxMove => start with { Hitbox = start.Hitbox with { X = start.Hitbox.X + dx, Y = start.Hitbox.Y + dy } },
             DragHandle.Origin => start with { Origin = new PixelPoint(Snap(x) - start.Region.X, Snap(y) - start.Region.Y) },
             DragHandle.None => start,
-            _ => start with { Hitbox = MoveHitboxCorner(start.Hitbox, drag.Handle, dx, dy) },
+            DragHandle.NewHitbox => start with { SecondaryHitbox = NewHitbox(start.Region, Snap(drag.StartX), Snap(drag.StartY), Snap(x), Snap(y)) },
+            _ when state.Mode == EditMode.SecondaryHitbox && start.SecondaryHitbox is { } secondary =>
+                start with { SecondaryHitbox = EditHitbox(secondary, drag.Handle, dx, dy) },
+            _ => start with { Hitbox = EditHitbox(start.Hitbox, drag.Handle, dx, dy) },
         };
 
         if (edited != state.Frames[state.FrameIndex])
@@ -50,6 +53,7 @@ public sealed class ContinueDrag
                 {
                     Region = region with { X = left, Width = right - left },
                     Hitbox = start.Hitbox with { X = start.Hitbox.X - shiftX },
+                    SecondaryHitbox = start.SecondaryHitbox is { } besideX ? besideX with { X = besideX.X - shiftX } : null,
                     Origin = start.Origin with { X = start.Origin.X - shiftX },
                 };
             case DragHandle.RegionTop:
@@ -59,6 +63,7 @@ public sealed class ContinueDrag
                 {
                     Region = region with { Y = top, Height = bottom - top },
                     Hitbox = start.Hitbox with { Y = start.Hitbox.Y - shiftY },
+                    SecondaryHitbox = start.SecondaryHitbox is { } besideY ? besideY with { Y = besideY.Y - shiftY } : null,
                     Origin = start.Origin with { Y = start.Origin.Y - shiftY },
                 };
             case DragHandle.RegionRight:
@@ -67,6 +72,17 @@ public sealed class ContinueDrag
                 return start with { Region = region with { Height = Clamp(bottom + dy, region.Y + 1, image.Height) - region.Y } };
         }
     }
+
+    private static PixelRect EditHitbox(PixelRect hitbox, DragHandle handle, int dx, int dy) =>
+        handle == DragHandle.HitboxMove
+            ? hitbox with { X = hitbox.X + dx, Y = hitbox.Y + dy }
+            : MoveHitboxCorner(hitbox, handle, dx, dy);
+
+    /// <summary>The region-relative rectangle between two sheet points, or null while it has no area.</summary>
+    private static PixelRect? NewHitbox(PixelRect region, int x1, int y1, int x2, int y2) =>
+        x1 == x2 || y1 == y2
+            ? null
+            : new PixelRect(Math.Min(x1, x2) - region.X, Math.Min(y1, y2) - region.Y, Math.Abs(x2 - x1), Math.Abs(y2 - y1));
 
     private static PixelRect MoveHitboxCorner(PixelRect hitbox, DragHandle corner, int dx, int dy)
     {

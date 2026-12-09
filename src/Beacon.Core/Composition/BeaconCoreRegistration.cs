@@ -49,5 +49,6 @@ public static class BeaconCoreRegistration
             .AddSingleton<SelectPlayerAnimation>()
             .AddSingleton<AdvanceActorAnimation>()
             .AddSingleton<PlaceSpriteFrame>()
+            .AddSingleton<PlaceSecondaryHitbox>()
             .AddSingleton<FitPlayerBoxToSprite>();
 }
