@@ -4,10 +4,10 @@ namespace Beacon.Web.Tests.Commands.Content;
 public class LoadOrcSpriteTests
 {
     [Theory]
-    [InlineData(OrcAnimations.Idle)]
-    [InlineData(OrcAnimations.Walk)]
-    [InlineData(OrcAnimations.Attack)]
-    [InlineData(OrcAnimations.Hurt)]
+    [InlineData(EnemyAnimations.Idle)]
+    [InlineData(EnemyAnimations.Walk)]
+    [InlineData(EnemyAnimations.Attack)]
+    [InlineData(EnemyAnimations.Hurt)]
     public void TheOrcSheetLoadsWithEachAnimationsFrames(string animation)
     {
         using var provider = new ServiceCollection().AddBeaconCore().AddBeaconWeb().BuildServiceProvider();
@@ -29,7 +29,7 @@ public class LoadOrcSpriteTests
 
         provider.GetRequiredService<LoadOrcSprite>().Execute();
 
-        Assert.Equal(OrcAnimations.Idle, orc.Sprite.Animation);
+        Assert.Equal(EnemyAnimations.Idle, orc.Sprite.Animation);
         Assert.Equal((20, 38, new PixelPoint(-10, -38)), (orc.Width, orc.Height, orc.BoxOffset));
     }
 }

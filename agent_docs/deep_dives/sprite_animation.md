@@ -40,7 +40,7 @@
 - Load order in `Program.Main`: `LoadPlayerSprite` (JSON, no raylib) before the window; `LoadSpriteTextures` (raylib `LoadImageFromMemory`, since the browser build has no file system for content) after `InitWindow`.
 
 ## The orc
-- `orc.pixels` (`idle`, `walk`, `attack`, `hurt`, `dead`; names in `OrcAnimations`) is embedded and read by `LoadOrcSprite`. Unlike the player, `Orc` owns its `ActorSprite` (`Orc.Sprite`), so a second actor needs no second DI registration; `AdvanceOrcAnimation` steps it and `DrawOrcSprite` draws it 1:1 (the art is not mirrored yet).
+- `orc.pixels` (`idle`, `walk`, `attack`, `hurt`, `dead`; names in `EnemyAnimations`) is embedded and read by `LoadOrcSprite`. Unlike the player, `Orc` owns its `ActorSprite` (`Orc.Sprite`), so a second actor needs no second DI registration; `AdvanceOrcAnimation` steps it and `DrawOrcSprite` draws it 1:1 (the art is not mirrored yet).
 - `FitOrcBoxToSprite` sizes its one box from the first Idle frame's hitbox and hangs it from the origin. It is placed on `TileMap.NpcSpawn` by `SpawnActors` and falls and collides through `MoveActors`; it has no behavior yet. `DummyTestNPC` and `DriveDummyTestNPC` stay registered for their unit tests but nothing spawns, drives or draws them.
 
 ## Hitbox view
@@ -53,6 +53,6 @@
 
 ## Orc hurt reaction
 
-`HitOrcWithPlayerAttack` (run in `StepSimulation` before the physics) starts the orc's `hurt` animation and a kickback when the player's attack frame's secondary hitbox overlaps the orc's main hitbox; main-vs-main overlap is ignored. `Player.AttackHitRegistered` makes one swing hit once (cleared by `SelectPlayerAnimation` when an attack starts). The kickback is an X velocity held for `KnockbackSteps` by `ApplyOrcKnockback` (in `MoveActors`) and moved by the normal tile collision, so walls stop it. `SelectOrcAnimation` (via `AdvanceOrcAnimation`) returns the orc to `idle` when `hurt` finishes.
+`HitOrcWithPlayerAttack` (run in `StepSimulation` before the physics) records a hit on the orc when the player's attack frame's secondary hitbox overlaps the orc's main hitbox; main-vs-main overlap is ignored. `Player.AttackHitRegistered` makes one swing hit once (cleared by `SelectPlayerAnimation` when an attack starts). The orc's state machine then plays `hurt` and applies the kickback; its states choose the orc's animation, and `AdvanceOrcAnimation` only plays it (see `enemy_behavior.md`).
 
-`HurtPlayerWithOrcAttack` is the mirror: when the orc's attack frame's secondary hitbox overlaps the player's main hitbox, the player plays `hurt` from the start (no health, no kickback); `Orc.AttackHitRegistered` (cleared by `DriveOrc` when a swing starts) makes one swing hurt once. `SelectPlayerAnimation` lets `hurt` play through (dropping attack presses; movement is not locked), then resumes normal selection. `ResolveAttacks` runs both hit commands from `StepSimulation`.
+`HurtPlayerWithOrcAttack` is the mirror: when the orc's attack frame's secondary hitbox overlaps the player's main hitbox, the player plays `hurt` from the start (no health, no kickback); `Orc.AttackHitRegistered` (cleared by `MeleeAttackBehavior` when a swing starts) makes one swing hurt once. `SelectPlayerAnimation` lets `hurt` play through (dropping attack presses; movement is not locked), then resumes normal selection. `ResolveAttacks` runs both hit commands from `StepSimulation`.

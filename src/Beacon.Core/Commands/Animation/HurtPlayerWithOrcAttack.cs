@@ -3,14 +3,15 @@ namespace Beacon.Core.Commands.Animation;
 /// <summary>
 /// When the shown frame of the orc's attack has a secondary hitbox touching the player's main hitbox, the player plays
 /// the Hurt animation from the start. A swing hurts once, however many steps it overlaps: the orc remembers it (see
-/// <see cref="Orc.AttackHitRegistered"/>). Bodies touching with no attack do nothing. No health is tracked.
+/// <see cref="Orc.AttackHitRegistered"/>). Bodies touching with no attack do nothing. An orc just hit does not land
+/// its swing. No health is tracked.
 /// </summary>
 public sealed class HurtPlayerWithOrcAttack(Player player, ActorSprite playerSprite, Orc orc, PlaceSecondaryHitbox placeSecondaryHitbox)
 {
     public void Execute()
     {
         var sprite = orc.Sprite;
-        if (orc.AttackHitRegistered || sprite.Animation != OrcAnimations.Attack || sprite.Finished)
+        if (orc.PendingKnockbackDirection != 0 || orc.AttackHitRegistered || sprite.Animation != EnemyAnimations.Attack || sprite.Finished)
         {
             return;
         }

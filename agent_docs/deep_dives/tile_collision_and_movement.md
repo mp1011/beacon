@@ -12,7 +12,16 @@
 - `body.Subpixel` and `body.Velocity` are extension properties for `body.Motion.*`; they need `using Beacon.Core.Interfaces.Spatial;`.
 - `Player` and `DummyTestNPC` implement all of these. What differs is who decides: input Commands for the player, `DriveDummyTestNPC` for the NPC.
 - A new actor needs its Model, a behavior Command, and a line each in `MoveActors`, `SpawnActors` and `DrawActors` (the player is drawn by `DrawPlayerSprite`, see `sprite_animation.md`).
-- Actors do not collide with each other.
+- The player and orc cannot overlap boxes (attack hitboxes are unaffected); see Actor collision.
+
+## Actor collision
+`MoveBodiesWithoutOverlap` notes both boxes, runs `MoveBody` on each, then `SeparateBodies`. The boxes before the move decide the axis and who is on which side.
+- **Sideways:** each body gives back the overlap in proportion to the other's width, so the pair moves together like two masses and the wider one wins. With widths 12 (player) and 20 (orc), the player pushes the orc at 12/32 of its speed.
+- **Velocity is not reduced sideways.** The player's velocity accumulates and the orc's is reset each step, so writing the shared speed back would compound for the player only.
+- **Vertically:** on a grounded body the upper one stands (grounded, so it can jump; resting there counts too). Two airborne bodies take the height-weighted velocity.
+- A body is never pushed into a solid tile; the other gives up the rest.
+- Bodies that already overlap (e.g. a level with no NPC spawn) are pushed apart on the first step.
+- It handles one pair. More actors need a pass over every pair, and a rider is not carried by the body under it.
 
 ## Subpixels
 - Motion is integer only. Each axis has an `sbyte` subpixel (`Subpixel.X/Y`) in -127..127; 1 pixel = 255 subpixels (`IMovable.SubpixelsPerPixel`).
@@ -27,9 +36,9 @@
     3. `TurnPlayer` (faces the held direction, not the velocity, crouched or not; see `sprite_animation.md`)
     4. `ApplyPlayerJump`: `StartPlayerJump` (uses `Collision.IsGrounded` from the previous step; a press while crouching is dropped), then `CutPlayerJump` (after the launch, so a tap that is already released is cut on its first step)
 2. `DriveDummyTestNPC` (same `Collision.IsGrounded` rule; sees the player's position before this step's movement)
-3. `MoveActors`: `MoveBody` for the player, then the NPC
-    1. `ApplyGravity`
-    2. `MoveWithTileCollision` (X, then Y)
+3. `MoveActors`: `MoveBodiesWithoutOverlap` for the player and orc
+    1. `MoveBody` each: `ApplyGravity`, then `MoveWithTileCollision` (X, then Y)
+    2. `SeparateBodies`
 4. `UpdateView`
     1. `FollowPlayerWithCamera`
     2. `SelectPlayerAnimation`

@@ -13,6 +13,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
       - `Simulation\`
         - `AccumulateFixedSteps.cs` - banks real frame time and returns how many fixed steps are due (clamped)
         - `StepSimulation.cs` - advances the game by exactly one fixed step (input, NPC behavior, physics, camera and animation); entry point for per-step game logic
+        - `ResolveAttacks.cs` - resolves a step's attacks: the player's on the orc, then the orc's on the player
       - `Level\`
         - `FindSolidTiles.cs` - returns the solid tiles overlapping a rectangle in world pixels
         - `ParseLevelMap.cs` - loads an ASCII level into `TileMap`, including the player and NPC spawn tiles and the Beacon tile
@@ -54,6 +55,10 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `AdvanceActorAnimation.cs` - one fixed step of an actor's looping animation, constant frame duration
         - `SelectPlayerAnimation.cs` - picks the player's animation: attacks, jump, crouch, turn, walk or idle
         - `PlaceSecondaryHitbox.cs` - puts a frame's secondary (weapon) hitbox in the world, scaled and mirrored with the art
+        - `AdvanceOrcAnimation.cs` - one fixed step of the orc's animation playback
+        - `FitOrcBoxToSprite.cs` - sizes the orc's hitbox from its sprite sheet
+        - `HitOrcWithPlayerAttack.cs` - records a hit on the orc when the player's attack box touches it
+        - `HurtPlayerWithOrcAttack.cs` - plays the player's hurt animation when the orc's attack box touches them
     - `Composition\`
       - `BeaconCoreRegistration.cs` - `AddBeaconCore()` registers Core Models and Commands as DI singletons
       - `ExceedsDependencyLimitAttribute.cs` - allows a constructor over the four-dependency limit, with a reason
@@ -69,6 +74,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
       - `Actors\`
         - `Player.cs` - player state: position (sprite origin), box offset, velocity, grounded, hitbox size, move speed and jump height
         - `DummyTestNPC.cs` - placeholder NPC state: movement, hitbox size, speeds and jump timer
+        - `Orc.cs` - orc state: position, hitbox, sprite, behavior node, timers and pending hit
       - `Input\`
         - `InputState.cs` - held walk, down and jump keys, pending jump and attack presses and the level warp request, written by the host
       - `Time\`
@@ -95,6 +101,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `SpriteSheet.cs` - a sheet's frames by animation name and variant
         - `ActorSprite.cs` - an actor's sprite sheets, playing animation, current frame and steps on it
         - `PlayerAnimations.cs` - the names of the Player's animations
+        - `EnemyAnimations.cs` - the names of an enemy's animations
     - `GlobalUsings.cs` - every namespace import for the Core project, as global usings
   - `Beacon.Web\`
     - `Beacon.Web.csproj` - browser-wasm host project: Raylib-cs and native link settings
@@ -121,12 +128,14 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `DrawPlayerSprite.cs` - draws the player's current animation frame from its sheet's texture
         - `LoadSpriteTextures.cs` - decodes the embedded sprite sheet images into point-filtered textures (after `InitWindow`)
         - `ListHitboxViewBoxes.cs` - the boxes the hitbox view shows: player and orc bodies, the shown secondary hitbox
+        - `DrawOrcSprite.cs` - draws the orc's current animation frame
       - `Level\`
         - `LoadLevel.cs` - loads a numbered embedded level, then runs `StartLevel`
         - `WarpToRequestedLevel.cs` - loads the requested level, if any, and consumes the request
       - `Content\`
         - `LoadPlayerSprite.cs` - reads the embedded `hero` and `hero2` sheet JSON into the player's `ActorSprite`
         - `OpenEmbeddedResource.cs` - opens a file embedded in the web build (levels, sprite sheets)
+        - `LoadOrcSprite.cs` - reads the embedded `orc` sheet JSON into the orc's sprite
     - `Program.cs` - host entry point: builds DI, loads the first level and the hero sprite, opens the window, exports `Frame` and `Resize` to JS
     - `Properties\`
       - `AssemblyInfo.cs` - marks the web assembly as browser-only
@@ -152,4 +161,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
     - `hero2.pixels.json` - frame data for `hero2.pixels.png`: crouch, crouch_attack, turn, hurt
     - `hero2.pixels.png` - the second hero sprite sheet at true pixel size, embedded by the web build
     - `hero2.png` - upscale of the second hero sheet, not used by the game
+    - `orc.pixels.json` - frame data for `orc.pixels.png`: idle, walk, attack, hurt
+    - `orc.pixels.png` - the orc sprite sheet at true pixel size, embedded by the web build
+    - `orc.png` - upscale of the orc sheet, not used by the game
 <!-- END GENERATED FILE LISTING -->

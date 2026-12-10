@@ -57,6 +57,7 @@ Start every session by reading **only**:
 | Tile storage: regions, lookup, level splitting | `agent_docs/deep_dives/tile_regions.md` |
 | Camera, shimmer, window scaling | `agent_docs/deep_dives/camera_and_scaling.md` |
 | Beacon light: tracing, shading, Beacon markers | `agent_docs/deep_dives/beacon_light.md` |
+| Enemy behavior: state machine, states, adding an enemy | `agent_docs/deep_dives/enemy_behavior.md` |
 | Sprite sheets, animation, hitbox view | `agent_docs/deep_dives/sprite_animation.md` |
 | Edit a sprite sheet's regions, hitboxes, origins (Animation Editor) | `agent_docs/deep_dives/animation_editor.md` |
 | Turn AI-generated "pixel art" into true pixel art (PixelSnap tool) | `agent_docs/deep_dives/pixel_snap.md` |

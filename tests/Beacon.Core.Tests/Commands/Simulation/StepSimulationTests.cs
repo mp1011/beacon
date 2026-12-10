@@ -141,7 +141,7 @@ public sealed class StepSimulationTests : StepSimulationFixture
     [Fact]
     public void AFallingOrcComesToRestExactlyOnTheFloor()
     {
-        var orc = StandOrcAt(40);
+        var orc = StandOrcAt(100);
         orc.BoxTop = 20;
 
         Step(120);
@@ -187,10 +187,10 @@ public sealed class StepSimulationTests : StepSimulationFixture
         var orc = _provider.GetRequiredService<Orc>();
         var animations = new Dictionary<string, IReadOnlyList<IReadOnlyList<SpriteFrame>>>
         {
-            [OrcAnimations.Idle] = [[new SpriteFrame(new PixelRect(0, 0, 4, 4), new PixelRect(0, 0, 4, 4), new PixelPoint(0, 0)), new SpriteFrame(new PixelRect(4, 0, 4, 4), new PixelRect(0, 0, 4, 4), new PixelPoint(0, 0))]],
+            [EnemyAnimations.Idle] = [[new SpriteFrame(new PixelRect(0, 0, 4, 4), new PixelRect(0, 0, 4, 4), new PixelPoint(0, 0)), new SpriteFrame(new PixelRect(4, 0, 4, 4), new PixelRect(0, 0, 4, 4), new PixelPoint(0, 0))]],
         };
         orc.Sprite.Sheets = [new SpriteSheet(animations)];
-        orc.Sprite.Animation = OrcAnimations.Idle;
+        orc.Sprite.Animation = EnemyAnimations.Idle;
 
         Step(SpriteSheet.DefaultFrameDuration + 1);
 
@@ -223,6 +223,49 @@ public sealed class StepSimulationTests : StepSimulationFixture
         Assert.Equal(FloorTop, _player.BoxBottom);
         Assert.Equal(FloorTop + 2, _player.Position.Y);
     }
+
+    [Fact]
+    public void WalkingIntoTheOrcPushesItWithoutOverlapping()
+    {
+        var orc = StandOrcAt(100);
+        _input.RightHeld = true;
+
+        for (var i = 0; i < 90; i++)
+        {
+            Step();
+            AssertNoOverlap(orc);
+        }
+
+        Assert.True(orc.BoxLeft > 100);
+    }
+
+    [Fact]
+    public void ThePlayerCanStandOnTheOrcAndJumpOff()
+    {
+        var orc = StandOrcAt(100);
+        _player.BoxLeft = orc.BoxLeft + 4;
+        _player.BoxTop = orc.BoxTop - _player.Height - 20;
+
+        for (var i = 0; i < 60; i++)
+        {
+            Step();
+            AssertNoOverlap(orc);
+        }
+
+        Assert.Equal(orc.BoxTop, _player.BoxBottom);
+        Assert.True(_player.Collision.IsGrounded);
+
+        _input.JumpPressed = true;
+        _input.JumpHeld = true;
+        Step(10);
+
+        Assert.True(_player.BoxBottom < orc.BoxTop - 8);
+    }
+
+    private void AssertNoOverlap(Orc orc) => Assert.False(
+        _player.BoxLeft < orc.BoxRight && orc.BoxLeft < _player.BoxRight
+        && _player.BoxTop < orc.BoxBottom && orc.BoxTop < _player.BoxBottom,
+        $"player ({_player.BoxLeft},{_player.BoxTop}) overlaps orc ({orc.BoxLeft},{orc.BoxTop})");
 
     private ActorSprite LoadSprite()
     {

@@ -7,7 +7,7 @@ public class FitOrcBoxToSpriteTests
     {
         var orc = new Orc();
         var frame = new SpriteFrame(new PixelRect(0, 58, 59, 52), new PixelRect(19, 12, 20, 38), new PixelPoint(29, 50));
-        orc.Sprite.Sheets = [new SpriteSheet(new Dictionary<string, IReadOnlyList<IReadOnlyList<SpriteFrame>>> { [OrcAnimations.Idle] = [[frame]] })];
+        orc.Sprite.Sheets = [new SpriteSheet(new Dictionary<string, IReadOnlyList<IReadOnlyList<SpriteFrame>>> { [EnemyAnimations.Idle] = [[frame]] })];
 
         new FitOrcBoxToSprite(orc).Execute();
 

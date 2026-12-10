@@ -1,7 +1,7 @@
 namespace Beacon.Core.Models.Animation;
 
-/// <summary>The names of the Orc's animations in its sprite sheet.</summary>
-public static class OrcAnimations
+/// <summary>The names of an enemy's animations in its sprite sheet.</summary>
+public static class EnemyAnimations
 {
     public const string Idle = "idle";
     public const string Walk = "walk";

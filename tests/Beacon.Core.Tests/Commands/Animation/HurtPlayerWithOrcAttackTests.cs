@@ -31,12 +31,12 @@ public sealed class HurtPlayerWithOrcAttackTests : StepSimulationFixture
         [
             new SpriteSheet(new Dictionary<string, IReadOnlyList<IReadOnlyList<SpriteFrame>>>
             {
-                [OrcAnimations.Idle] = [[frame]],
-                [OrcAnimations.Walk] = [[frame, frame]],
-                [OrcAnimations.Attack] = [[frame, frame, swing, swing, frame]],
+                [EnemyAnimations.Idle] = [[frame]],
+                [EnemyAnimations.Walk] = [[frame, frame]],
+                [EnemyAnimations.Attack] = [[frame, frame, swing, swing, frame]],
             }),
         ];
-        _orc.Sprite.Animation = OrcAnimations.Idle;
+        _orc.Sprite.Animation = EnemyAnimations.Idle;
         _orc.BoxTop = FloorTop - _orc.Height;
     }
 
@@ -88,7 +88,7 @@ public sealed class HurtPlayerWithOrcAttackTests : StepSimulationFixture
     {
         _orc.Sprite.Sheets = [new SpriteSheet(new Dictionary<string, IReadOnlyList<IReadOnlyList<SpriteFrame>>>
         {
-            [OrcAnimations.Idle] = [[new SpriteFrame(new PixelRect(0, 0, 20, 38), new PixelRect(0, 0, 20, 38), new PixelPoint(10, 38)) { SecondaryHitbox = new PixelRect(0, 0, 20, 38) }]],
+            [EnemyAnimations.Idle] = [[new SpriteFrame(new PixelRect(0, 0, 20, 38), new PixelRect(0, 0, 20, 38), new PixelPoint(10, 38)) { SecondaryHitbox = new PixelRect(0, 0, 20, 38) }]],
         })];
         OrcAt(45);
 

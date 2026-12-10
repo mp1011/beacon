@@ -30,11 +30,11 @@ public sealed class HitOrcWithPlayerAttackTests : StepSimulationFixture
         [
             new SpriteSheet(new Dictionary<string, IReadOnlyList<IReadOnlyList<SpriteFrame>>>
             {
-                [OrcAnimations.Idle] = [[orcFrame]],
-                [OrcAnimations.Hurt] = [[orcFrame, orcFrame]],
+                [EnemyAnimations.Idle] = [[orcFrame]],
+                [EnemyAnimations.Hurt] = [[orcFrame, orcFrame]],
             }),
         ];
-        _orc.Sprite.Animation = OrcAnimations.Idle;
+        _orc.Sprite.Animation = EnemyAnimations.Idle;
         _orc.BoxLeft = 55;
         _orc.BoxTop = FloorTop - _orc.Height;
         Step(); // settle on the floor
@@ -54,7 +54,7 @@ public sealed class HitOrcWithPlayerAttackTests : StepSimulationFixture
         Swing();
         Step(3);
 
-        Assert.Equal(OrcAnimations.Hurt, _orc.Sprite.Animation);
+        Assert.Equal(EnemyAnimations.Hurt, _orc.Sprite.Animation);
         Assert.True(_orc.Position.X > startX);
     }
 
@@ -69,19 +69,19 @@ public sealed class HitOrcWithPlayerAttackTests : StepSimulationFixture
         Swing();
         Step(3);
 
-        Assert.Equal(OrcAnimations.Hurt, _orc.Sprite.Animation);
+        Assert.Equal(EnemyAnimations.Hurt, _orc.Sprite.Animation);
         Assert.True(_orc.Position.X < startX);
     }
 
     [Fact]
-    public void OverlappingBodiesWithoutAnAttackDoNothing()
+    public void TouchingBodiesWithoutAnAttackDoNothing()
     {
-        _player.BoxLeft = 50;
+        _player.BoxLeft = _orc.BoxLeft - _player.Width;
         var startX = _orc.Position.X;
 
         Step(5);
 
-        Assert.Equal(OrcAnimations.Idle, _orc.Sprite.Animation);
+        Assert.Equal(EnemyAnimations.Idle, _orc.Sprite.Animation);
         Assert.Equal(startX, _orc.Position.X);
     }
 
@@ -97,7 +97,7 @@ public sealed class HitOrcWithPlayerAttackTests : StepSimulationFixture
 
         var total = _orc.Position.X - startX;
         Assert.True(afterThree > 0);
-        Assert.InRange(total, 1, HitOrcWithPlayerAttack.KnockbackSteps * HitOrcWithPlayerAttack.KnockbackSpeed / IMovable.SubpixelsPerPixel + 1);
+        Assert.InRange(total, 1, KnockbackBehavior.KnockbackSteps * KnockbackBehavior.KnockbackSpeed / IMovable.SubpixelsPerPixel + 1);
         Assert.Equal(0, _orc.KnockbackStepsLeft);
     }
 
@@ -106,14 +106,14 @@ public sealed class HitOrcWithPlayerAttackTests : StepSimulationFixture
     {
         Swing();
         Step(60); // the swing and the hurt are over
-        Assert.Equal(OrcAnimations.Idle, _orc.Sprite.Animation);
+        Assert.Equal(EnemyAnimations.Idle, _orc.Sprite.Animation);
         _orc.BoxLeft = 55;
         var before = _orc.Position.X;
 
         Swing();
         Step(5);
 
-        Assert.Equal(OrcAnimations.Hurt, _orc.Sprite.Animation);
+        Assert.Equal(EnemyAnimations.Hurt, _orc.Sprite.Animation);
         Assert.True(_orc.Position.X > before);
     }
 
@@ -129,7 +129,7 @@ public sealed class HitOrcWithPlayerAttackTests : StepSimulationFixture
         Swing();
         Step();
 
-        Assert.Equal((OrcAnimations.Hurt, 0), (_orc.Sprite.Animation, _orc.Sprite.Frame));
+        Assert.Equal((EnemyAnimations.Hurt, 0), (_orc.Sprite.Animation, _orc.Sprite.Frame));
     }
 
     [Fact]
@@ -156,10 +156,10 @@ public sealed class HitOrcWithPlayerAttackTests : StepSimulationFixture
     {
         Swing();
         Step(3);
-        Assert.Equal(OrcAnimations.Hurt, _orc.Sprite.Animation);
+        Assert.Equal(EnemyAnimations.Hurt, _orc.Sprite.Animation);
 
         Step(30);
 
-        Assert.Equal(OrcAnimations.Idle, _orc.Sprite.Animation);
+        Assert.Equal(EnemyAnimations.Idle, _orc.Sprite.Animation);
     }
 }

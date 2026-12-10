@@ -1,25 +1,28 @@
-namespace Beacon.Core.Tests.Commands.Movement;
+namespace Beacon.Core.Tests.Commands.Behavior;
 
-public class DriveOrcTests
+public class RunOrcBehaviorTests
 {
     private const int Tile = TileMap.TileSize;
 
     private readonly Player _player = new();
     private readonly Orc _orc = new();
     private readonly TileMap _map = TestTileMaps.Open();
-    private readonly DriveOrc _drive;
+    private readonly RunOrcBehavior _drive;
     private readonly MoveBody _moveBody;
 
-    public DriveOrcTests()
+    public RunOrcBehaviorTests()
     {
-        _orc.Sprite.Animation = OrcAnimations.Idle;
+        _orc.Sprite.Animation = EnemyAnimations.Idle;
         _moveBody = new MoveBody(new ApplyGravity(), new MoveWithTileCollision(new FindSolidTiles(new FindTileType(_map))));
         for (var x = -20; x < 40; x++)
         {
             _map.SetSolid(x, 0); // a floor with its top at y = 0
         }
 
-        _drive = new DriveOrc(_orc, _player, new ApplyOrcKnockback(_orc));
+        var sense = new SensePlayer(_player);
+        var build = new BuildOrcBehavior(
+            new IdleBehavior(sense), new ChaseBehavior(sense), new MeleeAttackBehavior(sense), new KnockbackBehavior(), sense);
+        _drive = new RunOrcBehavior(_orc, build, new RunBehavior());
         _orc.BoxLeft = 0;
         _orc.BoxTop = -_orc.Height;
         _player.BoxLeft = 0;
@@ -46,7 +49,7 @@ public class DriveOrcTests
         Run(60);
 
         Assert.Equal(x, _orc.Position.X);
-        Assert.Equal(OrcAnimations.Idle, _orc.Sprite.Animation);
+        Assert.Equal(EnemyAnimations.Idle, _orc.Sprite.Animation);
     }
 
     [Theory]
@@ -59,7 +62,7 @@ public class DriveOrcTests
 
         Run(30);
 
-        Assert.Equal(OrcAnimations.Walk, _orc.Sprite.Animation);
+        Assert.Equal(EnemyAnimations.Walk, _orc.Sprite.Animation);
         Assert.Equal(facingLeft, _orc.FacingLeft);
         Assert.Equal(facingLeft, _orc.Position.X < x);
         Assert.NotEqual(x, _orc.Position.X);
@@ -75,7 +78,7 @@ public class DriveOrcTests
 
         Run(10);
 
-        Assert.Equal(OrcAnimations.Idle, _orc.Sprite.Animation);
+        Assert.Equal(EnemyAnimations.Idle, _orc.Sprite.Animation);
         Assert.Equal(x, _orc.Position.X);
     }
 
@@ -86,8 +89,8 @@ public class DriveOrcTests
 
         Run(600);
 
-        Assert.Equal(OrcAnimations.Idle, _orc.Sprite.Animation);
-        Assert.InRange(_player.BoxCentreX - _orc.BoxCentreX, 1, DriveOrc.AttackDistance);
+        Assert.Equal(EnemyAnimations.Idle, _orc.Sprite.Animation);
+        Assert.InRange(_player.BoxCentreX - _orc.BoxCentreX, 1, Orc.AttackDistance);
     }
 
     [Fact]
@@ -117,12 +120,12 @@ public class DriveOrcTests
         [
             new SpriteSheet(new Dictionary<string, IReadOnlyList<IReadOnlyList<SpriteFrame>>>
             {
-                [OrcAnimations.Idle] = [[frame]],
-                [OrcAnimations.Walk] = [[frame, frame]],
-                [OrcAnimations.Attack] = [[frame, frame, swing, frame]],
+                [EnemyAnimations.Idle] = [[frame]],
+                [EnemyAnimations.Walk] = [[frame, frame]],
+                [EnemyAnimations.Attack] = [[frame, frame, swing, frame]],
             }),
         ];
-        _orc.Sprite.Animation = OrcAnimations.Idle;
+        _orc.Sprite.Animation = EnemyAnimations.Idle;
         PlayerAt(playerTilesRight);
     }
 
@@ -144,10 +147,10 @@ public class DriveOrcTests
         var x = _orc.Position.X;
 
         RunAnimated(1);
-        Assert.Equal(OrcAnimations.Attack, _orc.Sprite.Animation);
+        Assert.Equal(EnemyAnimations.Attack, _orc.Sprite.Animation);
         RunAnimated(SwingSteps - 2);
 
-        Assert.Equal(OrcAnimations.Attack, _orc.Sprite.Animation);
+        Assert.Equal(EnemyAnimations.Attack, _orc.Sprite.Animation);
         Assert.Equal(x, _orc.Position.X);
     }
 
@@ -168,13 +171,46 @@ public class DriveOrcTests
         GiveAttackSheet();
 
         RunAnimated(SwingSteps + 1);
-        Assert.NotEqual(OrcAnimations.Attack, _orc.Sprite.Animation);
+        Assert.NotEqual(EnemyAnimations.Attack, _orc.Sprite.Animation);
 
-        RunAnimated(DriveOrc.AttackCooldownSteps - 2);
-        Assert.NotEqual(OrcAnimations.Attack, _orc.Sprite.Animation);
+        RunAnimated(Orc.SwingCooldownSteps - 2);
+        Assert.NotEqual(EnemyAnimations.Attack, _orc.Sprite.Animation);
 
         RunAnimated(3);
-        Assert.Equal(OrcAnimations.Attack, _orc.Sprite.Animation);
+        Assert.Equal(EnemyAnimations.Attack, _orc.Sprite.Animation);
+    }
+
+    [Fact]
+    public void LeavingAndComingBackDoesNotCutTheCooldownShort()
+    {
+        GiveAttackSheet();
+        RunAnimated(SwingSteps + 1);
+        PlayerAt(4);
+        RunAnimated(2);
+        Assert.Equal(EnemyAnimations.Walk, _orc.Sprite.Animation);
+        _player.BoxLeft = _orc.BoxLeft + Tile;
+
+        RunAnimated(Orc.SwingCooldownSteps - 4);
+        Assert.NotEqual(EnemyAnimations.Attack, _orc.Sprite.Animation);
+
+        RunAnimated(3);
+        Assert.Equal(EnemyAnimations.Attack, _orc.Sprite.Animation);
+    }
+
+    [Fact]
+    public void TheWalkDoesNotRestartWhenTheCooldownRunsOut()
+    {
+        GiveAttackSheet();
+        RunAnimated(2);
+        PlayerAt(5);
+        RunAnimated(SwingSteps + Orc.SwingCooldownSteps - 2);
+        var shown = (_orc.Sprite.Frame, _orc.Sprite.StepsOnFrame);
+
+        RunAnimated(1);
+
+        Assert.Equal(EnemyAnimations.Walk, _orc.Sprite.Animation);
+        Assert.NotEqual((0, 1), shown);
+        Assert.NotEqual((0, 1), (_orc.Sprite.Frame, _orc.Sprite.StepsOnFrame));
     }
 
     [Fact]
@@ -184,9 +220,9 @@ public class DriveOrcTests
         RunAnimated(2);
         PlayerAt(4);
 
-        RunAnimated(SwingSteps + DriveOrc.AttackCooldownSteps + 5);
+        RunAnimated(SwingSteps + Orc.SwingCooldownSteps + 5);
 
-        Assert.Equal(OrcAnimations.Walk, _orc.Sprite.Animation);
+        Assert.Equal(EnemyAnimations.Walk, _orc.Sprite.Animation);
     }
 
     [Fact]
@@ -198,7 +234,7 @@ public class DriveOrcTests
 
         RunAnimated(SwingSteps / 2);
 
-        Assert.Equal(OrcAnimations.Attack, _orc.Sprite.Animation);
+        Assert.Equal(EnemyAnimations.Attack, _orc.Sprite.Animation);
     }
 
     [Theory]
@@ -219,16 +255,59 @@ public class DriveOrcTests
         Assert.Equal(!facingLeft, box.Value.X >= _orc.BoxCentreX);
     }
 
-    [Fact]
-    public void IsNotDrivenWhileHurt()
+    private void GiveHurtSheet()
     {
+        var frame = new SpriteFrame(new PixelRect(0, 0, 20, 38), new PixelRect(0, 0, 20, 38), new PixelPoint(10, 38));
+        _orc.Sprite.Sheets =
+        [
+            new SpriteSheet(new Dictionary<string, IReadOnlyList<IReadOnlyList<SpriteFrame>>>
+            {
+                [EnemyAnimations.Idle] = [[frame]],
+                [EnemyAnimations.Walk] = [[frame]],
+                [EnemyAnimations.Hurt] = [[frame, frame, frame]],
+            }),
+        ];
+    }
+
+    [Fact]
+    public void AHitStartsHurtAndAKickbackInsteadOfTheChase()
+    {
+        GiveHurtSheet();
         PlayerAt(4);
-        _orc.Sprite.Animation = OrcAnimations.Hurt;
-        _orc.Sprite.Finished = false;
+        RunAnimated(5);
+        var x = _orc.Position.X;
+        _orc.PendingKnockbackDirection = -1;
 
-        Run(10);
+        RunAnimated(3);
 
-        Assert.Equal(OrcAnimations.Hurt, _orc.Sprite.Animation);
-        Assert.Equal(0, _orc.Velocity.X);
+        Assert.Equal(EnemyAnimations.Hurt, _orc.Sprite.Animation);
+        Assert.True(_orc.Position.X < x);
+        Assert.Equal(0, _orc.PendingKnockbackDirection);
+    }
+
+    [Fact]
+    public void ChasesAgainOnceHurtAndTheKickbackAreOver()
+    {
+        GiveHurtSheet();
+        PlayerAt(4);
+        _orc.PendingKnockbackDirection = -1;
+
+        RunAnimated(60);
+
+        Assert.Equal(EnemyAnimations.Walk, _orc.Sprite.Animation);
+        Assert.Equal(0, _orc.KnockbackStepsLeft);
+    }
+
+    [Fact]
+    public void AHitDuringASwingInterruptsItWithoutACooldown()
+    {
+        GiveAttackSheet();
+        RunAnimated(2);
+        _orc.PendingKnockbackDirection = -1;
+
+        RunAnimated(1);
+
+        Assert.NotEqual(EnemyAnimations.Attack, _orc.Sprite.Animation);
+        Assert.Equal(0, _orc.AttackCooldownStepsLeft);
     }
 }

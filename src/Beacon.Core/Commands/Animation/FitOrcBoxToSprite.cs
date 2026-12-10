@@ -5,7 +5,7 @@ public sealed class FitOrcBoxToSprite(Orc orc)
 {
     public void Execute()
     {
-        var idle = orc.Sprite.FramesOf(OrcAnimations.Idle);
+        var idle = orc.Sprite.FramesOf(EnemyAnimations.Idle);
         if (idle.Count == 0)
         {
             return;

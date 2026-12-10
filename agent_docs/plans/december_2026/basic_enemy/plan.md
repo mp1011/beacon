@@ -1,5 +1,5 @@
 ---
-status: Ready for Review
+status: Done
 plan_order:
   - plans/december_2026/basic_enemy/01_orc_in_level.md
   - plans/december_2026/basic_enemy/02_orc_hurt_reaction.md

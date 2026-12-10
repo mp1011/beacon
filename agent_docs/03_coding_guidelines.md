@@ -30,6 +30,8 @@ Everything else here is left to review.
     - the model class itself defines the state
     - favor heirarchical interfaces. Example: an interface representing an object with position, and a derived interface representing an object with position and motion
 
+- Behaviors (`Beacon.Core/Behaviors`) are the stateless implementations of enemy states (`IBehaviorState`); register them like Commands. See `deep_dives/enemy_behavior.md`.
+
 # Interface Extension Methods
 Interface Extension methods are an alternative to Commands.
 

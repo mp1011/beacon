@@ -1,7 +1,7 @@
 namespace Beacon.Web.Commands.Rendering;
 
-/// <summary>Draws the orc's current animation frame 1:1 (mirrored while it faces left), placed by <see cref="PlaceSpriteFrame"/>. Needs an active camera.</summary>
-public sealed class DrawOrcSprite(Orc orc, SpriteTextures textures, PlaceSpriteFrame placeSpriteFrame)
+/// <summary>Draws the orc's current animation frame 1:1, mirrored while it faces left. Needs an active camera.</summary>
+public sealed class DrawOrcSprite(Orc orc, DrawSpriteFrame drawSpriteFrame)
 {
     public void Execute()
     {
@@ -13,14 +13,6 @@ public sealed class DrawOrcSprite(Orc orc, SpriteTextures textures, PlaceSpriteF
         }
 
         var frame = frames[sprite.Frame];
-        var source = frame.SourceRegion(orc.FacingLeft);
-        var target = placeSpriteFrame.Execute(orc, frame, orc.FacingLeft);
-        Raylib.DrawTexturePro(
-            textures.ByImage[sheet.Image],
-            new Rectangle(source.X, source.Y, source.Width, source.Height),
-            new Rectangle(target.X, target.Y, target.Width, target.Height),
-            Vector2.Zero,
-            0f,
-            Color.White);
+        drawSpriteFrame.Execute(orc, sheet, frame, orc.FacingLeft);
     }
 }

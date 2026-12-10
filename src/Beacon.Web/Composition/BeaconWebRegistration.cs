@@ -23,6 +23,7 @@ public static class BeaconWebRegistration
             .AddSingleton<DrawTiles>()
             .AddSingleton<DrawBeacon>()
             .AddSingleton<DrawLevel>()
+            .AddSingleton<DrawSpriteFrame>()
             .AddSingleton<DrawPlayerSprite>()
             .AddSingleton<DrawOrcSprite>()
             .AddSingleton<ListHitboxViewBoxes>()
