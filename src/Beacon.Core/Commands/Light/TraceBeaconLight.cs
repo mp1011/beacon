@@ -33,17 +33,17 @@ public sealed class TraceBeaconLight(TileMap tileMap, LightMap lightMap, FindTil
     public void Execute()
     {
         var size = 2 * Reach + 1;
-        lightMap.Origin = new TileCoordinate(tileMap.BeaconTile.X - Reach, tileMap.BeaconTile.Y - Reach);
+        lightMap.Origin = new TileCoordinate(X: tileMap.BeaconTile.X - Reach, Y: tileMap.BeaconTile.Y - Reach);
         lightMap.Size = size;
         lightMap.PathLengths = new float[size * size];
-        Array.Fill(lightMap.PathLengths, float.PositiveInfinity);
+        Array.Fill(array: lightMap.PathLengths, value: float.PositiveInfinity);
 
         var solid = new bool[size * size];
         for (var y = 0; y < size; y++)
         {
             for (var x = 0; x < size; x++)
             {
-                var tile = new TileCoordinate(lightMap.Origin.X + x, lightMap.Origin.Y + y);
+                var tile = new TileCoordinate(X: lightMap.Origin.X + x, Y: lightMap.Origin.Y + y);
                 solid[y * size + x] = findTileType.Execute(tile) == TileType.Solid;
             }
         }
@@ -57,7 +57,7 @@ public sealed class TraceBeaconLight(TileMap tileMap, LightMap lightMap, FindTil
         for (var i = 0; i < RayCount; i++)
         {
             // The offset keeps rays off exact axes and diagonals, where they would run along tile edges.
-            TraceRay(grid, Reach + 0.5, Reach + 0.5, i * 2 * Math.PI / RayCount + 1e-5);
+            TraceRay(grid, ox: Reach + 0.5, oy: Reach + 0.5, theta: i * 2 * Math.PI / RayCount + 1e-5);
         }
     }
 
@@ -101,13 +101,13 @@ public sealed class TraceBeaconLight(TileMap tileMap, LightMap lightMap, FindTil
                     var cornerX = stepX > 0 ? cx + 1 : cx;
                     var cornerY = stepY > 0 ? cy + 1 : cy;
 
-                    if (!grid.Contains(nx, ny))
+                    if (!grid.Contains(x: nx, y: ny))
                     {
                         return;
                     }
 
-                    var solidX = grid.IsSolid(nx, cy);
-                    var solidY = grid.IsSolid(cx, ny);
+                    var solidX = grid.IsSolid(x: nx, y: cy);
+                    var solidY = grid.IsSolid(x: cx, y: ny);
 
                     if (solidX && solidY)
                     {
@@ -131,7 +131,7 @@ public sealed class TraceBeaconLight(TileMap tileMap, LightMap lightMap, FindTil
                         cx = nx;
                         dy = -dy;
                     }
-                    else if (grid.IsSolid(nx, ny))
+                    else if (grid.IsSolid(x: nx, y: ny))
                     {
                         // Head on into an outside corner: the light stops.
                         return;
@@ -157,16 +157,16 @@ public sealed class TraceBeaconLight(TileMap tileMap, LightMap lightMap, FindTil
                 else if (hitXAxis)
                 {
                     var nx = cx + stepX;
-                    if (!grid.Contains(nx, cy))
+                    if (!grid.Contains(x: nx, y: cy))
                     {
                         return;
                     }
 
-                    if (grid.IsSolid(nx, cy))
+                    if (grid.IsSolid(x: nx, y: cy))
                     {
                         // Off a vertical face.
                         ox = stepX > 0 ? cx + 1 : cx;
-                        oy = Math.Clamp(oy + tHit * dy, cy + Nudge, cy + 1 - Nudge);
+                        oy = Math.Clamp(value: oy + tHit * dy, min: cy + Nudge, max: cy + 1 - Nudge);
                         distance += tHit;
                         dx = -dx;
                         bounces++;
@@ -182,15 +182,15 @@ public sealed class TraceBeaconLight(TileMap tileMap, LightMap lightMap, FindTil
                 else
                 {
                     var ny = cy + stepY;
-                    if (!grid.Contains(cx, ny))
+                    if (!grid.Contains(x: cx, y: ny))
                     {
                         return;
                     }
 
-                    if (grid.IsSolid(cx, ny))
+                    if (grid.IsSolid(x: cx, y: ny))
                     {
                         // Off a horizontal face.
-                        ox = Math.Clamp(ox + tHit * dx, cx + Nudge, cx + 1 - Nudge);
+                        ox = Math.Clamp(value: ox + tHit * dx, min: cx + Nudge, max: cx + 1 - Nudge);
                         oy = stepY > 0 ? cy + 1 : cy;
                         distance += tHit;
                         dy = -dy;
@@ -218,7 +218,7 @@ public sealed class TraceBeaconLight(TileMap tileMap, LightMap lightMap, FindTil
         /// <summary>Keeps the path length to a cell's centre for a ray at (ox, oy) that has already travelled distance.</summary>
         public void Record(int cx, int cy, double ox, double oy, double dx, double dy, double distance)
         {
-            if (!Contains(cx, cy))
+            if (!Contains(x: cx, y: cy))
             {
                 return;
             }

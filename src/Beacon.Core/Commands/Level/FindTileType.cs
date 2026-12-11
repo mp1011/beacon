@@ -5,8 +5,8 @@ public sealed class FindTileType(TileMap tileMap)
 {
     public TileType Execute(TileCoordinate tile)
     {
-        var cell = new TileCoordinate(tile.X >> TileMap.CellShift, tile.Y >> TileMap.CellShift);
-        if (tileMap.RegionsByCell.TryGetValue(cell, out var regions))
+        var cell = new TileCoordinate(X: tile.X >> TileMap.CellShift, Y: tile.Y >> TileMap.CellShift);
+        if (tileMap.RegionsByCell.TryGetValue(key: cell, value: out var regions))
         {
             foreach (var region in regions)
             {

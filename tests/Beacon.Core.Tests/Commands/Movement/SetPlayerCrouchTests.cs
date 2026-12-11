@@ -12,6 +12,6 @@ public class SetPlayerCrouchTests
 
         new SetPlayerCrouch(player, new InputState { DownHeld = down }).Execute();
 
-        Assert.Equal(expected, player.IsCrouching);
+        Assert.Equal(expected, actual: player.IsCrouching);
     }
 }

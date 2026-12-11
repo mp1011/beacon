@@ -29,8 +29,8 @@ public static class MovableExtensions
     /// </summary>
     public static void AddSubpixels(this IMovable body, int amountX, int amountY)
     {
-        (body.Position.X, body.Subpixel.X) = Carry(body.Position.X, body.Subpixel.X + amountX);
-        (body.Position.Y, body.Subpixel.Y) = Carry(body.Position.Y, body.Subpixel.Y + amountY);
+        (body.Position.X, body.Subpixel.X) = Carry(pixel: body.Position.X, subpixels: body.Subpixel.X + amountX);
+        (body.Position.Y, body.Subpixel.Y) = Carry(pixel: body.Position.Y, subpixels: body.Subpixel.Y + amountY);
     }
 
     private static (int Pixel, sbyte Subpixel) Carry(int pixel, int subpixels)

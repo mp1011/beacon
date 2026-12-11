@@ -16,16 +16,22 @@ public class StepFrameTests
 
         _step.Execute(state, delta);
 
-        Assert.Equal(expected, state.FrameIndex);
+        Assert.Equal(expected, actual: state.FrameIndex);
     }
 
     [Fact]
     public void EndsADragInProgress()
     {
         var state = TestSheets.State(EditMode.Region);
-        state.Drag = new DragState(DragHandle.RegionLeft, TestSheets.Frame, 20, 30, TestSheets.View);
+        state.Drag = new DragState(
+            DragHandle.RegionLeft,
+            StartFrame: TestSheets.Frame,
+            StartX: 20,
+            StartY: 30,
+            TestSheets.View
+        );
 
-        _step.Execute(state, 1);
+        _step.Execute(state, delta: 1);
 
         Assert.Null(state.Drag);
     }

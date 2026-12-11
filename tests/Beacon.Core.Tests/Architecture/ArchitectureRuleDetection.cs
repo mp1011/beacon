@@ -12,7 +12,7 @@ public class ArchitectureRuleDetection
     [InlineData("using Pair = (int X, int Y);")]
     [InlineData("using global::System.Text; // why")]
     public void AUsingDirectiveIsFound(string line) =>
-        Assert.Equal([1], ArchitectureRules.UsingDirectiveLines([line]));
+        Assert.Equal(expected: [1], actual: ArchitectureRules.UsingDirectiveLines([line]));
 
     [Theory]
     [InlineData("        using var stream = File.OpenRead(path);")]
@@ -30,9 +30,9 @@ public class ArchitectureRuleDetection
         var offenders = ArchitectureRules.StatefulCommands(
             [typeof(ReadsItsDependency), typeof(ReassignsItsDependency), typeof(ReassignsInALambda)]);
 
-        Assert.Equal(2, offenders.Count);
-        Assert.Contains(offenders, o => o.Contains(nameof(ReassignsItsDependency)));
-        Assert.Contains(offenders, o => o.Contains(nameof(ReassignsInALambda)));
+        Assert.Equal(expected: 2, actual: offenders.Count);
+        Assert.Contains(collection: offenders, filter: o => o.Contains(nameof(ReassignsItsDependency)));
+        Assert.Contains(collection: offenders, filter: o => o.Contains(nameof(ReassignsInALambda)));
     }
 
     [Fact]
@@ -40,8 +40,8 @@ public class ArchitectureRuleDetection
     {
         var offender = Assert.Single(ArchitectureRules.StatefulCommands([typeof(HoldsState)]));
 
-        Assert.Contains("_calls", offender);
-        Assert.Contains(nameof(HoldsState.Total), offender);
+        Assert.Contains(expectedSubstring: "_calls", actualString: offender);
+        Assert.Contains(expectedSubstring: nameof(HoldsState.Total), actualString: offender);
     }
 
     [Fact]
@@ -49,16 +49,19 @@ public class ArchitectureRuleDetection
     {
         var offenders = ArchitectureRules.OverLimitConstructors([typeof(Five), typeof(FiveForNoReason), typeof(FiveWithAReason)]);
 
-        Assert.Equal(2, offenders.Count);
-        Assert.DoesNotContain(offenders, o => o.Contains(nameof(FiveWithAReason)));
+        Assert.Equal(expected: 2, actual: offenders.Count);
+        Assert.DoesNotContain(collection: offenders, filter: o => o.Contains(nameof(FiveWithAReason)));
     }
 
     [Fact]
     public void EveryOffenderIsListedAfterTheGuideline()
     {
-        var failure = Assert.ThrowsAny<Exception>(() => ArchitectureRules.AssertNone("The rule", ["First", "Second"]));
+        var failure = Assert.ThrowsAny<Exception>(() => ArchitectureRules.AssertNone(
+            guideline: "The rule",
+            offenders: ["First", "Second"]
+        ));
 
-        Assert.Equal("The rule (03_coding_guidelines.md): First; Second", failure.Message);
+        Assert.Equal(expected: "The rule (03_coding_guidelines.md): First; Second", actual: failure.Message);
     }
 
     private sealed class ReadsItsDependency(string name)

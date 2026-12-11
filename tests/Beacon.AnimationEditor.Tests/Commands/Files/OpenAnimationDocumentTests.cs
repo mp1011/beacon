@@ -9,14 +9,18 @@ public class OpenAnimationDocumentTests
         state.FrameIndex = 2;
         state.Dirty = true;
 
-        new OpenAnimationDocument(new ParseSpriteSheet()).Execute(state, TestSheets.HeroJsonPath, new Size(128, 192));
+        new OpenAnimationDocument(new ParseSpriteSheet()).Execute(
+            state,
+            TestSheets.HeroJsonPath,
+            imageSize: new Size(width: 128, height: 192)
+        );
 
-        Assert.Equal(TestSheets.HeroJsonPath, state.Document.Path);
-        Assert.Equal(["idle", "walk", "jump", "attack"], state.Document.Animations.Keys);
-        Assert.Equal("idle", state.AnimationName);
-        Assert.Equal(0, state.FrameIndex);
-        Assert.Equal(new Size(128, 192), state.ImageSize);
-        Assert.Equal(new PixelRect(0, 0, 32, 48), state.Frames[0].Region);
+        Assert.Equal(expected: TestSheets.HeroJsonPath, actual: state.Document.Path);
+        Assert.Equal(expected: ["idle", "walk", "jump", "attack"], actual: state.Document.Animations.Keys);
+        Assert.Equal(expected: "idle", actual: state.AnimationName);
+        Assert.Equal(expected: 0, actual: state.FrameIndex);
+        Assert.Equal(expected: new Size(width: 128, height: 192), actual: state.ImageSize);
+        Assert.Equal(expected: new PixelRect(X: 0, Y: 0, Width: 32, Height: 48), actual: state.Frames[0].Region);
         Assert.False(state.Dirty);
     }
 }

@@ -12,17 +12,25 @@ public sealed class SampleArtPixels
 
     public RgbaImage Execute(RgbaImage source, PixelGrid grid, byte alphaThreshold)
     {
-        var (firstColumn, columns) = Cells(source.Width, grid.PixelSize, grid.OffsetX);
-        var (firstRow, rows) = Cells(source.Height, grid.PixelSize, grid.OffsetY);
-        var art = new RgbaImage(columns, rows);
+        var (firstColumn, columns) = Cells(length: source.Width, grid.PixelSize, grid.OffsetX);
+        var (firstRow, rows) = Cells(length: source.Height, grid.PixelSize, grid.OffsetY);
+        var art = new RgbaImage(width: columns, height: rows);
         var (reds, greens, blues) = (new List<byte>(), new List<byte>(), new List<byte>());
 
         for (var row = 0; row < rows; row++)
         {
-            var (top, bottom) = Span(grid.OffsetY + (firstRow + row) * grid.PixelSize, grid.PixelSize, source.Height);
+            var (top, bottom) = Span(
+                start: grid.OffsetY + (firstRow + row) * grid.PixelSize,
+                grid.PixelSize,
+                length: source.Height
+            );
             for (var column = 0; column < columns; column++)
             {
-                var (left, right) = Span(grid.OffsetX + (firstColumn + column) * grid.PixelSize, grid.PixelSize, source.Width);
+                var (left, right) = Span(
+                    start: grid.OffsetX + (firstColumn + column) * grid.PixelSize,
+                    grid.PixelSize,
+                    length: source.Width
+                );
                 reds.Clear();
                 greens.Clear();
                 blues.Clear();
@@ -43,7 +51,7 @@ public sealed class SampleArtPixels
                 }
 
                 art[column, row] = reds.Count * 2 > samples
-                    ? new Rgba(Median(reds), Median(greens), Median(blues), 255)
+                    ? new Rgba(R: Median(reds), G: Median(greens), B: Median(blues), A: 255)
                     : Rgba.Transparent;
             }
         }
@@ -72,7 +80,7 @@ public sealed class SampleArtPixels
             from = to = (int)Math.Floor(start + size / 2);
         }
 
-        return (Math.Clamp(from, 0, length - 1), Math.Clamp(to, 0, length - 1));
+        return (Math.Clamp(value: from, min: 0, max: length - 1), Math.Clamp(value: to, min: 0, max: length - 1));
     }
 
     private static byte Median(List<byte> values)

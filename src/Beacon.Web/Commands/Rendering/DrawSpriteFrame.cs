@@ -9,10 +9,11 @@ public sealed class DrawSpriteFrame(SpriteTextures textures, PlaceSpriteFrame pl
         var target = placeSpriteFrame.Execute(body, frame, mirrored);
         Raylib.DrawTexturePro(
             textures.ByImage[sheet.Image],
-            new Rectangle(source.X, source.Y, source.Width, source.Height),
-            new Rectangle(target.X, target.Y, target.Width, target.Height),
-            Vector2.Zero,
-            0f,
-            Color.White);
+            source: new Rectangle(source.X, source.Y, source.Width, source.Height),
+            dest: new Rectangle(target.X, target.Y, target.Width, target.Height),
+            origin: Vector2.Zero,
+            rotation: 0f,
+            tint: Color.White
+        );
     }
 }

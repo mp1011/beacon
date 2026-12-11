@@ -5,15 +5,15 @@ public class SpawnActorsTests
     [Fact]
     public void PlacesEachActorOnItsOwnSpawnTile()
     {
-        var map = new TileMap { Spawn = new TileCoordinate(3, 5), NpcSpawn = new TileCoordinate(7, 2) };
+        var map = new TileMap { Spawn = new TileCoordinate(X: 3, Y: 5), NpcSpawn = new TileCoordinate(X: 7, Y: 2) };
         var player = new Player();
         var orc = new Orc();
 
-        new SpawnActors(map, player, orc, new PlaceOnTile()).Execute();
+        new SpawnActors(tileMap: map, player, orc, new PlaceOnTile()).Execute();
 
-        Assert.Equal((3 * 16 + 2, 6 * 16 - 24), (player.BoxLeft, player.BoxTop));
-        Assert.Equal((7 * 16 - 2, 3 * 16 - 38), (orc.BoxLeft, orc.BoxTop));
-        Assert.Equal((7 * 16 + 8, 3 * 16), (orc.Position.X, orc.Position.Y));
+        Assert.Equal(expected: (3 * 16 + 2, 6 * 16 - 24), actual: (player.BoxLeft, player.BoxTop));
+        Assert.Equal(expected: (7 * 16 - 2, 3 * 16 - 38), actual: (orc.BoxLeft, orc.BoxTop));
+        Assert.Equal(expected: (7 * 16 + 8, 3 * 16), actual: (orc.Position.X, orc.Position.Y));
     }
 
     [Fact]
@@ -23,17 +23,17 @@ public class SpawnActorsTests
 
         new SpawnActors(new TileMap(), player, new Orc(), new PlaceOnTile()).Execute();
 
-        Assert.Equal((0, 0), (player.CoyoteStepsLeft, player.JumpBufferStepsLeft));
+        Assert.Equal(expected: (0, 0), actual: (player.CoyoteStepsLeft, player.JumpBufferStepsLeft));
     }
 
     [Fact]
     public void LeavesTheDummyNpcAtItsDefault()
     {
         var dummy = new DummyTestNPC();
-        var map = new TileMap { NpcSpawn = new TileCoordinate(7, 2) };
+        var map = new TileMap { NpcSpawn = new TileCoordinate(X: 7, Y: 2) };
 
-        new SpawnActors(map, new Player(), new Orc(), new PlaceOnTile()).Execute();
+        new SpawnActors(tileMap: map, new Player(), new Orc(), new PlaceOnTile()).Execute();
 
-        Assert.Equal((0, 0), (dummy.Position.X, dummy.Position.Y));
+        Assert.Equal(expected: (0, 0), actual: (dummy.Position.X, dummy.Position.Y));
     }
 }

@@ -22,6 +22,6 @@ public static class Program
             return 0;
         }
 
-        return provider.GetRequiredService<RunPixelSnap>().Execute(parsed.Options, Console.Out, Console.Error);
+        return provider.GetRequiredService<RunPixelSnap>().Execute(parsed.Options, output: Console.Out, Console.Error);
     }
 }

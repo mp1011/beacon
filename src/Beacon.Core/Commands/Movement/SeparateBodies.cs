@@ -10,10 +10,10 @@ public sealed class SeparateBodies(FindSolidTiles findSolidTiles)
 {
     public void Execute(ICollidable first, PixelRect firstBefore, ICollidable second, PixelRect secondBefore)
     {
-        if (!Overlap(first, second))
+        if (!Overlap(a: first, b: second))
         {
-            StandOnTop(first, second);
-            StandOnTop(second, first);
+            StandOnTop(upper: first, lower: second);
+            StandOnTop(upper: second, lower: first);
             return;
         }
 
@@ -21,19 +21,19 @@ public sealed class SeparateBodies(FindSolidTiles findSolidTiles)
         var secondIsAbove = secondBefore.Y + secondBefore.Height <= firstBefore.Y;
         if (firstIsAbove)
         {
-            SeparateVertically(first, second);
+            SeparateVertically(upper: first, lower: second);
         }
         else if (secondIsAbove)
         {
-            SeparateVertically(second, first);
+            SeparateVertically(upper: second, lower: first);
         }
         else if (2 * firstBefore.X + firstBefore.Width <= 2 * secondBefore.X + secondBefore.Width)
         {
-            SeparateHorizontally(first, second);
+            SeparateHorizontally(left: first, right: second);
         }
         else
         {
-            SeparateHorizontally(second, first);
+            SeparateHorizontally(left: second, right: first);
         }
     }
 
@@ -62,13 +62,13 @@ public sealed class SeparateBodies(FindSolidTiles findSolidTiles)
         // In subpixels, so that the shares add up and the boxes end flush.
         int Depth() => (left.BoxRight - right.BoxLeft) * IMovable.SubpixelsPerPixel + left.Subpixel.X - right.Subpixel.X;
 
-        Push(left, -(Depth() * right.Width / (left.Width + right.Width)), 0);
-        Push(right, Depth(), 0);
+        Push(body: left, x: -(Depth() * right.Width / (left.Width + right.Width)), y: 0);
+        Push(body: right, x: Depth(), y: 0);
 
         // A tile may have stopped the right body short; the left one gives up the rest.
         if (Depth() > 0)
         {
-            Push(left, -Depth(), 0);
+            Push(body: left, x: -Depth(), y: 0);
         }
     }
 
@@ -78,18 +78,18 @@ public sealed class SeparateBodies(FindSolidTiles findSolidTiles)
 
         if (lower.Collision.IsGrounded)
         {
-            Push(upper, 0, -Depth());
+            Push(body: upper, x: 0, y: -Depth());
             Land(upper);
             return;
         }
 
         var heights = upper.Height + lower.Height;
         var shared = (upper.Velocity.Y * upper.Height + lower.Velocity.Y * lower.Height) / heights;
-        Push(upper, 0, -(Depth() * lower.Height / heights));
-        Push(lower, 0, Depth());
+        Push(body: upper, x: 0, y: -(Depth() * lower.Height / heights));
+        Push(body: lower, x: 0, y: Depth());
         if (Depth() > 0)
         {
-            Push(upper, 0, -Depth());
+            Push(body: upper, x: 0, y: -Depth());
         }
 
         upper.Velocity.Y = shared;
@@ -99,7 +99,7 @@ public sealed class SeparateBodies(FindSolidTiles findSolidTiles)
     /// <summary>Moves a body along one axis by less than a tile, stopping it flush against any solid tile.</summary>
     private void Push(ICollidable body, int x, int y)
     {
-        body.AddSubpixels(x, y);
+        body.AddSubpixels(amountX: x, amountY: y);
         var hits = findSolidTiles.Execute(body.BoxLeft, body.BoxTop, body.Width, body.Height);
         if (hits.Count == 0)
         {

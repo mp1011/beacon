@@ -31,7 +31,7 @@ public class StartPlayerJumpTests
     [InlineData(true, false, false)]
     [InlineData(false, true, false)]
     public void JumpsWhenPressedWhileGrounded(bool pressed, bool grounded, bool jumps) =>
-        Assert.Equal(jumps, Step(grounded, pressed));
+        Assert.Equal(expected: jumps, actual: Step(grounded, pressed));
 
     [Theory]
     [InlineData(1, true)]
@@ -42,7 +42,7 @@ public class StartPlayerJumpTests
         Step(grounded: true);
         Airborne(airborneStep - 1);
 
-        Assert.Equal(jumps, Step(grounded: false, pressed: true));
+        Assert.Equal(expected: jumps, actual: Step(grounded: false, pressed: true));
     }
 
     [Theory]
@@ -54,7 +54,7 @@ public class StartPlayerJumpTests
         Assert.False(Step(grounded: false, pressed: true));
         Airborne(stepsBeforeLanding - 1);
 
-        Assert.Equal(jumps, Step(grounded: true));
+        Assert.Equal(expected: jumps, actual: Step(grounded: true));
     }
 
     [Fact]

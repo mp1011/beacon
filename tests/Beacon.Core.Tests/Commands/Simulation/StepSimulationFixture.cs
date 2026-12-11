@@ -18,7 +18,7 @@ public abstract class StepSimulationFixture : IDisposable
         _provider.GetRequiredService<PlaceTileRegions>().Execute(TestTileMaps.Open().Regions);
         for (var x = 0; x < 20; x++)
         {
-            Solid(x, 10);
+            Solid(x, y: 10);
         }
 
         _player.BoxLeft = 40;

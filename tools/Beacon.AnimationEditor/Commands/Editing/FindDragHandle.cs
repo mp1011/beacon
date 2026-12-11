@@ -20,10 +20,10 @@ public sealed class FindDragHandle
         var frame = state.Frames[state.FrameIndex];
         return state.Mode switch
         {
-            EditMode.Region => RegionEdge(ScreenRect(view, frame.Region), screen),
-            EditMode.Hitbox => HitboxPart(ScreenRect(view, InSheet(frame, frame.Hitbox)), screen),
+            EditMode.Region => RegionEdge(region: ScreenRect(view, sheet: frame.Region), p: screen),
+            EditMode.Hitbox => HitboxPart(hitbox: ScreenRect(view, InSheet(frame, box: frame.Hitbox)), p: screen),
             EditMode.SecondaryHitbox => frame.SecondaryHitbox is { } secondary
-                ? HitboxPart(ScreenRect(view, InSheet(frame, secondary)), screen)
+                ? HitboxPart(hitbox: ScreenRect(view, InSheet(frame, box: secondary)), p: screen)
                 : DragHandle.NewHitbox,
             EditMode.Origin => DragHandle.Origin,
             _ => DragHandle.None,
@@ -49,10 +49,10 @@ public sealed class FindDragHandle
     {
         (DragHandle Handle, Point Corner)[] corners =
         [
-            (DragHandle.HitboxTopLeft, new Point(hitbox.Left, hitbox.Top)),
-            (DragHandle.HitboxTopRight, new Point(hitbox.Right, hitbox.Top)),
-            (DragHandle.HitboxBottomLeft, new Point(hitbox.Left, hitbox.Bottom)),
-            (DragHandle.HitboxBottomRight, new Point(hitbox.Right, hitbox.Bottom)),
+            (DragHandle.HitboxTopLeft, new Point(x: hitbox.Left, y: hitbox.Top)),
+            (DragHandle.HitboxTopRight, new Point(x: hitbox.Right, y: hitbox.Top)),
+            (DragHandle.HitboxBottomLeft, new Point(x: hitbox.Left, y: hitbox.Bottom)),
+            (DragHandle.HitboxBottomRight, new Point(x: hitbox.Right, y: hitbox.Bottom)),
         ];
         var nearest = corners.MinBy(corner => Math.Max(Math.Abs(p.X - corner.Corner.X), Math.Abs(p.Y - corner.Corner.Y)));
         if (Math.Max(Math.Abs(p.X - nearest.Corner.X), Math.Abs(p.Y - nearest.Corner.Y)) <= GrabDistance)
@@ -67,5 +67,10 @@ public sealed class FindDragHandle
         box with { X = frame.Region.X + box.X, Y = frame.Region.Y + box.Y };
 
     private static Rectangle ScreenRect(FrameView view, PixelRect sheet) =>
-        new(view.ScreenX(sheet.X), view.ScreenY(sheet.Y), sheet.Width * view.Scale, sheet.Height * view.Scale);
+        new(
+            view.ScreenX(sheet.X),
+            view.ScreenY(sheet.Y),
+            width: sheet.Width * view.Scale,
+            height: sheet.Height * view.Scale
+        );
 }

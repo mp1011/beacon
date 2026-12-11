@@ -11,7 +11,12 @@ public sealed class DrawWorld(
     {
         Raylib.BeginTextureMode(virtualScreen.Target);
         Raylib.ClearBackground(Color.Black);
-        Raylib.BeginMode2D(new Camera2D(Vector2.Zero, new Vector2(camera.Position.X, camera.Position.Y), 0f, 1f));
+        Raylib.BeginMode2D(new Camera2D(
+            offset: Vector2.Zero,
+            target: new Vector2(camera.Position.X, camera.Position.Y),
+            rotation: 0f,
+            zoom: 1f
+        ));
 
         drawLevel.Execute();
         drawActors.Execute();

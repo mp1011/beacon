@@ -15,7 +15,10 @@ public sealed class FormatReport
         var others = result.Candidates.Where(c => c != result.Chosen).ToList();
         if (others.Count > 0)
         {
-            report.AppendLine("Other sizes (score): " + string.Join(", ", others.Select(c => $"{N(c.Grid.PixelSize)} ({N(c.Score)})")) + ".");
+            report.AppendLine("Other sizes (score): " + string.Join(
+                separator: ", ",
+                values: others.Select(c => $"{N(c.Grid.PixelSize)} ({N(c.Score)})")
+            ) + ".");
         }
 
         report.AppendLine($"Palette: {result.PaletteSize} colors, RMS error {N(result.PaletteError)}.");
@@ -30,5 +33,5 @@ public sealed class FormatReport
         return report.ToString();
     }
 
-    private static string N(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+    private static string N(double value) => value.ToString(format: "0.##", provider: CultureInfo.InvariantCulture);
 }

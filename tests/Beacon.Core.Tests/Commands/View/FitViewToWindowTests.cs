@@ -14,6 +14,6 @@ public sealed class FitViewToWindowTests
     {
         var placement = new FitViewToWindow().Execute(windowWidth, windowHeight);
 
-        Assert.Equal(new ViewPlacement(width, height, offsetX, offsetY), placement);
+        Assert.Equal(expected: new ViewPlacement(width, height, offsetX, offsetY), actual: placement);
     }
 }

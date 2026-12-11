@@ -8,28 +8,28 @@ public class ChoosePaletteTests
     public void Picks_the_smallest_palette_within_tolerance()
     {
         var random = new Random(5);
-        var image = new RgbaImage(30, 30);
+        var image = new RgbaImage(width: 30, height: 30);
         for (var i = 0; i < image.Pixels.Length; i++)
         {
             var p = SyntheticArt.Palette[i % SyntheticArt.Palette.Length];
-            byte Nudge(byte v) => (byte)Math.Clamp(v + random.Next(-2, 3), 0, 255);
-            image.Pixels[i] = new Rgba(Nudge(p.R), Nudge(p.G), Nudge(p.B), 255);
+            byte Nudge(byte v) => (byte)Math.Clamp(value: v + random.Next(minValue: -2, maxValue: 3), min: 0, max: 255);
+            image.Pixels[i] = new Rgba(R: Nudge(p.R), G: Nudge(p.G), B: Nudge(p.B), A: 255);
         }
 
-        var result = _sut.Execute(image, 4);
+        var result = _sut.Execute(image, tolerance: 4);
 
-        Assert.Equal(5, result.PaletteSize);
+        Assert.Equal(expected: 5, actual: result.PaletteSize);
     }
 
     [Fact]
     public void A_zero_tolerance_keeps_up_to_the_maximum()
     {
-        var image = new RgbaImage(100, 1);
+        var image = new RgbaImage(width: 100, height: 1);
         for (var i = 0; i < 100; i++)
         {
-            image.Pixels[i] = new Rgba((byte)(i * 2), (byte)(255 - i * 2), (byte)i, 255);
+            image.Pixels[i] = new Rgba(R: (byte)(i * 2), G: (byte)(255 - i * 2), B: (byte)i, A: 255);
         }
 
-        Assert.Equal(ChoosePalette.MaxColors, _sut.Execute(image, 0).PaletteSize);
+        Assert.Equal(expected: ChoosePalette.MaxColors, actual: _sut.Execute(image, tolerance: 0).PaletteSize);
     }
 }

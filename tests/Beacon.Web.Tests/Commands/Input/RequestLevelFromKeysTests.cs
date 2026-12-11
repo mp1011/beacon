@@ -13,7 +13,7 @@ public class RequestLevelFromKeysTests
     {
         Press(key);
 
-        Assert.Equal(level, _input.RequestedLevel);
+        Assert.Equal(expected: level, actual: _input.RequestedLevel);
     }
 
     [Fact]
@@ -25,6 +25,6 @@ public class RequestLevelFromKeysTests
         _input.RequestedLevel = 2;
         Press();
 
-        Assert.Equal(2, _input.RequestedLevel);
+        Assert.Equal(expected: 2, actual: _input.RequestedLevel);
     }
 }

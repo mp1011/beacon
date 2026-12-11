@@ -18,7 +18,7 @@ public sealed class LoadSpriteTextures(OpenEmbeddedResource openEmbeddedResource
         stream.CopyTo(bytes);
 
         // The browser build has no file system holding our content, so the image is decoded from memory.
-        var image = Raylib.LoadImageFromMemory(Path.GetExtension(name), bytes.ToArray());
+        var image = Raylib.LoadImageFromMemory(fileType: Path.GetExtension(name), fileData: bytes.ToArray());
         var texture = Raylib.LoadTextureFromImage(image);
         Raylib.UnloadImage(image);
         Raylib.SetTextureFilter(texture, TextureFilter.Point);

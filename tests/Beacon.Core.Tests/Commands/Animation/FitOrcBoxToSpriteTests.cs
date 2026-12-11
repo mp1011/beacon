@@ -6,12 +6,19 @@ public class FitOrcBoxToSpriteTests
     public void TheOrcsBoxIsTheIdleFramesHitboxHungFromItsOrigin()
     {
         var orc = new Orc();
-        var frame = new SpriteFrame(new PixelRect(0, 58, 59, 52), new PixelRect(19, 12, 20, 38), new PixelPoint(29, 50));
+        var frame = new SpriteFrame(
+            Region: new PixelRect(X: 0, Y: 58, Width: 59, Height: 52),
+            Hitbox: new PixelRect(X: 19, Y: 12, Width: 20, Height: 38),
+            Origin: new PixelPoint(X: 29, Y: 50)
+        );
         orc.Sprite.Sheets = [new SpriteSheet(new Dictionary<string, IReadOnlyList<IReadOnlyList<SpriteFrame>>> { [EnemyAnimations.Idle] = [[frame]] })];
 
         new FitOrcBoxToSprite(orc).Execute();
 
-        Assert.Equal((20, 38, new PixelPoint(-10, -38)), (orc.Width, orc.Height, orc.BoxOffset));
+        Assert.Equal(
+            expected: (20, 38, new PixelPoint(X: -10, Y: -38)),
+            actual: (orc.Width, orc.Height, orc.BoxOffset)
+        );
     }
 
     [Fact]
@@ -21,6 +28,6 @@ public class FitOrcBoxToSpriteTests
 
         new FitOrcBoxToSprite(orc).Execute();
 
-        Assert.Equal((20, 38), (orc.Width, orc.Height));
+        Assert.Equal(expected: (20, 38), actual: (orc.Width, orc.Height));
     }
 }

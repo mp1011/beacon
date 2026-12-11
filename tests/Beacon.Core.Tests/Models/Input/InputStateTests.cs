@@ -8,5 +8,5 @@ public class InputStateTests
     [InlineData(false, false, 0)]
     [InlineData(true, true, 0)]
     public void TheWalkDirectionComesFromTheHeldKeys(bool left, bool right, int direction) =>
-        Assert.Equal(direction, new InputState { LeftHeld = left, RightHeld = right }.WalkDirection);
+        Assert.Equal(expected: direction, actual: new InputState { LeftHeld = left, RightHeld = right }.WalkDirection);
 }

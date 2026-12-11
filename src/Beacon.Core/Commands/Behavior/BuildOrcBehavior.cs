@@ -28,38 +28,63 @@ public sealed class BuildOrcBehavior(
         var coolingIdle = new EnemyBehaviorState(new CooldownBehavior(idleBehavior));
         var coolingChase = new EnemyBehaviorState(new CooldownBehavior(chaseBehavior));
 
-        Add(idle, attack, CanAttack, AttackPriority);
-        Add(idle, chase, ShouldChase, ChasePriority);
+        Add(from: idle, to: attack, condition: CanAttack, AttackPriority);
+        Add(from: idle, to: chase, condition: ShouldChase, ChasePriority);
 
-        Add(chase, attack, CanAttack, AttackPriority);
-        Add(chase, idle, enemy => !ShouldChase(enemy), RestPriority);
+        Add(from: chase, to: attack, condition: CanAttack, AttackPriority);
+        Add(from: chase, to: idle, condition: enemy => !ShouldChase(enemy), RestPriority);
 
-        Add(attack, coolingChase, enemy => SwingIsOver(enemy) && ShouldChase(enemy), ChasePriority);
-        Add(attack, coolingIdle, SwingIsOver, RestPriority);
+        Add(
+            from: attack,
+            to: coolingChase,
+            condition: enemy => SwingIsOver(enemy) && ShouldChase(enemy),
+            ChasePriority
+        );
+        Add(from: attack, to: coolingIdle, condition: SwingIsOver, RestPriority);
 
-        Add(coolingIdle, coolingChase, enemy => !HasCooledDown(enemy) && ShouldChase(enemy), ChasePriority);
-        Add(coolingChase, coolingIdle, enemy => !HasCooledDown(enemy) && !ShouldChase(enemy), RestPriority);
+        Add(
+            from: coolingIdle,
+            to: coolingChase,
+            condition: enemy => !HasCooledDown(enemy) && ShouldChase(enemy),
+            ChasePriority
+        );
+        Add(
+            from: coolingChase,
+            to: coolingIdle,
+            condition: enemy => !HasCooledDown(enemy) && !ShouldChase(enemy),
+            RestPriority
+        );
 
         foreach (var cooling in new[] { coolingIdle, coolingChase })
         {
-            Add(cooling, attack, enemy => HasCooledDown(enemy) && CanAttack(enemy), AttackPriority);
-            Add(cooling, chase, enemy => HasCooledDown(enemy) && ShouldChase(enemy), ChasePriority);
-            Add(cooling, idle, HasCooledDown, RestPriority);
+            Add(
+                from: cooling,
+                to: attack,
+                condition: enemy => HasCooledDown(enemy) && CanAttack(enemy),
+                AttackPriority
+            );
+            Add(
+                from: cooling,
+                to: chase,
+                condition: enemy => HasCooledDown(enemy) && ShouldChase(enemy),
+                ChasePriority
+            );
+            Add(from: cooling, to: idle, condition: HasCooledDown, RestPriority);
         }
 
-        Add(hurt, chase, enemy => HasRecovered(enemy) && ShouldChase(enemy), ChasePriority);
-        Add(hurt, idle, HasRecovered, RestPriority);
+        Add(from: hurt, to: chase, condition: enemy => HasRecovered(enemy) && ShouldChase(enemy), ChasePriority);
+        Add(from: hurt, to: idle, condition: HasRecovered, RestPriority);
 
         foreach (var state in new[] { idle, chase, attack, hurt, coolingIdle, coolingChase })
         {
-            Add(state, hurt, enemy => enemy.PendingKnockbackDirection != 0, HurtPriority);
+            Add(from: state, to: hurt, condition: enemy => enemy.PendingKnockbackDirection != 0, HurtPriority);
         }
 
         return idle;
     }
 
     private static void Add(EnemyBehaviorState from, EnemyBehaviorState to, Func<IEnemy, bool> condition, int priority) =>
-        from.Transitions.Add(new BehaviorTransition(to, condition, priority));
+        from.Transitions.Add(new BehaviorTransition(Next: to, condition, priority));
 
     private static bool SwingIsOver(IEnemy enemy) => enemy.IsOver(EnemyAnimations.Attack);
 

@@ -46,7 +46,7 @@ public sealed class Player : IWalker, IJumper
     public int Height => 24;
 
     /// <summary>Before a sprite sheet sets it: the box's bottom-centre is on the position.</summary>
-    public static readonly PixelPoint DefaultBoxOffset = new(-6, -24);
+    public static readonly PixelPoint DefaultBoxOffset = new(X: -6, Y: -24);
 
     /// <summary>The box offset while facing right. Set from the sprite sheet's hitbox and origin when the sheet loads.</summary>
     public PixelPoint RightFacingBoxOffset { get; set; } = DefaultBoxOffset;

@@ -8,8 +8,11 @@ public sealed class ReadKeyboardInput(
 {
     public void Execute()
     {
-        readMovementKeys.Execute(key => Raylib.IsKeyDown(key), key => Raylib.IsKeyPressed(key));
+        readMovementKeys.Execute(isDown: key => Raylib.IsKeyDown(key), isPressed: key => Raylib.IsKeyPressed(key));
         requestLevelFromKeys.Execute(key => Raylib.IsKeyPressed(key));
-        toggleHitboxViewFromKeys.Execute(key => Raylib.IsKeyDown(key), key => Raylib.IsKeyPressed(key));
+        toggleHitboxViewFromKeys.Execute(
+            isDown: key => Raylib.IsKeyDown(key),
+            isPressed: key => Raylib.IsKeyPressed(key)
+        );
     }
 }

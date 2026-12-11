@@ -17,20 +17,20 @@ public class SeparateBodiesTests
     {
         for (var x = 0; x < 20; x++)
         {
-            _map.SetSolid(x, FloorRow);
+            _map.SetSolid(x, y: FloorRow);
         }
     }
 
     [Fact]
     public void LeavesBodiesThatDoNotOverlapAlone()
     {
-        Stand(_small, 40);
-        Stand(_large, 60);
+        Stand(body: _small, left: 40);
+        Stand(body: _large, left: 60);
 
-        Separate(Box(_small), Box(_large));
+        Separate(smallBefore: Box(_small), largeBefore: Box(_large));
 
-        Assert.Equal(40, _small.BoxLeft);
-        Assert.Equal(60, _large.BoxLeft);
+        Assert.Equal(expected: 40, actual: _small.BoxLeft);
+        Assert.Equal(expected: 60, actual: _large.BoxLeft);
     }
 
     [Theory]
@@ -38,103 +38,103 @@ public class SeparateBodiesTests
     [InlineData(-1)]
     public void AMovingSmallBodyIsSlowedByTheLargeOnesShareOfTheWidth(int direction)
     {
-        Stand(_small, direction > 0 ? 48 : 80);
-        Stand(_large, 60);
+        Stand(body: _small, left: direction > 0 ? 48 : 80);
+        Stand(body: _large, left: 60);
         var smallBefore = Box(_small);
         var largeBefore = Box(_large);
         var start = Total(_small);
         var largeStart = Total(_large);
-        _small.AddSubpixels(direction * 320, 0);
+        _small.AddSubpixels(amountX: direction * 320, amountY: 0);
 
         Separate(smallBefore, largeBefore);
 
         // 320 subpixels shared by widths 12 and 20: both move 120, so the boxes stay flush.
-        Assert.Equal(start + direction * 120, Total(_small));
-        Assert.Equal(largeStart + direction * 120, Total(_large));
+        Assert.Equal(expected: start + direction * 120, actual: Total(_small));
+        Assert.Equal(expected: largeStart + direction * 120, actual: Total(_large));
         AssertNoOverlap();
     }
 
     [Fact]
     public void AMovingLargeBodyKeepsMoreOfItsSpeed()
     {
-        Stand(_small, 48);
-        Stand(_large, 60);
+        Stand(body: _small, left: 48);
+        Stand(body: _large, left: 60);
         var smallBefore = Box(_small);
         var largeBefore = Box(_large);
         var start = Total(_large);
-        _large.AddSubpixels(-320, 0);
+        _large.AddSubpixels(amountX: -320, amountY: 0);
 
         Separate(smallBefore, largeBefore);
 
-        Assert.Equal(start - 200, Total(_large));
+        Assert.Equal(expected: start - 200, actual: Total(_large));
         AssertNoOverlap();
     }
 
     [Fact]
     public void KeepsTheHorizontalVelocity()
     {
-        Stand(_small, 48);
-        Stand(_large, 60);
+        Stand(body: _small, left: 48);
+        Stand(body: _large, left: 60);
         var smallBefore = Box(_small);
         _small.Velocity.X = 383;
-        _small.AddSubpixels(383, 0);
+        _small.AddSubpixels(amountX: 383, amountY: 0);
 
-        Separate(smallBefore, Box(_large));
+        Separate(smallBefore, largeBefore: Box(_large));
 
-        Assert.Equal(383, _small.Velocity.X);
-        Assert.Equal(0, _large.Velocity.X);
+        Assert.Equal(expected: 383, actual: _small.Velocity.X);
+        Assert.Equal(expected: 0, actual: _large.Velocity.X);
     }
 
     [Fact]
     public void ABodyAgainstAWallCannotBePushedIntoIt()
     {
-        _map.SetSolid(5, FloorRow - 1); // Left edge at x = 80.
-        Stand(_large, 60);
-        Stand(_small, 48);
+        _map.SetSolid(x: 5, y: FloorRow - 1); // Left edge at x = 80.
+        Stand(body: _large, left: 60);
+        Stand(body: _small, left: 48);
         var smallBefore = Box(_small);
         var largeBefore = Box(_large);
-        _small.AddSubpixels(383, 0);
+        _small.AddSubpixels(amountX: 383, amountY: 0);
 
         Separate(smallBefore, largeBefore);
 
-        Assert.Equal(60, _large.BoxLeft);
-        Assert.Equal(48, _small.BoxLeft);
+        Assert.Equal(expected: 60, actual: _large.BoxLeft);
+        Assert.Equal(expected: 48, actual: _small.BoxLeft);
         AssertNoOverlap();
     }
 
     [Fact]
     public void LandingOnAGroundedBodyStandsOnIt()
     {
-        Stand(_large, 60);
+        Stand(body: _large, left: 60);
         _large.Collision.IsGrounded = true;
         _small.BoxLeft = 64;
         _small.BoxTop = _large.BoxTop - _small.Height - 1;
         var smallBefore = Box(_small);
         _small.Velocity.Y = 765;
-        _small.AddSubpixels(0, 765);
+        _small.AddSubpixels(amountX: 0, amountY: 765);
 
-        Separate(smallBefore, Box(_large));
+        Separate(smallBefore, largeBefore: Box(_large));
 
-        Assert.Equal(_large.BoxTop, _small.BoxBottom);
-        Assert.Equal(FloorTop, _large.BoxBottom);
-        Assert.Equal(0, _small.Velocity.Y);
-        Assert.Equal(0, _small.Subpixel.Y);
+        Assert.Equal(expected: _large.BoxTop, actual: _small.BoxBottom);
+        Assert.Equal(expected: FloorTop, actual: _large.BoxBottom);
+        Assert.Equal(expected: 0, actual: _small.Velocity.Y);
+        Assert.Equal(expected: 0, actual: _small.Subpixel.Y);
         Assert.True(_small.Collision.IsGrounded);
     }
 
     [Fact]
     public void RestingOnAGroundedBodyCountsAsGrounded()
     {
-        Stand(_large, 60);
+        Stand(body: _large, left: 60);
         _large.Collision.IsGrounded = true;
         _small.BoxLeft = 64;
         _small.BoxTop = _large.BoxTop - _small.Height;
         _small.Velocity.Y = 64;
 
-        Separate(Box(_small), Box(_large));
+        Separate(smallBefore: Box(_small), largeBefore: Box(_large));
 
         Assert.True(_small.Collision.IsGrounded);
-        Assert.Equal(0, _small.Velocity.Y);
+        Assert.Equal(expected: 0, actual: _small.Velocity.Y);
     }
 
     [Fact]
@@ -147,19 +147,24 @@ public class SeparateBodiesTests
         var smallBefore = Box(_small);
         var largeBefore = Box(_large);
         _small.Velocity.Y = 620;
-        _small.AddSubpixels(0, 620);
+        _small.AddSubpixels(amountX: 0, amountY: 620);
 
         Separate(smallBefore, largeBefore);
 
         // Heights 24 and 38: 620 * 24 / 62.
-        Assert.Equal(240, _small.Velocity.Y);
-        Assert.Equal(240, _large.Velocity.Y);
+        Assert.Equal(expected: 240, actual: _small.Velocity.Y);
+        Assert.Equal(expected: 240, actual: _large.Velocity.Y);
         Assert.False(_small.Collision.IsGrounded);
         AssertNoOverlap();
     }
 
     private void Separate(PixelRect smallBefore, PixelRect largeBefore) =>
-        new SeparateBodies(new FindSolidTiles(new FindTileType(_map))).Execute(_small, smallBefore, _large, largeBefore);
+        new SeparateBodies(new FindSolidTiles(new FindTileType(_map))).Execute(
+            first: _small,
+            firstBefore: smallBefore,
+            second: _large,
+            secondBefore: largeBefore
+        );
 
     private void AssertNoOverlap() => Assert.False(
         _small.BoxLeft < _large.BoxRight && _large.BoxLeft < _small.BoxRight
@@ -171,7 +176,7 @@ public class SeparateBodiesTests
         body.BoxTop = FloorTop - body.Height;
     }
 
-    private static PixelRect Box(IBounded body) => new(body.BoxLeft, body.BoxTop, body.Width, body.Height);
+    private static PixelRect Box(IBounded body) => new(X: body.BoxLeft, Y: body.BoxTop, body.Width, body.Height);
 
     private static int Total(IMovable body) => body.Position.X * IMovable.SubpixelsPerPixel + body.Subpixel.X;
 }

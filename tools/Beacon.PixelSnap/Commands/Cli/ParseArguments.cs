@@ -31,7 +31,7 @@ public sealed class ParseArguments
             var arg = args[i];
             if (arg is "--help" or "-h")
             {
-                return new ParsedArguments(null, null);
+                return new ParsedArguments(Options: null, Error: null);
             }
 
             if (arg == "--debug")
@@ -40,7 +40,7 @@ public sealed class ParseArguments
                 continue;
             }
 
-            if (!arg.StartsWith("--", StringComparison.Ordinal))
+            if (!arg.StartsWith(value: "--", comparisonType: StringComparison.Ordinal))
             {
                 if (path is not null)
                 {
@@ -68,13 +68,23 @@ public sealed class ParseArguments
                 case "--colors" when value == "auto":
                     options = options with { Colors = null };
                     break;
-                case "--colors" when int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var colors) && colors <= MaxColors:
+                case "--colors" when int.TryParse(
+                    s: value,
+                    NumberStyles.None,
+                    provider: CultureInfo.InvariantCulture,
+                    result: out var colors
+                ) && colors <= MaxColors:
                     options = options with { Colors = colors };
                     break;
                 case "--tolerance" when Number(value) is >= 0 and <= 255 and var tolerance:
                     options = options with { Tolerance = tolerance };
                     break;
-                case "--alpha-threshold" when byte.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var threshold):
+                case "--alpha-threshold" when byte.TryParse(
+                    s: value,
+                    NumberStyles.None,
+                    provider: CultureInfo.InvariantCulture,
+                    result: out var threshold
+                ):
                     options = options with { AlphaThreshold = threshold };
                     break;
                 case "--pixel-size" or "--offset" or "--colors" or "--tolerance" or "--alpha-threshold":
@@ -84,13 +94,21 @@ public sealed class ParseArguments
             }
         }
 
-        return path is null ? Fail("No image given.") : new ParsedArguments(options with { InputPath = path }, null);
+        return path is null ? Fail("No image given.") : new ParsedArguments(
+            Options: options with { InputPath = path },
+            Error: null
+        );
     }
 
     private static double? Number(string text) =>
-        double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) && double.IsFinite(value)
+        double.TryParse(
+            s: text,
+            NumberStyles.Float,
+            provider: CultureInfo.InvariantCulture,
+            result: out var value
+        ) && double.IsFinite(value)
             ? value
             : null;
 
-    private static ParsedArguments Fail(string error) => new(null, error);
+    private static ParsedArguments Fail(string error) => new(Options: null, error);
 }

@@ -2,8 +2,16 @@ namespace Beacon.Core.Tests.Models.Animation;
 
 public class ActorSpriteTests
 {
-    private static readonly SpriteFrame First = new(new PixelRect(0, 0, 1, 1), default, default);
-    private static readonly SpriteFrame Second = new(new PixelRect(1, 0, 1, 1), default, default);
+    private static readonly SpriteFrame First = new(
+        Region: new PixelRect(X: 0, Y: 0, Width: 1, Height: 1),
+        Hitbox: default,
+        Origin: default
+    );
+    private static readonly SpriteFrame Second = new(
+        Region: new PixelRect(X: 1, Y: 0, Width: 1, Height: 1),
+        Hitbox: default,
+        Origin: default
+    );
 
     private readonly ActorSprite _sprite = new()
     {
@@ -17,15 +25,15 @@ public class ActorSpriteTests
     [Fact]
     public void AnAnimationIsFoundInWhicheverSheetHasIt()
     {
-        Assert.Equal([Second], _sprite.FramesOf("turn"));
-        Assert.Equal("two.png", _sprite.SheetOf("turn")?.Image);
+        Assert.Equal(expected: [Second], actual: _sprite.FramesOf("turn"));
+        Assert.Equal(expected: "two.png", actual: _sprite.SheetOf("turn")?.Image);
     }
 
     [Fact]
     public void ANameInTwoSheetsComesFromTheFirst()
     {
-        Assert.Equal([First], _sprite.FramesOf("idle"));
-        Assert.Equal("one.png", _sprite.SheetOf("idle")?.Image);
+        Assert.Equal(expected: [First], actual: _sprite.FramesOf("idle"));
+        Assert.Equal(expected: "one.png", actual: _sprite.SheetOf("idle")?.Image);
     }
 
     [Fact]
@@ -48,13 +56,21 @@ public class ActorSpriteTests
             durations["idle"] = steps;
         }
 
-        _sprite.Sheets = [new SpriteSheet(TestSpriteSheets.Of("idle", First with { Duration = frame }).Animations, duration: sheet, animationDurations: durations)];
+        _sprite.Sheets = [new SpriteSheet(
+            TestSpriteSheets.Of("idle", First with { Duration = frame }).Animations,
+            duration: sheet,
+            animationDurations: durations
+        )];
         _sprite.Animation = "idle";
 
-        Assert.Equal(expected, _sprite.FrameDuration);
+        Assert.Equal(expected, actual: _sprite.FrameDuration);
     }
 
     private static SpriteSheet Sheet(string image, params (string Name, SpriteFrame Frame)[] animations) => new(
-        animations.ToDictionary(a => a.Name, a => (IReadOnlyList<IReadOnlyList<SpriteFrame>>)[[a.Frame]]),
-        image);
+        animations.ToDictionary(
+            keySelector: a => a.Name,
+            elementSelector: a => (IReadOnlyList<IReadOnlyList<SpriteFrame>>)[[a.Frame]]
+        ),
+        image
+    );
 }

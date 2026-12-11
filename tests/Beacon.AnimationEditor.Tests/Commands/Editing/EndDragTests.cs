@@ -6,13 +6,19 @@ public class EndDragTests
     public void ClearsTheDragAndKeepsTheEdit()
     {
         var state = TestSheets.State(EditMode.Region);
-        var edited = TestSheets.Frame with { Region = new PixelRect(20, 10, 40, 48) };
+        var edited = TestSheets.Frame with { Region = new PixelRect(X: 20, Y: 10, Width: 40, Height: 48) };
         state.Frames[0] = edited;
-        state.Drag = new DragState(DragHandle.RegionRight, TestSheets.Frame, 52, 30, TestSheets.View);
+        state.Drag = new DragState(
+            DragHandle.RegionRight,
+            StartFrame: TestSheets.Frame,
+            StartX: 52,
+            StartY: 30,
+            TestSheets.View
+        );
 
         new EndDrag().Execute(state);
 
         Assert.Null(state.Drag);
-        Assert.Equal(edited, state.Frames[0]);
+        Assert.Equal(expected: edited, actual: state.Frames[0]);
     }
 }

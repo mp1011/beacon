@@ -14,6 +14,11 @@ public sealed class SaveRgbaImage
 
         using var stream = File.Create(path);
         new ImageWriter().WritePng(
-            data, image.Width, image.Height, StbImageWriteSharp.ColorComponents.RedGreenBlueAlpha, stream);
+            data,
+            image.Width,
+            image.Height,
+            StbImageWriteSharp.ColorComponents.RedGreenBlueAlpha,
+            dest: stream
+        );
     }
 }

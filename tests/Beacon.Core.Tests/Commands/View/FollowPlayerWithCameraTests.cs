@@ -15,7 +15,7 @@ public sealed class FollowPlayerWithCameraTests
     public FollowPlayerWithCameraTests()
     {
         _follow = new FollowPlayerWithCamera(_camera, _player);
-        PlaceInView(Camera.ViewWidth / 2, Camera.ViewHeight / 2);
+        PlaceInView(x: Camera.ViewWidth / 2, y: Camera.ViewHeight / 2);
     }
 
     /// <summary>Puts the player's hitbox centre at a point relative to the camera's top-left.</summary>
@@ -47,29 +47,29 @@ public sealed class FollowPlayerWithCameraTests
 
         Step();
 
-        Assert.Equal((100, 50), (_camera.Position.X, _camera.Position.Y));
+        Assert.Equal(expected: (100, 50), actual: (_camera.Position.X, _camera.Position.Y));
     }
 
     [Fact]
     public void APlayerPastTheRightEdgePullsTheCameraRightWithoutOvershootingTheTarget()
     {
-        PlaceInView(DeadzoneRight + 80, Camera.ViewHeight / 2);
+        PlaceInView(x: DeadzoneRight + 80, y: Camera.ViewHeight / 2);
         var target = _camera.Position.X + 80;
 
         Step();
-        Assert.Equal(100 + 80 / Camera.FollowDivisor, _camera.Position.X);
+        Assert.Equal(expected: 100 + 80 / Camera.FollowDivisor, actual: _camera.Position.X);
 
         var previous = _camera.Position.X;
         for (var i = 0; i < 120; i++)
         {
             Step();
-            Assert.InRange(_camera.Position.X, previous, target);
+            Assert.InRange(actual: _camera.Position.X, low: previous, high: target);
             previous = _camera.Position.X;
         }
 
-        Assert.Equal(target, _camera.Position.X);
-        Assert.Equal(DeadzoneRight, CentreInViewX);
-        Assert.Equal(50, _camera.Position.Y);
+        Assert.Equal(expected: target, actual: _camera.Position.X);
+        Assert.Equal(expected: DeadzoneRight, actual: CentreInViewX);
+        Assert.Equal(expected: 50, actual: _camera.Position.Y);
     }
 
     [Theory]
@@ -82,8 +82,8 @@ public sealed class FollowPlayerWithCameraTests
 
         Step(120);
 
-        Assert.Equal(restX, CentreInViewX);
-        Assert.Equal(restY, CentreInViewY);
+        Assert.Equal(expected: restX, actual: CentreInViewX);
+        Assert.Equal(expected: restY, actual: CentreInViewY);
     }
 
     [Theory]
@@ -93,24 +93,24 @@ public sealed class FollowPlayerWithCameraTests
     [InlineData(-6, -2)]
     public void TheLastFewPixelsAreRoundedUpSoTheCameraArrives(int past, int moved)
     {
-        PlaceInView((past > 0 ? DeadzoneRight : DeadzoneLeft) + past, Camera.ViewHeight / 2);
+        PlaceInView(x: (past > 0 ? DeadzoneRight : DeadzoneLeft) + past, y: Camera.ViewHeight / 2);
 
         Step();
 
-        Assert.Equal(100 + moved, _camera.Position.X);
+        Assert.Equal(expected: 100 + moved, actual: _camera.Position.X);
     }
 
     [Fact]
     public void AStationaryPlayerWithTheCameraAtItsTargetCausesNoChange()
     {
-        PlaceInView(DeadzoneRight + 33, DeadzoneBottom + 21);
+        PlaceInView(x: DeadzoneRight + 33, y: DeadzoneBottom + 21);
         Step(120);
         var settled = (_camera.Position.X, _camera.Position.Y);
 
         for (var i = 0; i < 60; i++)
         {
             Step();
-            Assert.Equal(settled, (_camera.Position.X, _camera.Position.Y));
+            Assert.Equal(expected: settled, actual: (_camera.Position.X, _camera.Position.Y));
         }
     }
 }

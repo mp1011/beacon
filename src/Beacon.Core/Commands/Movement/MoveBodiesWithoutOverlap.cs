@@ -12,5 +12,5 @@ public sealed class MoveBodiesWithoutOverlap(MoveBody moveBody, SeparateBodies s
         separateBodies.Execute(first, firstBefore, second, secondBefore);
     }
 
-    private static PixelRect Box(IBounded body) => new(body.BoxLeft, body.BoxTop, body.Width, body.Height);
+    private static PixelRect Box(IBounded body) => new(X: body.BoxLeft, Y: body.BoxTop, body.Width, body.Height);
 }

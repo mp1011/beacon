@@ -8,8 +8,11 @@ public class ApplyPlayerJumpTests
         var player = new Player { Collision = { IsGrounded = true } };
         var input = new InputState { JumpPressed = true };
 
-        new ApplyPlayerJump(new StartPlayerJump(player, input, new LaunchJump()), new CutPlayerJump(player, input)).Execute();
+        new ApplyPlayerJump(
+            new StartPlayerJump(player, input, new LaunchJump()),
+            new CutPlayerJump(player, input)
+        ).Execute();
 
-        Assert.Equal(-Player.ReleasedJumpSpeed, player.Velocity.Y);
+        Assert.Equal(expected: -Player.ReleasedJumpSpeed, actual: player.Velocity.Y);
     }
 }

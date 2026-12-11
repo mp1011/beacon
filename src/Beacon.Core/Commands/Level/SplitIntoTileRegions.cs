@@ -31,7 +31,7 @@ public sealed class SplitIntoTileRegions
                     }
                 }
 
-                regions.Add(new TileRegion(new TileCoordinate(left, top), tiles));
+                regions.Add(new TileRegion(origin: new TileCoordinate(X: left, Y: top), tiles));
             }
         }
 

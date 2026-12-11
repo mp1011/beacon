@@ -23,12 +23,21 @@ public sealed class ContinueDrag
         var edited = drag.Handle switch
         {
             DragHandle.RegionLeft or DragHandle.RegionTop or DragHandle.RegionRight or DragHandle.RegionBottom =>
-                MoveRegionEdge(start, drag.Handle, dx, dy, state.ImageSize),
-            DragHandle.Origin => start with { Origin = new PixelPoint(Snap(x) - start.Region.X, Snap(y) - start.Region.Y) },
+                MoveRegionEdge(start, edge: drag.Handle, dx, dy, state.ImageSize),
+            DragHandle.Origin => start with { Origin = new PixelPoint(
+                X: Snap(x) - start.Region.X,
+                Y: Snap(y) - start.Region.Y
+            ) },
             DragHandle.None => start,
-            DragHandle.NewHitbox => start with { SecondaryHitbox = NewHitbox(start.Region, Snap(drag.StartX), Snap(drag.StartY), Snap(x), Snap(y)) },
+            DragHandle.NewHitbox => start with { SecondaryHitbox = NewHitbox(
+                start.Region,
+                x1: Snap(drag.StartX),
+                y1: Snap(drag.StartY),
+                x2: Snap(x),
+                y2: Snap(y)
+            ) },
             _ when state.Mode == EditMode.SecondaryHitbox && start.SecondaryHitbox is { } secondary =>
-                start with { SecondaryHitbox = EditHitbox(secondary, drag.Handle, dx, dy) },
+                start with { SecondaryHitbox = EditHitbox(hitbox: secondary, drag.Handle, dx, dy) },
             _ => start with { Hitbox = EditHitbox(start.Hitbox, drag.Handle, dx, dy) },
         };
 
@@ -47,7 +56,7 @@ public sealed class ContinueDrag
         switch (edge)
         {
             case DragHandle.RegionLeft:
-                var left = Clamp(region.X + dx, 0, right - 1);
+                var left = Clamp(value: region.X + dx, min: 0, max: right - 1);
                 var shiftX = left - region.X;
                 return start with
                 {
@@ -57,7 +66,7 @@ public sealed class ContinueDrag
                     Origin = start.Origin with { X = start.Origin.X - shiftX },
                 };
             case DragHandle.RegionTop:
-                var top = Clamp(region.Y + dy, 0, bottom - 1);
+                var top = Clamp(value: region.Y + dy, min: 0, max: bottom - 1);
                 var shiftY = top - region.Y;
                 return start with
                 {
@@ -67,22 +76,35 @@ public sealed class ContinueDrag
                     Origin = start.Origin with { Y = start.Origin.Y - shiftY },
                 };
             case DragHandle.RegionRight:
-                return start with { Region = region with { Width = Clamp(right + dx, region.X + 1, image.Width) - region.X } };
+                return start with { Region = region with { Width = Clamp(
+                    value: right + dx,
+                    min: region.X + 1,
+                    max: image.Width
+                ) - region.X } };
             default:
-                return start with { Region = region with { Height = Clamp(bottom + dy, region.Y + 1, image.Height) - region.Y } };
+                return start with { Region = region with { Height = Clamp(
+                    value: bottom + dy,
+                    min: region.Y + 1,
+                    max: image.Height
+                ) - region.Y } };
         }
     }
 
     private static PixelRect EditHitbox(PixelRect hitbox, DragHandle handle, int dx, int dy) =>
         handle == DragHandle.HitboxMove
             ? hitbox with { X = hitbox.X + dx, Y = hitbox.Y + dy }
-            : MoveHitboxCorner(hitbox, handle, dx, dy);
+            : MoveHitboxCorner(hitbox, corner: handle, dx, dy);
 
     /// <summary>The region-relative rectangle between two sheet points, or null while it has no area.</summary>
     private static PixelRect? NewHitbox(PixelRect region, int x1, int y1, int x2, int y2) =>
         x1 == x2 || y1 == y2
             ? null
-            : new PixelRect(Math.Min(x1, x2) - region.X, Math.Min(y1, y2) - region.Y, Math.Abs(x2 - x1), Math.Abs(y2 - y1));
+            : new PixelRect(
+                X: Math.Min(x1, x2) - region.X,
+                Y: Math.Min(y1, y2) - region.Y,
+                Width: Math.Abs(x2 - x1),
+                Height: Math.Abs(y2 - y1)
+            );
 
     private static PixelRect MoveHitboxCorner(PixelRect hitbox, DragHandle corner, int dx, int dy)
     {
@@ -108,7 +130,7 @@ public sealed class ContinueDrag
             bottom = Math.Max(bottom + dy, top + 1);
         }
 
-        return new PixelRect(left, top, right - left, bottom - top);
+        return new PixelRect(X: left, Y: top, Width: right - left, Height: bottom - top);
     }
 
     /// <summary>Points sit on grid lines, so a position rounds to the nearest one (halves round up on both sides of 0).</summary>

@@ -8,16 +8,19 @@ public sealed class OpenSpriteSheet(OpenAnimationDocument openAnimationDocument,
 {
     public void Execute(EditorState state, string jsonPath)
     {
-        var imagePath = Path.ChangeExtension(jsonPath, ".png");
+        var imagePath = Path.ChangeExtension(jsonPath, extension: ".png");
         if (!File.Exists(imagePath))
         {
-            throw new FileNotFoundException($"The sheet's image {imagePath} does not exist.", imagePath);
+            throw new FileNotFoundException(
+                message: $"The sheet's image {imagePath} does not exist.",
+                fileName: imagePath
+            );
         }
 
         var image = new Bitmap(imagePath);
         try
         {
-            openAnimationDocument.Execute(state, jsonPath, image.Size);
+            openAnimationDocument.Execute(state, jsonPath, imageSize: image.Size);
         }
         catch
         {

@@ -29,7 +29,7 @@ public class TurnPlayerTests
 
         Turn(0);
 
-        Assert.Equal(facingLeft, _player.FacingLeft);
+        Assert.Equal(expected: facingLeft, actual: _player.FacingLeft);
     }
 
     [Theory]
@@ -42,21 +42,21 @@ public class TurnPlayerTests
 
         Turn(0);
 
-        Assert.Equal(facingLeft, _player.FacingLeft);
+        Assert.Equal(expected: facingLeft, actual: _player.FacingLeft);
     }
 
     [Fact]
     public void TurningKeepsAnOffCentreBoxInPlaceAndMovesTheOriginAcrossIt()
     {
-        _player.RightFacingBoxOffset = new PixelPoint(-4, -26);
+        _player.RightFacingBoxOffset = new PixelPoint(X: -4, Y: -26);
 
         Turn(-1);
 
-        Assert.Equal(96, _player.BoxLeft);
-        Assert.Equal(104, _player.Position.X);
+        Assert.Equal(expected: 96, actual: _player.BoxLeft);
+        Assert.Equal(expected: 104, actual: _player.Position.X);
 
         Turn(1);
 
-        Assert.Equal((96, 100), (_player.BoxLeft, _player.Position.X));
+        Assert.Equal(expected: (96, 100), actual: (_player.BoxLeft, _player.Position.X));
     }
 }

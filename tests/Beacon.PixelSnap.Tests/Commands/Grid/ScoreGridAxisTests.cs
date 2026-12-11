@@ -13,7 +13,7 @@ public class ScoreGridAxisTests
             values[i] = (i - 3) % 8 == 0 ? 100 : 1;
         }
 
-        return new EdgeProfile(values, values.Skip(1).Average());
+        return new EdgeProfile(values, Mean: values.Skip(1).Average());
     }
 
     [Fact]
@@ -21,19 +21,19 @@ public class ScoreGridAxisTests
     {
         var profile = Profile();
 
-        var truth = _sut.Execute(profile, 8, 3);
+        var truth = _sut.Execute(profile, pixelSize: 8, offset: 3);
 
-        Assert.True(truth > _sut.Execute(profile, 16, 3));
-        Assert.True(truth > _sut.Execute(profile, 4, 3));
-        Assert.True(truth > _sut.Execute(profile, 8, 5));
-        Assert.True(truth > _sut.Execute(profile, 8.5, 3));
+        Assert.True(truth > _sut.Execute(profile, pixelSize: 16, offset: 3));
+        Assert.True(truth > _sut.Execute(profile, pixelSize: 4, offset: 3));
+        Assert.True(truth > _sut.Execute(profile, pixelSize: 8, offset: 5));
+        Assert.True(truth > _sut.Execute(profile, pixelSize: 8.5, offset: 3));
     }
 
     [Fact]
     public void A_flat_profile_scores_zero()
     {
-        var flat = new EdgeProfile(Enumerable.Repeat(5.0, 100).ToArray(), 5);
+        var flat = new EdgeProfile(Values: Enumerable.Repeat(element: 5.0, count: 100).ToArray(), Mean: 5);
 
-        Assert.Equal(0, _sut.Execute(flat, 8, 0), 6);
+        Assert.Equal(expected: 0, actual: _sut.Execute(profile: flat, pixelSize: 8, offset: 0), precision: 6);
     }
 }

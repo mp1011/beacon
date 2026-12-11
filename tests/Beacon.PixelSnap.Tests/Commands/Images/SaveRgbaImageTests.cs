@@ -4,23 +4,23 @@ public class SaveRgbaImageTests : IDisposable
 {
     private readonly string _directory = Directory.CreateTempSubdirectory("pixelsnap-").FullName;
 
-    public void Dispose() => Directory.Delete(_directory, recursive: true);
+    public void Dispose() => Directory.Delete(path: _directory, recursive: true);
 
     [Fact]
     public void A_saved_image_loads_back_pixel_for_pixel()
     {
-        var image = new RgbaImage(3, 2);
-        image[0, 0] = new Rgba(255, 0, 0, 255);
-        image[1, 0] = new Rgba(0, 255, 0, 128);
-        image[2, 1] = new Rgba(1, 2, 3, 4);
+        var image = new RgbaImage(width: 3, height: 2);
+        image[0, 0] = new Rgba(R: 255, G: 0, B: 0, A: 255);
+        image[1, 0] = new Rgba(R: 0, G: 255, B: 0, A: 128);
+        image[2, 1] = new Rgba(R: 1, G: 2, B: 3, A: 4);
         var path = Path.Combine(_directory, "round.png");
 
         new SaveRgbaImage().Execute(image, path);
         var loaded = new LoadRgbaImage().Execute(path);
 
-        Assert.Equal(3, loaded.Width);
-        Assert.Equal(2, loaded.Height);
-        Assert.Equal(image.Pixels, loaded.Pixels);
+        Assert.Equal(expected: 3, actual: loaded.Width);
+        Assert.Equal(expected: 2, actual: loaded.Height);
+        Assert.Equal(expected: image.Pixels, actual: loaded.Pixels);
     }
 
     [Fact]

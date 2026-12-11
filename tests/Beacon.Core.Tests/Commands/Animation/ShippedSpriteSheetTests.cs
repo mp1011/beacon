@@ -18,8 +18,9 @@ public class ShippedSpriteSheetTests
         var second = LoadHero("hero2").Animations;
 
         Assert.All(
-            [PlayerAnimations.Crouch, PlayerAnimations.CrouchAttack, PlayerAnimations.Turn],
-            name => Assert.Equal(4, second[name][0].Count));
+            collection: [PlayerAnimations.Crouch, PlayerAnimations.CrouchAttack, PlayerAnimations.Turn],
+            action: name => Assert.Equal(expected: 4, actual: second[name][0].Count)
+        );
         Assert.Empty(second.Keys.Intersect(LoadHero().Animations.Keys));
     }
 
@@ -29,13 +30,14 @@ public class ShippedSpriteSheetTests
         var idle = LoadHero().Animations[PlayerAnimations.Idle][0];
 
         Assert.Equal(
-            [
-                new PixelRect(0, 0, CellWidth, CellHeight),
-                new PixelRect(CellWidth, 0, CellWidth, CellHeight),
-                new PixelRect(2 * CellWidth, 0, CellWidth, CellHeight),
-                new PixelRect(3 * CellWidth, 0, CellWidth, CellHeight),
+            expected: [
+                new PixelRect(X: 0, Y: 0, CellWidth, CellHeight),
+                new PixelRect(X: CellWidth, Y: 0, CellWidth, CellHeight),
+                new PixelRect(X: 2 * CellWidth, Y: 0, CellWidth, CellHeight),
+                new PixelRect(X: 3 * CellWidth, Y: 0, CellWidth, CellHeight),
             ],
-            idle.Select(f => f.Region));
+            actual: idle.Select(f => f.Region)
+        );
     }
 
     [Fact]
@@ -44,8 +46,17 @@ public class ShippedSpriteSheetTests
         var walk = LoadHero().Animations[PlayerAnimations.Walk][0];
 
         Assert.Equal(
-            Enumerable.Range(0, 4).Select(i => new PixelRect(i * CellWidth, CellHeight, CellWidth, CellHeight)),
-            walk.Select(f => f.Region));
+            expected: Enumerable.Range(
+                start: 0,
+                count: 4
+            ).Select(i => new PixelRect(
+                X: i * CellWidth,
+                Y: CellHeight,
+                CellWidth,
+                CellHeight
+            )),
+            actual: walk.Select(f => f.Region)
+        );
     }
 
     [Fact]
@@ -53,11 +64,11 @@ public class ShippedSpriteSheetTests
     {
         foreach (var frame in EveryFrame())
         {
-            Assert.InRange(frame.Hitbox.X, 0, frame.Region.Width - frame.Hitbox.Width);
-            Assert.InRange(frame.Hitbox.Y, 0, frame.Region.Height - frame.Hitbox.Height);
+            Assert.InRange(actual: frame.Hitbox.X, low: 0, high: frame.Region.Width - frame.Hitbox.Width);
+            Assert.InRange(actual: frame.Hitbox.Y, low: 0, high: frame.Region.Height - frame.Hitbox.Height);
 
             // The origin is under the middle of the hitbox, so the art lines up with the one fixed player box.
-            Assert.Equal(frame.Hitbox.X + frame.Hitbox.Width / 2, frame.Origin.X);
+            Assert.Equal(expected: frame.Hitbox.X + frame.Hitbox.Width / 2, actual: frame.Origin.X);
         }
     }
 
@@ -66,7 +77,10 @@ public class ShippedSpriteSheetTests
     {
         // A hitbox's bottom is its frame's feet. Frames are drawn by their origin, so a different offset would lift or
         // sink the hero when the animation changes.
-        Assert.All(EveryFrame(), f => Assert.Equal(0, f.Hitbox.Y + f.Hitbox.Height - f.Origin.Y));
+        Assert.All(
+            collection: EveryFrame(),
+            action: f => Assert.Equal(expected: 0, actual: f.Hitbox.Y + f.Hitbox.Height - f.Origin.Y)
+        );
     }
 
     [Theory]
@@ -79,11 +93,14 @@ public class ShippedSpriteSheetTests
         var swords = frames.Where(f => f.SecondaryHitbox is not null).ToList();
 
         Assert.NotEmpty(swords);
-        Assert.All(swords, f =>
-        {
-            var sword = f.SecondaryHitbox!.Value;
-            Assert.InRange(sword.X, 0, f.Region.Width - sword.Width);
-            Assert.InRange(sword.Y, 0, f.Region.Height - sword.Height);
-        });
+        Assert.All(
+            collection: swords,
+            action: f =>
+            {
+                var sword = f.SecondaryHitbox!.Value;
+                Assert.InRange(actual: sword.X, low: 0, high: f.Region.Width - sword.Width);
+                Assert.InRange(actual: sword.Y, low: 0, high: f.Region.Height - sword.Height);
+            }
+        );
     }
 }

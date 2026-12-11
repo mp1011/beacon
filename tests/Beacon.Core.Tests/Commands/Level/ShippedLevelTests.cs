@@ -16,14 +16,14 @@ public class ShippedLevelTests
         var npc = provider.GetRequiredService<Orc>();
         var npcSpawn = (X: npc.BoxLeft, Y: npc.BoxTop);
 
-        Step(provider, 60);
+        Step(provider, steps: 60);
 
         Assert.True(map.Regions.Max(r => r.Origin.X + r.Width) - map.Regions.Min(r => r.Origin.X) >= 60);
         Assert.True(player.Collision.IsGrounded);
-        Assert.Equal(spawnY, player.BoxTop);
-        Assert.NotEqual(map.Spawn, map.NpcSpawn);
+        Assert.Equal(expected: spawnY, actual: player.BoxTop);
+        Assert.NotEqual(expected: map.Spawn, actual: map.NpcSpawn);
         Assert.True(npc.Collision.IsGrounded);
-        Assert.Equal(npcSpawn.Y, npc.BoxTop);
+        Assert.Equal(expected: npcSpawn.Y, actual: npc.BoxTop);
     }
 
     [Fact]
@@ -37,15 +37,15 @@ public class ShippedLevelTests
         var npc = provider.GetRequiredService<Orc>();
         var spawnY = (Player: player.BoxTop, Npc: npc.BoxTop);
 
-        Step(provider, 1);
+        Step(provider, steps: 1);
 
         Assert.True(player.Collision.IsGrounded);
         Assert.True(npc.Collision.IsGrounded);
-        Assert.Equal(spawnY, (player.BoxTop, npc.BoxTop));
+        Assert.Equal(expected: spawnY, actual: (player.BoxTop, npc.BoxTop));
 
-        Step(provider, 59);
+        Step(provider, steps: 59);
 
-        Assert.Equal(spawnY, (player.BoxTop, npc.BoxTop));
+        Assert.Equal(expected: spawnY, actual: (player.BoxTop, npc.BoxTop));
         Assert.True(npc.Collision.IsGrounded);
     }
 
@@ -69,9 +69,12 @@ public class ShippedLevelTests
         var map = provider.GetRequiredService<TileMap>();
         var brightness = provider.GetRequiredService<MeasureTileBrightness>();
 
-        Assert.Equal(TileType.Empty, provider.GetRequiredService<FindTileType>().Execute(map.BeaconTile));
+        Assert.Equal(
+            expected: TileType.Empty,
+            actual: provider.GetRequiredService<FindTileType>().Execute(map.BeaconTile)
+        );
         Assert.True(Math.Abs(map.BeaconTile.X - map.Spawn.X) <= 10 && Math.Abs(map.BeaconTile.Y - map.Spawn.Y) <= 10);
-        Assert.Equal(1f, brightness.Execute(map.BeaconTile));
+        Assert.Equal(expected: 1f, actual: brightness.Execute(map.BeaconTile));
         Assert.True(brightness.Execute(map.Spawn) > 0.9f);
     }
 

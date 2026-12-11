@@ -54,7 +54,7 @@ public class ParseBitmapLevelMapTests
             var line = new byte[stride];
             for (var x = 0; x < width; x++)
             {
-                var index = Array.FindIndex(Palette, c => c.Marker == row[x]);
+                var index = Array.FindIndex(array: Palette, match: c => c.Marker == row[x]);
                 line[x / 2] |= (byte)(x % 2 == 0 ? index << 4 : index);
             }
 
@@ -70,13 +70,14 @@ public class ParseBitmapLevelMapTests
     public void MapsEachPixelToATileByColourInEitherRowOrder(bool topDown)
     {
         // Five pixels wide, so rows end mid-byte and are padded.
-        Parse(Bitmap([".....", ".P..#", "##.N."], topDown));
+        Parse(Bitmap(rows: [".....", ".P..#", "##.N."], topDown));
 
         Assert.Equal(
-            [new TileCoordinate(0, 2), new TileCoordinate(1, 2), new TileCoordinate(4, 1)],
-            _map.SolidsWithin(5, 3));
-        Assert.Equal(new TileCoordinate(1, 1), _map.Spawn);
-        Assert.Equal(new TileCoordinate(3, 2), _map.NpcSpawn);
+            expected: [new TileCoordinate(X: 0, Y: 2), new TileCoordinate(X: 1, Y: 2), new TileCoordinate(X: 4, Y: 1)],
+            actual: _map.SolidsWithin(width: 5, height: 3)
+        );
+        Assert.Equal(expected: new TileCoordinate(X: 1, Y: 1), actual: _map.Spawn);
+        Assert.Equal(expected: new TileCoordinate(X: 3, Y: 2), actual: _map.NpcSpawn);
     }
 
     [Fact]
@@ -85,10 +86,10 @@ public class ParseBitmapLevelMapTests
         Parse("P##N");
         Parse("#P");
 
-        Assert.Equal([new TileCoordinate(0, 0)], _map.SolidsWithin(2, 1));
-        Assert.Equal(TileType.Solid, new FindTileType(_map).Execute(new TileCoordinate(2, 0)));
-        Assert.Equal(new TileCoordinate(1, 0), _map.Spawn);
-        Assert.Equal(new TileCoordinate(1, 0), _map.NpcSpawn);
+        Assert.Equal(expected: [new TileCoordinate(X: 0, Y: 0)], actual: _map.SolidsWithin(width: 2, height: 1));
+        Assert.Equal(expected: TileType.Solid, actual: new FindTileType(_map).Execute(new TileCoordinate(X: 2, Y: 0)));
+        Assert.Equal(expected: new TileCoordinate(X: 1, Y: 0), actual: _map.Spawn);
+        Assert.Equal(expected: new TileCoordinate(X: 1, Y: 0), actual: _map.NpcSpawn);
     }
 
     [Fact]
@@ -96,8 +97,8 @@ public class ParseBitmapLevelMapTests
     {
         Parse(".P.", "#.B");
 
-        Assert.Equal(new TileCoordinate(2, 1), _map.BeaconTile);
-        Assert.Equal([new TileCoordinate(0, 1)], _map.SolidsWithin(3, 2));
+        Assert.Equal(expected: new TileCoordinate(X: 2, Y: 1), actual: _map.BeaconTile);
+        Assert.Equal(expected: [new TileCoordinate(X: 0, Y: 1)], actual: _map.SolidsWithin(width: 3, height: 2));
     }
 
     [Fact]
@@ -106,7 +107,7 @@ public class ParseBitmapLevelMapTests
         Parse("P.B");
         Parse(".P.");
 
-        Assert.Equal(new TileCoordinate(0, 0), _map.BeaconTile);
+        Assert.Equal(expected: new TileCoordinate(X: 0, Y: 0), actual: _map.BeaconTile);
     }
 
     [Theory]

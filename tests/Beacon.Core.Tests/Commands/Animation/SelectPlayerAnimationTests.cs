@@ -20,7 +20,7 @@ public class SelectPlayerAnimationTests
 
         Select();
 
-        Assert.Equal(PlayerAnimations.Walk, _sprite.Animation);
+        Assert.Equal(expected: PlayerAnimations.Walk, actual: _sprite.Animation);
     }
 
     [Fact]
@@ -30,7 +30,7 @@ public class SelectPlayerAnimationTests
 
         Select();
 
-        Assert.Equal(PlayerAnimations.Idle, _sprite.Animation);
+        Assert.Equal(expected: PlayerAnimations.Idle, actual: _sprite.Animation);
     }
 
     [Fact]
@@ -41,7 +41,10 @@ public class SelectPlayerAnimationTests
 
         Select();
 
-        Assert.Equal((PlayerAnimations.Jump, 2, 2), (_sprite.Animation, _sprite.Frame, _sprite.HoldFrame));
+        Assert.Equal(
+            expected: (PlayerAnimations.Jump, 2, 2),
+            actual: (_sprite.Animation, _sprite.Frame, _sprite.HoldFrame)
+        );
     }
 
     [Fact]
@@ -52,7 +55,10 @@ public class SelectPlayerAnimationTests
 
         Select();
 
-        Assert.Equal((PlayerAnimations.Jump, 0, 2), (_sprite.Animation, _sprite.Frame, _sprite.HoldFrame));
+        Assert.Equal(
+            expected: (PlayerAnimations.Jump, 0, 2),
+            actual: (_sprite.Animation, _sprite.Frame, _sprite.HoldFrame)
+        );
     }
 
     [Fact]
@@ -67,7 +73,7 @@ public class SelectPlayerAnimationTests
 
         Select();
 
-        Assert.Equal((1, 4), (_sprite.Frame, _sprite.StepsOnFrame));
+        Assert.Equal(expected: (1, 4), actual: (_sprite.Frame, _sprite.StepsOnFrame));
     }
 
     [Fact]
@@ -79,14 +85,17 @@ public class SelectPlayerAnimationTests
         _player.Collision.IsGrounded = true;
         Select();
 
-        Assert.Equal((PlayerAnimations.Jump, 3, false, null), (_sprite.Animation, _sprite.Frame, _sprite.Loops, _sprite.HoldFrame));
+        Assert.Equal(
+            expected: (PlayerAnimations.Jump, 3, false, null),
+            actual: (_sprite.Animation, _sprite.Frame, _sprite.Loops, _sprite.HoldFrame)
+        );
 
         Select();
-        Assert.Equal(PlayerAnimations.Jump, _sprite.Animation);
+        Assert.Equal(expected: PlayerAnimations.Jump, actual: _sprite.Animation);
 
         _sprite.Finished = true;
         Select();
-        Assert.Equal(PlayerAnimations.Idle, _sprite.Animation);
+        Assert.Equal(expected: PlayerAnimations.Idle, actual: _sprite.Animation);
     }
 
     [Fact]
@@ -100,7 +109,7 @@ public class SelectPlayerAnimationTests
 
         Select();
 
-        Assert.Equal(PlayerAnimations.Walk, _sprite.Animation);
+        Assert.Equal(expected: PlayerAnimations.Walk, actual: _sprite.Animation);
     }
 
     [Fact]
@@ -110,15 +119,18 @@ public class SelectPlayerAnimationTests
 
         Select();
 
-        Assert.Equal((PlayerAnimations.Attack, false, false), (_sprite.Animation, _sprite.Loops, _input.AttackPressed));
+        Assert.Equal(
+            expected: (PlayerAnimations.Attack, false, false),
+            actual: (_sprite.Animation, _sprite.Loops, _input.AttackPressed)
+        );
 
         _player.Velocity.X = Player.MoveSpeed;
         Select();
-        Assert.Equal(PlayerAnimations.Attack, _sprite.Animation);
+        Assert.Equal(expected: PlayerAnimations.Attack, actual: _sprite.Animation);
 
         _sprite.Finished = true;
         Select();
-        Assert.Equal(PlayerAnimations.Walk, _sprite.Animation);
+        Assert.Equal(expected: PlayerAnimations.Walk, actual: _sprite.Animation);
     }
 
     [Fact]
@@ -131,7 +143,7 @@ public class SelectPlayerAnimationTests
 
         Select();
 
-        Assert.Equal((2, false), (_sprite.Frame, _input.AttackPressed));
+        Assert.Equal(expected: (2, false), actual: (_sprite.Frame, _input.AttackPressed));
     }
 
     [Fact]
@@ -141,11 +153,14 @@ public class SelectPlayerAnimationTests
 
         Select();
 
-        Assert.Equal((PlayerAnimations.Crouch, 0, 2), (_sprite.Animation, _sprite.Frame, _sprite.HoldFrame));
+        Assert.Equal(
+            expected: (PlayerAnimations.Crouch, 0, 2),
+            actual: (_sprite.Animation, _sprite.Frame, _sprite.HoldFrame)
+        );
 
         _sprite.Frame = 2;
         Select();
-        Assert.Equal((PlayerAnimations.Crouch, 2), (_sprite.Animation, _sprite.Frame));
+        Assert.Equal(expected: (PlayerAnimations.Crouch, 2), actual: (_sprite.Animation, _sprite.Frame));
     }
 
     [Fact]
@@ -157,14 +172,17 @@ public class SelectPlayerAnimationTests
         _player.IsCrouching = false;
         Select();
 
-        Assert.Equal((PlayerAnimations.Crouch, 3, null), (_sprite.Animation, _sprite.Frame, _sprite.HoldFrame));
+        Assert.Equal(
+            expected: (PlayerAnimations.Crouch, 3, null),
+            actual: (_sprite.Animation, _sprite.Frame, _sprite.HoldFrame)
+        );
 
         Select();
-        Assert.Equal(PlayerAnimations.Crouch, _sprite.Animation);
+        Assert.Equal(expected: PlayerAnimations.Crouch, actual: _sprite.Animation);
 
         _sprite.Finished = true;
         Select();
-        Assert.Equal(PlayerAnimations.Idle, _sprite.Animation);
+        Assert.Equal(expected: PlayerAnimations.Idle, actual: _sprite.Animation);
     }
 
     [Fact]
@@ -176,16 +194,22 @@ public class SelectPlayerAnimationTests
 
         Select();
 
-        Assert.Equal((PlayerAnimations.CrouchAttack, 0, false), (_sprite.Animation, _sprite.Frame, _sprite.Loops));
+        Assert.Equal(
+            expected: (PlayerAnimations.CrouchAttack, 0, false),
+            actual: (_sprite.Animation, _sprite.Frame, _sprite.Loops)
+        );
 
         _sprite.Frame = 2;
         _input.AttackPressed = true;
         Select();
-        Assert.Equal((PlayerAnimations.CrouchAttack, 2), (_sprite.Animation, _sprite.Frame));
+        Assert.Equal(expected: (PlayerAnimations.CrouchAttack, 2), actual: (_sprite.Animation, _sprite.Frame));
 
         _sprite.Finished = true;
         Select();
-        Assert.Equal((PlayerAnimations.Crouch, 2, 2), (_sprite.Animation, _sprite.Frame, _sprite.HoldFrame));
+        Assert.Equal(
+            expected: (PlayerAnimations.Crouch, 2, 2),
+            actual: (_sprite.Animation, _sprite.Frame, _sprite.HoldFrame)
+        );
     }
 
     [Fact]
@@ -198,7 +222,7 @@ public class SelectPlayerAnimationTests
 
         Select();
 
-        Assert.Equal(PlayerAnimations.CrouchAttack, _sprite.Animation);
+        Assert.Equal(expected: PlayerAnimations.CrouchAttack, actual: _sprite.Animation);
     }
 
     [Theory]
@@ -209,8 +233,9 @@ public class SelectPlayerAnimationTests
         Turn(facingLeft);
 
         Assert.Equal(
-            (PlayerAnimations.Turn, 0, false, (bool?)!facingLeft),
-            (_sprite.Animation, _sprite.Frame, _sprite.Loops, _sprite.MirrorOverride));
+            expected: (PlayerAnimations.Turn, 0, false, (bool?)!facingLeft),
+            actual: (_sprite.Animation, _sprite.Frame, _sprite.Loops, _sprite.MirrorOverride)
+        );
     }
 
     [Fact]
@@ -222,11 +247,14 @@ public class SelectPlayerAnimationTests
 
         Select();
 
-        Assert.Equal((PlayerAnimations.Turn, 1), (_sprite.Animation, _sprite.Frame));
+        Assert.Equal(expected: (PlayerAnimations.Turn, 1), actual: (_sprite.Animation, _sprite.Frame));
 
         _sprite.Finished = true;
         Select();
-        Assert.Equal((PlayerAnimations.Walk, (bool?)null), (_sprite.Animation, _sprite.MirrorOverride));
+        Assert.Equal(
+            expected: (PlayerAnimations.Walk, (bool?)null),
+            actual: (_sprite.Animation, _sprite.MirrorOverride)
+        );
     }
 
     [Fact]
@@ -237,7 +265,10 @@ public class SelectPlayerAnimationTests
 
         Turn(facingLeft: false);
 
-        Assert.Equal((PlayerAnimations.Turn, 0, (bool?)true), (_sprite.Animation, _sprite.Frame, _sprite.MirrorOverride));
+        Assert.Equal(
+            expected: (PlayerAnimations.Turn, 0, (bool?)true),
+            actual: (_sprite.Animation, _sprite.Frame, _sprite.MirrorOverride)
+        );
     }
 
     [Fact]
@@ -246,13 +277,19 @@ public class SelectPlayerAnimationTests
         Turn(facingLeft: true);
         _player.Collision.IsGrounded = false;
         Select();
-        Assert.Equal((PlayerAnimations.Jump, (bool?)null), (_sprite.Animation, _sprite.MirrorOverride));
+        Assert.Equal(
+            expected: (PlayerAnimations.Jump, (bool?)null),
+            actual: (_sprite.Animation, _sprite.MirrorOverride)
+        );
 
         _player.Collision.IsGrounded = true;
         Turn(facingLeft: true);
         _input.AttackPressed = true;
         Select();
-        Assert.Equal((PlayerAnimations.Attack, (bool?)null), (_sprite.Animation, _sprite.MirrorOverride));
+        Assert.Equal(
+            expected: (PlayerAnimations.Attack, (bool?)null),
+            actual: (_sprite.Animation, _sprite.MirrorOverride)
+        );
     }
 
     private void Turn(bool facingLeft)
@@ -271,7 +308,7 @@ public class SelectPlayerAnimationTests
 
         Select();
 
-        Assert.Equal((0, 0), (_sprite.Frame, _sprite.StepsOnFrame));
+        Assert.Equal(expected: (0, 0), actual: (_sprite.Frame, _sprite.StepsOnFrame));
     }
 
     [Fact]
@@ -282,6 +319,6 @@ public class SelectPlayerAnimationTests
 
         Select();
 
-        Assert.Equal((2, 7), (_sprite.Frame, _sprite.StepsOnFrame));
+        Assert.Equal(expected: (2, 7), actual: (_sprite.Frame, _sprite.StepsOnFrame));
     }
 }

@@ -8,11 +8,11 @@ public static class SyntheticArt
 {
     public static readonly Rgba[] Palette =
     [
-        new(20, 110, 120, 255),
-        new(200, 50, 40, 255),
-        new(240, 230, 200, 255),
-        new(110, 70, 40, 255),
-        new(30, 30, 40, 255),
+        new(R: 20, G: 110, B: 120, A: 255),
+        new(R: 200, G: 50, B: 40, A: 255),
+        new(R: 240, G: 230, B: 200, A: 255),
+        new(R: 110, G: 70, B: 40, A: 255),
+        new(R: 30, G: 30, B: 40, A: 255),
     ];
 
     /// <summary>Art whose pixels are random palette colors, with a transparent border one pixel wide.</summary>
@@ -51,10 +51,14 @@ public static class SyntheticArt
         var sharp = new RgbaImage(width, height);
         for (var y = 0; y < height; y++)
         {
-            var artY = Math.Clamp((int)Math.Floor((y + 0.5 - offsetY) / pixelSize), 0, art.Height - 1);
+            var artY = Math.Clamp(value: (int)Math.Floor((y + 0.5 - offsetY) / pixelSize), min: 0, max: art.Height - 1);
             for (var x = 0; x < width; x++)
             {
-                var artX = Math.Clamp((int)Math.Floor((x + 0.5 - offsetX) / pixelSize), 0, art.Width - 1);
+                var artX = Math.Clamp(
+                    value: (int)Math.Floor((x + 0.5 - offsetX) / pixelSize),
+                    min: 0,
+                    max: art.Width - 1
+                );
                 sharp[x, y] = art[artX, artY];
             }
         }
@@ -65,8 +69,22 @@ public static class SyntheticArt
         for (var i = 0; i < soft.Pixels.Length; i++)
         {
             var p = soft.Pixels[i];
-            byte Jitter(byte value) => (byte)Math.Clamp(value + random.Next(-noise, noise + 1), 0, 255);
-            noisy.Pixels[i] = p.A == 0 ? new Rgba(0, 0, 0, (byte)random.Next(0, 2)) : new Rgba(Jitter(p.R), Jitter(p.G), Jitter(p.B), p.A);
+            byte Jitter(byte value) => (byte)Math.Clamp(
+                value: value + random.Next(minValue: -noise, maxValue: noise + 1),
+                min: 0,
+                max: 255
+            );
+            noisy.Pixels[i] = p.A == 0 ? new Rgba(
+                R: 0,
+                G: 0,
+                B: 0,
+                A: (byte)random.Next(minValue: 0, maxValue: 2)
+            ) : new Rgba(
+                R: Jitter(p.R),
+                G: Jitter(p.G),
+                B: Jitter(p.B),
+                p.A
+            );
         }
 
         return noisy;
@@ -84,8 +102,8 @@ public static class SyntheticArt
                 {
                     for (var dx = -1; dx <= 1; dx++)
                     {
-                        var sx = Math.Clamp(x + dx, 0, image.Width - 1);
-                        var sy = Math.Clamp(y + dy, 0, image.Height - 1);
+                        var sx = Math.Clamp(value: x + dx, min: 0, max: image.Width - 1);
+                        var sy = Math.Clamp(value: y + dy, min: 0, max: image.Height - 1);
                         var p = image[sx, sy];
                         r += p.R * p.A;
                         g += p.G * p.A;
@@ -97,7 +115,7 @@ public static class SyntheticArt
 
                 blurred[x, y] = a == 0
                     ? Rgba.Transparent
-                    : new Rgba((byte)(r / a), (byte)(g / a), (byte)(b / a), (byte)(a / n));
+                    : new Rgba(R: (byte)(r / a), G: (byte)(g / a), B: (byte)(b / a), A: (byte)(a / n));
             }
         }
 

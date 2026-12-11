@@ -13,7 +13,7 @@ public sealed class DummyTestNPC : IWalker, IJumper
 
     public int Width => 12;
     public int Height => 24;
-    public PixelPoint BoxOffset => new(-Width / 2, -Height);
+    public PixelPoint BoxOffset => new(X: -Width / 2, Y: -Height);
     int IWalker.WalkSpeed => MoveSpeed;
     int IJumper.JumpHeight => JumpHeight;
 

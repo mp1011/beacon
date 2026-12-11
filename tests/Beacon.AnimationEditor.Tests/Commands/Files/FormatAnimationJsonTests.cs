@@ -7,13 +7,24 @@ public class FormatAnimationJsonTests
     [Fact]
     public void WritesEveryAnimationVariantAndFrame()
     {
-        var a = new SpriteFrame(new PixelRect(1, 2, 3, 4), new PixelRect(5, 6, 7, 8), new PixelPoint(9, 10));
-        var b = new SpriteFrame(new PixelRect(0, 0, 1, 1), new PixelRect(0, 0, 1, 1), new PixelPoint(0, 1));
-        var document = new AnimationDocument("unused.json", new OrderedDictionary<string, List<List<SpriteFrame>>>
-        {
-            ["one"] = [[a, b], [b]],
-            ["two"] = [[a]],
-        });
+        var a = new SpriteFrame(
+            Region: new PixelRect(X: 1, Y: 2, Width: 3, Height: 4),
+            Hitbox: new PixelRect(X: 5, Y: 6, Width: 7, Height: 8),
+            Origin: new PixelPoint(X: 9, Y: 10)
+        );
+        var b = new SpriteFrame(
+            Region: new PixelRect(X: 0, Y: 0, Width: 1, Height: 1),
+            Hitbox: new PixelRect(X: 0, Y: 0, Width: 1, Height: 1),
+            Origin: new PixelPoint(X: 0, Y: 1)
+        );
+        var document = new AnimationDocument(
+            path: "unused.json",
+            animations: new OrderedDictionary<string, List<List<SpriteFrame>>>
+            {
+                ["one"] = [[a, b], [b]],
+                ["two"] = [[a]],
+            }
+        );
 
         const string expected = """
             {
@@ -62,18 +73,24 @@ public class FormatAnimationJsonTests
 
             """;
 
-        Assert.Equal(expected.Replace("\r\n", "\n"), _format.Execute(document));
+        Assert.Equal(expected.Replace(oldValue: "\r\n", newValue: "\n"), actual: _format.Execute(document));
     }
 
     [Fact]
     public void WritesTheDurationsThatAreSetAtEachLevel()
     {
-        var frame = new SpriteFrame(new PixelRect(1, 2, 3, 4), new PixelRect(5, 6, 7, 8), new PixelPoint(9, 10), Duration: 3);
+        var frame = new SpriteFrame(
+            Region: new PixelRect(X: 1, Y: 2, Width: 3, Height: 4),
+            Hitbox: new PixelRect(X: 5, Y: 6, Width: 7, Height: 8),
+            Origin: new PixelPoint(X: 9, Y: 10),
+            Duration: 3
+        );
         var document = new AnimationDocument(
-            "unused.json",
-            new OrderedDictionary<string, List<List<SpriteFrame>>> { ["one"] = [[frame]] },
+            path: "unused.json",
+            animations: new OrderedDictionary<string, List<List<SpriteFrame>>> { ["one"] = [[frame]] },
             duration: 6,
-            animationDurations: new Dictionary<string, int> { ["one"] = 4 });
+            animationDurations: new Dictionary<string, int> { ["one"] = 4 }
+        );
 
         const string expected = """
             {
@@ -100,15 +117,21 @@ public class FormatAnimationJsonTests
 
             """;
 
-        Assert.Equal(expected.Replace("\r\n", "\n"), _format.Execute(document));
+        Assert.Equal(expected.Replace(oldValue: "\r\n", newValue: "\n"), actual: _format.Execute(document));
     }
 
     [Fact]
     public void WritesASecondaryHitboxAfterTheHitbox()
     {
         var frame = new SpriteFrame(
-            new PixelRect(1, 2, 3, 4), new PixelRect(5, 6, 7, 8), new PixelPoint(9, 10)) { SecondaryHitbox = new PixelRect(11, 12, 13, 14) };
-        var document = new AnimationDocument("unused.json", new OrderedDictionary<string, List<List<SpriteFrame>>> { ["one"] = [[frame]] });
+            Region: new PixelRect(X: 1, Y: 2, Width: 3, Height: 4),
+            Hitbox: new PixelRect(X: 5, Y: 6, Width: 7, Height: 8),
+            Origin: new PixelPoint(X: 9, Y: 10)
+        ) { SecondaryHitbox = new PixelRect(X: 11, Y: 12, Width: 13, Height: 14) };
+        var document = new AnimationDocument(
+            path: "unused.json",
+            animations: new OrderedDictionary<string, List<List<SpriteFrame>>> { ["one"] = [[frame]] }
+        );
 
         var lines = _format.Execute(document).Split('\n').Select(line => line.Trim()).ToList();
 
@@ -116,7 +139,7 @@ public class FormatAnimationJsonTests
             "hitbox": "5,6,7,8",
             """);
         Assert.Equal(
-            [
+            expected: [
                 """
                 "secondary_hitbox": "11,12,13,14",
                 """,
@@ -124,6 +147,7 @@ public class FormatAnimationJsonTests
                 "origin": "9,10"
                 """,
             ],
-            lines.Skip(hitbox + 1).Take(2));
+            actual: lines.Skip(hitbox + 1).Take(2)
+        );
     }
 }

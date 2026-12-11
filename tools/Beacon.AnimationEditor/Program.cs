@@ -10,7 +10,10 @@ public static class Program
         using var provider = new ServiceCollection().AddAnimationEditor().BuildServiceProvider();
 
         var jsonPath = provider.GetRequiredService<LocateHeroSheet>().Execute(AppContext.BaseDirectory);
-        provider.GetRequiredService<OpenSpriteSheet>().Execute(provider.GetRequiredService<EditorState>(), jsonPath);
+        provider.GetRequiredService<OpenSpriteSheet>().Execute(
+            state: provider.GetRequiredService<EditorState>(),
+            jsonPath
+        );
 
         Application.Run(provider.GetRequiredService<EditorForm>());
     }

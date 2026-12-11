@@ -9,15 +9,15 @@ public sealed class WritePixelSnapOutputs(
     public SnapOutputs Execute(RgbaImage source, SnapResult result, PixelSnapOptions options)
     {
         var pixelsPath = nameOutputPath.Execute(options.InputPath, NameOutputPath.PixelsSuffix);
-        saveRgbaImage.Execute(result.ArtPixels, pixelsPath);
+        saveRgbaImage.Execute(image: result.ArtPixels, pixelsPath);
 
         if (!options.Debug)
         {
-            return new SnapOutputs(pixelsPath, null);
+            return new SnapOutputs(pixelsPath, GridPath: null);
         }
 
         var gridPath = nameOutputPath.Execute(options.InputPath, NameOutputPath.GridSuffix);
-        saveRgbaImage.Execute(drawGridOverlay.Execute(source, result.Chosen.Grid), gridPath);
+        saveRgbaImage.Execute(image: drawGridOverlay.Execute(source, result.Chosen.Grid), gridPath);
         return new SnapOutputs(pixelsPath, gridPath);
     }
 }

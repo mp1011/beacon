@@ -14,9 +14,10 @@ public sealed class PlaceSecondaryHitbox(PlaceSpriteFrame placeSpriteFrame)
 
         var art = placeSpriteFrame.Execute(body, frame, mirrored);
         return new PixelRect(
-            art.X + (mirrored ? art.Width - box.X - box.Width : box.X),
-            art.Y + box.Y,
+            X: art.X + (mirrored ? art.Width - box.X - box.Width : box.X),
+            Y: art.Y + box.Y,
             box.Width,
-            box.Height);
+            box.Height
+        );
     }
 }

@@ -10,7 +10,7 @@ public class ParseArgumentsTests
         var parsed = _sut.Execute(["hero.png"]);
 
         Assert.Null(parsed.Error);
-        Assert.Equal(new PixelSnapOptions("hero.png"), parsed.Options);
+        Assert.Equal(expected: new PixelSnapOptions("hero.png"), actual: parsed.Options);
     }
 
     [Fact]
@@ -20,7 +20,7 @@ public class ParseArgumentsTests
             ["--pixel-size", "7.5", "hero.png", "--offset", "1.5,3", "--colors", "12", "--tolerance", "4.5", "--alpha-threshold", "64", "--debug"]);
 
         Assert.Equal(
-            new PixelSnapOptions("hero.png")
+            expected: new PixelSnapOptions("hero.png")
             {
                 PixelSize = 7.5,
                 OffsetX = 1.5,
@@ -30,7 +30,8 @@ public class ParseArgumentsTests
                 AlphaThreshold = 64,
                 Debug = true,
             },
-            parsed.Options);
+            actual: parsed.Options
+        );
     }
 
     [Theory]
@@ -38,7 +39,7 @@ public class ParseArgumentsTests
     [InlineData("0", 0)]
     public void Colors_accepts_auto_and_zero(string value, int? expected)
     {
-        Assert.Equal(expected, _sut.Execute(["hero.png", "--colors", value]).Options!.Colors);
+        Assert.Equal(expected, actual: _sut.Execute(["hero.png", "--colors", value]).Options!.Colors);
     }
 
     [Fact]
@@ -65,7 +66,7 @@ public class ParseArgumentsTests
     [InlineData("hero.png --alpha-threshold 256")]
     public void Bad_arguments_give_an_error(string args)
     {
-        var parsed = _sut.Execute(args.Split(' ', StringSplitOptions.RemoveEmptyEntries));
+        var parsed = _sut.Execute(args.Split(separator: ' ', StringSplitOptions.RemoveEmptyEntries));
 
         Assert.Null(parsed.Options);
         Assert.False(string.IsNullOrWhiteSpace(parsed.Error));

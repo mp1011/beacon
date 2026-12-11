@@ -14,6 +14,8 @@ Breaking one of these fails `dotnet test` (folder and namespace: `dotnet build`)
 - a test class `XTests` mirrors a type `X`, or is listed in the test's exclusions with a reason
 - a namespace matches its folder (`src/`)
 
+The build also enforces [Named Arguments](#named-arguments).
+
 Everything else here is left to review.
 
 - Models are stateful, ideally POCO.
@@ -31,6 +33,34 @@ Everything else here is left to review.
     - favor heirarchical interfaces. Example: an interface representing an object with position, and a derived interface representing an object with position and motion
 
 - Behaviors (`Beacon.Core/Behaviors`) are the stateless implementations of enemy states (`IBehaviorState`); register them like Commands. See `deep_dives/enemy_behavior.md`.
+
+# Named Arguments
+A call that passes two or more arguments names each one whose purpose the expression does not already show.
+
+```csharp
+myObject.Foo(15, "strawberry");                 // no
+myObject.Foo(units: 15, label: "strawberry");   // yes
+myObject.Foo(units, label);                     // fine: the variables say what they are
+myObject.Foo(units: units, label: label);       // overkill
+myObject.Play(EnemyAnimations.Hurt);            // fine for `animation`: the value says it is one
+myObject.Bar(15);                               // one argument needs no name
+```
+
+When the line is long, put each argument and the closing parenthesis on its own line:
+
+```csharp
+myObject.Foo(
+    units: 15,
+    label: "strawberry",
+    date: DateTime.Now
+);
+```
+
+`dotnet build` enforces this (`tools/Beacon.Analyzers`), as errors:
+- **BEA001**, name the argument. A name is not needed when the parameter name appears in the value's own names: variable, member chain, called method or constructed type (`EnemyAnimations.Hurt` for `animation`, `new PixelPoint(...)` for `point`). The match must start a word, so `Stop` does not show `top`. Arguments nested inside the value and the text of literals do not count. For one or two letter parameters only the last identifier counts, as the whole name or its ending (`tileX` for `x`, but not `box.Left`).
+- **BEA002**, split the call. It applies to a call with named arguments that is longer than 120 characters, or is already split but not one argument per line.
+
+Not required, because C# cannot express it or it says nothing: expanded `params` arguments (the whole call), calls inside expression trees, and library parameters that are only numbered (`val1, val2`). Test code follows the same rule, so `Assert.Equal(expected: 2, actual: count)`.
 
 # Interface Extension Methods
 Interface Extension methods are an alternative to Commands.

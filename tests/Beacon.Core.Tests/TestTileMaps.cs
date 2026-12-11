@@ -11,7 +11,7 @@ internal static class TestTileMaps
     {
         var map = new TileMap();
         var regions = new SplitIntoTileRegions().Execute(new TileType[width, height])
-            .Select(r => new TileRegion(new TileCoordinate(r.Origin.X + left, r.Origin.Y + top), r.Tiles))
+            .Select(r => new TileRegion(origin: new TileCoordinate(X: r.Origin.X + left, Y: r.Origin.Y + top), r.Tiles))
             .ToArray();
         new PlaceTileRegions(map).Execute(regions);
         return map;
@@ -46,8 +46,12 @@ internal static class TestTileMaps
         return found;
     }
 
-    public static ParseLevelMap TextParser(TileMap map) => new(map, new SplitIntoTileRegions(), new PlaceTileRegions(map));
+    public static ParseLevelMap TextParser(TileMap map) => new(
+        tileMap: map,
+        new SplitIntoTileRegions(),
+        new PlaceTileRegions(map)
+    );
 
     public static ParseBitmapLevelMap BitmapParser(TileMap map) =>
-        new(map, new SplitIntoTileRegions(), new PlaceTileRegions(map));
+        new(tileMap: map, new SplitIntoTileRegions(), new PlaceTileRegions(map));
 }

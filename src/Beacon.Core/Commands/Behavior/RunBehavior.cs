@@ -15,7 +15,7 @@ public sealed class RunBehavior
         }
         else
         {
-            current = Enter(enemy, initial);
+            current = Enter(enemy, state: initial);
         }
 
         var next = current.Transitions
@@ -27,7 +27,7 @@ public sealed class RunBehavior
         }
 
         current.Behavior.OnStateExit(enemy);
-        Enter(enemy, next.Next);
+        Enter(enemy, state: next.Next);
     }
 
     private static EnemyBehaviorState Enter(IEnemy enemy, EnemyBehaviorState state)

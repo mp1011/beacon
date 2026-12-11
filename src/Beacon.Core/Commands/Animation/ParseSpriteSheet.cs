@@ -29,27 +29,31 @@ public sealed class ParseSpriteSheet
 
     private static SpriteFrame ReadFrame(JsonElement frame)
     {
-        var region = ReadNumbers(frame, "region", 4);
-        var origin = ReadNumbers(frame, "origin", 2);
+        var region = ReadNumbers(frame, property: "region", count: 4);
+        var origin = ReadNumbers(frame, property: "origin", count: 2);
         return new SpriteFrame(
-            new PixelRect(region[0], region[1], region[2], region[3]),
-            ReadRect(frame, "hitbox"),
-            new PixelPoint(origin[0], origin[1]),
-            ReadDuration(frame))
+            Region: new PixelRect(X: region[0], Y: region[1], Width: region[2], Height: region[3]),
+            Hitbox: ReadRect(frame, property: "hitbox"),
+            Origin: new PixelPoint(X: origin[0], Y: origin[1]),
+            ReadDuration(frame)
+        )
         {
-            SecondaryHitbox = frame.TryGetProperty("secondary_hitbox", out _) ? ReadRect(frame, "secondary_hitbox") : null,
+            SecondaryHitbox = frame.TryGetProperty(propertyName: "secondary_hitbox", value: out _) ? ReadRect(
+                frame,
+                property: "secondary_hitbox"
+            ) : null,
         };
     }
 
     private static PixelRect ReadRect(JsonElement frame, string property)
     {
-        var numbers = ReadNumbers(frame, property, 4);
-        return new PixelRect(numbers[0], numbers[1], numbers[2], numbers[3]);
+        var numbers = ReadNumbers(frame, property, count: 4);
+        return new PixelRect(X: numbers[0], Y: numbers[1], Width: numbers[2], Height: numbers[3]);
     }
 
     private static int? ReadDuration(JsonElement owner)
     {
-        if (!owner.TryGetProperty("duration", out var value))
+        if (!owner.TryGetProperty(propertyName: "duration", out var value))
         {
             return null;
         }
@@ -65,7 +69,7 @@ public sealed class ParseSpriteSheet
     private static int[] ReadNumbers(JsonElement frame, string property, int count)
     {
         var text = frame.GetProperty(property).GetString() ?? "";
-        var parts = text.Split(',', StringSplitOptions.TrimEntries);
+        var parts = text.Split(separator: ',', StringSplitOptions.TrimEntries);
         if (parts.Length != count)
         {
             throw new FormatException($"Sprite frame {property} '{text}' needs {count} comma-separated numbers.");

@@ -14,8 +14,8 @@ public class FindTileTypeTests
         negative[15, 15] = TileType.Solid;
 
         new PlaceTileRegions(_map).Execute([
-            new TileRegion(new TileCoordinate(240, 240), straddling),
-            new TileRegion(new TileCoordinate(-16, -16), negative),
+            new TileRegion(origin: new TileCoordinate(X: 240, Y: 240), tiles: straddling),
+            new TileRegion(origin: new TileCoordinate(X: -16, Y: -16), tiles: negative),
         ]);
         _command = new FindTileType(_map);
     }
@@ -26,7 +26,7 @@ public class FindTileTypeTests
     [InlineData(240, 240)]
     [InlineData(271, 271)]
     [InlineData(-1, -1)]
-    public void ReadsSolidTilesInsideARegion(int x, int y) => Assert.Equal(TileType.Solid, At(x, y));
+    public void ReadsSolidTilesInsideARegion(int x, int y) => Assert.Equal(expected: TileType.Solid, actual: At(x, y));
 
     [Theory]
     [InlineData(255, 255)]
@@ -34,7 +34,7 @@ public class FindTileTypeTests
     [InlineData(241, 270)]
     [InlineData(-16, -16)]
     [InlineData(-2, -1)]
-    public void ReadsEmptyTilesInsideARegion(int x, int y) => Assert.Equal(TileType.Empty, At(x, y));
+    public void ReadsEmptyTilesInsideARegion(int x, int y) => Assert.Equal(expected: TileType.Empty, actual: At(x, y));
 
     [Theory]
     [InlineData(0, 0)]
@@ -43,9 +43,12 @@ public class FindTileTypeTests
     [InlineData(-17, -1)]
     [InlineData(1_000_000, -1_000_000)]
     [InlineData(int.MinValue, int.MaxValue)]
-    public void OutsideEveryRegionIsSolid(int x, int y) => Assert.Equal(TileType.Solid, At(x, y));
+    public void OutsideEveryRegionIsSolid(int x, int y) => Assert.Equal(expected: TileType.Solid, actual: At(x, y));
 
     [Fact]
     public void AnEmptyMapIsSolidEverywhere() =>
-        Assert.Equal(TileType.Solid, new FindTileType(new TileMap()).Execute(new TileCoordinate(0, 0)));
+        Assert.Equal(
+            expected: TileType.Solid,
+            actual: new FindTileType(new TileMap()).Execute(new TileCoordinate(X: 0, Y: 0))
+        );
 }

@@ -14,9 +14,10 @@ public class ParseLevelMapTests
         Parse(string.Join(newline, "...", ".P#", "##.") + newline);
 
         Assert.Equal(
-            [new TileCoordinate(0, 2), new TileCoordinate(1, 2), new TileCoordinate(2, 1)],
-            _map.SolidsWithin(3, 3));
-        Assert.Equal(new TileCoordinate(1, 1), _map.Spawn);
+            expected: [new TileCoordinate(X: 0, Y: 2), new TileCoordinate(X: 1, Y: 2), new TileCoordinate(X: 2, Y: 1)],
+            actual: _map.SolidsWithin(width: 3, height: 3)
+        );
+        Assert.Equal(expected: new TileCoordinate(X: 1, Y: 1), actual: _map.Spawn);
     }
 
     [Fact]
@@ -25,9 +26,9 @@ public class ParseLevelMapTests
         Parse("P##");
         Parse("#P");
 
-        Assert.Equal([new TileCoordinate(0, 0)], _map.SolidsWithin(2, 1));
-        Assert.Equal(TileType.Solid, new FindTileType(_map).Execute(new TileCoordinate(2, 0)));
-        Assert.Equal(new TileCoordinate(1, 0), _map.Spawn);
+        Assert.Equal(expected: [new TileCoordinate(X: 0, Y: 0)], actual: _map.SolidsWithin(width: 2, height: 1));
+        Assert.Equal(expected: TileType.Solid, actual: new FindTileType(_map).Execute(new TileCoordinate(X: 2, Y: 0)));
+        Assert.Equal(expected: new TileCoordinate(X: 1, Y: 0), actual: _map.Spawn);
     }
 
     [Fact]
@@ -35,8 +36,8 @@ public class ParseLevelMapTests
     {
         Parse("P.N\n###");
 
-        Assert.Equal(new TileCoordinate(2, 0), _map.NpcSpawn);
-        Assert.Equal(3, _map.SolidsWithin(3, 2).Count);
+        Assert.Equal(expected: new TileCoordinate(X: 2, Y: 0), actual: _map.NpcSpawn);
+        Assert.Equal(expected: 3, actual: _map.SolidsWithin(width: 3, height: 2).Count);
     }
 
     [Fact]
@@ -45,7 +46,7 @@ public class ParseLevelMapTests
         Parse("P.N");
         Parse(".P.");
 
-        Assert.Equal(new TileCoordinate(1, 0), _map.NpcSpawn);
+        Assert.Equal(expected: new TileCoordinate(X: 1, Y: 0), actual: _map.NpcSpawn);
     }
 
     [Fact]
@@ -53,8 +54,8 @@ public class ParseLevelMapTests
     {
         Parse("P..\n.B#");
 
-        Assert.Equal(new TileCoordinate(1, 1), _map.BeaconTile);
-        Assert.Equal(TileType.Empty, new FindTileType(_map).Execute(new TileCoordinate(1, 1)));
+        Assert.Equal(expected: new TileCoordinate(X: 1, Y: 1), actual: _map.BeaconTile);
+        Assert.Equal(expected: TileType.Empty, actual: new FindTileType(_map).Execute(new TileCoordinate(X: 1, Y: 1)));
     }
 
     [Fact]
@@ -63,7 +64,7 @@ public class ParseLevelMapTests
         Parse("P.B");
         Parse(".P.");
 
-        Assert.Equal(new TileCoordinate(0, 0), _map.BeaconTile);
+        Assert.Equal(expected: new TileCoordinate(X: 0, Y: 0), actual: _map.BeaconTile);
     }
 
     [Fact]
@@ -72,22 +73,22 @@ public class ParseLevelMapTests
         Parse("P...\n#\n");
         var find = new FindTileType(_map);
 
-        Assert.Equal(TileType.Empty, find.Execute(new TileCoordinate(3, 1)));
-        Assert.Equal(TileType.Solid, find.Execute(new TileCoordinate(0, 2)));
-        Assert.Equal(TileType.Solid, find.Execute(new TileCoordinate(-1, 0)));
-        Assert.Equal(TileType.Solid, find.Execute(new TileCoordinate(4, 0)));
+        Assert.Equal(expected: TileType.Empty, actual: find.Execute(new TileCoordinate(X: 3, Y: 1)));
+        Assert.Equal(expected: TileType.Solid, actual: find.Execute(new TileCoordinate(X: 0, Y: 2)));
+        Assert.Equal(expected: TileType.Solid, actual: find.Execute(new TileCoordinate(X: -1, Y: 0)));
+        Assert.Equal(expected: TileType.Solid, actual: find.Execute(new TileCoordinate(X: 4, Y: 0)));
     }
 
     [Fact]
     public void ALevelWiderThanARegionIsSplitIntoRegionsThatReadBackTheSame()
     {
-        var row = new string('.', 300) + "#";
+        var row = new string(c: '.', count: 300) + "#";
         Parse("P" + row[1..] + "\n" + row);
         var find = new FindTileType(_map);
 
-        Assert.Equal(2, _map.Regions.Count);
-        Assert.Equal(TileType.Empty, find.Execute(new TileCoordinate(299, 1)));
-        Assert.Equal(TileType.Solid, find.Execute(new TileCoordinate(300, 1)));
+        Assert.Equal(expected: 2, actual: _map.Regions.Count);
+        Assert.Equal(expected: TileType.Empty, actual: find.Execute(new TileCoordinate(X: 299, Y: 1)));
+        Assert.Equal(expected: TileType.Solid, actual: find.Execute(new TileCoordinate(X: 300, Y: 1)));
     }
 
     [Theory]

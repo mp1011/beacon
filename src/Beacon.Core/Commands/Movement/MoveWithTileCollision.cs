@@ -14,7 +14,7 @@ public sealed class MoveWithTileCollision(FindSolidTiles findSolidTiles)
 
     private void MoveHorizontally(ICollidable body)
     {
-        body.AddSubpixels(body.Velocity.X, 0);
+        body.AddSubpixels(amountX: body.Velocity.X, amountY: 0);
         var hits = findSolidTiles.Execute(body.BoxLeft, body.BoxTop, body.Width, body.Height);
         if (hits.Count > 0 && body.Velocity.X != 0)
         {
@@ -35,13 +35,13 @@ public sealed class MoveWithTileCollision(FindSolidTiles findSolidTiles)
     private bool IsAgainstWall(ICollidable body)
     {
         var column = body.Velocity.X > 0 ? body.BoxRight : body.BoxLeft - 1;
-        return findSolidTiles.Execute(column, body.BoxTop, 1, body.Height).Count > 0;
+        return findSolidTiles.Execute(left: column, body.BoxTop, width: 1, body.Height).Count > 0;
     }
 
     private void MoveVertically(ICollidable body)
     {
         body.Collision.IsGrounded = false;
-        body.AddSubpixels(0, body.Velocity.Y);
+        body.AddSubpixels(amountX: 0, amountY: body.Velocity.Y);
         var hits = findSolidTiles.Execute(body.BoxLeft, body.BoxTop, body.Width, body.Height);
         if (hits.Count > 0 && body.Velocity.Y != 0)
         {
@@ -52,7 +52,12 @@ public sealed class MoveWithTileCollision(FindSolidTiles findSolidTiles)
             body.Subpixel.Y = 0;
             body.Velocity.Y = 0;
         }
-        else if (body.Velocity.Y >= 0 && findSolidTiles.Execute(body.BoxLeft, body.BoxBottom, body.Width, 1).Count > 0)
+        else if (body.Velocity.Y >= 0 && findSolidTiles.Execute(
+            body.BoxLeft,
+            top: body.BoxBottom,
+            body.Width,
+            height: 1
+        ).Count > 0)
         {
             // Gravity alone does not change the pixel every step, so resting on a floor is detected directly.
             body.Collision.IsGrounded = true;

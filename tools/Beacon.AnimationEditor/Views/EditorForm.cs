@@ -54,7 +54,7 @@ public sealed class EditorForm : Form
         _describeFrame = describeFrame;
         _removeSecondaryHitbox = removeSecondaryHitbox;
 
-        ClientSize = new Size(560, 800);
+        ClientSize = new Size(width: 560, height: 800);
         KeyPreview = true;
 
         _animationMenu.DropDownOpening += (_, _) => FillAnimationMenu();
@@ -63,7 +63,11 @@ public sealed class EditorForm : Form
         _frameMenu.DropDownItems.Add("(none)");
         foreach (var mode in Enum.GetValues<EditMode>())
         {
-            _editMenu.DropDownItems.Add(new ToolStripMenuItem(mode == EditMode.SecondaryHitbox ? "Secondary Hitbox" : mode.ToString(), null, (_, _) => Run(() => _setEditMode.Execute(_state, mode))) { Tag = mode });
+            _editMenu.DropDownItems.Add(new ToolStripMenuItem(
+                text: mode == EditMode.SecondaryHitbox ? "Secondary Hitbox" : mode.ToString(),
+                image: null,
+                onClick: (_, _) => Run(() => _setEditMode.Execute(_state, mode))
+            ) { Tag = mode });
         }
 
         _editMenu.DropDownOpening += (_, _) =>
@@ -76,7 +80,7 @@ public sealed class EditorForm : Form
         _animateItem.Click += (_, _) => Run(() => _toggleAnimation.Execute(_state));
         _openItem.Click += (_, _) => Open();
         _saveItem.Click += (_, _) => Save();
-        _timer.Tick += (_, _) => Run(() => _stepFrame.Execute(_state, 1));
+        _timer.Tick += (_, _) => Run(() => _stepFrame.Execute(_state, delta: 1));
         _canvas.FrameEdited += (_, _) => ShowState();
 
         var menu = new MenuStrip();
@@ -95,10 +99,10 @@ public sealed class EditorForm : Form
         switch (keyData)
         {
             case Keys.Left:
-                Run(() => _stepFrame.Execute(_state, -1));
+                Run(() => _stepFrame.Execute(_state, delta: -1));
                 return true;
             case Keys.Right:
-                Run(() => _stepFrame.Execute(_state, 1));
+                Run(() => _stepFrame.Execute(_state, delta: 1));
                 return true;
             case Keys.Delete:
                 Run(() => _removeSecondaryHitbox.Execute(_state));
@@ -135,7 +139,11 @@ public sealed class EditorForm : Form
         _animationMenu.DropDownItems.Clear();
         foreach (var name in _state.Document.Animations.Keys)
         {
-            _animationMenu.DropDownItems.Add(new ToolStripMenuItem(name, null, (_, _) => Run(() => _selectAnimation.Execute(_state, name)))
+            _animationMenu.DropDownItems.Add(new ToolStripMenuItem(
+                text: name,
+                image: null,
+                onClick: (_, _) => Run(() => _selectAnimation.Execute(_state, animationName: name))
+            )
             {
                 Checked = name == _state.AnimationName,
             });
@@ -148,7 +156,11 @@ public sealed class EditorForm : Form
         for (var index = 0; index < _state.Frames.Count; index++)
         {
             var target = index;
-            _frameMenu.DropDownItems.Add(new ToolStripMenuItem($"Frame {index + 1}", null, (_, _) => Run(() => _stepFrame.Execute(_state, target - _state.FrameIndex)))
+            _frameMenu.DropDownItems.Add(new ToolStripMenuItem(
+                text: $"Frame {index + 1}",
+                image: null,
+                onClick: (_, _) => Run(() => _stepFrame.Execute(_state, delta: target - _state.FrameIndex))
+            )
             {
                 Checked = index == _state.FrameIndex,
             });
@@ -168,12 +180,18 @@ public sealed class EditorForm : Form
         {
             try
             {
-                _openSpriteSheet.Execute(_state, dialog.FileName);
+                _openSpriteSheet.Execute(_state, jsonPath: dialog.FileName);
             }
             catch (Exception exception)
             {
                 // Any unreadable or malformed file: say why and keep the open sheet.
-                MessageBox.Show(this, exception.Message, "Open failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(
+                    owner: this,
+                    text: exception.Message,
+                    caption: "Open failed",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error
+                );
             }
         }
 
@@ -185,21 +203,31 @@ public sealed class EditorForm : Form
     {
         try
         {
-            return _resolveUnsavedChanges.Execute(_state, () => MessageBox.Show(
-                this,
-                $"Save changes before {action}? No discards them.",
-                Text,
-                MessageBoxButtons.YesNoCancel,
-                MessageBoxIcon.Question) switch
-            {
-                DialogResult.Yes => UnsavedChoice.Save,
-                DialogResult.No => UnsavedChoice.Discard,
-                _ => UnsavedChoice.Cancel,
-            });
+            return _resolveUnsavedChanges.Execute(
+                _state,
+                ask: () => MessageBox.Show(
+                    owner: this,
+                    text: $"Save changes before {action}? No discards them.",
+                    caption: Text,
+                    MessageBoxButtons.YesNoCancel,
+                    MessageBoxIcon.Question
+                ) switch
+                {
+                    DialogResult.Yes => UnsavedChoice.Save,
+                    DialogResult.No => UnsavedChoice.Discard,
+                    _ => UnsavedChoice.Cancel,
+                }
+            );
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            MessageBox.Show(this, exception.Message, "Save failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(
+                owner: this,
+                text: exception.Message,
+                caption: "Save failed",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error
+            );
             return false;
         }
     }
@@ -212,7 +240,13 @@ public sealed class EditorForm : Form
         }
         catch (IOException exception)
         {
-            MessageBox.Show(this, exception.Message, "Save failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(
+                owner: this,
+                text: exception.Message,
+                caption: "Save failed",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error
+            );
         }
     }
 

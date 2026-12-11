@@ -16,7 +16,7 @@ public sealed class AnimationDocument(
     /// <summary>The default frame durations of the animations that set one, by name.</summary>
     public IReadOnlyDictionary<string, int> AnimationDurations { get; } = animationDurations ?? new Dictionary<string, int>();
 
-    public static AnimationDocument Empty { get; } = new("", []);
+    public static AnimationDocument Empty { get; } = new(path: "", animations: []);
 
     /// <summary>The JSON file it was read from and is saved to.</summary>
     public string Path { get; } = path;

@@ -12,6 +12,6 @@ public class RunDueStepsTests
         provider.GetRequiredService<RunDueSteps>().Execute(2.5 / 60);
 
         // Each step shows the orc's idle frame for one more step.
-        Assert.Equal(2, orc.Sprite.StepsOnFrame);
+        Assert.Equal(expected: 2, actual: orc.Sprite.StepsOnFrame);
     }
 }

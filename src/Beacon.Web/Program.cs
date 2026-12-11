@@ -17,7 +17,7 @@ public static partial class Program
         provider.GetRequiredService<LoadLevel>().Execute(1);
 
         // main.js calls Resize with the real size before the first frame.
-        Raylib.InitWindow(Camera.ViewWidth, Camera.ViewHeight, "Beacon");
+        Raylib.InitWindow(Camera.ViewWidth, Camera.ViewHeight, title: "Beacon");
         provider.GetRequiredService<CreateVirtualScreen>().Execute();
         provider.GetRequiredService<LoadSpriteTextures>().Execute();
         _runFrame = provider.GetRequiredService<RunFrame>();
@@ -33,7 +33,7 @@ public static partial class Program
     {
         // Emscripten's GLFW records the CSS-stretched canvas size before raylib listens for resizes, then ignores
         // a request for that same size, leaving raylib at 320x180. Asking for another size first forces the report.
-        Raylib.SetWindowSize(width + 1, height);
+        Raylib.SetWindowSize(width: width + 1, height);
         Raylib.SetWindowSize(width, height);
     }
 }

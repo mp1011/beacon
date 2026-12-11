@@ -18,13 +18,14 @@ public class EditorStateTests
         var state = new EditorState
         {
             Document = new AnimationDocument(
-                "unused.json",
-                new OrderedDictionary<string, List<List<SpriteFrame>>> { ["walk"] = [[TestSheets.Frame with { Duration = frame }]] },
-                sheet,
-                durations),
+                path: "unused.json",
+                animations: new OrderedDictionary<string, List<List<SpriteFrame>>> { ["walk"] = [[TestSheets.Frame with { Duration = frame }]] },
+                duration: sheet,
+                animationDurations: durations
+            ),
             AnimationName = "walk",
         };
 
-        Assert.Equal(milliseconds, state.FrameMilliseconds);
+        Assert.Equal(expected: milliseconds, actual: state.FrameMilliseconds);
     }
 }

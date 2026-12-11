@@ -19,12 +19,15 @@ public class MovableExtensionsTests
         var horizontal = new Player { Position = { X = pixel }, Subpixel = { X = subpixel } };
         var vertical = new Player { Position = { Y = pixel }, Subpixel = { Y = subpixel } };
 
-        horizontal.AddSubpixels(amount, 0);
-        vertical.AddSubpixels(0, amount);
+        horizontal.AddSubpixels(amountX: amount, amountY: 0);
+        vertical.AddSubpixels(amountX: 0, amountY: amount);
 
-        Assert.Equal((expectedPixel, expectedSubpixel), (horizontal.Position.X, horizontal.Subpixel.X));
-        Assert.Equal((expectedPixel, expectedSubpixel), (vertical.Position.Y, vertical.Subpixel.Y));
-        Assert.Equal((0, (sbyte)0), (horizontal.Position.Y, horizontal.Subpixel.Y));
-        Assert.Equal((0, (sbyte)0), (vertical.Position.X, vertical.Subpixel.X));
+        Assert.Equal(
+            expected: (expectedPixel, expectedSubpixel),
+            actual: (horizontal.Position.X, horizontal.Subpixel.X)
+        );
+        Assert.Equal(expected: (expectedPixel, expectedSubpixel), actual: (vertical.Position.Y, vertical.Subpixel.Y));
+        Assert.Equal(expected: (0, (sbyte)0), actual: (horizontal.Position.Y, horizontal.Subpixel.Y));
+        Assert.Equal(expected: (0, (sbyte)0), actual: (vertical.Position.X, vertical.Subpixel.X));
     }
 }

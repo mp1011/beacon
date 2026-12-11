@@ -5,5 +5,5 @@ public sealed class RunOrcBehavior(Orc orc, BuildOrcBehavior buildOrcBehavior, R
 {
     private readonly EnemyBehaviorState _initial = buildOrcBehavior.Execute();
 
-    public void Execute() => runBehavior.Execute(orc, _initial);
+    public void Execute() => runBehavior.Execute(enemy: orc, _initial);
 }

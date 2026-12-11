@@ -20,6 +20,6 @@ public sealed class SetPlayerHorizontalVelocity(Player player, InputState input)
         var braking = velocity != 0 && Math.Sign(velocity) != direction;
         var target = braking ? 0 : direction * Player.MoveSpeed;
         var change = braking ? Player.Deceleration : Player.Acceleration;
-        player.Velocity.X = velocity + Math.Clamp(target - velocity, -change, change);
+        player.Velocity.X = velocity + Math.Clamp(value: target - velocity, min: -change, max: change);
     }
 }

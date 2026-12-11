@@ -7,40 +7,63 @@ public class PlaceSpriteFrameTests
     [Fact]
     public void AHeroFrameIsDrawnAtTrueSizeWithItsOriginOnThePlayersPosition()
     {
-        var frame = new SpriteFrame(new PixelRect(32, 0, 32, 48), new PixelRect(10, 22, 12, 24), new PixelPoint(16, 48));
+        var frame = new SpriteFrame(
+            Region: new PixelRect(X: 32, Y: 0, Width: 32, Height: 48),
+            Hitbox: new PixelRect(X: 10, Y: 22, Width: 12, Height: 24),
+            Origin: new PixelPoint(X: 16, Y: 48)
+        );
 
-        var target = new PlaceSpriteFrame().Execute(_player, frame);
+        var target = new PlaceSpriteFrame().Execute(body: _player, frame);
 
-        Assert.Equal(new PixelRect(84, 2, 32, 48), target);
+        Assert.Equal(expected: new PixelRect(X: 84, Y: 2, Width: 32, Height: 48), actual: target);
     }
 
     [Fact]
     public void FramesWithTheSameOriginDrawAtTheSamePlaceWhateverTheirHitbox()
     {
-        var idle = new SpriteFrame(new PixelRect(0, 0, 32, 48), new PixelRect(10, 22, 12, 24), new PixelPoint(16, 48));
-        var jump = new SpriteFrame(new PixelRect(0, 96, 32, 48), new PixelRect(10, 11, 12, 24), new PixelPoint(16, 48));
+        var idle = new SpriteFrame(
+            Region: new PixelRect(X: 0, Y: 0, Width: 32, Height: 48),
+            Hitbox: new PixelRect(X: 10, Y: 22, Width: 12, Height: 24),
+            Origin: new PixelPoint(X: 16, Y: 48)
+        );
+        var jump = new SpriteFrame(
+            Region: new PixelRect(X: 0, Y: 96, Width: 32, Height: 48),
+            Hitbox: new PixelRect(X: 10, Y: 11, Width: 12, Height: 24),
+            Origin: new PixelPoint(X: 16, Y: 48)
+        );
 
-        Assert.Equal(new PlaceSpriteFrame().Execute(_player, idle), new PlaceSpriteFrame().Execute(_player, jump));
+        Assert.Equal(
+            expected: new PlaceSpriteFrame().Execute(body: _player, frame: idle),
+            actual: new PlaceSpriteFrame().Execute(body: _player, frame: jump)
+        );
     }
 
     [Fact]
     public void AMirroredFrameIsPlacedAsFarRightOfTheOriginAsItWasLeft()
     {
-        var frame = new SpriteFrame(new PixelRect(0, 0, 32, 48), new PixelRect(10, 22, 12, 24), new PixelPoint(10, 48));
+        var frame = new SpriteFrame(
+            Region: new PixelRect(X: 0, Y: 0, Width: 32, Height: 48),
+            Hitbox: new PixelRect(X: 10, Y: 22, Width: 12, Height: 24),
+            Origin: new PixelPoint(X: 10, Y: 48)
+        );
 
-        var target = new PlaceSpriteFrame().Execute(_player, frame, mirrored: true);
+        var target = new PlaceSpriteFrame().Execute(body: _player, frame, mirrored: true);
 
         // Unmirrored, the region spans 10 px left of the origin to 22 px right of it.
-        Assert.Equal(new PixelRect(78, 2, 32, 48), target);
+        Assert.Equal(expected: new PixelRect(X: 78, Y: 2, Width: 32, Height: 48), actual: target);
     }
 
     [Fact]
     public void AFrameIsNeverScaledToTheBodyWhateverItsHitboxSize()
     {
-        var frame = new SpriteFrame(new PixelRect(0, 0, 64, 96), new PixelRect(20, 44, 24, 48), new PixelPoint(32, 96));
+        var frame = new SpriteFrame(
+            Region: new PixelRect(X: 0, Y: 0, Width: 64, Height: 96),
+            Hitbox: new PixelRect(X: 20, Y: 44, Width: 24, Height: 48),
+            Origin: new PixelPoint(X: 32, Y: 96)
+        );
 
-        var target = new PlaceSpriteFrame().Execute(_player, frame);
+        var target = new PlaceSpriteFrame().Execute(body: _player, frame);
 
-        Assert.Equal(new PixelRect(68, -46, 64, 96), target);
+        Assert.Equal(expected: new PixelRect(X: 68, Y: -46, Width: 64, Height: 96), actual: target);
     }
 }

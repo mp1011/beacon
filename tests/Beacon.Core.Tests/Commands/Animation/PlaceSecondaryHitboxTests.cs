@@ -7,30 +7,46 @@ public class PlaceSecondaryHitboxTests
 
     /// <summary>Drawn at true size, the region's top-left is at (84,2) facing right.</summary>
     private static readonly SpriteFrame Frame = new(
-        new PixelRect(0, 0, 32, 48),
-        new PixelRect(10, 24, 12, 24),
-        new PixelPoint(16, 48)) { SecondaryHitbox = new PixelRect(24, 20, 6, 8) };
+        Region: new PixelRect(X: 0, Y: 0, Width: 32, Height: 48),
+        Hitbox: new PixelRect(X: 10, Y: 24, Width: 12, Height: 24),
+        Origin: new PixelPoint(X: 16, Y: 48)
+    ) { SecondaryHitbox = new PixelRect(X: 24, Y: 20, Width: 6, Height: 8) };
 
     [Fact]
     public void ItSitsWhereItIsDrawnOnTheArt() =>
-        Assert.Equal(new PixelRect(108, 22, 6, 8), _place.Execute(_player, Frame));
+        Assert.Equal(
+            expected: new PixelRect(X: 108, Y: 22, Width: 6, Height: 8),
+            actual: _place.Execute(body: _player, Frame)
+        );
 
     [Fact]
     public void MirroringPutsItAsFarLeftOfTheOriginAsItWasRight() =>
-        Assert.Equal(new PixelRect(86, 22, 6, 8), _place.Execute(_player, Frame, mirrored: true));
+        Assert.Equal(
+            expected: new PixelRect(X: 86, Y: 22, Width: 6, Height: 8),
+            actual: _place.Execute(body: _player, Frame, mirrored: true)
+        );
 
     [Fact]
     public void ItIsNeverScaledWhateverTheFramesHitboxSize()
     {
         var large = new SpriteFrame(
-            new PixelRect(0, 0, 64, 96),
-            new PixelRect(20, 48, 24, 48),
-            new PixelPoint(32, 96)) { SecondaryHitbox = new PixelRect(48, 40, 12, 16) };
+            Region: new PixelRect(X: 0, Y: 0, Width: 64, Height: 96),
+            Hitbox: new PixelRect(X: 20, Y: 48, Width: 24, Height: 48),
+            Origin: new PixelPoint(X: 32, Y: 96)
+        ) { SecondaryHitbox = new PixelRect(
+                X: 48,
+                Y: 40,
+                Width: 12,
+                Height: 16
+            ) };
 
-        Assert.Equal(new PixelRect(116, -6, 12, 16), _place.Execute(_player, large));
+        Assert.Equal(
+            expected: new PixelRect(X: 116, Y: -6, Width: 12, Height: 16),
+            actual: _place.Execute(body: _player, frame: large)
+        );
     }
 
     [Fact]
     public void AFrameWithoutOneHasNone() =>
-        Assert.Null(_place.Execute(_player, Frame with { SecondaryHitbox = null }));
+        Assert.Null(_place.Execute(body: _player, frame: Frame with { SecondaryHitbox = null }));
 }

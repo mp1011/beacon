@@ -6,8 +6,8 @@ namespace Beacon.PixelSnap.Commands.Grid;
 /// </summary>
 public sealed class DrawGridOverlay
 {
-    public static readonly Rgba Backdrop = new(32, 32, 32, 255);
-    public static readonly Rgba LineColor = new(255, 0, 255, 255);
+    public static readonly Rgba Backdrop = new(R: 32, G: 32, B: 32, A: 255);
+    public static readonly Rgba LineColor = new(R: 255, G: 0, B: 255, A: 255);
 
     public RgbaImage Execute(RgbaImage source, PixelGrid grid)
     {
@@ -17,7 +17,7 @@ public sealed class DrawGridOverlay
             overlay.Pixels[i] = OverBackdrop(source.Pixels[i]);
         }
 
-        foreach (var x in Lines(grid.OffsetX, grid.PixelSize, source.Width))
+        foreach (var x in Lines(grid.OffsetX, grid.PixelSize, length: source.Width))
         {
             for (var y = 0; y < source.Height; y++)
             {
@@ -25,7 +25,7 @@ public sealed class DrawGridOverlay
             }
         }
 
-        foreach (var y in Lines(grid.OffsetY, grid.PixelSize, source.Height))
+        foreach (var y in Lines(grid.OffsetY, grid.PixelSize, length: source.Height))
         {
             for (var x = 0; x < source.Width; x++)
             {
@@ -40,7 +40,7 @@ public sealed class DrawGridOverlay
     {
         for (var k = 0; ; k++)
         {
-            var line = (int)Math.Round(offset + k * size, MidpointRounding.AwayFromZero);
+            var line = (int)Math.Round(value: offset + k * size, mode: MidpointRounding.AwayFromZero);
             if (line >= length)
             {
                 yield break;
@@ -53,6 +53,11 @@ public sealed class DrawGridOverlay
     private static Rgba OverBackdrop(Rgba p)
     {
         byte Blend(byte top, byte bottom) => (byte)((top * p.A + bottom * (255 - p.A) + 127) / 255);
-        return new Rgba(Blend(p.R, Backdrop.R), Blend(p.G, Backdrop.G), Blend(p.B, Backdrop.B), 255);
+        return new Rgba(
+            R: Blend(top: p.R, bottom: Backdrop.R),
+            G: Blend(top: p.G, bottom: Backdrop.G),
+            B: Blend(top: p.B, bottom: Backdrop.B),
+            A: 255
+        );
     }
 }

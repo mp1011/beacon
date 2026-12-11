@@ -5,7 +5,7 @@ public class ToggleHitboxViewFromKeysTests
     private readonly DiagnosticsState _diagnostics = new();
 
     private void Frame(KeyboardKey[] held, params KeyboardKey[] pressed) =>
-        new ToggleHitboxViewFromKeys(_diagnostics).Execute(held.Contains, pressed.Contains);
+        new ToggleHitboxViewFromKeys(_diagnostics).Execute(isDown: held.Contains, isPressed: pressed.Contains);
 
     [Fact]
     public void PressingHWhileHoldingRightAltTurnsTheViewOnThenOff()

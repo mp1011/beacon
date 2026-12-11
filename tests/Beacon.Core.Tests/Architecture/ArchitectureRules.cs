@@ -27,7 +27,7 @@ internal static class ArchitectureRules
     /// <summary>The top-level concrete classes in a <c>Commands</c> namespace.</summary>
     public static IReadOnlyList<Type> Commands(Assembly assembly) =>
         DeclaredTypes(assembly)
-            .Where(type => !type.IsNested && type.IsClass && !type.IsAbstract && IsIn(type, "Commands"))
+            .Where(type => !type.IsNested && type.IsClass && !type.IsAbstract && IsIn(type, folder: "Commands"))
             .Where(type => !typeof(Delegate).IsAssignableFrom(type))
             .ToList();
 
@@ -38,16 +38,16 @@ internal static class ArchitectureRules
             .Select(method => method.Name)
             .ToList()
         where methods is not ["Execute"]
-        select $"{command.FullName} has [{string.Join(", ", methods)}]").ToList();
+        select $"{command.FullName} has [{string.Join(separator: ", ", values: methods)}]").ToList();
 
     public static IReadOnlyList<string> StatefulCommands(IEnumerable<Type> commands) => (
         from command in commands
         let state = MutableFields(command).Concat(SettableProperties(command)).ToList()
         where state.Count > 0
-        select $"{command.FullName} has {string.Join(", ", state)}").ToList();
+        select $"{command.FullName} has {string.Join(separator: ", ", values: state)}").ToList();
 
     public static IReadOnlyList<string> ServiceTypes(IEnumerable<Type> types) =>
-        types.Where(type => SimpleName(type).EndsWith("Service", StringComparison.Ordinal))
+        types.Where(type => SimpleName(type).EndsWith(value: "Service", comparisonType: StringComparison.Ordinal))
             .Select(type => type.FullName!)
             .ToList();
 
@@ -60,7 +60,10 @@ internal static class ArchitectureRules
         var sources = SourceFiles("src").Select(File.ReadAllText).ToList();
         var offenders = new List<string>();
 
-        foreach (var type in types.Where(t => t.IsAbstract && t.IsSealed && t.Name.EndsWith("Extensions", StringComparison.Ordinal)))
+        foreach (var type in types.Where(t => t.IsAbstract && t.IsSealed && t.Name.EndsWith(
+            value: "Extensions",
+            comparisonType: StringComparison.Ordinal
+        )))
         {
             foreach (var receiver in Receivers(type))
             {
@@ -74,7 +77,11 @@ internal static class ArchitectureRules
                 {
                     offenders.Add($"{type.FullName} is not in the namespace of {receiver.FullName}");
                 }
-                else if (!sources.Any(source => Declares(source, "interface", name) && Declares(source, "class", expected)))
+                else if (!sources.Any(source => Declares(source, kind: "interface", name) && Declares(
+                    source,
+                    kind: "class",
+                    name: expected
+                )))
                 {
                     offenders.Add($"{type.FullName} is not in the file that declares {name}");
                 }
@@ -100,7 +107,7 @@ internal static class ArchitectureRules
 
         return DeclaredTypes(assembly)
             .Where(type => !type.IsNested && !type.IsAbstract && !type.IsInterface)
-            .Where(type => IsIn(type, "Commands") || IsIn(type, "Models"))
+            .Where(type => IsIn(type, folder: "Commands") || IsIn(type, folder: "Models"))
             .Where(type => !registered.Contains(type) && !exclusions.ContainsKey(type))
             .Select(type => type.FullName!)
             .ToList();
@@ -108,7 +115,7 @@ internal static class ArchitectureRules
 
     /// <summary>The 1-based numbers of the lines holding a <c>using</c> directive.</summary>
     public static IReadOnlyList<int> UsingDirectiveLines(IReadOnlyList<string> lines) =>
-        Enumerable.Range(1, lines.Count).Where(number => UsingDirective.IsMatch(lines[number - 1])).ToList();
+        Enumerable.Range(start: 1, lines.Count).Where(number => UsingDirective.IsMatch(lines[number - 1])).ToList();
 
     /// <summary>The using directives outside <c>GlobalUsings.cs</c> under these folders of the repository.</summary>
     public static IReadOnlyList<string> LocalUsings(params string[] folders)
@@ -120,7 +127,10 @@ internal static class ArchitectureRules
             where Path.GetFileName(file) != "GlobalUsings.cs"
             let lines = File.ReadAllLines(file)
             from number in UsingDirectiveLines(lines)
-            select $"{Path.GetRelativePath(root, file).Replace('\\', '/')}:{number} has \"{lines[number - 1].Trim()}\"").ToList();
+            select $"{Path.GetRelativePath(relativeTo: root, path: file).Replace(
+                oldChar: '\\',
+                newChar: '/'
+            )}:{number} has \"{lines[number - 1].Trim()}\"").ToList();
     }
 
     /// <summary>
@@ -135,9 +145,15 @@ internal static class ArchitectureRules
 
         return (
             from test in DeclaredTypes(tests)
-            where test.IsClass && !test.IsNested && test.Name.EndsWith(suffix, StringComparison.Ordinal)
+            where test.IsClass && !test.IsNested && test.Name.EndsWith(
+                value: suffix,
+                comparisonType: StringComparison.Ordinal
+            )
             where !exclusions.ContainsKey(test.FullName!)
-            let mirrored = $"{test.Namespace!.Replace($".{suffix}", "")}.{test.Name[..^suffix.Length]}"
+            let mirrored = $"{test.Namespace!.Replace(
+                oldValue: $".{suffix}",
+                newValue: ""
+            )}.{test.Name[..^suffix.Length]}"
             where !existing.Contains(mirrored)
             select $"{test.FullName} has no {mirrored}").ToList();
     }
@@ -147,13 +163,13 @@ internal static class ArchitectureRules
     {
         if (offenders.Count > 0)
         {
-            Assert.Fail($"{guideline} (03_coding_guidelines.md): {string.Join("; ", offenders)}");
+            Assert.Fail($"{guideline} (03_coding_guidelines.md): {string.Join(separator: "; ", values: offenders)}");
         }
     }
 
     private static bool IsGenerated(Type type) =>
         type.Name.Contains('<')
-        || type.IsDefined(typeof(CompilerGeneratedAttribute), false)
+        || type.IsDefined(attributeType: typeof(CompilerGeneratedAttribute), inherit: false)
         || (type.DeclaringType is { } outer && IsGenerated(outer));
 
     private static bool IsIn(Type type, string folder) => type.Namespace?.Split('.').Contains(folder) == true;
@@ -170,9 +186,12 @@ internal static class ArchitectureRules
         {
             foreach (var field in type.GetFields(Declared).Where(f => !f.IsStatic && !f.IsInitOnly))
             {
-                if (field.Name.StartsWith('<') && field.Name.EndsWith(">P", StringComparison.Ordinal))
+                if (field.Name.StartsWith('<') && field.Name.EndsWith(
+                    value: ">P",
+                    comparisonType: StringComparison.Ordinal
+                ))
                 {
-                    if (IsAssignedAfterConstruction(type, field))
+                    if (IsAssignedAfterConstruction(owner: type, field))
                     {
                         yield return $"reassigned constructor parameter {field.Name[1..^2]}";
                     }
@@ -219,9 +238,10 @@ internal static class ArchitectureRules
             if (code == OpCodes.Stfld)
             {
                 var stored = method.Module.ResolveField(
-                    BitConverter.ToInt32(il, offset),
-                    method.DeclaringType!.GetGenericArguments(),
-                    method.IsGenericMethod ? method.GetGenericArguments() : null);
+                    metadataToken: BitConverter.ToInt32(value: il, startIndex: offset),
+                    genericTypeArguments: method.DeclaringType!.GetGenericArguments(),
+                    genericMethodArguments: method.IsGenericMethod ? method.GetGenericArguments() : null
+                );
                 if (stored!.MetadataToken == field.MetadataToken)
                 {
                     return true;
@@ -234,7 +254,7 @@ internal static class ArchitectureRules
                 OperandType.ShortInlineBrTarget or OperandType.ShortInlineI or OperandType.ShortInlineVar => 1,
                 OperandType.InlineVar => 2,
                 OperandType.InlineI8 or OperandType.InlineR => 8,
-                OperandType.InlineSwitch => 4 + 4 * BitConverter.ToInt32(il, offset),
+                OperandType.InlineSwitch => 4 + 4 * BitConverter.ToInt32(value: il, startIndex: offset),
                 _ => 4,
             };
         }
@@ -251,15 +271,22 @@ internal static class ArchitectureRules
             .Where(method => !method.IsPrivate && method.GetParameters().Length > 0)
             .Select(method => method.GetParameters()[0].ParameterType)
             .SelectMany(first => first.IsGenericParameter ? first.GetGenericParameterConstraints() : [first])
-            .Where(first => first.IsInterface && first.Assembly.GetName().Name!.StartsWith("Beacon.", StringComparison.Ordinal))
+            .Where(first => first.IsInterface && first.Assembly.GetName().Name!.StartsWith(
+                value: "Beacon.",
+                comparisonType: StringComparison.Ordinal
+            ))
             .Select(first => first.IsGenericType ? first.GetGenericTypeDefinition() : first)
             .Distinct();
 
     private static bool Declares(string source, string kind, string name) =>
-        Regex.IsMatch(source, $@"^[ \t]*(\w+[ \t]+)*{kind}[ \t]+{name}\b", RegexOptions.Multiline);
+        Regex.IsMatch(input: source, pattern: $@"^[ \t]*(\w+[ \t]+)*{kind}[ \t]+{name}\b", RegexOptions.Multiline);
 
     private static IEnumerable<string> SourceFiles(string folder) =>
-        Directory.EnumerateFiles(Path.Combine(RepositoryRoot(), folder), "*.cs", SearchOption.AllDirectories)
+        Directory.EnumerateFiles(
+            Path.Combine(RepositoryRoot(), folder),
+            searchPattern: "*.cs",
+            SearchOption.AllDirectories
+        )
             .Where(file => !file.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"));
 
     private static string RepositoryRoot()

@@ -18,7 +18,7 @@ public sealed class HurtPlayerWithOrcAttack(Player player, ActorSprite playerSpr
 
         var frames = sprite.Frames;
         if (sprite.Frame >= frames.Count
-            || placeSecondaryHitbox.Execute(orc, frames[sprite.Frame], orc.FacingLeft) is not { } attack
+            || placeSecondaryHitbox.Execute(body: orc, frames[sprite.Frame], mirrored: orc.FacingLeft) is not { } attack
             || !Overlaps(attack))
         {
             return;

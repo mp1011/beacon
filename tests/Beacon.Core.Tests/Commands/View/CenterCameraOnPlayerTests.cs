@@ -10,7 +10,7 @@ public sealed class CenterCameraOnPlayerTests
 
         new CenterCameraOnPlayer(camera, player).Execute();
 
-        Assert.Equal(506 - Camera.ViewWidth / 2, camera.Position.X);
-        Assert.Equal(308 - Camera.ViewHeight / 2, camera.Position.Y);
+        Assert.Equal(expected: 506 - Camera.ViewWidth / 2, actual: camera.Position.X);
+        Assert.Equal(expected: 308 - Camera.ViewHeight / 2, actual: camera.Position.Y);
     }
 }

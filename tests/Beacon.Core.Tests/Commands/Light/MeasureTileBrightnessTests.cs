@@ -7,19 +7,23 @@ public class MeasureTileBrightnessTests
     private readonly TileMap _map = TestTileMaps.Open();
     private readonly LightMap _light = new();
 
-    private float Brightness(int x, int y) => new MeasureTileBrightness(_map, _light, new FindTileType(_map)).Execute(new TileCoordinate(x, y));
+    private float Brightness(int x, int y) => new MeasureTileBrightness(
+        tileMap: _map,
+        lightMap: _light,
+        new FindTileType(_map)
+    ).Execute(new TileCoordinate(x, y));
 
-    private void Trace() => new TraceBeaconLight(_map, _light, new FindTileType(_map)).Execute();
+    private void Trace() => new TraceBeaconLight(tileMap: _map, lightMap: _light, new FindTileType(_map)).Execute();
 
     [Fact]
     public void TheBeaconTileIsFullyLitAndEmptyTilesFadeLinearlyWithTheirLightPath()
     {
-        _map.BeaconTile = new TileCoordinate(2, 2);
+        _map.BeaconTile = new TileCoordinate(X: 2, Y: 2);
         Trace();
 
-        Assert.Equal(1f, Brightness(2, 2));
-        Assert.Equal(1 - 30 / Radius, Brightness(32, 2), 0.0001f);
-        Assert.Equal(0f, Brightness(2 + LightMap.FalloffRadius + 5, 2));
+        Assert.Equal(expected: 1f, actual: Brightness(x: 2, y: 2));
+        Assert.Equal(expected: 1 - 30 / Radius, actual: Brightness(x: 32, y: 2), tolerance: 0.0001f);
+        Assert.Equal(expected: 0f, actual: Brightness(x: 2 + LightMap.FalloffRadius + 5, y: 2));
     }
 
     [Fact]
@@ -27,15 +31,19 @@ public class MeasureTileBrightnessTests
     {
         for (var y = -10; y <= 10; y++)
         {
-            _map.SetSolid(3, y);
-            _map.SetSolid(8, y);
+            _map.SetSolid(x: 3, y);
+            _map.SetSolid(x: 8, y);
         }
 
         Trace();
 
-        Assert.Equal(0f, Brightness(6, 0));
-        Assert.Equal(1 - 8 / Radius, Brightness(8, 0), 0.0001f);
-        Assert.Equal(1 - MathF.Sqrt(8 * 8 + 6 * 6) / Radius, Brightness(8, 6), 0.0001f);
+        Assert.Equal(expected: 0f, actual: Brightness(x: 6, y: 0));
+        Assert.Equal(expected: 1 - 8 / Radius, actual: Brightness(x: 8, y: 0), tolerance: 0.0001f);
+        Assert.Equal(
+            expected: 1 - MathF.Sqrt(8 * 8 + 6 * 6) / Radius,
+            actual: Brightness(x: 8, y: 6),
+            tolerance: 0.0001f
+        );
     }
 
     [Fact]
@@ -43,9 +51,9 @@ public class MeasureTileBrightnessTests
     {
         Trace();
 
-        Assert.Equal(0f, Brightness(LightMap.FalloffRadius + 30, 0));
-        _map.SetSolid(LightMap.FalloffRadius + 30, 0);
-        Assert.Equal(0f, Brightness(LightMap.FalloffRadius + 30, 0));
-        Assert.Equal(0f, Brightness(10_000, 0)); // outside every region: solid
+        Assert.Equal(expected: 0f, actual: Brightness(x: LightMap.FalloffRadius + 30, y: 0));
+        _map.SetSolid(x: LightMap.FalloffRadius + 30, y: 0);
+        Assert.Equal(expected: 0f, actual: Brightness(x: LightMap.FalloffRadius + 30, y: 0));
+        Assert.Equal(expected: 0f, actual: Brightness(x: 10_000, y: 0)); // outside every region: solid
     }
 }

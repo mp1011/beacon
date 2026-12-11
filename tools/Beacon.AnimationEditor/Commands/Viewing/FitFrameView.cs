@@ -16,6 +16,6 @@ public sealed class FitFrameView
         var scale = Math.Max(1, Math.Min((canvas.Width - 2 * Margin) / width, (canvas.Height - 2 * Margin) / height));
         var left = (canvas.Width - width * scale) / 2;
         var top = (canvas.Height - height * scale) / 2;
-        return new FrameView(scale, left - region.X * scale, top - region.Y * scale);
+        return new FrameView(scale, OriginX: left - region.X * scale, OriginY: top - region.Y * scale);
     }
 }

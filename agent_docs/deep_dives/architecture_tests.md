@@ -10,6 +10,14 @@ The mechanically checkable rules of `agent_docs/03_coding_guidelines.md`, run as
 
 Run the Core rules alone (no `wasm-tools` needed): `dotnet test tests/Beacon.Core.Tests --filter FullyQualifiedName~CodingGuidelines`.
 
+- Named arguments: not a test either. `tools/Beacon.Analyzers` is a Roslyn analyzer that `Directory.Build.props` attaches to every project, so violations fail `dotnet build`. Its tests are `tests/Beacon.Analyzers.Tests`.
+
+## Named argument analyzer
+- It needs parameter names, so it works from the semantic model; a text scan cannot do this.
+- A project that fails stops its dependents from compiling, so the first error list after a large change can be incomplete. Rebuild after fixing.
+- BEA002 judges only calls that already have a named argument; fix BEA001 first.
+- It compiles against Roslyn 4.14. Raising that version past the compiler in the SDK pinned by `global.json` stops the analyzer loading (warning CS9057), which silently turns the rule off.
+
 ## Behavior worth knowing
 - A **Command** is a top-level concrete class in a `*.Commands.*` namespace. Nested helpers (e.g. `TraceBeaconLight.Grid`) are not checked. A public property counts as a second public method.
 - **Primary constructor captures are never `readonly`** in compiled code, so statelessness cannot be read from the field alone. A capture counts as state only when something outside a constructor assigns it, found by looking for `stfld` in the IL of the class and its closures. Passing a capture by `ref` is not detected.
@@ -20,4 +28,4 @@ Run the Core rules alone (no `wasm-tools` needed): `dotnet test tests/Beacon.Cor
 - **PixelSnap**: runs Commands-have-only-Execute, stateless, dependency limit, registration and test mirroring. The dependency limit covers Commands only, since its Models are data records whose parameters are fields, not dependencies; the Models are all excluded from registration for the same reason. The Service and interface-extension rules are not run (no subject).
 
 ## When a rule fails
-Fix the code. Where the exception is deliberate: add `[ExceedsDependencyLimit("why")]`, or add the type to `Unregistered` or `Unmirrored` with a one-line reason. The other rules have no escape hatch.
+Fix the code. Where the exception is deliberate (architecture tests only; named arguments have no escape hatch beyond those in the coding guidelines): add `[ExceedsDependencyLimit("why")]`, or add the type to `Unregistered` or `Unmirrored` with a one-line reason. The other rules have no escape hatch.

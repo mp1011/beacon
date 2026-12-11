@@ -9,7 +9,7 @@ public class BeginDragTests
     {
         var state = TestSheets.State(EditMode.Region);
 
-        Assert.False(_begin.Execute(state, TestSheets.View, new Point(300, 300)));
+        Assert.False(_begin.Execute(state, TestSheets.View, screen: new Point(x: 300, y: 300)));
         Assert.Null(state.Drag);
     }
 
@@ -18,11 +18,11 @@ public class BeginDragTests
     {
         var state = TestSheets.State(EditMode.Region);
 
-        Assert.True(_begin.Execute(state, TestSheets.View, new Point(203, 300)));
+        Assert.True(_begin.Execute(state, TestSheets.View, screen: new Point(x: 203, y: 300)));
 
-        Assert.Equal(DragHandle.RegionLeft, state.Drag?.Handle);
-        Assert.Equal(TestSheets.View, state.Drag?.View);
-        Assert.Equal(TestSheets.Frame, state.Frames[0]);
+        Assert.Equal(expected: DragHandle.RegionLeft, actual: state.Drag?.Handle);
+        Assert.Equal(expected: TestSheets.View, actual: state.Drag?.View);
+        Assert.Equal(expected: TestSheets.Frame, actual: state.Frames[0]);
         Assert.False(state.Dirty);
     }
 
@@ -31,10 +31,10 @@ public class BeginDragTests
     {
         var state = TestSheets.State(EditMode.Origin);
 
-        Assert.True(_begin.Execute(state, TestSheets.View, new Point(364, 573)));
+        Assert.True(_begin.Execute(state, TestSheets.View, screen: new Point(x: 364, y: 573)));
 
         // Sheet (36.4, 57.3) rounds to (36, 57), which is (16, 47) from the region's corner.
-        Assert.Equal(new PixelPoint(16, 47), state.Frames[0].Origin);
+        Assert.Equal(expected: new PixelPoint(X: 16, Y: 47), actual: state.Frames[0].Origin);
         Assert.True(state.Dirty);
     }
 
@@ -44,10 +44,10 @@ public class BeginDragTests
         var state = TestSheets.State(EditMode.Origin);
         state.FrameIndex = 1;
 
-        _begin.Execute(state, TestSheets.View, new Point(300, 300));
+        _begin.Execute(state, TestSheets.View, screen: new Point(x: 300, y: 300));
 
-        Assert.Equal(TestSheets.Frame, state.Frames[0]);
-        Assert.Equal(new PixelPoint(10, 20), state.Frames[1].Origin);
-        Assert.Equal(TestSheets.Frame, state.Frames[2]);
+        Assert.Equal(expected: TestSheets.Frame, actual: state.Frames[0]);
+        Assert.Equal(expected: new PixelPoint(X: 10, Y: 20), actual: state.Frames[1].Origin);
+        Assert.Equal(expected: TestSheets.Frame, actual: state.Frames[2]);
     }
 }

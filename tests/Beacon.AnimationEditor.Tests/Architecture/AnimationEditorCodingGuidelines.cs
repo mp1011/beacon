@@ -25,27 +25,40 @@ public class AnimationEditorCodingGuidelines
 
     [Fact]
     public void CommandsHaveOnlyExecute() => ArchitectureRules.AssertNone(
-        "Commands must have a single public method named Execute",
-        ArchitectureRules.MisshapenCommands(ArchitectureRules.Commands(Editor)));
+        guideline: "Commands must have a single public method named Execute",
+        offenders: ArchitectureRules.MisshapenCommands(ArchitectureRules.Commands(Editor))
+    );
 
     [Fact]
     public void CommandsAreStateless() => ArchitectureRules.AssertNone(
-        "Commands are stateless: instance fields are readonly and there are no settable properties",
-        ArchitectureRules.StatefulCommands(ArchitectureRules.Commands(Editor)));
+        guideline: "Commands are stateless: instance fields are readonly and there are no settable properties",
+        offenders: ArchitectureRules.StatefulCommands(ArchitectureRules.Commands(Editor))
+    );
 
     [Fact]
     public void ConstructorsStayWithinTheDependencyLimit() => ArchitectureRules.AssertNone(
-        "At most four dependencies (not Models: a record's parameters are data, not dependencies), unless marked [ExceedsDependencyLimit(\"reason\")]",
-        ArchitectureRules.OverLimitConstructors(
-            ArchitectureRules.DeclaredTypes(Editor).Where(type => type.Namespace?.Contains(".Models.") != true)));
+        guideline: "At most four dependencies (not Models: a record's parameters are data, not dependencies), unless marked [ExceedsDependencyLimit(\"reason\")]",
+        offenders: ArchitectureRules.OverLimitConstructors(
+            ArchitectureRules.DeclaredTypes(Editor).Where(type => type.Namespace?.Contains(".Models.") != true))
+    );
 
     [Fact]
     public void EveryCommandAndModelIsRegistered() => ArchitectureRules.AssertNone(
-        "Register every new Command and Model in the composition root",
-        ArchitectureRules.UnregisteredTypes(Editor, new ServiceCollection().AddAnimationEditor(), Unregistered));
+        guideline: "Register every new Command and Model in the composition root",
+        offenders: ArchitectureRules.UnregisteredTypes(
+            assembly: Editor,
+            services: new ServiceCollection().AddAnimationEditor(),
+            exclusions: Unregistered
+        )
+    );
 
     [Fact]
     public void TestClassesMirrorTheSystemUnderTest() => ArchitectureRules.AssertNone(
-        "The test project mirrors the structure of the system under test",
-        ArchitectureRules.UnmirroredTestClasses(typeof(AnimationEditorCodingGuidelines).Assembly, Editor, Unmirrored));
+        guideline: "The test project mirrors the structure of the system under test",
+        offenders: ArchitectureRules.UnmirroredTestClasses(
+            tests: typeof(AnimationEditorCodingGuidelines).Assembly,
+            systemUnderTest: Editor,
+            exclusions: Unmirrored
+        )
+    );
 }

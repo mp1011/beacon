@@ -15,9 +15,9 @@ public sealed class DrawHitboxView(DiagnosticsState diagnostics, Player player, 
 
         foreach (var (box, color) in listHitboxViewBoxes.Execute())
         {
-            Raylib.DrawRectangle(box.X, box.Y, box.Width, box.Height, color);
+            Raylib.DrawRectangle(posX: box.X, posY: box.Y, box.Width, box.Height, color);
         }
 
-        Raylib.DrawCircle(player.Position.X, player.Position.Y, 1.5f, Color.Yellow);
+        Raylib.DrawCircle(centerX: player.Position.X, centerY: player.Position.Y, radius: 1.5f, Color.Yellow);
     }
 }

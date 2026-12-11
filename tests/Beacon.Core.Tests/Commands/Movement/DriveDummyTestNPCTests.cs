@@ -20,7 +20,7 @@ public class DriveDummyTestNPCTests
 
         _command.Execute();
 
-        Assert.Equal(direction * DummyTestNPC.MoveSpeed, _npc.Velocity.X);
+        Assert.Equal(expected: direction * DummyTestNPC.MoveSpeed, actual: _npc.Velocity.X);
     }
 
     [Fact]
@@ -38,7 +38,7 @@ public class DriveDummyTestNPCTests
             }
         }
 
-        Assert.Equal([180, 360, 540], jumpSteps);
+        Assert.Equal(expected: [180, 360, 540], actual: jumpSteps);
     }
 
     [Fact]
@@ -57,6 +57,6 @@ public class DriveDummyTestNPCTests
             }
         }
 
-        Assert.Equal([360], jumpSteps);
+        Assert.Equal(expected: [360], actual: jumpSteps);
     }
 }

@@ -15,7 +15,7 @@ public sealed class MeasureEdgeProfile
                 var (before, after) = axis == ProfileAxis.X
                     ? (image[i - 1, j], image[i, j])
                     : (image[j, i - 1], image[j, i]);
-                sum += Difference(before, after);
+                sum += Difference(a: before, b: after);
             }
 
             values[i] = sum;

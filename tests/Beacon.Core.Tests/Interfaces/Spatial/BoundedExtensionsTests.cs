@@ -5,21 +5,27 @@ public class BoundedExtensionsTests
     [Fact]
     public void TheBoxHangsFromThePositionByItsOffset()
     {
-        var player = new Player { Position = { X = 100, Y = 50 }, RightFacingBoxOffset = new PixelPoint(-6, -26) };
+        var player = new Player { Position = { X = 100, Y = 50 }, RightFacingBoxOffset = new PixelPoint(
+            X: -6,
+            Y: -26
+        ) };
 
-        Assert.Equal((94, 24, 106, 48), (player.BoxLeft, player.BoxTop, player.BoxRight, player.BoxBottom));
-        Assert.Equal((100, 36), (player.BoxCentreX, player.BoxCentreY));
+        Assert.Equal(
+            expected: (94, 24, 106, 48),
+            actual: (player.BoxLeft, player.BoxTop, player.BoxRight, player.BoxBottom)
+        );
+        Assert.Equal(expected: (100, 36), actual: (player.BoxCentreX, player.BoxCentreY));
     }
 
     [Fact]
     public void SettingTheBoxsEdgesMovesThePositionWithIt()
     {
-        var player = new Player { RightFacingBoxOffset = new PixelPoint(-6, -26) };
+        var player = new Player { RightFacingBoxOffset = new PixelPoint(X: -6, Y: -26) };
 
         player.BoxLeft = 10;
         player.BoxTop = 20;
 
-        Assert.Equal((16, 46), (player.Position.X, player.Position.Y));
+        Assert.Equal(expected: (16, 46), actual: (player.Position.X, player.Position.Y));
     }
 
     [Fact]
@@ -28,7 +34,7 @@ public class BoundedExtensionsTests
         var player = new Player { Position = { X = 100, Y = 50 } };
         var npc = new DummyTestNPC { Position = { X = 100, Y = 50 } };
 
-        Assert.Equal((100, 50), (player.BoxCentreX, player.BoxBottom));
-        Assert.Equal((100, 50), (npc.BoxCentreX, npc.BoxBottom));
+        Assert.Equal(expected: (100, 50), actual: (player.BoxCentreX, player.BoxBottom));
+        Assert.Equal(expected: (100, 50), actual: (npc.BoxCentreX, npc.BoxBottom));
     }
 }

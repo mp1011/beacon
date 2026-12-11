@@ -45,7 +45,7 @@ public sealed class SelectPlayerAnimation(Player player, ActorSprite sprite, Inp
         else if (attackPressed)
         {
             player.AttackHitRegistered = false;
-            Play(player.IsCrouching ? PlayerAnimations.CrouchAttack : PlayerAnimations.Attack, loops: false);
+            Play(animation: player.IsCrouching ? PlayerAnimations.CrouchAttack : PlayerAnimations.Attack, loops: false);
             return;
         }
 

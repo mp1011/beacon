@@ -10,7 +10,7 @@ public class ApplyPlayerInputTests
 
         Apply(player, input);
 
-        Assert.Equal(Player.Acceleration, player.Velocity.X);
+        Assert.Equal(expected: Player.Acceleration, actual: player.Velocity.X);
         Assert.True(player.Velocity.Y < 0);
         Assert.False(input.JumpPressed);
     }
@@ -37,12 +37,13 @@ public class ApplyPlayerInputTests
 
         Assert.True(player.IsCrouching);
         Assert.True(player.FacingLeft);
-        Assert.Equal((0, 0, false), (player.Velocity.X, player.Velocity.Y, input.JumpPressed));
+        Assert.Equal(expected: (0, 0, false), actual: (player.Velocity.X, player.Velocity.Y, input.JumpPressed));
     }
 
     private static void Apply(Player player, InputState input) => new ApplyPlayerInput(
         new SetPlayerCrouch(player, input),
         new SetPlayerHorizontalVelocity(player, input),
         new TurnPlayer(player, input),
-        new ApplyPlayerJump(new StartPlayerJump(player, input, new LaunchJump()), new CutPlayerJump(player, input))).Execute();
+        new ApplyPlayerJump(new StartPlayerJump(player, input, new LaunchJump()), new CutPlayerJump(player, input))
+    ).Execute();
 }

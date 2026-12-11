@@ -43,13 +43,13 @@ public sealed class PixelCanvas : Panel
     /// <summary>Raised when a mouse action changed the frame or the drag state.</summary>
     public event EventHandler? FrameEdited;
 
-    private FrameView View => _state.Drag?.View ?? _chooseFrameView.Execute(ClientSize, _state);
+    private FrameView View => _state.Drag?.View ?? _chooseFrameView.Execute(canvas: ClientSize, _state);
 
     protected override void OnPaint(PaintEventArgs e)
     {
         if (_sheet.Image is { } image)
         {
-            _drawFrameView.Execute(e.Graphics, _state, image, View);
+            _drawFrameView.Execute(e.Graphics, _state, sheet: image, View);
         }
         else
         {
@@ -60,7 +60,7 @@ public sealed class PixelCanvas : Panel
     protected override void OnMouseDown(MouseEventArgs e)
     {
         base.OnMouseDown(e);
-        if (e.Button == MouseButtons.Left && _beginDrag.Execute(_state, View, e.Location))
+        if (e.Button == MouseButtons.Left && _beginDrag.Execute(_state, View, screen: e.Location))
         {
             Capture = true;
             Edited();
@@ -72,12 +72,12 @@ public sealed class PixelCanvas : Panel
         base.OnMouseMove(e);
         if (_state.Drag is not null)
         {
-            _continueDrag.Execute(_state, e.Location);
+            _continueDrag.Execute(_state, screen: e.Location);
             Edited();
         }
         else
         {
-            Cursor = CursorFor(_findDragHandle.Execute(_state, View, e.Location));
+            Cursor = CursorFor(_findDragHandle.Execute(_state, View, screen: e.Location));
         }
     }
 
@@ -95,7 +95,7 @@ public sealed class PixelCanvas : Panel
     private void Edited()
     {
         Invalidate();
-        FrameEdited?.Invoke(this, EventArgs.Empty);
+        FrameEdited?.Invoke(sender: this, e: EventArgs.Empty);
     }
 
     private static Cursor CursorFor(DragHandle handle) => handle switch

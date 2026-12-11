@@ -6,6 +6,6 @@ public sealed class MoveActors(Player player, Orc orc, RunOrcBehavior runOrcBeha
     public void Execute()
     {
         runOrcBehavior.Execute();
-        moveBodies.Execute(player, orc);
+        moveBodies.Execute(first: player, second: orc);
     }
 }

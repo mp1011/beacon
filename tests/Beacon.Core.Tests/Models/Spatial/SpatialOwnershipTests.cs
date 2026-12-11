@@ -13,6 +13,12 @@ public class SpatialOwnershipTests
             .ToList();
 
         Assert.NotEmpty(properties);
-        Assert.All(properties, property => Assert.False(property.CanWrite, $"{property.DeclaringType}.{property.Name} has a setter"));
+        Assert.All(
+            collection: properties,
+            action: property => Assert.False(
+                condition: property.CanWrite,
+                userMessage: $"{property.DeclaringType}.{property.Name} has a setter"
+            )
+        );
     }
 }

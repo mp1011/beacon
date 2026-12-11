@@ -5,7 +5,7 @@ public sealed class SaveAnimationDocument(FormatAnimationJson formatAnimationJso
 {
     public void Execute(EditorState state)
     {
-        File.WriteAllText(state.Document.Path, formatAnimationJson.Execute(state.Document));
+        File.WriteAllText(state.Document.Path, contents: formatAnimationJson.Execute(state.Document));
         state.Dirty = false;
     }
 }

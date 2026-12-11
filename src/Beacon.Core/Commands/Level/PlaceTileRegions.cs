@@ -21,29 +21,35 @@ public sealed class PlaceTileRegions(TileMap tileMap)
                 || region.Height is < TileRegion.MinSize or > TileRegion.MaxSize)
             {
                 throw new ArgumentException(
-                    $"The region at {region.Origin} is {region.Width}x{region.Height} tiles; each axis must be " +
+                    message: $"The region at {region.Origin} is {region.Width}x{region.Height} tiles; each axis must be " +
                     $"{TileRegion.MinSize} to {TileRegion.MaxSize}.",
-                    nameof(regions));
+                    paramName: nameof(regions)
+                );
             }
 
             if ((long)region.Origin.X + region.Width - 1 > int.MaxValue
                 || (long)region.Origin.Y + region.Height - 1 > int.MaxValue)
             {
-                throw new ArgumentException($"The region at {region.Origin} runs past the integer range.", nameof(regions));
+                throw new ArgumentException(
+                    message: $"The region at {region.Origin} runs past the integer range.",
+                    paramName: nameof(regions)
+                );
             }
 
             foreach (var cell in CellsOf(region))
             {
-                if (!index.TryGetValue(cell, out var inCell))
+                if (!index.TryGetValue(key: cell, value: out var inCell))
                 {
                     index[cell] = inCell = [];
                 }
 
-                var overlapped = inCell.Find(other => Overlap(region, other));
+                var overlapped = inCell.Find(other => Overlap(a: region, b: other));
                 if (overlapped is not null)
                 {
                     throw new ArgumentException(
-                        $"The region at {region.Origin} overlaps the region at {overlapped.Origin}.", nameof(regions));
+                        message: $"The region at {region.Origin} overlaps the region at {overlapped.Origin}.",
+                        paramName: nameof(regions)
+                    );
                 }
 
                 inCell.Add(region);

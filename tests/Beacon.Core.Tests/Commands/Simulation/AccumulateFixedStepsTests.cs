@@ -8,13 +8,13 @@ public class AccumulateFixedStepsTests
     public AccumulateFixedStepsTests() => _command = new AccumulateFixedSteps(_accumulator);
 
     [Fact]
-    public void AThirtiethOfASecondIsTwoSteps() => Assert.Equal(2, _command.Execute(1.0 / 30.0));
+    public void AThirtiethOfASecondIsTwoSteps() => Assert.Equal(expected: 2, actual: _command.Execute(1.0 / 30.0));
 
     [Fact]
     public void LeftoverTimeCarriesToTheNextFrame()
     {
-        Assert.Equal(0, _command.Execute(1.0 / 120.0));
-        Assert.Equal(1, _command.Execute(1.0 / 120.0));
+        Assert.Equal(expected: 0, actual: _command.Execute(1.0 / 120.0));
+        Assert.Equal(expected: 1, actual: _command.Execute(1.0 / 120.0));
     }
 
     [Theory]
@@ -29,15 +29,15 @@ public class AccumulateFixedStepsTests
             total += _command.Execute(1.0 / framesPerSecond);
         }
 
-        Assert.InRange(total, 599, 600);
+        Assert.InRange(actual: total, low: 599, high: 600);
     }
 
     [Fact]
     public void ALongFrameIsClampedAndTheBacklogIsDropped()
     {
-        Assert.Equal(FixedStepAccumulator.MaxStepsPerFrame, _command.Execute(30.0));
-        Assert.Equal(0, _command.Execute(0.0));
-        Assert.Equal(1, _command.Execute(FixedStepAccumulator.StepSeconds));
+        Assert.Equal(expected: FixedStepAccumulator.MaxStepsPerFrame, actual: _command.Execute(30.0));
+        Assert.Equal(expected: 0, actual: _command.Execute(0.0));
+        Assert.Equal(expected: 1, actual: _command.Execute(FixedStepAccumulator.StepSeconds));
     }
 
     [Theory]
@@ -46,7 +46,7 @@ public class AccumulateFixedStepsTests
     [InlineData(double.PositiveInfinity)]
     public void InvalidElapsedTimeIsIgnored(double elapsed)
     {
-        Assert.Equal(0, _command.Execute(elapsed));
-        Assert.Equal(1, _command.Execute(FixedStepAccumulator.StepSeconds));
+        Assert.Equal(expected: 0, actual: _command.Execute(elapsed));
+        Assert.Equal(expected: 1, actual: _command.Execute(FixedStepAccumulator.StepSeconds));
     }
 }

@@ -14,7 +14,7 @@ public class WarpToRequestedLevelTests
 
         Get<WarpToRequestedLevel>().Execute();
 
-        Assert.Equal(new TileCoordinate(12, 28), Get<TileMap>().Spawn);
+        Assert.Equal(expected: new TileCoordinate(X: 12, Y: 28), actual: Get<TileMap>().Spawn);
         Assert.Null(Get<InputState>().RequestedLevel);
     }
 
@@ -27,6 +27,6 @@ public class WarpToRequestedLevelTests
         Get<WarpToRequestedLevel>().Execute();
 
         Assert.Empty(Get<TileMap>().Regions);
-        Assert.Equal(123, player.BoxLeft);
+        Assert.Equal(expected: 123, actual: player.BoxLeft);
     }
 }

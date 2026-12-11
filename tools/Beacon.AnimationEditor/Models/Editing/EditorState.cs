@@ -26,10 +26,18 @@ public sealed class EditorState
     public int FrameMilliseconds => (int)(1000
         * FixedStepAccumulator.StepSeconds
         * (FrameIndex < Frames.Count
-            ? SpriteSheet.ResolveDuration(Frames[FrameIndex], AnimationName, Document.AnimationDurations, Document.Duration)
+            ? SpriteSheet.ResolveDuration(
+                Frames[FrameIndex],
+                AnimationName,
+                Document.AnimationDurations,
+                sheetDuration: Document.Duration
+            )
             : SpriteSheet.DefaultFrameDuration));
 
     /// <summary>The frames of the animation being edited (variant 0), or none.</summary>
     public List<SpriteFrame> Frames =>
-        Document.Animations.TryGetValue(AnimationName, out var variants) && variants.Count > 0 ? variants[0] : [];
+        Document.Animations.TryGetValue(
+            key: AnimationName,
+            value: out var variants
+        ) && variants.Count > 0 ? variants[0] : [];
 }

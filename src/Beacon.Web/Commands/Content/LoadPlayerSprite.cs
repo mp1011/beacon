@@ -22,6 +22,6 @@ public sealed class LoadPlayerSprite(
     private SpriteSheet Load(string name)
     {
         using var reader = new StreamReader(openEmbeddedResource.Execute($"{name}.json"));
-        return parseSpriteSheet.Execute(reader.ReadToEnd(), $"{name}.png");
+        return parseSpriteSheet.Execute(json: reader.ReadToEnd(), image: $"{name}.png");
     }
 }

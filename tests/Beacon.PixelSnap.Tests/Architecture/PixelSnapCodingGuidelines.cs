@@ -15,33 +15,46 @@ public class PixelSnapCodingGuidelines
     /// </summary>
     private static readonly Dictionary<Type, string> Unregistered = ArchitectureRules.DeclaredTypes(PixelSnap)
         .Where(type => type.Namespace?.Contains(".Models.") == true)
-        .ToDictionary(type => type, _ => "a data record, not a service");
+        .ToDictionary(keySelector: type => type, elementSelector: _ => "a data record, not a service");
 
     /// <summary>Test classes that cover behavior spanning several types, and why.</summary>
     private static readonly Dictionary<string, string> Unmirrored = [];
 
     [Fact]
     public void CommandsHaveOnlyExecute() => ArchitectureRules.AssertNone(
-        "Commands must have a single public method named Execute",
-        ArchitectureRules.MisshapenCommands(ArchitectureRules.Commands(PixelSnap)));
+        guideline: "Commands must have a single public method named Execute",
+        offenders: ArchitectureRules.MisshapenCommands(ArchitectureRules.Commands(PixelSnap))
+    );
 
     [Fact]
     public void CommandsAreStateless() => ArchitectureRules.AssertNone(
-        "Commands are stateless: instance fields are readonly and there are no settable properties",
-        ArchitectureRules.StatefulCommands(ArchitectureRules.Commands(PixelSnap)));
+        guideline: "Commands are stateless: instance fields are readonly and there are no settable properties",
+        offenders: ArchitectureRules.StatefulCommands(ArchitectureRules.Commands(PixelSnap))
+    );
 
     [Fact]
     public void ConstructorsStayWithinTheDependencyLimit() => ArchitectureRules.AssertNone(
-        "At most four dependencies (Commands only: a record's parameters are data, not dependencies), unless marked [ExceedsDependencyLimit(\"reason\")]",
-        ArchitectureRules.OverLimitConstructors(ArchitectureRules.Commands(PixelSnap)));
+        guideline: "At most four dependencies (Commands only: a record's parameters are data, not dependencies), unless marked [ExceedsDependencyLimit(\"reason\")]",
+        offenders: ArchitectureRules.OverLimitConstructors(ArchitectureRules.Commands(PixelSnap))
+    );
 
     [Fact]
     public void EveryCommandAndModelIsRegistered() => ArchitectureRules.AssertNone(
-        "Register every new Command and Model in the composition root",
-        ArchitectureRules.UnregisteredTypes(PixelSnap, new ServiceCollection().AddPixelSnap(), Unregistered));
+        guideline: "Register every new Command and Model in the composition root",
+        offenders: ArchitectureRules.UnregisteredTypes(
+            assembly: PixelSnap,
+            services: new ServiceCollection().AddPixelSnap(),
+            exclusions: Unregistered
+        )
+    );
 
     [Fact]
     public void TestClassesMirrorTheSystemUnderTest() => ArchitectureRules.AssertNone(
-        "The test project mirrors the structure of the system under test",
-        ArchitectureRules.UnmirroredTestClasses(typeof(PixelSnapCodingGuidelines).Assembly, PixelSnap, Unmirrored));
+        guideline: "The test project mirrors the structure of the system under test",
+        offenders: ArchitectureRules.UnmirroredTestClasses(
+            tests: typeof(PixelSnapCodingGuidelines).Assembly,
+            systemUnderTest: PixelSnap,
+            exclusions: Unmirrored
+        )
+    );
 }

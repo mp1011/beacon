@@ -18,7 +18,7 @@ public sealed class ResolveUnsavedChangesTests : IDisposable
     {
         _state.Dirty = false;
 
-        Assert.True(_resolve.Execute(_state, () => throw new InvalidOperationException("asked")));
+        Assert.True(_resolve.Execute(_state, ask: () => throw new InvalidOperationException("asked")));
         Assert.False(File.Exists(_path));
     }
 
@@ -28,7 +28,7 @@ public sealed class ResolveUnsavedChangesTests : IDisposable
     [InlineData(UnsavedChoice.Cancel, false, false)]
     public void FollowsTheAnswer(UnsavedChoice choice, bool goesAhead, bool saved)
     {
-        Assert.Equal(goesAhead, _resolve.Execute(_state, () => choice));
-        Assert.Equal(saved, File.Exists(_path));
+        Assert.Equal(expected: goesAhead, actual: _resolve.Execute(_state, ask: () => choice));
+        Assert.Equal(expected: saved, actual: File.Exists(_path));
     }
 }

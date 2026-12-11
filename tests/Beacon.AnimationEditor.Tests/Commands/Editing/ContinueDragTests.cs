@@ -7,102 +7,117 @@ public class ContinueDragTests
     private static EditorState Dragging(EditMode mode, DragHandle handle, int startX, int startY)
     {
         var state = TestSheets.State(mode);
-        state.Drag = new DragState(handle, TestSheets.Frame, startX / 10.0, startY / 10.0, TestSheets.View);
+        state.Drag = new DragState(
+            handle,
+            StartFrame: TestSheets.Frame,
+            StartX: startX / 10.0,
+            StartY: startY / 10.0,
+            TestSheets.View
+        );
         return state;
     }
 
     [Fact]
     public void LeftEdgeGrowsTheRegionAndKeepsHitboxAndOriginOnTheArt()
     {
-        var state = Dragging(EditMode.Region, DragHandle.RegionLeft, 200, 300);
+        var state = Dragging(EditMode.Region, DragHandle.RegionLeft, startX: 200, startY: 300);
 
-        _continue.Execute(state, new Point(170, 310));
+        _continue.Execute(state, screen: new Point(x: 170, y: 310));
 
         var frame = state.Frames[0];
-        Assert.Equal(new PixelRect(17, 10, 35, 48), frame.Region);
-        Assert.Equal(new PixelRect(13, 22, 12, 24), frame.Hitbox);
-        Assert.Equal(new PixelPoint(19, 48), frame.Origin);
+        Assert.Equal(expected: new PixelRect(X: 17, Y: 10, Width: 35, Height: 48), actual: frame.Region);
+        Assert.Equal(expected: new PixelRect(X: 13, Y: 22, Width: 12, Height: 24), actual: frame.Hitbox);
+        Assert.Equal(expected: new PixelPoint(X: 19, Y: 48), actual: frame.Origin);
         Assert.True(state.Dirty);
     }
 
     [Fact]
     public void TopEdgeGrowsTheRegionAndKeepsHitboxAndOriginOnTheArt()
     {
-        var state = Dragging(EditMode.Region, DragHandle.RegionTop, 300, 100);
+        var state = Dragging(EditMode.Region, DragHandle.RegionTop, startX: 300, startY: 100);
 
-        _continue.Execute(state, new Point(300, 80));
+        _continue.Execute(state, screen: new Point(x: 300, y: 80));
 
         var frame = state.Frames[0];
-        Assert.Equal(new PixelRect(20, 8, 32, 50), frame.Region);
-        Assert.Equal(new PixelRect(10, 24, 12, 24), frame.Hitbox);
-        Assert.Equal(new PixelPoint(16, 50), frame.Origin);
+        Assert.Equal(expected: new PixelRect(X: 20, Y: 8, Width: 32, Height: 50), actual: frame.Region);
+        Assert.Equal(expected: new PixelRect(X: 10, Y: 24, Width: 12, Height: 24), actual: frame.Hitbox);
+        Assert.Equal(expected: new PixelPoint(X: 16, Y: 50), actual: frame.Origin);
     }
 
     [Fact]
     public void RightAndBottomEdgesResizeOnly()
     {
-        var state = Dragging(EditMode.Region, DragHandle.RegionRight, 520, 300);
-        _continue.Execute(state, new Point(560, 300));
-        Assert.Equal(TestSheets.Frame with { Region = new PixelRect(20, 10, 36, 48) }, state.Frames[0]);
+        var state = Dragging(EditMode.Region, DragHandle.RegionRight, startX: 520, startY: 300);
+        _continue.Execute(state, screen: new Point(x: 560, y: 300));
+        Assert.Equal(
+            expected: TestSheets.Frame with { Region = new PixelRect(X: 20, Y: 10, Width: 36, Height: 48) },
+            actual: state.Frames[0]
+        );
 
-        state = Dragging(EditMode.Region, DragHandle.RegionBottom, 300, 580);
-        _continue.Execute(state, new Point(300, 530));
-        Assert.Equal(TestSheets.Frame with { Region = new PixelRect(20, 10, 32, 43) }, state.Frames[0]);
+        state = Dragging(EditMode.Region, DragHandle.RegionBottom, startX: 300, startY: 580);
+        _continue.Execute(state, screen: new Point(x: 300, y: 530));
+        Assert.Equal(
+            expected: TestSheets.Frame with { Region = new PixelRect(X: 20, Y: 10, Width: 32, Height: 43) },
+            actual: state.Frames[0]
+        );
     }
 
     [Fact]
     public void MovesRoundToWholePixels()
     {
-        var state = Dragging(EditMode.Region, DragHandle.RegionRight, 520, 300);
+        var state = Dragging(EditMode.Region, DragHandle.RegionRight, startX: 520, startY: 300);
 
-        _continue.Execute(state, new Point(534, 300));
+        _continue.Execute(state, screen: new Point(x: 534, y: 300));
 
-        Assert.Equal(33, state.Frames[0].Region.Width);
+        Assert.Equal(expected: 33, actual: state.Frames[0].Region.Width);
     }
 
     [Fact]
     public void EachMoveIsMeasuredFromWhereTheDragStarted()
     {
-        var state = Dragging(EditMode.Region, DragHandle.RegionRight, 520, 300);
+        var state = Dragging(EditMode.Region, DragHandle.RegionRight, startX: 520, startY: 300);
 
-        _continue.Execute(state, new Point(560, 300));
-        _continue.Execute(state, new Point(540, 300));
+        _continue.Execute(state, screen: new Point(x: 560, y: 300));
+        _continue.Execute(state, screen: new Point(x: 540, y: 300));
 
-        Assert.Equal(34, state.Frames[0].Region.Width);
+        Assert.Equal(expected: 34, actual: state.Frames[0].Region.Width);
     }
 
     [Fact]
     public void AnEdgeCannotCrossTheOppositeOne()
     {
-        var state = Dragging(EditMode.Region, DragHandle.RegionLeft, 200, 300);
-        _continue.Execute(state, new Point(900, 300));
-        Assert.Equal(new PixelRect(51, 10, 1, 48), state.Frames[0].Region);
+        var state = Dragging(EditMode.Region, DragHandle.RegionLeft, startX: 200, startY: 300);
+        _continue.Execute(state, screen: new Point(x: 900, y: 300));
+        Assert.Equal(expected: new PixelRect(X: 51, Y: 10, Width: 1, Height: 48), actual: state.Frames[0].Region);
 
-        state = Dragging(EditMode.Region, DragHandle.RegionBottom, 300, 580);
-        _continue.Execute(state, new Point(300, -500));
-        Assert.Equal(new PixelRect(20, 10, 32, 1), state.Frames[0].Region);
+        state = Dragging(EditMode.Region, DragHandle.RegionBottom, startX: 300, startY: 580);
+        _continue.Execute(state, screen: new Point(x: 300, y: -500));
+        Assert.Equal(expected: new PixelRect(X: 20, Y: 10, Width: 32, Height: 1), actual: state.Frames[0].Region);
     }
 
     [Fact]
     public void TheRegionStaysInsideTheImage()
     {
-        var state = Dragging(EditMode.Region, DragHandle.RegionLeft, 200, 300);
-        _continue.Execute(state, new Point(-1000, 300));
-        Assert.Equal(new PixelRect(0, 10, 52, 48), state.Frames[0].Region);
+        var state = Dragging(EditMode.Region, DragHandle.RegionLeft, startX: 200, startY: 300);
+        _continue.Execute(state, screen: new Point(x: -1000, y: 300));
+        Assert.Equal(expected: new PixelRect(X: 0, Y: 10, Width: 52, Height: 48), actual: state.Frames[0].Region);
 
-        state = Dragging(EditMode.Region, DragHandle.RegionRight, 520, 300);
-        _continue.Execute(state, new Point(5000, 300));
-        Assert.Equal(new PixelRect(20, 10, 108, 48), state.Frames[0].Region);
+        state = Dragging(EditMode.Region, DragHandle.RegionRight, startX: 520, startY: 300);
+        _continue.Execute(state, screen: new Point(x: 5000, y: 300));
+        Assert.Equal(expected: new PixelRect(X: 20, Y: 10, Width: 108, Height: 48), actual: state.Frames[0].Region);
     }
 
     [Fact]
     public void HitboxMoveKeepsItsSize()
     {
-        var state = Dragging(EditMode.Hitbox, DragHandle.HitboxMove, 360, 400);
+        var state = Dragging(EditMode.Hitbox, DragHandle.HitboxMove, startX: 360, startY: 400);
 
-        _continue.Execute(state, new Point(382, 381));
+        _continue.Execute(state, screen: new Point(x: 382, y: 381));
 
-        Assert.Equal(TestSheets.Frame with { Hitbox = new PixelRect(12, 20, 12, 24) }, state.Frames[0]);
+        Assert.Equal(
+            expected: TestSheets.Frame with { Hitbox = new PixelRect(X: 12, Y: 20, Width: 12, Height: 24) },
+            actual: state.Frames[0]
+        );
     }
 
     [Theory]
@@ -112,31 +127,34 @@ public class ContinueDragTests
     [InlineData(DragHandle.HitboxBottomRight, 10, 22, 14, 27)]
     public void HitboxCornerMovesItsTwoEdges(DragHandle corner, int x, int y, int width, int height)
     {
-        var state = Dragging(EditMode.Hitbox, corner, 400, 400);
+        var state = Dragging(EditMode.Hitbox, handle: corner, startX: 400, startY: 400);
 
-        _continue.Execute(state, new Point(420, 430));
+        _continue.Execute(state, screen: new Point(x: 420, y: 430));
 
-        Assert.Equal(TestSheets.Frame with { Hitbox = new PixelRect(x, y, width, height) }, state.Frames[0]);
+        Assert.Equal(
+            expected: TestSheets.Frame with { Hitbox = new PixelRect(x, y, width, height) },
+            actual: state.Frames[0]
+        );
     }
 
     [Fact]
     public void HitboxCornerCannotCrossTheOppositeOne()
     {
-        var state = Dragging(EditMode.Hitbox, DragHandle.HitboxBottomRight, 420, 560);
+        var state = Dragging(EditMode.Hitbox, DragHandle.HitboxBottomRight, startX: 420, startY: 560);
 
-        _continue.Execute(state, new Point(0, 0));
+        _continue.Execute(state, screen: new Point(x: 0, y: 0));
 
-        Assert.Equal(new PixelRect(10, 22, 1, 1), state.Frames[0].Hitbox);
+        Assert.Equal(expected: new PixelRect(X: 10, Y: 22, Width: 1, Height: 1), actual: state.Frames[0].Hitbox);
     }
 
     [Fact]
     public void OriginFollowsTheMouseToTheNearestGridPoint()
     {
-        var state = Dragging(EditMode.Origin, DragHandle.Origin, 360, 580);
+        var state = Dragging(EditMode.Origin, DragHandle.Origin, startX: 360, startY: 580);
 
-        _continue.Execute(state, new Point(346, 556));
+        _continue.Execute(state, screen: new Point(x: 346, y: 556));
 
-        Assert.Equal(new PixelPoint(15, 46), state.Frames[0].Origin);
+        Assert.Equal(expected: new PixelPoint(X: 15, Y: 46), actual: state.Frames[0].Origin);
     }
 
     [Fact]
@@ -144,38 +162,50 @@ public class ContinueDragTests
     {
         var state = TestSheets.State(EditMode.Region);
 
-        _continue.Execute(state, new Point(10, 10));
+        _continue.Execute(state, screen: new Point(x: 10, y: 10));
 
-        Assert.Equal(TestSheets.Frame, state.Frames[0]);
+        Assert.Equal(expected: TestSheets.Frame, actual: state.Frames[0]);
         Assert.False(state.Dirty);
     }
 
     private static EditorState DraggingSword(DragHandle handle, int startX, int startY)
     {
         var state = TestSheets.State(EditMode.SecondaryHitbox, TestSheets.SwordFrame);
-        state.Drag = new DragState(handle, TestSheets.SwordFrame, startX / 10.0, startY / 10.0, TestSheets.View);
+        state.Drag = new DragState(
+            handle,
+            StartFrame: TestSheets.SwordFrame,
+            StartX: startX / 10.0,
+            StartY: startY / 10.0,
+            TestSheets.View
+        );
         return state;
     }
 
     [Fact]
     public void MovingTheSecondaryHitboxLeavesTheHitboxAlone()
     {
-        var state = DraggingSword(DragHandle.HitboxMove, 460, 240);
+        var state = DraggingSword(DragHandle.HitboxMove, startX: 460, startY: 240);
 
-        _continue.Execute(state, new Point(480, 230));
+        _continue.Execute(state, screen: new Point(x: 480, y: 230));
 
-        Assert.Equal(TestSheets.Frame with { SecondaryHitbox = new PixelRect(25, 9, 6, 8) }, state.Frames[0]);
+        Assert.Equal(
+            expected: TestSheets.Frame with { SecondaryHitbox = new PixelRect(X: 25, Y: 9, Width: 6, Height: 8) },
+            actual: state.Frames[0]
+        );
         Assert.True(state.Dirty);
     }
 
     [Fact]
     public void ACornerResizesTheSecondaryHitbox()
     {
-        var state = DraggingSword(DragHandle.HitboxBottomRight, 490, 280);
+        var state = DraggingSword(DragHandle.HitboxBottomRight, startX: 490, startY: 280);
 
-        _continue.Execute(state, new Point(510, 270));
+        _continue.Execute(state, screen: new Point(x: 510, y: 270));
 
-        Assert.Equal(TestSheets.Frame with { SecondaryHitbox = new PixelRect(23, 10, 8, 7) }, state.Frames[0]);
+        Assert.Equal(
+            expected: TestSheets.Frame with { SecondaryHitbox = new PixelRect(X: 23, Y: 10, Width: 8, Height: 7) },
+            actual: state.Frames[0]
+        );
     }
 
     [Theory]
@@ -185,9 +215,12 @@ public class ContinueDragTests
     {
         var state = Dragging(EditMode.SecondaryHitbox, DragHandle.NewHitbox, startX, startY);
 
-        _continue.Execute(state, new Point(endX, endY));
+        _continue.Execute(state, screen: new Point(endX, endY));
 
-        Assert.Equal(TestSheets.Frame with { SecondaryHitbox = new PixelRect(10, 10, 6, 5) }, state.Frames[0]);
+        Assert.Equal(
+            expected: TestSheets.Frame with { SecondaryHitbox = new PixelRect(X: 10, Y: 10, Width: 6, Height: 5) },
+            actual: state.Frames[0]
+        );
         Assert.True(state.Dirty);
     }
 
@@ -196,9 +229,9 @@ public class ContinueDragTests
     [InlineData(360, 200)]
     public void AClickOrAFlatDragMakesNoSecondaryHitbox(int endX, int endY)
     {
-        var state = Dragging(EditMode.SecondaryHitbox, DragHandle.NewHitbox, 300, 200);
+        var state = Dragging(EditMode.SecondaryHitbox, DragHandle.NewHitbox, startX: 300, startY: 200);
 
-        _continue.Execute(state, new Point(endX, endY));
+        _continue.Execute(state, screen: new Point(endX, endY));
 
         Assert.Null(state.Frames[0].SecondaryHitbox);
         Assert.False(state.Dirty);
@@ -210,10 +243,16 @@ public class ContinueDragTests
     public void MovingARegionEdgeKeepsTheSecondaryHitboxOnTheArt(DragHandle edge, int endX, int endY, int x, int y)
     {
         var state = TestSheets.State(EditMode.Region, TestSheets.SwordFrame);
-        state.Drag = new DragState(edge, TestSheets.SwordFrame, 20.0, edge == DragHandle.RegionTop ? 10.0 : 30.0, TestSheets.View);
+        state.Drag = new DragState(
+            Handle: edge,
+            StartFrame: TestSheets.SwordFrame,
+            StartX: 20.0,
+            StartY: edge == DragHandle.RegionTop ? 10.0 : 30.0,
+            TestSheets.View
+        );
 
-        _continue.Execute(state, new Point(endX, endY));
+        _continue.Execute(state, screen: new Point(endX, endY));
 
-        Assert.Equal(new PixelRect(x, y, 6, 8), state.Frames[0].SecondaryHitbox);
+        Assert.Equal(expected: new PixelRect(x, y, Width: 6, Height: 8), actual: state.Frames[0].SecondaryHitbox);
     }
 }

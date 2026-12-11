@@ -7,7 +7,10 @@ public sealed class RgbaImage
     {
         if (width <= 0 || height <= 0)
         {
-            throw new ArgumentOutOfRangeException(nameof(width), $"Image size must be positive, was {width}x{height}.");
+            throw new ArgumentOutOfRangeException(
+                paramName: nameof(width),
+                message: $"Image size must be positive, was {width}x{height}."
+            );
         }
 
         Width = width;

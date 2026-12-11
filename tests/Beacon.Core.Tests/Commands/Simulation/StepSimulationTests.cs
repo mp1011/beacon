@@ -9,9 +9,9 @@ public sealed class StepSimulationTests : StepSimulationFixture
 
         Step(120);
 
-        Assert.Equal(FloorTop, _player.BoxBottom);
+        Assert.Equal(expected: FloorTop, actual: _player.BoxBottom);
         Assert.True(_player.Collision.IsGrounded);
-        Assert.Equal(0, _player.Velocity.Y);
+        Assert.Equal(expected: 0, actual: _player.Velocity.Y);
     }
 
     [Fact]
@@ -21,7 +21,7 @@ public sealed class StepSimulationTests : StepSimulationFixture
         {
             Step();
             Assert.True(_player.Collision.IsGrounded);
-            Assert.Equal(FloorTop, _player.BoxBottom);
+            Assert.Equal(expected: FloorTop, actual: _player.BoxBottom);
         }
     }
 
@@ -40,8 +40,8 @@ public sealed class StepSimulationTests : StepSimulationFixture
     [Fact]
     public void WalkingRightStopsFlushAgainstAWallWithoutEverOverlappingIt()
     {
-        Solid(6, 9);
-        Solid(6, 8);
+        Solid(x: 6, y: 9);
+        Solid(x: 6, y: 8);
         _input.RightHeld = true;
 
         for (var i = 0; i < 120; i++)
@@ -50,7 +50,7 @@ public sealed class StepSimulationTests : StepSimulationFixture
             Assert.True(_player.BoxRight <= 6 * TileMap.TileSize);
         }
 
-        Assert.Equal(6 * TileMap.TileSize, _player.BoxRight);
+        Assert.Equal(expected: 6 * TileMap.TileSize, actual: _player.BoxRight);
     }
 
     [Fact]
@@ -62,7 +62,7 @@ public sealed class StepSimulationTests : StepSimulationFixture
 
         // 60 * 383 subpixels is 90 px and 30 over.
         // 8 steps speeding up to 383 subpixels (1727 in all), then 52 at full speed: 21643, or 85 px less 32.
-        Assert.Equal((125, (sbyte)-32), (_player.BoxLeft, _player.Subpixel.X));
+        Assert.Equal(expected: (125, (sbyte)-32), actual: (_player.BoxLeft, _player.Subpixel.X));
     }
 
     [Fact]
@@ -78,7 +78,7 @@ public sealed class StepSimulationTests : StepSimulationFixture
 
         Step();
 
-        Assert.Equal(startX - Camera.DeadzoneWidth / 2 + 1, camera.Position.X);
+        Assert.Equal(expected: startX - Camera.DeadzoneWidth / 2 + 1, actual: camera.Position.X);
     }
 
     [Theory]
@@ -110,7 +110,7 @@ public sealed class StepSimulationTests : StepSimulationFixture
         for (var i = 0; i < 60; i++)
         {
             Walk();
-            Assert.Equal(column, _player.BoxLeft - camera.Position.X);
+            Assert.Equal(expected: column, actual: _player.BoxLeft - camera.Position.X);
         }
     }
 
@@ -126,7 +126,7 @@ public sealed class StepSimulationTests : StepSimulationFixture
         for (var i = 0; i < 30; i++)
         {
             Step();
-            Assert.Equal(row, _player.BoxTop - camera.Position.Y);
+            Assert.Equal(expected: row, actual: _player.BoxTop - camera.Position.Y);
         }
     }
 
@@ -146,9 +146,9 @@ public sealed class StepSimulationTests : StepSimulationFixture
 
         Step(120);
 
-        Assert.Equal(FloorTop, orc.BoxBottom);
+        Assert.Equal(expected: FloorTop, actual: orc.BoxBottom);
         Assert.True(orc.Collision.IsGrounded);
-        Assert.Equal(0, orc.Velocity.Y);
+        Assert.Equal(expected: 0, actual: orc.Velocity.Y);
     }
 
     [Fact]
@@ -156,7 +156,7 @@ public sealed class StepSimulationTests : StepSimulationFixture
     {
         for (var y = 5; y < 10; y++)
         {
-            Solid(6, y);
+            Solid(x: 6, y);
         }
 
         var orc = StandOrcAt(7 * TileMap.TileSize);
@@ -165,7 +165,7 @@ public sealed class StepSimulationTests : StepSimulationFixture
         {
             orc.Walk(-1);
             Step();
-            Assert.Equal(7 * TileMap.TileSize, orc.BoxLeft);
+            Assert.Equal(expected: 7 * TileMap.TileSize, actual: orc.BoxLeft);
         }
     }
 
@@ -177,8 +177,8 @@ public sealed class StepSimulationTests : StepSimulationFixture
 
         Step(60);
 
-        Assert.Equal(100, orc.BoxLeft);
-        Assert.Equal(FloorTop, orc.BoxBottom);
+        Assert.Equal(expected: 100, actual: orc.BoxLeft);
+        Assert.Equal(expected: FloorTop, actual: orc.BoxBottom);
     }
 
     [Fact]
@@ -187,14 +187,25 @@ public sealed class StepSimulationTests : StepSimulationFixture
         var orc = _provider.GetRequiredService<Orc>();
         var animations = new Dictionary<string, IReadOnlyList<IReadOnlyList<SpriteFrame>>>
         {
-            [EnemyAnimations.Idle] = [[new SpriteFrame(new PixelRect(0, 0, 4, 4), new PixelRect(0, 0, 4, 4), new PixelPoint(0, 0)), new SpriteFrame(new PixelRect(4, 0, 4, 4), new PixelRect(0, 0, 4, 4), new PixelPoint(0, 0))]],
+            [EnemyAnimations.Idle] = [[
+                new SpriteFrame(
+                    Region: new PixelRect(X: 0, Y: 0, Width: 4, Height: 4),
+                    Hitbox: new PixelRect(X: 0, Y: 0, Width: 4, Height: 4),
+                    Origin: new PixelPoint(X: 0, Y: 0)
+                ),
+                new SpriteFrame(
+                    Region: new PixelRect(X: 4, Y: 0, Width: 4, Height: 4),
+                    Hitbox: new PixelRect(X: 0, Y: 0, Width: 4, Height: 4),
+                    Origin: new PixelPoint(X: 0, Y: 0)
+                )
+            ]],
         };
         orc.Sprite.Sheets = [new SpriteSheet(animations)];
         orc.Sprite.Animation = EnemyAnimations.Idle;
 
         Step(SpriteSheet.DefaultFrameDuration + 1);
 
-        Assert.Equal(1, orc.Sprite.Frame);
+        Assert.Equal(expected: 1, actual: orc.Sprite.Frame);
     }
 
     [Fact]
@@ -206,7 +217,7 @@ public sealed class StepSimulationTests : StepSimulationFixture
 
         Step(60);
 
-        Assert.Equal(3 * TileMap.TileSize, _player.BoxBottom);
+        Assert.Equal(expected: 3 * TileMap.TileSize, actual: _player.BoxBottom);
         Assert.True(_player.Collision.IsGrounded);
     }
 
@@ -214,14 +225,14 @@ public sealed class StepSimulationTests : StepSimulationFixture
     public void AHeroStandsWithItsBoxOnTheFloorAndItsOriginWhereTheSpriteSaysBelowIt()
     {
         // The hero sheet's hitbox ends 2 px above its origin (the frame's bottom-middle).
-        _player.RightFacingBoxOffset = new PixelPoint(-6, -26);
+        _player.RightFacingBoxOffset = new PixelPoint(X: -6, Y: -26);
         _player.BoxTop = FloorTop - _player.Height - 10;
 
         Step(60);
 
         Assert.True(_player.Collision.IsGrounded);
-        Assert.Equal(FloorTop, _player.BoxBottom);
-        Assert.Equal(FloorTop + 2, _player.Position.Y);
+        Assert.Equal(expected: FloorTop, actual: _player.BoxBottom);
+        Assert.Equal(expected: FloorTop + 2, actual: _player.Position.Y);
     }
 
     [Fact]
@@ -252,7 +263,7 @@ public sealed class StepSimulationTests : StepSimulationFixture
             AssertNoOverlap(orc);
         }
 
-        Assert.Equal(orc.BoxTop, _player.BoxBottom);
+        Assert.Equal(expected: orc.BoxTop, actual: _player.BoxBottom);
         Assert.True(_player.Collision.IsGrounded);
 
         _input.JumpPressed = true;
@@ -263,9 +274,10 @@ public sealed class StepSimulationTests : StepSimulationFixture
     }
 
     private void AssertNoOverlap(Orc orc) => Assert.False(
-        _player.BoxLeft < orc.BoxRight && orc.BoxLeft < _player.BoxRight
+        condition: _player.BoxLeft < orc.BoxRight && orc.BoxLeft < _player.BoxRight
         && _player.BoxTop < orc.BoxBottom && orc.BoxTop < _player.BoxBottom,
-        $"player ({_player.BoxLeft},{_player.BoxTop}) overlaps orc ({orc.BoxLeft},{orc.BoxTop})");
+        userMessage: $"player ({_player.BoxLeft},{_player.BoxTop}) overlaps orc ({orc.BoxLeft},{orc.BoxTop})"
+    );
 
     private ActorSprite LoadSprite()
     {
@@ -281,10 +293,10 @@ public sealed class StepSimulationTests : StepSimulationFixture
         var sprite = LoadSprite();
 
         Step(SpriteSheet.DefaultFrameDuration);
-        Assert.Equal(0, sprite.Frame);
+        Assert.Equal(expected: 0, actual: sprite.Frame);
 
         Step(1);
-        Assert.Equal((PlayerAnimations.Idle, 1), (sprite.Animation, sprite.Frame));
+        Assert.Equal(expected: (PlayerAnimations.Idle, 1), actual: (sprite.Animation, sprite.Frame));
     }
 
     [Fact]
@@ -294,27 +306,27 @@ public sealed class StepSimulationTests : StepSimulationFixture
 
         _input.RightHeld = true;
         Step(SpriteSheet.DefaultFrameDuration + 1);
-        Assert.Equal((PlayerAnimations.Walk, 1), (sprite.Animation, sprite.Frame));
+        Assert.Equal(expected: (PlayerAnimations.Walk, 1), actual: (sprite.Animation, sprite.Frame));
 
         _input.RightHeld = false;
         Step(1);
-        Assert.Equal(PlayerAnimations.Walk, sprite.Animation); // still sliding to a stop
+        Assert.Equal(expected: PlayerAnimations.Walk, actual: sprite.Animation); // still sliding to a stop
 
         Step(5);
-        Assert.Equal((PlayerAnimations.Idle, 0), (sprite.Animation, sprite.Frame));
+        Assert.Equal(expected: (PlayerAnimations.Idle, 0), actual: (sprite.Animation, sprite.Frame));
     }
 
     [Fact]
     public void APlayerPushingIntoAWallNeverBuildsUpSpeed()
     {
-        Solid(5, 9);
+        Solid(x: 5, y: 9);
         _player.BoxLeft = 5 * TileMap.TileSize - _player.Width;
         _input.RightHeld = true;
 
         for (var i = 0; i < 30; i++)
         {
             Step();
-            Assert.Equal(0, _player.Velocity.X);
+            Assert.Equal(expected: 0, actual: _player.Velocity.X);
         }
     }
 
@@ -322,11 +334,11 @@ public sealed class StepSimulationTests : StepSimulationFixture
     public void APlayerPushingIntoAWallIdles()
     {
         var sprite = LoadSprite();
-        Solid(5, 9);
+        Solid(x: 5, y: 9);
         _input.RightHeld = true;
 
         Step(60);
 
-        Assert.Equal(PlayerAnimations.Idle, sprite.Animation);
+        Assert.Equal(expected: PlayerAnimations.Idle, actual: sprite.Animation);
     }
 }

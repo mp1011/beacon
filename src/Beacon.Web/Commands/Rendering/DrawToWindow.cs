@@ -5,18 +5,22 @@ public sealed class DrawToWindow(VirtualScreen virtualScreen, FitViewToWindow fi
 {
     public void Execute()
     {
-        var placement = fitViewToWindow.Execute(Raylib.GetScreenWidth(), Raylib.GetScreenHeight());
+        var placement = fitViewToWindow.Execute(
+            windowWidth: Raylib.GetScreenWidth(),
+            windowHeight: Raylib.GetScreenHeight()
+        );
 
         Raylib.BeginDrawing();
         Raylib.ClearBackground(Color.Black);
         // Render textures are stored bottom-up, hence the negative source height.
         Raylib.DrawTexturePro(
             virtualScreen.Target.Texture,
-            new Rectangle(0, 0, Camera.ViewWidth, -Camera.ViewHeight),
-            new Rectangle(placement.OffsetX, placement.OffsetY, placement.Width, placement.Height),
-            Vector2.Zero,
-            0f,
-            Color.White);
+            source: new Rectangle(x: 0, y: 0, Camera.ViewWidth, height: -Camera.ViewHeight),
+            dest: new Rectangle(placement.OffsetX, placement.OffsetY, placement.Width, placement.Height),
+            origin: Vector2.Zero,
+            rotation: 0f,
+            tint: Color.White
+        );
         Raylib.EndDrawing();
     }
 }

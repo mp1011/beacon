@@ -13,7 +13,11 @@ public sealed class HurtPlayerWithOrcAttackTests : StepSimulationFixture
         _orc = _provider.GetRequiredService<Orc>();
         _playerSprite = _provider.GetRequiredService<ActorSprite>();
 
-        var pf = new SpriteFrame(new PixelRect(0, 0, 16, 32), new PixelRect(2, 8, 12, 24), new PixelPoint(8, 32));
+        var pf = new SpriteFrame(
+            Region: new PixelRect(X: 0, Y: 0, Width: 16, Height: 32),
+            Hitbox: new PixelRect(X: 2, Y: 8, Width: 12, Height: 24),
+            Origin: new PixelPoint(X: 8, Y: 32)
+        );
         _playerSprite.Sheets =
         [
             new SpriteSheet(new Dictionary<string, IReadOnlyList<IReadOnlyList<SpriteFrame>>>
@@ -25,8 +29,12 @@ public sealed class HurtPlayerWithOrcAttackTests : StepSimulationFixture
         _playerSprite.Animation = PlayerAnimations.Idle;
 
         // Art faces right; the weapon box is on the right of the art (mirrored to the left when facing left).
-        var frame = new SpriteFrame(new PixelRect(0, 0, 20, 38), new PixelRect(0, 0, 20, 38), new PixelPoint(10, 38));
-        var swing = frame with { SecondaryHitbox = new PixelRect(12, 10, 10, 10) };
+        var frame = new SpriteFrame(
+            Region: new PixelRect(X: 0, Y: 0, Width: 20, Height: 38),
+            Hitbox: new PixelRect(X: 0, Y: 0, Width: 20, Height: 38),
+            Origin: new PixelPoint(X: 10, Y: 38)
+        );
+        var swing = frame with { SecondaryHitbox = new PixelRect(X: 12, Y: 10, Width: 10, Height: 10) };
         _orc.Sprite.Sheets =
         [
             new SpriteSheet(new Dictionary<string, IReadOnlyList<IReadOnlyList<SpriteFrame>>>
@@ -53,11 +61,11 @@ public sealed class HurtPlayerWithOrcAttackTests : StepSimulationFixture
         OrcAt(48);
 
         Step(2 * FrameSteps + 2);
-        Assert.Equal(PlayerAnimations.Hurt, _playerSprite.Animation);
+        Assert.Equal(expected: PlayerAnimations.Hurt, actual: _playerSprite.Animation);
 
         _player.BoxLeft = 250; // out of the orc's reach
         Step(3 * FrameSteps);
-        Assert.Equal(PlayerAnimations.Idle, _playerSprite.Animation);
+        Assert.Equal(expected: PlayerAnimations.Idle, actual: _playerSprite.Animation);
     }
 
     [Fact]
@@ -80,7 +88,7 @@ public sealed class HurtPlayerWithOrcAttackTests : StepSimulationFixture
             wasHurt = hurt;
         }
 
-        Assert.Equal(1, starts);
+        Assert.Equal(expected: 1, actual: starts);
     }
 
     [Fact]
@@ -88,13 +96,22 @@ public sealed class HurtPlayerWithOrcAttackTests : StepSimulationFixture
     {
         _orc.Sprite.Sheets = [new SpriteSheet(new Dictionary<string, IReadOnlyList<IReadOnlyList<SpriteFrame>>>
         {
-            [EnemyAnimations.Idle] = [[new SpriteFrame(new PixelRect(0, 0, 20, 38), new PixelRect(0, 0, 20, 38), new PixelPoint(10, 38)) { SecondaryHitbox = new PixelRect(0, 0, 20, 38) }]],
+            [EnemyAnimations.Idle] = [[new SpriteFrame(
+                Region: new PixelRect(X: 0, Y: 0, Width: 20, Height: 38),
+                Hitbox: new PixelRect(X: 0, Y: 0, Width: 20, Height: 38),
+                Origin: new PixelPoint(X: 10, Y: 38)
+            ) { SecondaryHitbox = new PixelRect(
+                X: 0,
+                Y: 0,
+                Width: 20,
+                Height: 38
+            ) }]],
         })];
         OrcAt(45);
 
         Step(30);
 
-        Assert.Equal(PlayerAnimations.Idle, _playerSprite.Animation);
+        Assert.Equal(expected: PlayerAnimations.Idle, actual: _playerSprite.Animation);
     }
 
     [Fact]
@@ -105,6 +122,6 @@ public sealed class HurtPlayerWithOrcAttackTests : StepSimulationFixture
 
         Step(5 * FrameSteps);
 
-        Assert.NotEqual(PlayerAnimations.Hurt, _playerSprite.Animation);
+        Assert.NotEqual(expected: PlayerAnimations.Hurt, actual: _playerSprite.Animation);
     }
 }

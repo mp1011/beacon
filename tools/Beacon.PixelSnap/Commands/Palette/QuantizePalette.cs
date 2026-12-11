@@ -11,7 +11,7 @@ public sealed class QuantizePalette
 
     public QuantizedImage Execute(RgbaImage image, int colors)
     {
-        ArgumentOutOfRangeException.ThrowIfLessThan(colors, 1);
+        ArgumentOutOfRangeException.ThrowIfLessThan(value: colors, other: 1);
 
         var weights = new SortedDictionary<int, int>();
         foreach (var p in image.Pixels.Where(p => p.A != 0))
@@ -24,13 +24,13 @@ public sealed class QuantizePalette
         var counts = weights.Values.ToArray();
         if (distinct.Length <= colors)
         {
-            return new QuantizedImage(Copy(image), distinct.Length, 0);
+            return new QuantizedImage(Image: Copy(image), PaletteSize: distinct.Length, Error: 0);
         }
 
-        var centroids = MedianCut(distinct, counts, colors);
+        var centroids = MedianCut(colors: distinct, counts, boxCount: colors);
         for (var pass = 0; pass < Refinements; pass++)
         {
-            centroids = Recenter(distinct, counts, centroids);
+            centroids = Recenter(colors: distinct, counts, centroids);
         }
 
         var palette = centroids.Select(c => new[] { Math.Round(c[0]), Math.Round(c[1]), Math.Round(c[2]) }).ToArray();
@@ -39,9 +39,9 @@ public sealed class QuantizePalette
         long opaque = 0;
         for (var i = 0; i < distinct.Length; i++)
         {
-            var color = palette[Nearest(distinct[i], palette)];
+            var color = palette[Nearest(color: distinct[i], palette)];
             mapping[Pack(distinct[i])] = color;
-            squaredError += Distance(distinct[i], color) * counts[i];
+            squaredError += Distance(a: distinct[i], b: color) * counts[i];
             opaque += counts[i];
         }
 
@@ -56,11 +56,11 @@ public sealed class QuantizePalette
             }
 
             var c = mapping[Pack(p)];
-            result.Pixels[i] = new Rgba((byte)c[0], (byte)c[1], (byte)c[2], p.A);
+            result.Pixels[i] = new Rgba(R: (byte)c[0], G: (byte)c[1], B: (byte)c[2], p.A);
         }
 
         var used = mapping.Values.Select(c => Pack(c)).Distinct().Count();
-        return new QuantizedImage(result, used, Math.Sqrt(squaredError / (3.0 * opaque)));
+        return new QuantizedImage(Image: result, PaletteSize: used, Error: Math.Sqrt(squaredError / (3.0 * opaque)));
     }
 
     /// <summary>
@@ -70,13 +70,13 @@ public sealed class QuantizePalette
     /// </summary>
     private static double[][] MedianCut(double[][] colors, int[] counts, int boxCount)
     {
-        var boxes = new List<int[]> { Enumerable.Range(0, colors.Length).ToArray() };
+        var boxes = new List<int[]> { Enumerable.Range(start: 0, count: colors.Length).ToArray() };
         while (boxes.Count < boxCount)
         {
             var (boxIndex, channel, largest) = (-1, 0, 0.0);
             for (var b = 0; b < boxes.Count; b++)
             {
-                var mean = Mean(colors, counts, boxes[b]);
+                var mean = Mean(colors, counts, indexes: boxes[b]);
                 for (var ch = 0; ch < 3; ch++)
                 {
                     var spread = boxes[b].Sum(i => counts[i] * (colors[i][ch] - mean[ch]) * (colors[i][ch] - mean[ch]));
@@ -93,12 +93,15 @@ public sealed class QuantizePalette
             }
 
             var sorted = boxes[boxIndex].OrderBy(i => colors[i][channel]).ThenBy(i => i).ToArray();
-            var split = BestSplit(sorted.Select(i => colors[i][channel]).ToArray(), sorted.Select(i => counts[i]).ToArray());
+            var split = BestSplit(
+                values: sorted.Select(i => colors[i][channel]).ToArray(),
+                weights: sorted.Select(i => counts[i]).ToArray()
+            );
             boxes[boxIndex] = sorted[..split];
-            boxes.Insert(boxIndex + 1, sorted[split..]);
+            boxes.Insert(index: boxIndex + 1, item: sorted[split..]);
         }
 
-        return boxes.Select(box => Mean(colors, counts, box)).ToArray();
+        return boxes.Select(box => Mean(colors, counts, indexes: box)).ToArray();
     }
 
     /// <summary>
@@ -137,10 +140,14 @@ public sealed class QuantizePalette
         var members = centroids.Select(_ => new List<int>()).ToArray();
         for (var i = 0; i < colors.Length; i++)
         {
-            members[Nearest(colors[i], centroids)].Add(i);
+            members[Nearest(colors[i], palette: centroids)].Add(i);
         }
 
-        return centroids.Select((c, k) => members[k].Count == 0 ? c : Mean(colors, counts, members[k])).ToArray();
+        return centroids.Select((c, k) => members[k].Count == 0 ? c : Mean(
+            colors,
+            counts,
+            indexes: members[k]
+        )).ToArray();
     }
 
     private static double[] Mean(double[][] colors, int[] counts, IEnumerable<int> indexes)
@@ -165,7 +172,7 @@ public sealed class QuantizePalette
         var (best, bestDistance) = (0, double.PositiveInfinity);
         for (var k = 0; k < palette.Length; k++)
         {
-            var distance = Distance(color, palette[k]);
+            var distance = Distance(a: color, b: palette[k]);
             if (distance < bestDistance)
             {
                 (best, bestDistance) = (k, distance);
@@ -187,7 +194,7 @@ public sealed class QuantizePalette
     private static RgbaImage Copy(RgbaImage image)
     {
         var copy = new RgbaImage(image.Width, image.Height);
-        image.Pixels.CopyTo(copy.Pixels, 0);
+        image.Pixels.CopyTo(array: copy.Pixels, index: 0);
         return copy;
     }
 }

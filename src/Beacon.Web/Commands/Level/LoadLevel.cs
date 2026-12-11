@@ -28,7 +28,11 @@ public sealed class LoadLevel(
 
                 break;
             default:
-                throw new ArgumentOutOfRangeException(nameof(number), number, "There is no level with this number.");
+                throw new ArgumentOutOfRangeException(
+                    paramName: nameof(number),
+                    actualValue: number,
+                    message: "There is no level with this number."
+                );
         }
 
         startLevel.Execute();

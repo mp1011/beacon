@@ -30,8 +30,8 @@ public class SplitIntoTileRegionsTests
     {
         var regions = _command.Execute(new TileType[1024, 1024]);
 
-        Assert.Equal(16, regions.Count);
-        Assert.All(regions, r => Assert.Equal((256, 256), (r.Width, r.Height)));
+        Assert.Equal(expected: 16, actual: regions.Count);
+        Assert.All(collection: regions, action: r => Assert.Equal(expected: (256, 256), actual: (r.Width, r.Height)));
     }
 
     [Fact]
@@ -39,8 +39,8 @@ public class SplitIntoTileRegionsTests
     {
         var regions = _command.Execute(new TileType[257, 20]);
 
-        Assert.Equal([128, 129], regions.Select(r => r.Width).Order());
-        Assert.All(regions, r => Assert.Equal(20, r.Height));
+        Assert.Equal(expected: [128, 129], actual: regions.Select(r => r.Width).Order());
+        Assert.All(collection: regions, action: r => Assert.Equal(expected: 20, actual: r.Height));
     }
 
     [Fact]
@@ -48,8 +48,8 @@ public class SplitIntoTileRegionsTests
     {
         var region = Assert.Single(_command.Execute(new TileType[64, 22]));
 
-        Assert.Equal(new TileCoordinate(0, 0), region.Origin);
-        Assert.Equal((64, 22), (region.Width, region.Height));
+        Assert.Equal(expected: new TileCoordinate(X: 0, Y: 0), actual: region.Origin);
+        Assert.Equal(expected: (64, 22), actual: (region.Width, region.Height));
     }
 
     [Fact]
@@ -60,11 +60,11 @@ public class SplitIntoTileRegionsTests
 
         var region = Assert.Single(_command.Execute(grid));
 
-        Assert.Equal((16, 16), (region.Width, region.Height));
-        Assert.Equal(TileType.Empty, region.Tiles[0, 0]);
-        Assert.Equal(TileType.Solid, region.Tiles[2, 1]);
-        Assert.Equal(TileType.Solid, region.Tiles[3, 0]);
-        Assert.Equal(TileType.Solid, region.Tiles[0, 2]);
+        Assert.Equal(expected: (16, 16), actual: (region.Width, region.Height));
+        Assert.Equal(expected: TileType.Empty, actual: region.Tiles[0, 0]);
+        Assert.Equal(expected: TileType.Solid, actual: region.Tiles[2, 1]);
+        Assert.Equal(expected: TileType.Solid, actual: region.Tiles[3, 0]);
+        Assert.Equal(expected: TileType.Solid, actual: region.Tiles[0, 2]);
     }
 
     [Theory]
@@ -81,7 +81,7 @@ public class SplitIntoTileRegionsTests
         {
             for (var y = 0; y < height; y++)
             {
-                Assert.Equal(grid[x, y], find.Execute(new TileCoordinate(x, y)));
+                Assert.Equal(expected: grid[x, y], actual: find.Execute(new TileCoordinate(x, y)));
             }
         }
     }

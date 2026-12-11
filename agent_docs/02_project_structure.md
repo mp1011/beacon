@@ -2,7 +2,7 @@
 
 This is a practical map of the repository. Summaries are intentionally brief.
 
-The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, see `deep_dives/pixel_snap.md`), `tools/Beacon.AnimationEditor/` (WinForms tool, see `deep_dives/animation_editor.md`) and `tests/` (`Beacon.Core.Tests`, `Beacon.Web.Tests`, `Beacon.PixelSnap.Tests`, `Beacon.AnimationEditor.Tests`) are not listed.
+The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, see `deep_dives/pixel_snap.md`), `tools/Beacon.AnimationEditor/` (WinForms tool, see `deep_dives/animation_editor.md`), `tools/Beacon.Analyzers/` (build-time coding rules, see `deep_dives/architecture_tests.md`) and `tests/` (`Beacon.Core.Tests`, `Beacon.Web.Tests`, `Beacon.PixelSnap.Tests`, `Beacon.AnimationEditor.Tests`, `Beacon.Analyzers.Tests`) are not listed.
 
 <!-- BEGIN GENERATED FILE LISTING - do not edit by hand; run scripts/work_dot_bat/update-project-structure.sh -->
 
@@ -39,6 +39,8 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `LaunchJump.cs` - launches an `IJumper` upward to its jump height, grounded or not
         - `ApplyPlayerJump.cs` - starts any pending jump, then cuts one whose key is up
         - `SetPlayerCrouch.cs` - crouches the player while Down is held on the ground
+        - `MoveBodiesWithoutOverlap.cs` - moves two bodies one physics step, then separates their boxes
+        - `SeparateBodies.cs` - pushes two overlapping boxes apart after a move: sideways weighted by width, or one standing on the other; never into a solid tile
       - `View\`
         - `CenterCameraOnPlayer.cs` - jumps the camera to centre the player (used after spawning)
         - `FitViewToWindow.cs` - centred rectangle that fills the window width or height at the view's aspect ratio
@@ -59,6 +61,11 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `FitOrcBoxToSprite.cs` - sizes the orc's hitbox from its sprite sheet
         - `HitOrcWithPlayerAttack.cs` - records a hit on the orc when the player's attack box touches it
         - `HurtPlayerWithOrcAttack.cs` - plays the player's hurt animation when the orc's attack box touches them
+      - `Behavior\`
+        - `BuildOrcBehavior.cs` - builds the orc's state machine (idle, chase, attack, hurt, cooling idle/chase) and returns its initial state
+        - `RunBehavior.cs` - one step of an enemy's state machine: update the current state, then take the highest-priority open transition
+        - `RunOrcBehavior.cs` - one step of the orc's behavior, run before the physics
+        - `SensePlayer.cs` - the player's horizontal offset from an enemy and whether they are in its sight range
     - `Composition\`
       - `BeaconCoreRegistration.cs` - `AddBeaconCore()` registers Core Models and Commands as DI singletons
       - `ExceedsDependencyLimitAttribute.cs` - allows a constructor over the four-dependency limit, with a reason
@@ -70,6 +77,9 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `ICollidable.cs` - moving box that solid tiles stop, with a grounded flag
         - `IJumper.cs` - collidable body with a jump height
         - `IWalker.cs` - moving object with a walk speed, plus the `Walk` extension
+      - `Behavior\`
+        - `IBehaviorState.cs` - a stateless behavior with enter, update and exit hooks
+        - `IEnemy.cs` - an actor driven by a behavior state machine: current state, stamina, sight, knockback and attack cooldown; plus animation helpers
     - `Models\`
       - `Actors\`
         - `Player.cs` - player state: position (sprite origin), box offset, velocity, grounded, hitbox size, move speed and jump height
@@ -102,7 +112,16 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `ActorSprite.cs` - an actor's sprite sheets, playing animation, current frame and steps on it
         - `PlayerAnimations.cs` - the names of the Player's animations
         - `EnemyAnimations.cs` - the names of an enemy's animations
+      - `Behavior\`
+        - `BehaviorTransition.cs` - a transition to a next state, with a condition and a priority
+        - `EnemyBehaviorState.cs` - a state machine node: its behavior, stamina cost and outgoing transitions
     - `GlobalUsings.cs` - every namespace import for the Core project, as global usings
+    - `Behaviors\`
+      - `ChaseBehavior.cs` - walks toward the player, facing them
+      - `CooldownBehavior.cs` - wraps another behavior and counts the attack cooldown down while it runs
+      - `IdleBehavior.cs` - stands still, facing the player while they are in sight
+      - `KnockbackBehavior.cs` - plays Hurt once and kicks the enemy back for a few steps after a hit
+      - `MeleeAttackBehavior.cs` - one standing swing toward the player; a finished swing starts the cooldown
   - `Beacon.Web\`
     - `Beacon.Web.csproj` - browser-wasm host project: Raylib-cs and native link settings
     - `Commands\`
@@ -129,6 +148,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `LoadSpriteTextures.cs` - decodes the embedded sprite sheet images into point-filtered textures (after `InitWindow`)
         - `ListHitboxViewBoxes.cs` - the boxes the hitbox view shows: player and orc bodies, the shown secondary hitbox
         - `DrawOrcSprite.cs` - draws the orc's current animation frame
+        - `DrawSpriteFrame.cs` - draws one sprite frame of a body 1:1, optionally mirrored
       - `Level\`
         - `LoadLevel.cs` - loads a numbered embedded level, then runs `StartLevel`
         - `WarpToRequestedLevel.cs` - loads the requested level, if any, and consumes the request

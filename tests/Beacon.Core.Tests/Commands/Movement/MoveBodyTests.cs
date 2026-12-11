@@ -10,9 +10,12 @@ public class MoveBodyTests
 
     public MoveBodyTests()
     {
-        _map.SetSolid(2, 10);
-        _map.SetSolid(3, 10);
-        _command = new MoveBody(new ApplyGravity(), new MoveWithTileCollision(new FindSolidTiles(new FindTileType(_map))));
+        _map.SetSolid(x: 2, y: 10);
+        _map.SetSolid(x: 3, y: 10);
+        _command = new MoveBody(
+            new ApplyGravity(),
+            new MoveWithTileCollision(new FindSolidTiles(new FindTileType(_map)))
+        );
     }
 
     [Fact]
@@ -22,8 +25,8 @@ public class MoveBodyTests
 
         _command.Execute(_player);
 
-        Assert.Equal(ApplyGravity.Gravity, _player.Velocity.Y);
-        Assert.Equal(ApplyGravity.Gravity, _player.Subpixel.Y);
+        Assert.Equal(expected: ApplyGravity.Gravity, actual: _player.Velocity.Y);
+        Assert.Equal(expected: ApplyGravity.Gravity, actual: _player.Subpixel.Y);
         Assert.False(_player.Collision.IsGrounded);
     }
 
@@ -34,8 +37,8 @@ public class MoveBodyTests
 
         _command.Execute(_player);
 
-        Assert.Equal(FloorTop, _player.BoxBottom);
+        Assert.Equal(expected: FloorTop, actual: _player.BoxBottom);
         Assert.True(_player.Collision.IsGrounded);
-        Assert.Equal(0, _player.Velocity.Y);
+        Assert.Equal(expected: 0, actual: _player.Velocity.Y);
     }
 }

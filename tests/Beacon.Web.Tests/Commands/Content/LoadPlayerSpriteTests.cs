@@ -11,9 +11,9 @@ public class LoadPlayerSpriteTests
 
         provider.GetRequiredService<LoadPlayerSprite>().Execute();
 
-        Assert.Equal(PlayerAnimations.Idle, sprite.Animation);
-        Assert.Equal(4, sprite.Frames.Count);
-        Assert.Equal(new PixelRect(96, 0, 32, 48), sprite.Frames[3].Region);
+        Assert.Equal(expected: PlayerAnimations.Idle, actual: sprite.Animation);
+        Assert.Equal(expected: 4, actual: sprite.Frames.Count);
+        Assert.Equal(expected: new PixelRect(X: 96, Y: 0, Width: 32, Height: 48), actual: sprite.Frames[3].Region);
     }
 
     [Theory]
@@ -27,7 +27,7 @@ public class LoadPlayerSpriteTests
 
         provider.GetRequiredService<LoadPlayerSprite>().Execute();
 
-        Assert.Equal(image, provider.GetRequiredService<ActorSprite>().SheetOf(animation)?.Image);
+        Assert.Equal(expected: image, actual: provider.GetRequiredService<ActorSprite>().SheetOf(animation)?.Image);
         using var stream = provider.GetRequiredService<OpenEmbeddedResource>().Execute(image);
         Assert.True(stream.Length > 0);
     }
@@ -40,6 +40,6 @@ public class LoadPlayerSpriteTests
         provider.GetRequiredService<LoadPlayerSprite>().Execute();
 
         // Idle hitbox 10,22 under origin 16,46: the box's bottom is on the origin.
-        Assert.Equal(new PixelPoint(-6, -24), provider.GetRequiredService<Player>().BoxOffset);
+        Assert.Equal(expected: new PixelPoint(X: -6, Y: -24), actual: provider.GetRequiredService<Player>().BoxOffset);
     }
 }

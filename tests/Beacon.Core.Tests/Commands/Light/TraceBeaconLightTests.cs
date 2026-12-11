@@ -10,7 +10,7 @@ public class TraceBeaconLightTests
     private void Trace(int beaconX, int beaconY)
     {
         _map.BeaconTile = new TileCoordinate(beaconX, beaconY);
-        new TraceBeaconLight(_map, _light, new FindTileType(_map)).Execute();
+        new TraceBeaconLight(tileMap: _map, lightMap: _light, new FindTileType(_map)).Execute();
     }
 
     private float PathLength(int x, int y) => _light.PathLengthAt(new TileCoordinate(x, y));
@@ -29,67 +29,71 @@ public class TraceBeaconLightTests
     [Fact]
     public void TheBeaconTileIsAtZeroAndTilesInSightAreAtTheirStraightLineDistance()
     {
-        Trace(3, -2);
+        Trace(beaconX: 3, beaconY: -2);
 
-        Assert.Equal(0f, PathLength(3, -2));
-        Assert.Equal(10f, PathLength(13, -2), 0.001f);
-        Assert.Equal(MathF.Sqrt(7 * 7 + 4 * 4), PathLength(-4, 2), 0.001f);
-        Assert.Equal(100f, PathLength(3, 98), 0.001f);
+        Assert.Equal(expected: 0f, actual: PathLength(x: 3, y: -2));
+        Assert.Equal(expected: 10f, actual: PathLength(x: 13, y: -2), tolerance: 0.001f);
+        Assert.Equal(expected: MathF.Sqrt(7 * 7 + 4 * 4), actual: PathLength(x: -4, y: 2), tolerance: 0.001f);
+        Assert.Equal(expected: 100f, actual: PathLength(x: 3, y: 98), tolerance: 0.001f);
     }
 
     [Fact]
     public void LightReachesNoFurtherThanItsFalloffRadius()
     {
-        Trace(0, 0);
+        Trace(beaconX: 0, beaconY: 0);
 
-        Assert.Equal(LightMap.FalloffRadius - 5, PathLength(LightMap.FalloffRadius - 5, 0), 0.001f);
-        Assert.True(float.IsPositiveInfinity(PathLength(LightMap.FalloffRadius + 5, 0)));
-        Assert.True(float.IsPositiveInfinity(PathLength(0, -Far)));
+        Assert.Equal(
+            expected: LightMap.FalloffRadius - 5,
+            actual: PathLength(x: LightMap.FalloffRadius - 5, y: 0),
+            tolerance: 0.001f
+        );
+        Assert.True(float.IsPositiveInfinity(PathLength(x: LightMap.FalloffRadius + 5, y: 0)));
+        Assert.True(float.IsPositiveInfinity(PathLength(x: 0, y: -Far)));
     }
 
     [Fact]
     public void AWallInOpenSpaceCastsAShadow()
     {
-        Solid(3, -10, 3, 10);
+        Solid(x0: 3, y0: -10, x1: 3, y1: 10);
 
-        Trace(0, 0);
+        Trace(beaconX: 0, beaconY: 0);
 
-        Assert.True(float.IsPositiveInfinity(PathLength(6, 0)));
-        Assert.True(float.IsPositiveInfinity(PathLength(4, 5)));
-        Assert.Equal(2f, PathLength(2, 0), 0.001f);
+        Assert.True(float.IsPositiveInfinity(PathLength(x: 6, y: 0)));
+        Assert.True(float.IsPositiveInfinity(PathLength(x: 4, y: 5)));
+        Assert.Equal(expected: 2f, actual: PathLength(x: 2, y: 0), tolerance: 0.001f);
     }
 
     [Fact]
     public void LightReflectsOffAFloorIntoTilesHiddenBehindAWall()
     {
         // A floor whose top face is at y = 3, and a wall at x = 5 that leaves a one-tile gap above the floor.
-        Solid(-Far, 3, Far, 3);
-        Solid(5, -Far, 5, 1);
+        Solid(x0: -Far, y0: 3, x1: Far, y1: 3);
+        Solid(x0: 5, y0: -Far, x1: 5, y1: 1);
 
-        Trace(0, 0);
+        Trace(beaconX: 0, beaconY: 0);
 
         // The shortest path bounces once off the floor: the distance to the target's mirror image across y = 3.
-        Assert.Equal(MathF.Sqrt(10 * 10 + 5 * 5), PathLength(10, 0), 0.001f);
+        Assert.Equal(expected: MathF.Sqrt(10 * 10 + 5 * 5), actual: PathLength(x: 10, y: 0), tolerance: 0.001f);
     }
 
     [Fact]
     public void ABeaconInsideASolidTileLightsNothing()
     {
-        Solid(0, 0, 0, 0);
+        Solid(x0: 0, y0: 0, x1: 0, y1: 0);
 
-        Trace(0, 0);
+        Trace(beaconX: 0, beaconY: 0);
 
-        Assert.True(float.IsPositiveInfinity(PathLength(0, 0)));
-        Assert.True(float.IsPositiveInfinity(PathLength(2, 0)));
+        Assert.True(float.IsPositiveInfinity(PathLength(x: 0, y: 0)));
+        Assert.True(float.IsPositiveInfinity(PathLength(x: 2, y: 0)));
     }
 
     [Fact]
     public void TracingAgainReplacesThePreviousLight()
     {
-        Trace(0, 0);
-        Trace(150, 0);
+        Trace(beaconX: 0, beaconY: 0);
+        Trace(beaconX: 150, beaconY: 0);
 
-        Assert.True(float.IsPositiveInfinity(PathLength(0, 0)));
-        Assert.Equal(0f, PathLength(150, 0));
+        Assert.True(float.IsPositiveInfinity(PathLength(x: 0, y: 0)));
+        Assert.Equal(expected: 0f, actual: PathLength(x: 150, y: 0));
     }
 }

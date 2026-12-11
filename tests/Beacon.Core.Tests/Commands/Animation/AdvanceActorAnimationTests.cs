@@ -17,26 +17,26 @@ public class AdvanceActorAnimationTests
     public void EachFrameShowsForExactlyItsDurationCountingTheStepThatStartedIt()
     {
         Step(SpriteSheet.DefaultFrameDuration);
-        Assert.Equal(0, _sprite.Frame);
+        Assert.Equal(expected: 0, actual: _sprite.Frame);
 
         Step(1);
-        Assert.Equal(1, _sprite.Frame);
+        Assert.Equal(expected: 1, actual: _sprite.Frame);
 
         Step(SpriteSheet.DefaultFrameDuration - 1);
-        Assert.Equal(1, _sprite.Frame);
+        Assert.Equal(expected: 1, actual: _sprite.Frame);
 
         Step(1);
-        Assert.Equal(2, _sprite.Frame);
+        Assert.Equal(expected: 2, actual: _sprite.Frame);
     }
 
     [Fact]
     public void TheAnimationLoopsBackToTheFirstFrameAfterTheLast()
     {
         Step(3 * SpriteSheet.DefaultFrameDuration + 1);
-        Assert.Equal(0, _sprite.Frame);
+        Assert.Equal(expected: 0, actual: _sprite.Frame);
 
         Step(SpriteSheet.DefaultFrameDuration);
-        Assert.Equal(1, _sprite.Frame);
+        Assert.Equal(expected: 1, actual: _sprite.Frame);
     }
 
     [Fact]
@@ -52,7 +52,7 @@ public class AdvanceActorAnimationTests
             shown.Add(_sprite.Frame);
         }
 
-        Assert.Equal([0, 1, 1, 1, 0, 1], shown);
+        Assert.Equal(expected: [0, 1, 1, 1, 0, 1], actual: shown);
     }
 
     [Fact]
@@ -61,11 +61,11 @@ public class AdvanceActorAnimationTests
         _sprite.Loops = false;
 
         Step(3 * SpriteSheet.DefaultFrameDuration - 1);
-        Assert.Equal((2, false), (_sprite.Frame, _sprite.Finished));
+        Assert.Equal(expected: (2, false), actual: (_sprite.Frame, _sprite.Finished));
 
         Step(1);
         Step(5 * SpriteSheet.DefaultFrameDuration);
-        Assert.Equal((2, true), (_sprite.Frame, _sprite.Finished));
+        Assert.Equal(expected: (2, true), actual: (_sprite.Frame, _sprite.Finished));
     }
 
     [Fact]
@@ -75,7 +75,7 @@ public class AdvanceActorAnimationTests
 
         Step(5 * SpriteSheet.DefaultFrameDuration);
 
-        Assert.Equal(1, _sprite.Frame);
+        Assert.Equal(expected: 1, actual: _sprite.Frame);
     }
 
     [Fact]
@@ -85,6 +85,6 @@ public class AdvanceActorAnimationTests
 
         Step(3 * SpriteSheet.DefaultFrameDuration);
 
-        Assert.Equal((0, 0), (_sprite.Frame, _sprite.StepsOnFrame));
+        Assert.Equal(expected: (0, 0), actual: (_sprite.Frame, _sprite.StepsOnFrame));
     }
 }

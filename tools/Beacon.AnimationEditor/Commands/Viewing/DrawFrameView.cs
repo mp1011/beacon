@@ -8,14 +8,14 @@ namespace Beacon.AnimationEditor.Commands.Viewing;
 /// </summary>
 public sealed class DrawFrameView
 {
-    public static readonly Color BackgroundColor = Color.FromArgb(255, 32, 32, 36);
-    public static readonly Color RegionColor = Color.FromArgb(255, 0, 220, 255);
-    public static readonly Color HitboxColor = Color.FromArgb(255, 255, 0, 255);
-    public static readonly Color SecondaryHitboxColor = Color.FromArgb(255, 255, 0, 0);
-    public static readonly Color OriginColor = Color.FromArgb(255, 255, 230, 0);
+    public static readonly Color BackgroundColor = Color.FromArgb(alpha: 255, red: 32, green: 32, blue: 36);
+    public static readonly Color RegionColor = Color.FromArgb(alpha: 255, red: 0, green: 220, blue: 255);
+    public static readonly Color HitboxColor = Color.FromArgb(alpha: 255, red: 255, green: 0, blue: 255);
+    public static readonly Color SecondaryHitboxColor = Color.FromArgb(alpha: 255, red: 255, green: 0, blue: 0);
+    public static readonly Color OriginColor = Color.FromArgb(alpha: 255, red: 255, green: 230, blue: 0);
 
-    private static readonly Color CheckerLight = Color.FromArgb(255, 92, 92, 100);
-    private static readonly Color CheckerDark = Color.FromArgb(255, 72, 72, 80);
+    private static readonly Color CheckerLight = Color.FromArgb(alpha: 255, red: 92, green: 92, blue: 100);
+    private static readonly Color CheckerDark = Color.FromArgb(alpha: 255, red: 72, green: 72, blue: 80);
     private const int FaintAlpha = 110;
     private const int HandleSize = 7;
     private const int CrossArm = 8;
@@ -30,7 +30,7 @@ public sealed class DrawFrameView
 
         var frame = state.Frames[state.FrameIndex];
         var region = frame.Region;
-        var screenRegion = ScreenRect(view, region);
+        var screenRegion = ScreenRect(view, sheet: region);
         DrawChecker(graphics, screenRegion, view.Scale);
         DrawPixels(graphics, sheet, region, screenRegion);
 
@@ -39,16 +39,23 @@ public sealed class DrawFrameView
         if (state.Mode == EditMode.Region)
         {
             using var regionBrush = new SolidBrush(RegionColor);
-            Outline(graphics, regionBrush, Rectangle.Inflate(screenRegion, 2, 2), 2);
+            Outline(graphics, regionBrush, outer: Rectangle.Inflate(rect: screenRegion, x: 2, y: 2), thickness: 2);
         }
 
-        DrawHitbox(graphics, view, region, frame.Hitbox, HitboxColor, state.Mode == EditMode.Hitbox);
+        DrawHitbox(graphics, view, region, box: frame.Hitbox, HitboxColor, editing: state.Mode == EditMode.Hitbox);
         if (frame.SecondaryHitbox is { } secondary)
         {
-            DrawHitbox(graphics, view, region, secondary, SecondaryHitboxColor, state.Mode == EditMode.SecondaryHitbox);
+            DrawHitbox(
+                graphics,
+                view,
+                region,
+                box: secondary,
+                SecondaryHitboxColor,
+                editing: state.Mode == EditMode.SecondaryHitbox
+            );
         }
 
-        DrawOrigin(graphics, view, frame, state.Mode == EditMode.Origin);
+        DrawOrigin(graphics, view, frame, editing: state.Mode == EditMode.Origin);
     }
 
     private static void DrawChecker(Graphics graphics, Rectangle screenRegion, int scale)
@@ -59,7 +66,13 @@ public sealed class DrawFrameView
         {
             for (var x = 0; x * scale < screenRegion.Width; x++)
             {
-                graphics.FillRectangle((x + y) % 2 == 0 ? light : dark, screenRegion.X + x * scale, screenRegion.Y + y * scale, scale, scale);
+                graphics.FillRectangle(
+                    brush: (x + y) % 2 == 0 ? light : dark,
+                    x: screenRegion.X + x * scale,
+                    y: screenRegion.Y + y * scale,
+                    width: scale,
+                    height: scale
+                );
             }
         }
     }
@@ -71,26 +84,53 @@ public sealed class DrawFrameView
         // Tiling stops the scaler sampling past the region's edge into whatever lies beyond it.
         using var attributes = new ImageAttributes();
         attributes.SetWrapMode(WrapMode.TileFlipXY);
-        graphics.DrawImage(sheet, screenRegion, region.X, region.Y, region.Width, region.Height, GraphicsUnit.Pixel, attributes);
+        graphics.DrawImage(
+            image: sheet,
+            destRect: screenRegion,
+            srcX: region.X,
+            srcY: region.Y,
+            srcWidth: region.Width,
+            srcHeight: region.Height,
+            srcUnit: GraphicsUnit.Pixel,
+            imageAttr: attributes
+        );
     }
 
     private static void DrawHitbox(Graphics graphics, FrameView view, PixelRect region, PixelRect box, Color color, bool editing)
     {
-        var hitbox = ScreenRect(view, box with { X = region.X + box.X, Y = region.Y + box.Y });
-        using var line = new SolidBrush(editing ? color : Color.FromArgb(FaintAlpha, color));
+        var hitbox = ScreenRect(view, sheet: box with { X = region.X + box.X, Y = region.Y + box.Y });
+        using var line = new SolidBrush(editing ? color : Color.FromArgb(FaintAlpha, baseColor: color));
         if (editing)
         {
-            using var fill = new SolidBrush(Color.FromArgb(48, color));
-            graphics.FillRectangle(fill, hitbox);
+            using var fill = new SolidBrush(Color.FromArgb(alpha: 48, baseColor: color));
+            graphics.FillRectangle(brush: fill, rect: hitbox);
         }
 
         // A 2 px line straddling each grid line: one pixel either side of it.
-        Outline(graphics, line, hitbox with { X = hitbox.X - 1, Y = hitbox.Y - 1, Width = hitbox.Width + 2, Height = hitbox.Height + 2 }, 2);
+        Outline(
+            graphics,
+            brush: line,
+            outer: hitbox with { X = hitbox.X - 1, Y = hitbox.Y - 1, Width = hitbox.Width + 2, Height = hitbox.Height + 2 },
+            thickness: 2
+        );
         if (editing)
         {
-            foreach (var corner in new[] { hitbox.Location, new Point(hitbox.Right, hitbox.Top), new Point(hitbox.Left, hitbox.Bottom), new Point(hitbox.Right, hitbox.Bottom) })
+            var corners = new[]
             {
-                graphics.FillRectangle(line, corner.X - HandleSize / 2, corner.Y - HandleSize / 2, HandleSize, HandleSize);
+                hitbox.Location,
+                new Point(x: hitbox.Right, y: hitbox.Top),
+                new Point(x: hitbox.Left, y: hitbox.Bottom),
+                new Point(x: hitbox.Right, y: hitbox.Bottom),
+            };
+            foreach (var corner in corners)
+            {
+                graphics.FillRectangle(
+                    brush: line,
+                    x: corner.X - HandleSize / 2,
+                    y: corner.Y - HandleSize / 2,
+                    width: HandleSize,
+                    height: HandleSize
+                );
             }
         }
     }
@@ -99,24 +139,41 @@ public sealed class DrawFrameView
     {
         var x = view.ScreenX(frame.Region.X + frame.Origin.X);
         var y = view.ScreenY(frame.Region.Y + frame.Origin.Y);
-        using var brush = new SolidBrush(editing ? OriginColor : Color.FromArgb(FaintAlpha, OriginColor));
-        graphics.FillRectangle(brush, x - CrossArm, y - 1, CrossArm * 2, 2);
-        graphics.FillRectangle(brush, x - 1, y - CrossArm, 2, CrossArm * 2);
+        using var brush = new SolidBrush(editing ? OriginColor : Color.FromArgb(FaintAlpha, baseColor: OriginColor));
+        graphics.FillRectangle(brush, x: x - CrossArm, y: y - 1, width: CrossArm * 2, height: 2);
+        graphics.FillRectangle(brush, x: x - 1, y: y - CrossArm, width: 2, height: CrossArm * 2);
         if (editing)
         {
-            graphics.FillRectangle(brush, x - 3, y - 3, 6, 6);
+            graphics.FillRectangle(brush, x: x - 3, y: y - 3, width: 6, height: 6);
         }
     }
 
     /// <summary>Fills a border <paramref name="thickness"/> pixels wide just inside <paramref name="outer"/>.</summary>
     private static void Outline(Graphics graphics, Brush brush, Rectangle outer, int thickness)
     {
-        graphics.FillRectangle(brush, outer.X, outer.Y, outer.Width, thickness);
-        graphics.FillRectangle(brush, outer.X, outer.Bottom - thickness, outer.Width, thickness);
-        graphics.FillRectangle(brush, outer.X, outer.Y + thickness, thickness, outer.Height - 2 * thickness);
-        graphics.FillRectangle(brush, outer.Right - thickness, outer.Y + thickness, thickness, outer.Height - 2 * thickness);
+        graphics.FillRectangle(brush, outer.X, outer.Y, outer.Width, height: thickness);
+        graphics.FillRectangle(brush, outer.X, y: outer.Bottom - thickness, outer.Width, height: thickness);
+        graphics.FillRectangle(
+            brush,
+            outer.X,
+            y: outer.Y + thickness,
+            width: thickness,
+            height: outer.Height - 2 * thickness
+        );
+        graphics.FillRectangle(
+            brush,
+            x: outer.Right - thickness,
+            y: outer.Y + thickness,
+            width: thickness,
+            height: outer.Height - 2 * thickness
+        );
     }
 
     private static Rectangle ScreenRect(FrameView view, PixelRect sheet) =>
-        new(view.ScreenX(sheet.X), view.ScreenY(sheet.Y), sheet.Width * view.Scale, sheet.Height * view.Scale);
+        new(
+            view.ScreenX(sheet.X),
+            view.ScreenY(sheet.Y),
+            width: sheet.Width * view.Scale,
+            height: sheet.Height * view.Scale
+        );
 }

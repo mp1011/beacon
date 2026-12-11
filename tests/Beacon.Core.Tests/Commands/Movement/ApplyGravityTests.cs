@@ -9,7 +9,7 @@ public class ApplyGravityTests
 
         new ApplyGravity().Execute(player);
 
-        Assert.Equal(ApplyGravity.Gravity, player.Velocity.Y);
+        Assert.Equal(expected: ApplyGravity.Gravity, actual: player.Velocity.Y);
     }
 
     [Fact]
@@ -23,7 +23,7 @@ public class ApplyGravityTests
             command.Execute(player);
         }
 
-        Assert.Equal(ApplyGravity.MaxFallSpeed, player.Velocity.Y);
+        Assert.Equal(expected: ApplyGravity.MaxFallSpeed, actual: player.Velocity.Y);
     }
 
     [Fact]

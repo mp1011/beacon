@@ -7,12 +7,18 @@ public class SelectAnimationTests
     {
         var state = TestSheets.State(EditMode.Region);
         state.FrameIndex = 2;
-        state.Drag = new DragState(DragHandle.RegionLeft, TestSheets.Frame, 20, 30, TestSheets.View);
+        state.Drag = new DragState(
+            DragHandle.RegionLeft,
+            StartFrame: TestSheets.Frame,
+            StartX: 20,
+            StartY: 30,
+            TestSheets.View
+        );
 
-        new SelectAnimation().Execute(state, "idle");
+        new SelectAnimation().Execute(state, animationName: "idle");
 
-        Assert.Equal("idle", state.AnimationName);
-        Assert.Equal(0, state.FrameIndex);
+        Assert.Equal(expected: "idle", actual: state.AnimationName);
+        Assert.Equal(expected: 0, actual: state.FrameIndex);
         Assert.Null(state.Drag);
     }
 }

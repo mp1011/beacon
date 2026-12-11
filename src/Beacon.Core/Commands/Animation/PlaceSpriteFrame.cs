@@ -12,9 +12,10 @@ public sealed class PlaceSpriteFrame
         var originFromLeft = mirrored ? frame.Region.Width - frame.Origin.X : frame.Origin.X;
 
         return new PixelRect(
-            body.Position.X - originFromLeft,
-            body.Position.Y - frame.Origin.Y,
+            X: body.Position.X - originFromLeft,
+            Y: body.Position.Y - frame.Origin.Y,
             frame.Region.Width,
-            frame.Region.Height);
+            frame.Region.Height
+        );
     }
 }

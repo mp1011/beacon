@@ -16,7 +16,7 @@ public class LoadOrcSpriteTests
         provider.GetRequiredService<LoadOrcSprite>().Execute();
 
         Assert.NotEmpty(orc.Sprite.FramesOf(animation));
-        Assert.Equal("orc.pixels.png", orc.Sprite.SheetOf(animation)?.Image);
+        Assert.Equal(expected: "orc.pixels.png", actual: orc.Sprite.SheetOf(animation)?.Image);
         using var stream = provider.GetRequiredService<OpenEmbeddedResource>().Execute("orc.pixels.png");
         Assert.True(stream.Length > 0);
     }
@@ -29,7 +29,10 @@ public class LoadOrcSpriteTests
 
         provider.GetRequiredService<LoadOrcSprite>().Execute();
 
-        Assert.Equal(EnemyAnimations.Idle, orc.Sprite.Animation);
-        Assert.Equal((20, 38, new PixelPoint(-10, -38)), (orc.Width, orc.Height, orc.BoxOffset));
+        Assert.Equal(expected: EnemyAnimations.Idle, actual: orc.Sprite.Animation);
+        Assert.Equal(
+            expected: (20, 38, new PixelPoint(X: -10, Y: -38)),
+            actual: (orc.Width, orc.Height, orc.BoxOffset)
+        );
     }
 }

@@ -18,8 +18,8 @@ public sealed class PlayerControlStepTests : StepSimulationFixture
             apex = Math.Min(apex, _player.BoxTop);
         }
 
-        Assert.Equal(Player.JumpHeight, startY - apex);
-        Assert.Equal(startY, _player.BoxTop);
+        Assert.Equal(expected: Player.JumpHeight, actual: startY - apex);
+        Assert.Equal(expected: startY, actual: _player.BoxTop);
         Assert.True(_player.Collision.IsGrounded);
     }
 
@@ -70,8 +70,8 @@ public sealed class PlayerControlStepTests : StepSimulationFixture
             apex = Math.Min(apex, _player.BoxTop);
         }
 
-        Assert.InRange(startY - apex, TileMap.TileSize, Player.JumpHeight / 2);
-        Assert.Equal(startY, _player.BoxTop);
+        Assert.InRange(actual: startY - apex, low: TileMap.TileSize, high: Player.JumpHeight / 2);
+        Assert.Equal(expected: startY, actual: _player.BoxTop);
     }
 
     [Fact]
@@ -122,7 +122,7 @@ public sealed class PlayerControlStepTests : StepSimulationFixture
         Step(10);
 
         Assert.True(_player.FacingLeft);
-        Assert.Equal(crouched, _player.BoxLeft);
+        Assert.Equal(expected: crouched, actual: _player.BoxLeft);
 
         _input.DownHeld = false;
         Step(10);
@@ -142,11 +142,14 @@ public sealed class PlayerControlStepTests : StepSimulationFixture
         for (var i = 0; i < 4 * SpriteSheet.DefaultFrameDuration; i++)
         {
             Step();
-            Assert.Equal((PlayerAnimations.Turn, (bool?)false), (sprite.Animation, sprite.MirrorOverride));
+            Assert.Equal(
+                expected: (PlayerAnimations.Turn, (bool?)false),
+                actual: (sprite.Animation, sprite.MirrorOverride)
+            );
         }
 
         Step();
-        Assert.Equal((PlayerAnimations.Walk, (bool?)null), (sprite.Animation, sprite.MirrorOverride));
+        Assert.Equal(expected: (PlayerAnimations.Walk, (bool?)null), actual: (sprite.Animation, sprite.MirrorOverride));
     }
 
     [Fact]
@@ -154,7 +157,10 @@ public sealed class PlayerControlStepTests : StepSimulationFixture
     {
         var turning = TestSpriteSheets.Turning(4);
         var sprite = _provider.GetRequiredService<ActorSprite>();
-        sprite.Sheets = [new SpriteSheet(turning.Animations, animationDurations: new Dictionary<string, int> { [PlayerAnimations.Turn] = 1 })];
+        sprite.Sheets = [new SpriteSheet(
+            turning.Animations,
+            animationDurations: new Dictionary<string, int> { [PlayerAnimations.Turn] = 1 }
+        )];
         Step(30);
         _input.LeftHeld = true;
 
@@ -166,7 +172,7 @@ public sealed class PlayerControlStepTests : StepSimulationFixture
         }
 
         var turn = PlayerAnimations.Turn;
-        Assert.Equal([(turn, 0), (turn, 1), (turn, 2), (turn, 3), (PlayerAnimations.Walk, 0)], shown);
+        Assert.Equal(expected: [(turn, 0), (turn, 1), (turn, 2), (turn, 3), (PlayerAnimations.Walk, 0)], actual: shown);
     }
 
     [Fact]
@@ -183,7 +189,10 @@ public sealed class PlayerControlStepTests : StepSimulationFixture
         for (var i = 0; i < 4 * SpriteSheet.DefaultFrameDuration; i++)
         {
             Step();
-            Assert.Equal((PlayerAnimations.Turn, (bool?)true), (sprite.Animation, sprite.MirrorOverride));
+            Assert.Equal(
+                expected: (PlayerAnimations.Turn, (bool?)true),
+                actual: (sprite.Animation, sprite.MirrorOverride)
+            );
         }
     }
 
@@ -200,7 +209,10 @@ public sealed class PlayerControlStepTests : StepSimulationFixture
 
         Step();
 
-        Assert.Equal((PlayerAnimations.Turn, (bool?)false), (sprite.Animation, sprite.MirrorOverride));
+        Assert.Equal(
+            expected: (PlayerAnimations.Turn, (bool?)false),
+            actual: (sprite.Animation, sprite.MirrorOverride)
+        );
     }
 
     [Fact]
@@ -213,8 +225,8 @@ public sealed class PlayerControlStepTests : StepSimulationFixture
 
         Step(30);
 
-        Assert.Equal(0, _player.Velocity.X);
-        Assert.InRange(_player.BoxLeft - released, 1, TileMap.TileSize);
+        Assert.Equal(expected: 0, actual: _player.Velocity.X);
+        Assert.InRange(actual: _player.BoxLeft - released, low: 1, high: TileMap.TileSize);
     }
 
     [Fact]
@@ -222,8 +234,8 @@ public sealed class PlayerControlStepTests : StepSimulationFixture
     {
         for (var y = 6; y < 10; y++)
         {
-            Solid(4, y);
-            Solid(5, y);
+            Solid(x: 4, y);
+            Solid(x: 5, y);
         }
 
         _player.BoxLeft = 4 * TileMap.TileSize - _player.Width;
@@ -245,8 +257,8 @@ public sealed class PlayerControlStepTests : StepSimulationFixture
     [Fact]
     public void AJumpUnderACeilingStopsAtItAndFallsBack()
     {
-        Solid(2, 7); // bottom edge at 128, 8 px above the standing player's head
-        Solid(3, 7);
+        Solid(x: 2, y: 7); // bottom edge at 128, 8 px above the standing player's head
+        Solid(x: 3, y: 7);
         Step();
         _input.JumpPressed = true;
 
@@ -257,23 +269,23 @@ public sealed class PlayerControlStepTests : StepSimulationFixture
             apex = Math.Min(apex, _player.BoxTop);
         }
 
-        Assert.Equal(8 * TileMap.TileSize, apex);
+        Assert.Equal(expected: 8 * TileMap.TileSize, actual: apex);
         Assert.True(_player.Velocity.Y > 0 || _player.Collision.IsGrounded);
 
         Step(30);
-        Assert.Equal(FloorTop, _player.BoxBottom);
+        Assert.Equal(expected: FloorTop, actual: _player.BoxBottom);
     }
 
     [Fact]
     public void PressingTowardAWallBehindTurnsThePlayerWithoutMovingThem()
     {
-        Solid(1, 9);
+        Solid(x: 1, y: 9);
         _player.BoxLeft = 2 * TileMap.TileSize;
         _input.LeftHeld = true;
 
         Step();
 
         Assert.True(_player.FacingLeft);
-        Assert.Equal(2 * TileMap.TileSize, _player.BoxLeft);
+        Assert.Equal(expected: 2 * TileMap.TileSize, actual: _player.BoxLeft);
     }
 }

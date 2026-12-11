@@ -13,6 +13,6 @@ public class CutPlayerJumpTests
 
         new CutPlayerJump(player, new InputState { JumpHeld = held }).Execute();
 
-        Assert.Equal(expected, player.Velocity.Y);
+        Assert.Equal(expected, actual: player.Velocity.Y);
     }
 }

@@ -8,12 +8,18 @@ public class ToggleAnimationTests
     public void StartingTurnsEditingOff()
     {
         var state = TestSheets.State(EditMode.Hitbox);
-        state.Drag = new DragState(DragHandle.HitboxMove, TestSheets.Frame, 36, 40, TestSheets.View);
+        state.Drag = new DragState(
+            DragHandle.HitboxMove,
+            StartFrame: TestSheets.Frame,
+            StartX: 36,
+            StartY: 40,
+            TestSheets.View
+        );
 
         _toggle.Execute(state);
 
         Assert.True(state.Animating);
-        Assert.Equal(EditMode.None, state.Mode);
+        Assert.Equal(expected: EditMode.None, actual: state.Mode);
         Assert.Null(state.Drag);
     }
 

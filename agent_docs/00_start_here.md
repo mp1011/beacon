@@ -30,8 +30,9 @@ Start every session by reading **only**:
 - `src/Beacon.Web/`: browser-wasm host (input, main loop, rendering).
 - `tests/Beacon.Core.Tests/`: xUnit tests, mirroring Core's folder structure.
 - `tests/Beacon.Web.Tests/`: xUnit tests for the web host that need no browser (needs `wasm-tools`).
-- `tools/`: developer tools (`Beacon.PixelSnap`, see `deep_dives/pixel_snap.md`; `Beacon.AnimationEditor`, see `deep_dives/animation_editor.md`).
+- `tools/`: developer tools (`Beacon.PixelSnap`, see `deep_dives/pixel_snap.md`; `Beacon.AnimationEditor`, see `deep_dives/animation_editor.md`; `Beacon.Analyzers`, build-time coding rules, see `deep_dives/architecture_tests.md`).
 - `tests/Beacon.PixelSnap.Tests/`: xUnit tests for PixelSnap.
+- `tests/Beacon.Analyzers.Tests/`: xUnit tests for the analyzer.
 - `tests/Beacon.AnimationEditor.Tests/`: xUnit tests for the animation editor (Windows only).
 - `agent_docs/`: documentation, design documents and plans.
 - `scripts/work_dot_bat/`: managed tooling for plan status and checks (do not edit).

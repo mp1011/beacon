@@ -35,7 +35,7 @@ public sealed class ActorSprite
 
     /// <summary>Fixed steps the shown frame lasts (see <see cref="SpriteSheet.ResolveDuration"/>).</summary>
     public int FrameDuration => SheetOf(Animation) is { } sheet && Frame < Frames.Count
-        ? SpriteSheet.ResolveDuration(Frames[Frame], Animation, sheet.AnimationDurations, sheet.Duration)
+        ? SpriteSheet.ResolveDuration(Frames[Frame], Animation, sheet.AnimationDurations, sheetDuration: sheet.Duration)
         : SpriteSheet.DefaultFrameDuration;
 
     /// <summary>The frames of the named animation; empty when no sheet has such an animation.</summary>

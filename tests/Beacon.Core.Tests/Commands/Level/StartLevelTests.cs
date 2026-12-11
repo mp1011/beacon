@@ -15,14 +15,19 @@ public class StartLevelTests
         player.BoxLeft = -1000;
 
         new StartLevel(
-                new SpawnActors(map, player, orc, placeOnTile),
-                new CenterCameraOnPlayer(camera, player),
-                new TraceBeaconLight(map, light, new FindTileType(map)))
+            new SpawnActors(tileMap: map, player, orc, placeOnTile),
+            new CenterCameraOnPlayer(camera, player),
+            new TraceBeaconLight(tileMap: map, lightMap: light, new FindTileType(map))
+        )
             .Execute();
 
-        Assert.Equal(2, player.BoxLeft);
-        Assert.Equal(player.BoxCentreX - Camera.ViewWidth / 2, camera.Position.X);
-        Assert.Equal(0f, light.PathLengthAt(new TileCoordinate(2, 0)));
-        Assert.Equal(MathF.Sqrt(5), light.PathLengthAt(new TileCoordinate(0, 1)), 0.001f);
+        Assert.Equal(expected: 2, actual: player.BoxLeft);
+        Assert.Equal(expected: player.BoxCentreX - Camera.ViewWidth / 2, actual: camera.Position.X);
+        Assert.Equal(expected: 0f, actual: light.PathLengthAt(new TileCoordinate(X: 2, Y: 0)));
+        Assert.Equal(
+            expected: MathF.Sqrt(5),
+            actual: light.PathLengthAt(new TileCoordinate(X: 0, Y: 1)),
+            tolerance: 0.001f
+        );
     }
 }

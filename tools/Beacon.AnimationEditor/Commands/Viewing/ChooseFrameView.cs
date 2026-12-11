@@ -12,7 +12,7 @@ public sealed class ChooseFrameView(FitFrameView fitFrameView)
         var frames = state.Frames;
         if (frames.Count == 0)
         {
-            return fitFrameView.Execute(canvas, default);
+            return fitFrameView.Execute(canvas, region: default);
         }
 
         if (!state.Animating)
@@ -27,7 +27,8 @@ public sealed class ChooseFrameView(FitFrameView fitFrameView)
         var frame = frames[state.FrameIndex];
         return new FrameView(
             basis.Scale,
-            originX - (frame.Region.X + frame.Origin.X) * basis.Scale,
-            originY - (frame.Region.Y + frame.Origin.Y) * basis.Scale);
+            OriginX: originX - (frame.Region.X + frame.Origin.X) * basis.Scale,
+            OriginY: originY - (frame.Region.Y + frame.Origin.Y) * basis.Scale
+        );
     }
 }

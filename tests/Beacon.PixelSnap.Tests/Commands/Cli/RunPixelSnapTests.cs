@@ -5,18 +5,18 @@ public class RunPixelSnapTests : IDisposable
 {
     private readonly string _directory = Directory.CreateTempSubdirectory("pixelsnap-").FullName;
     private readonly ServiceProvider _provider = new ServiceCollection().AddPixelSnap().BuildServiceProvider();
-    private readonly RgbaImage _art = SyntheticArt.Art(20, 16);
+    private readonly RgbaImage _art = SyntheticArt.Art(width: 20, height: 16);
 
     public void Dispose()
     {
         _provider.Dispose();
-        Directory.Delete(_directory, recursive: true);
+        Directory.Delete(path: _directory, recursive: true);
     }
 
     private string WriteSource(double pixelSize)
     {
         var path = Path.Combine(_directory, "sprite.png");
-        new SaveRgbaImage().Execute(SyntheticArt.Upscale(_art, pixelSize), path);
+        new SaveRgbaImage().Execute(image: SyntheticArt.Upscale(_art, pixelSize), path);
         return path;
     }
 
@@ -34,13 +34,13 @@ public class RunPixelSnapTests : IDisposable
 
         var (code, output, _) = Run(new PixelSnapOptions(source));
 
-        Assert.Equal(0, code);
+        Assert.Equal(expected: 0, actual: code);
         var written = new LoadRgbaImage().Execute(Path.Combine(_directory, "sprite.pixels.png"));
-        Assert.Equal(_art.Width, written.Width);
-        Assert.Equal(_art.Height, written.Height);
-        Assert.Equal(_art.Pixels.Count(p => p.A != 0), written.Pixels.Count(p => p.A != 0));
-        Assert.Contains("sprite.pixels.png", output);
-        Assert.Contains("pixel size 7.5", output);
+        Assert.Equal(expected: _art.Width, actual: written.Width);
+        Assert.Equal(expected: _art.Height, actual: written.Height);
+        Assert.Equal(expected: _art.Pixels.Count(p => p.A != 0), actual: written.Pixels.Count(p => p.A != 0));
+        Assert.Contains(expectedSubstring: "sprite.pixels.png", actualString: output);
+        Assert.Contains(expectedSubstring: "pixel size 7.5", actualString: output);
         Assert.False(File.Exists(Path.Combine(_directory, "sprite.grid.png")));
     }
 
@@ -51,10 +51,10 @@ public class RunPixelSnapTests : IDisposable
 
         var (code, output, _) = Run(new PixelSnapOptions(source) { Debug = true });
 
-        Assert.Equal(0, code);
+        Assert.Equal(expected: 0, actual: code);
         var overlay = new LoadRgbaImage().Execute(Path.Combine(_directory, "sprite.grid.png"));
-        Assert.Equal(160, overlay.Width);
-        Assert.Contains("sprite.grid.png", output);
+        Assert.Equal(expected: 160, actual: overlay.Width);
+        Assert.Contains(expectedSubstring: "sprite.grid.png", actualString: output);
     }
 
     [Fact]
@@ -67,7 +67,7 @@ public class RunPixelSnapTests : IDisposable
         var first = File.ReadAllBytes(output);
         Run(new PixelSnapOptions(source));
 
-        Assert.Equal(first, File.ReadAllBytes(output));
+        Assert.Equal(expected: first, actual: File.ReadAllBytes(output));
     }
 
     [Fact]
@@ -77,11 +77,11 @@ public class RunPixelSnapTests : IDisposable
 
         var (code, output, _) = Run(new PixelSnapOptions(source) { PixelSize = 4, Colors = 2 });
 
-        Assert.Equal(0, code);
+        Assert.Equal(expected: 0, actual: code);
         var written = new LoadRgbaImage().Execute(Path.Combine(_directory, "sprite.pixels.png"));
-        Assert.Equal(40, written.Width);
-        Assert.InRange(SyntheticArt.DistinctOpaqueColors(written), 1, 2);
-        Assert.Contains("pixel size 4", output);
+        Assert.Equal(expected: 40, actual: written.Width);
+        Assert.InRange(actual: SyntheticArt.DistinctOpaqueColors(written), low: 1, high: 2);
+        Assert.Contains(expectedSubstring: "pixel size 4", actualString: output);
     }
 
     [Fact]
@@ -89,7 +89,7 @@ public class RunPixelSnapTests : IDisposable
     {
         var (code, _, error) = Run(new PixelSnapOptions(Path.Combine(_directory, "missing.png")));
 
-        Assert.Equal(1, code);
-        Assert.Contains("missing.png", error);
+        Assert.Equal(expected: 1, actual: code);
+        Assert.Contains(expectedSubstring: "missing.png", actualString: error);
     }
 }

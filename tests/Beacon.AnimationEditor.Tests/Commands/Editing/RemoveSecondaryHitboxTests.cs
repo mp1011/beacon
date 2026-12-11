@@ -11,7 +11,7 @@ public class RemoveSecondaryHitboxTests
 
         _remove.Execute(state);
 
-        Assert.Equal(TestSheets.Frame, state.Frames[0]);
+        Assert.Equal(expected: TestSheets.Frame, actual: state.Frames[0]);
         Assert.True(state.Dirty);
     }
 
@@ -24,7 +24,7 @@ public class RemoveSecondaryHitboxTests
 
         _remove.Execute(state);
 
-        Assert.Equal(TestSheets.SwordFrame, state.Frames[0]);
+        Assert.Equal(expected: TestSheets.SwordFrame, actual: state.Frames[0]);
         Assert.False(state.Dirty);
     }
 

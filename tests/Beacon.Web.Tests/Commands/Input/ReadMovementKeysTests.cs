@@ -5,16 +5,16 @@ public class ReadMovementKeysTests
     private readonly InputState _input = new();
 
     private void Frame(KeyboardKey[] held, params KeyboardKey[] pressed) =>
-        new ReadMovementKeys(_input).Execute(held.Contains, pressed.Contains);
+        new ReadMovementKeys(_input).Execute(isDown: held.Contains, isPressed: pressed.Contains);
 
     [Fact]
     public void CopiesTheHeldKeys()
     {
         Frame([KeyboardKey.Left, KeyboardKey.Space]);
-        Assert.Equal((true, false, true), (_input.LeftHeld, _input.RightHeld, _input.JumpHeld));
+        Assert.Equal(expected: (true, false, true), actual: (_input.LeftHeld, _input.RightHeld, _input.JumpHeld));
 
         Frame([KeyboardKey.Right]);
-        Assert.Equal((false, true, false), (_input.LeftHeld, _input.RightHeld, _input.JumpHeld));
+        Assert.Equal(expected: (false, true, false), actual: (_input.LeftHeld, _input.RightHeld, _input.JumpHeld));
     }
 
     [Fact]

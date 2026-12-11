@@ -10,7 +10,7 @@ public sealed class LoadOrcSprite(
     public void Execute()
     {
         using var reader = new StreamReader(openEmbeddedResource.Execute("orc.pixels.json"));
-        orc.Sprite.Sheets = [parseSpriteSheet.Execute(reader.ReadToEnd(), "orc.pixels.png")];
+        orc.Sprite.Sheets = [parseSpriteSheet.Execute(json: reader.ReadToEnd(), image: "orc.pixels.png")];
         orc.Sprite.Animation = EnemyAnimations.Idle;
         orc.Sprite.Frame = 0;
         orc.Sprite.StepsOnFrame = 0;

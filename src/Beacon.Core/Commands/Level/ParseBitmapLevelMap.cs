@@ -30,13 +30,13 @@ public sealed class ParseBitmapLevelMap(
             throw new FormatException("The level map is not a Windows bitmap.");
         }
 
-        var pixelOffset = ReadInt32(bitmap, 10);
-        var infoHeaderSize = ReadInt32(bitmap, 14);
-        var width = ReadInt32(bitmap, 18);
-        var signedHeight = ReadInt32(bitmap, 22);
+        var pixelOffset = ReadInt32(bytes: bitmap, offset: 10);
+        var infoHeaderSize = ReadInt32(bytes: bitmap, offset: 14);
+        var width = ReadInt32(bytes: bitmap, offset: 18);
+        var signedHeight = ReadInt32(bytes: bitmap, offset: 22);
         var bitsPerPixel = BinaryPrimitives.ReadInt16LittleEndian(bitmap.AsSpan(28));
-        var compression = ReadInt32(bitmap, 30);
-        var coloursUsed = ReadInt32(bitmap, 46);
+        var compression = ReadInt32(bytes: bitmap, offset: 30);
+        var coloursUsed = ReadInt32(bytes: bitmap, offset: 46);
 
         if (infoHeaderSize < MinInfoHeaderSize || bitsPerPixel != BitsPerPixel || compression != 0)
         {
@@ -61,7 +61,7 @@ public sealed class ParseBitmapLevelMap(
         var palette = new int[colourCount];
         for (var i = 0; i < colourCount; i++)
         {
-            palette[i] = ReadInt32(bitmap, (int)paletteOffset + i * PaletteEntrySize) & 0xFFFFFF;
+            palette[i] = ReadInt32(bytes: bitmap, offset: (int)paletteOffset + i * PaletteEntrySize) & 0xFFFFFF;
         }
 
         var grid = new TileType[width, height];

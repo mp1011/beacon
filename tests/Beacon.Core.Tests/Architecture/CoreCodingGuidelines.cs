@@ -35,42 +35,58 @@ public class CoreCodingGuidelines
 
     [Fact]
     public void CommandsHaveOnlyExecute() => ArchitectureRules.AssertNone(
-        "Commands must have a single public method named Execute",
-        ArchitectureRules.MisshapenCommands(ArchitectureRules.Commands(Core)));
+        guideline: "Commands must have a single public method named Execute",
+        offenders: ArchitectureRules.MisshapenCommands(ArchitectureRules.Commands(Core))
+    );
 
     [Fact]
     public void CommandsAreStateless() => ArchitectureRules.AssertNone(
-        "Commands are stateless: instance fields are readonly and there are no settable properties",
-        ArchitectureRules.StatefulCommands(ArchitectureRules.Commands(Core)));
+        guideline: "Commands are stateless: instance fields are readonly and there are no settable properties",
+        offenders: ArchitectureRules.StatefulCommands(ArchitectureRules.Commands(Core))
+    );
 
     [Fact]
     public void ThereAreNoServiceClasses() => ArchitectureRules.AssertNone(
-        "No \"Service\" classes; group related Commands using folder structure",
-        ArchitectureRules.ServiceTypes(ArchitectureRules.DeclaredTypes(Core)));
+        guideline: "No \"Service\" classes; group related Commands using folder structure",
+        offenders: ArchitectureRules.ServiceTypes(ArchitectureRules.DeclaredTypes(Core))
+    );
 
     [Fact]
     public void InterfaceExtensionsAreNamedAndPlacedAfterTheirInterface() => ArchitectureRules.AssertNone(
-        "Extensions of IFoo are in a static class FooExtensions, in the same namespace and file as IFoo",
-        ArchitectureRules.MisplacedExtensionClasses(ArchitectureRules.DeclaredTypes(Core)));
+        guideline: "Extensions of IFoo are in a static class FooExtensions, in the same namespace and file as IFoo",
+        offenders: ArchitectureRules.MisplacedExtensionClasses(ArchitectureRules.DeclaredTypes(Core))
+    );
 
     [Fact]
     public void ConstructorsStayWithinTheDependencyLimit() => ArchitectureRules.AssertNone(
-        "At most four dependencies, unless marked [ExceedsDependencyLimit(\"reason\")]",
-        ArchitectureRules.OverLimitConstructors(ArchitectureRules.DeclaredTypes(Core)));
+        guideline: "At most four dependencies, unless marked [ExceedsDependencyLimit(\"reason\")]",
+        offenders: ArchitectureRules.OverLimitConstructors(ArchitectureRules.DeclaredTypes(Core))
+    );
 
     [Fact]
     public void EveryCommandAndModelIsRegistered() => ArchitectureRules.AssertNone(
-        "Register every new Command and Model in the composition root",
-        ArchitectureRules.UnregisteredTypes(Core, new ServiceCollection().AddBeaconCore(), Unregistered));
+        guideline: "Register every new Command and Model in the composition root",
+        offenders: ArchitectureRules.UnregisteredTypes(
+            assembly: Core,
+            services: new ServiceCollection().AddBeaconCore(),
+            exclusions: Unregistered
+        )
+    );
 
     // Covers every project under src and tools, so a new one is checked without adding a test.
     [Fact]
     public void SourceFilesHaveNoUsingDirectives() => ArchitectureRules.AssertNone(
-        "Source files have no using directives of their own; add a global using to the project's GlobalUsings.cs",
-        ArchitectureRules.LocalUsings("src", "tools"));
+        guideline: "Source files have no using directives of their own; add a global using to the project's GlobalUsings.cs",
+        offenders: ArchitectureRules.LocalUsings("src", "tools")
+    );
 
     [Fact]
     public void TestClassesMirrorTheSystemUnderTest() => ArchitectureRules.AssertNone(
-        "The test project mirrors the structure of the system under test",
-        ArchitectureRules.UnmirroredTestClasses(typeof(CoreCodingGuidelines).Assembly, Core, Unmirrored));
+        guideline: "The test project mirrors the structure of the system under test",
+        offenders: ArchitectureRules.UnmirroredTestClasses(
+            tests: typeof(CoreCodingGuidelines).Assembly,
+            systemUnderTest: Core,
+            exclusions: Unmirrored
+        )
+    );
 }

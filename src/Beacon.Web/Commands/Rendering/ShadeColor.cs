@@ -5,8 +5,13 @@ public sealed class ShadeColor
 {
     public Color Execute(Color color, float brightness)
     {
-        var scale = Math.Clamp(brightness, 0f, 1f);
-        return new Color(Scale(color.R, scale), Scale(color.G, scale), Scale(color.B, scale), color.A);
+        var scale = Math.Clamp(value: brightness, min: 0f, max: 1f);
+        return new Color(
+            r: Scale(channel: color.R, scale),
+            g: Scale(channel: color.G, scale),
+            b: Scale(channel: color.B, scale),
+            color.A
+        );
     }
 
     private static byte Scale(byte channel, float scale) => (byte)MathF.Round(channel * scale);

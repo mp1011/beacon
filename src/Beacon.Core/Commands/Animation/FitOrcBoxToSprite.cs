@@ -14,6 +14,6 @@ public sealed class FitOrcBoxToSprite(Orc orc)
         var frame = idle[0];
         orc.Width = frame.Hitbox.Width;
         orc.Height = frame.Hitbox.Height;
-        orc.BoxOffset = new PixelPoint(frame.Hitbox.X - frame.Origin.X, frame.Hitbox.Y - frame.Origin.Y);
+        orc.BoxOffset = new PixelPoint(X: frame.Hitbox.X - frame.Origin.X, Y: frame.Hitbox.Y - frame.Origin.Y);
     }
 }

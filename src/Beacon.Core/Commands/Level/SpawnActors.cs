@@ -5,8 +5,8 @@ public sealed class SpawnActors(TileMap tileMap, Player player, Orc orc, PlaceOn
 {
     public void Execute()
     {
-        placeOnTile.Execute(player, tileMap.Spawn);
-        placeOnTile.Execute(orc, tileMap.NpcSpawn);
+        placeOnTile.Execute(body: player, tileMap.Spawn);
+        placeOnTile.Execute(body: orc, tileMap.NpcSpawn);
         player.CoyoteStepsLeft = 0;
         player.JumpBufferStepsLeft = 0;
     }

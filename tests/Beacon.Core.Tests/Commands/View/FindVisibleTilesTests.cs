@@ -14,13 +14,22 @@ public class FindVisibleTilesTests
     [Fact]
     public void ATileAlignedViewCoversExactlyTheTilesUnderIt() =>
         // 320 px is exactly 20 tiles wide; 180 px reaches 4 px into the twelfth row.
-        Assert.Equal((new TileCoordinate(0, 0), new TileCoordinate(19, 11)), Find(0, 0));
+        Assert.Equal(
+            expected: (new TileCoordinate(X: 0, Y: 0), new TileCoordinate(X: 19, Y: 11)),
+            actual: Find(x: 0, y: 0)
+        );
 
     [Fact]
     public void AnUnalignedViewIncludesThePartlyVisibleTilesOnBothSides() =>
-        Assert.Equal((new TileCoordinate(-1, -1), new TileCoordinate(19, 10)), Find(-8, -8));
+        Assert.Equal(
+            expected: (new TileCoordinate(X: -1, Y: -1), new TileCoordinate(X: 19, Y: 10)),
+            actual: Find(x: -8, y: -8)
+        );
 
     [Fact]
     public void AViewEndingOnATileBoundaryStopsBeforeTheNextTile() =>
-        Assert.Equal((new TileCoordinate(-20, -12), new TileCoordinate(-1, -1)), Find(-320, -192 + 12));
+        Assert.Equal(
+            expected: (new TileCoordinate(X: -20, Y: -12), new TileCoordinate(X: -1, Y: -1)),
+            actual: Find(x: -320, y: -192 + 12)
+        );
 }

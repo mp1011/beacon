@@ -10,9 +10,9 @@ public sealed class DrawTiles(
     MeasureTileBrightness measureTileBrightness,
     ShadeColor shadeColor)
 {
-    private static readonly Color SolidFill = new(45, 125, 240, 255);
-    private static readonly Color SolidOutline = new(135, 195, 255, 255);
-    private static readonly Color EmptyFill = new(110, 140, 110, 255);
+    private static readonly Color SolidFill = new(r: 45, g: 125, b: 240, a: 255);
+    private static readonly Color SolidOutline = new(r: 135, g: 195, b: 255, a: 255);
+    private static readonly Color EmptyFill = new(r: 110, g: 140, b: 110, a: 255);
 
     public void Execute()
     {
@@ -29,12 +29,30 @@ public sealed class DrawTiles(
 
                 if (findTileType.Execute(tile) == TileType.Solid)
                 {
-                    Raylib.DrawRectangle(left, top, TileMap.TileSize, TileMap.TileSize, shadeColor.Execute(SolidFill, brightness));
-                    Raylib.DrawRectangleLines(left, top, TileMap.TileSize, TileMap.TileSize, shadeColor.Execute(SolidOutline, brightness));
+                    Raylib.DrawRectangle(
+                        posX: left,
+                        posY: top,
+                        width: TileMap.TileSize,
+                        height: TileMap.TileSize,
+                        shadeColor.Execute(color: SolidFill, brightness)
+                    );
+                    Raylib.DrawRectangleLines(
+                        posX: left,
+                        posY: top,
+                        width: TileMap.TileSize,
+                        height: TileMap.TileSize,
+                        shadeColor.Execute(color: SolidOutline, brightness)
+                    );
                 }
                 else
                 {
-                    Raylib.DrawRectangle(left, top, TileMap.TileSize, TileMap.TileSize, shadeColor.Execute(EmptyFill, brightness));
+                    Raylib.DrawRectangle(
+                        posX: left,
+                        posY: top,
+                        width: TileMap.TileSize,
+                        height: TileMap.TileSize,
+                        shadeColor.Execute(color: EmptyFill, brightness)
+                    );
                 }
             }
         }

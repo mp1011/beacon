@@ -10,7 +10,7 @@ public class SetEditModeTests
 
         new SetEditMode().Execute(state, EditMode.Hitbox);
 
-        Assert.Equal(EditMode.Hitbox, state.Mode);
+        Assert.Equal(expected: EditMode.Hitbox, actual: state.Mode);
         Assert.False(state.Animating);
     }
 }

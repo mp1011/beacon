@@ -13,7 +13,7 @@ public sealed class MeasureTileBrightness(TileMap tileMap, LightMap lightMap, Fi
             ? MathF.Sqrt(Square(tile.X - tileMap.BeaconTile.X) + Square(tile.Y - tileMap.BeaconTile.Y))
             : lightMap.PathLengthAt(tile);
 
-        return Math.Clamp(1 - distance / LightMap.FalloffRadius, 0f, 1f);
+        return Math.Clamp(value: 1 - distance / LightMap.FalloffRadius, min: 0f, max: 1f);
     }
 
     private static float Square(float value) => value * value;

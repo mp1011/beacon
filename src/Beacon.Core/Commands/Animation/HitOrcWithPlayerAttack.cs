@@ -22,7 +22,11 @@ public sealed class HitOrcWithPlayerAttack(Player player, ActorSprite playerSpri
         }
 
         var mirrored = playerSprite.MirrorOverride ?? player.FacingLeft;
-        if (placeSecondaryHitbox.Execute(player, frames[playerSprite.Frame], mirrored) is not { } attack || !Overlaps(attack))
+        if (placeSecondaryHitbox.Execute(
+            body: player,
+            frames[playerSprite.Frame],
+            mirrored
+        ) is not { } attack || !Overlaps(attack))
         {
             return;
         }

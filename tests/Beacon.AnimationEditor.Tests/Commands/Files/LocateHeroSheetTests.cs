@@ -8,7 +8,7 @@ public class LocateHeroSheetTests
         var path = new LocateHeroSheet().Execute(AppContext.BaseDirectory);
 
         Assert.True(File.Exists(path));
-        Assert.EndsWith(Path.Combine("src", "Content", "hero.pixels.json"), path);
+        Assert.EndsWith(expectedEndString: Path.Combine("src", "Content", "hero.pixels.json"), actualString: path);
     }
 
     [Fact]

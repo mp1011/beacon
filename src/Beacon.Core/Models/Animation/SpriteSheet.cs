@@ -29,7 +29,10 @@ public sealed class SpriteSheet(
         IReadOnlyDictionary<string, int> animationDurations,
         int? sheetDuration) =>
         frame.Duration
-        ?? (animationDurations.TryGetValue(animation, out var steps) ? steps : sheetDuration ?? DefaultFrameDuration);
+        ?? (animationDurations.TryGetValue(
+            key: animation,
+            value: out var steps
+        ) ? steps : sheetDuration ?? DefaultFrameDuration);
 
     /// <summary>File name of the image the frames' regions are in.</summary>
     public string Image { get; } = image;

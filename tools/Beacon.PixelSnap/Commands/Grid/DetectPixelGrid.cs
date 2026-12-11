@@ -34,11 +34,15 @@ public sealed class DetectPixelGrid(MeasureEdgeProfile measureEdgeProfile, Score
 
         if (pixelSize is { } given)
         {
-            return [Fit(given, FineOffsetStep)];
+            return [Fit(size: given, FineOffsetStep)];
         }
 
-        var largest = Math.Clamp((double)Math.Min(image.Width, image.Height) / MinCells, MinSize, MaxSize);
-        var coarse = Sizes(MinSize, largest, CoarseSizeStep).Select(size => Fit(size, CoarseOffsetStep)).ToList();
+        var largest = Math.Clamp(value: (double)Math.Min(image.Width, image.Height) / MinCells, MinSize, MaxSize);
+        var coarse = Sizes(
+            from: MinSize,
+            to: largest,
+            CoarseSizeStep
+        ).Select(size => Fit(size, CoarseOffsetStep)).ToList();
         var roughBest = Best(coarse);
 
         var fineFrom = Math.Max(MinSize, roughBest.Grid.PixelSize - CoarseSizeStep);
@@ -65,9 +69,9 @@ public sealed class DetectPixelGrid(MeasureEdgeProfile measureEdgeProfile, Score
     private GridCandidate Fit(
         EdgeProfile profileX, EdgeProfile profileY, double size, double? offsetX, double? offsetY, double offsetStep)
     {
-        var (x, scoreX) = Place(profileX, size, offsetX, offsetStep);
-        var (y, scoreY) = Place(profileY, size, offsetY, offsetStep);
-        return new GridCandidate(new PixelGrid(size, x, y), scoreX + scoreY);
+        var (x, scoreX) = Place(profileX, size, given: offsetX, offsetStep);
+        var (y, scoreY) = Place(profileY, size, given: offsetY, offsetStep);
+        return new GridCandidate(new PixelGrid(PixelSize: size, OffsetX: x, OffsetY: y), Score: scoreX + scoreY);
     }
 
     /// <summary>The given offset (wrapped into the grid), or the best-scoring one; the earliest wins a tie.</summary>
@@ -76,14 +80,14 @@ public sealed class DetectPixelGrid(MeasureEdgeProfile measureEdgeProfile, Score
         if (given is { } offset)
         {
             var wrapped = offset - Math.Floor(offset / size) * size;
-            return (wrapped, scoreGridAxis.Execute(profile, size, wrapped));
+            return (wrapped, scoreGridAxis.Execute(profile, pixelSize: size, offset: wrapped));
         }
 
         var best = (Offset: 0.0, Score: double.NegativeInfinity);
         for (var k = 0; k * step < size; k++)
         {
-            var candidate = Math.Round(k * step, 2);
-            var score = scoreGridAxis.Execute(profile, size, candidate);
+            var candidate = Math.Round(value: k * step, digits: 2);
+            var score = scoreGridAxis.Execute(profile, pixelSize: size, offset: candidate);
             if (score > best.Score)
             {
                 best = (candidate, score);
@@ -97,7 +101,7 @@ public sealed class DetectPixelGrid(MeasureEdgeProfile measureEdgeProfile, Score
     {
         for (var k = 0; from + k * step <= to + 1e-9; k++)
         {
-            yield return Math.Round(from + k * step, 2);
+            yield return Math.Round(value: from + k * step, digits: 2);
         }
     }
 

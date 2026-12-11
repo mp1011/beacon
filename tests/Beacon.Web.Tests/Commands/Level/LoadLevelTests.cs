@@ -21,8 +21,8 @@ public class LoadLevelTests
 
         var spawn = Get<TileMap>().Spawn;
         Assert.NotEmpty(Get<TileMap>().Regions);
-        Assert.Equal(spawn.X * TileMap.TileSize + 2, player.BoxLeft);
-        Assert.Equal(player.BoxCentreX - Camera.ViewWidth / 2, camera.Position.X);
+        Assert.Equal(expected: spawn.X * TileMap.TileSize + 2, actual: player.BoxLeft);
+        Assert.Equal(expected: player.BoxCentreX - Camera.ViewWidth / 2, actual: camera.Position.X);
     }
 
     [Theory]
@@ -33,8 +33,8 @@ public class LoadLevelTests
         Get<LoadLevel>().Execute(number);
 
         var beacon = new TileCoordinate(beaconX, beaconY);
-        Assert.Equal(beacon, Get<TileMap>().BeaconTile);
-        Assert.Equal(1f, Get<MeasureTileBrightness>().Execute(beacon));
+        Assert.Equal(expected: beacon, actual: Get<TileMap>().BeaconTile);
+        Assert.Equal(expected: 1f, actual: Get<MeasureTileBrightness>().Execute(beacon));
     }
 
     [Fact]
@@ -46,13 +46,13 @@ public class LoadLevelTests
         var firstRegions = map.Regions.Count;
 
         Get<LoadLevel>().Execute(2);
-        Assert.Equal(new TileCoordinate(12, 28), map.Spawn);
-        Assert.Equal(new TileCoordinate(19, 25), map.NpcSpawn);
-        Assert.Equal(16, map.Regions.Count);
+        Assert.Equal(expected: new TileCoordinate(X: 12, Y: 28), actual: map.Spawn);
+        Assert.Equal(expected: new TileCoordinate(X: 19, Y: 25), actual: map.NpcSpawn);
+        Assert.Equal(expected: 16, actual: map.Regions.Count);
 
         Get<LoadLevel>().Execute(1);
-        Assert.Equal(firstSpawn, map.Spawn);
-        Assert.Equal(firstRegions, map.Regions.Count);
+        Assert.Equal(expected: firstSpawn, actual: map.Spawn);
+        Assert.Equal(expected: firstRegions, actual: map.Regions.Count);
     }
 
     [Fact]

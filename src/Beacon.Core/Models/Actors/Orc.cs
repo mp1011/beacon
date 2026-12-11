@@ -24,7 +24,7 @@ public sealed class Orc : IEnemy
     /// <summary>Before a sprite sheet sets them: the idle frame's hitbox.</summary>
     public int Width { get; set; } = 20;
     public int Height { get; set; } = 38;
-    public PixelPoint BoxOffset { get; set; } = new(-10, -38);
+    public PixelPoint BoxOffset { get; set; } = new(X: -10, Y: -38);
     int IWalker.WalkSpeed => MoveSpeed;
 
     int IEnemy.SightRangeX => AggroRangeX;

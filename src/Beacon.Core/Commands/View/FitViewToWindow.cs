@@ -25,6 +25,11 @@ public sealed class FitViewToWindow
             height = fillsWidth ? windowWidth * Camera.ViewHeight / Camera.ViewWidth : windowHeight;
         }
 
-        return new ViewPlacement(width, height, (windowWidth - width) / 2, (windowHeight - height) / 2);
+        return new ViewPlacement(
+            width,
+            height,
+            OffsetX: (windowWidth - width) / 2,
+            OffsetY: (windowHeight - height) / 2
+        );
     }
 }

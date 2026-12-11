@@ -9,10 +9,11 @@ public sealed class DrawBeacon(TileMap tileMap)
     {
         var offset = (TileMap.TileSize - MarkerSize) / 2;
         Raylib.DrawRectangle(
-            tileMap.BeaconTile.X * TileMap.TileSize + offset,
-            tileMap.BeaconTile.Y * TileMap.TileSize + offset,
-            MarkerSize,
-            MarkerSize,
-            Color.Yellow);
+            posX: tileMap.BeaconTile.X * TileMap.TileSize + offset,
+            posY: tileMap.BeaconTile.Y * TileMap.TileSize + offset,
+            width: MarkerSize,
+            height: MarkerSize,
+            Color.Yellow
+        );
     }
 }

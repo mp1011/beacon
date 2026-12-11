@@ -14,7 +14,13 @@ public sealed class BeginDrag(FindDragHandle findDragHandle, ContinueDrag contin
             return false;
         }
 
-        state.Drag = new DragState(handle, state.Frames[state.FrameIndex], view.SheetX(screen.X), view.SheetY(screen.Y), view);
+        state.Drag = new DragState(
+            handle,
+            StartFrame: state.Frames[state.FrameIndex],
+            StartX: view.SheetX(screen.X),
+            StartY: view.SheetY(screen.Y),
+            view
+        );
         continueDrag.Execute(state, screen);
         return true;
     }
