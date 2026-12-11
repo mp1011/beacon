@@ -34,6 +34,17 @@ public class ParseArgumentsTests
         );
     }
 
+    [Fact]
+    public void Reads_the_tile_sheet_options()
+    {
+        var parsed = _sut.Execute(["sheet.png", "--tiles", "8x4", "--tile-size", "32"]);
+
+        Assert.Equal(
+            expected: new PixelSnapOptions("sheet.png") { Tiles = new TileCount(Columns: 8, Rows: 4), TileSize = 32 },
+            actual: parsed.Options
+        );
+    }
+
     [Theory]
     [InlineData("auto", null)]
     [InlineData("0", 0)]
@@ -64,6 +75,13 @@ public class ParseArgumentsTests
     [InlineData("hero.png --colors 300")]
     [InlineData("hero.png --tolerance -1")]
     [InlineData("hero.png --alpha-threshold 256")]
+    [InlineData("hero.png --tiles 8")]
+    [InlineData("hero.png --tiles 0x8")]
+    [InlineData("hero.png --tiles 8x300")]
+    [InlineData("hero.png --tiles 8x8 --tile-size 0")]
+    [InlineData("hero.png --tile-size 16")]
+    [InlineData("hero.png --tiles 8x8 --pixel-size 8")]
+    [InlineData("hero.png --offset 1,1 --tiles 8x8")]
     public void Bad_arguments_give_an_error(string args)
     {
         var parsed = _sut.Execute(args.Split(separator: ' ', StringSplitOptions.RemoveEmptyEntries));

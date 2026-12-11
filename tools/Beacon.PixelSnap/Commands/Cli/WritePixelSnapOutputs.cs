@@ -1,23 +1,20 @@
 namespace Beacon.PixelSnap.Commands.Cli;
 
-/// <summary>Writes <c>.pixels.png</c>, and with --debug the <c>.grid.png</c> overlay, next to the input.</summary>
-public sealed class WritePixelSnapOutputs(
-    NameOutputPath nameOutputPath,
-    SaveRgbaImage saveRgbaImage,
-    DrawGridOverlay drawGridOverlay)
+/// <summary>Writes <c>.pixels.png</c>, and the <c>.grid.png</c> overlay when there is one, next to the input.</summary>
+public sealed class WritePixelSnapOutputs(NameOutputPath nameOutputPath, SaveRgbaImage saveRgbaImage)
 {
-    public SnapOutputs Execute(RgbaImage source, SnapResult result, PixelSnapOptions options)
+    public SnapOutputs Execute(string inputPath, RgbaImage artPixels, RgbaImage? overlay)
     {
-        var pixelsPath = nameOutputPath.Execute(options.InputPath, NameOutputPath.PixelsSuffix);
-        saveRgbaImage.Execute(image: result.ArtPixels, pixelsPath);
+        var pixelsPath = nameOutputPath.Execute(inputPath, NameOutputPath.PixelsSuffix);
+        saveRgbaImage.Execute(image: artPixels, pixelsPath);
 
-        if (!options.Debug)
+        if (overlay is null)
         {
             return new SnapOutputs(pixelsPath, GridPath: null);
         }
 
-        var gridPath = nameOutputPath.Execute(options.InputPath, NameOutputPath.GridSuffix);
-        saveRgbaImage.Execute(image: drawGridOverlay.Execute(source, result.Chosen.Grid), gridPath);
+        var gridPath = nameOutputPath.Execute(inputPath, NameOutputPath.GridSuffix);
+        saveRgbaImage.Execute(image: overlay, gridPath);
         return new SnapOutputs(pixelsPath, gridPath);
     }
 }

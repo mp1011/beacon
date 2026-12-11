@@ -50,7 +50,7 @@ public sealed class DrawGridOverlay
         }
     }
 
-    private static Rgba OverBackdrop(Rgba p)
+    internal static Rgba OverBackdrop(Rgba p)
     {
         byte Blend(byte top, byte bottom) => (byte)((top * p.A + bottom * (255 - p.A) + 127) / 255);
         return new Rgba(

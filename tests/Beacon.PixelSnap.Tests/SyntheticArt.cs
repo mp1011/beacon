@@ -63,6 +63,80 @@ public static class SyntheticArt
             }
         }
 
+        return Degrade(sharp, soften, noise, seed);
+    }
+
+    public static readonly Rgba Separator = new(R: 8, G: 8, B: 8, A: 255);
+
+    /// <summary>An opaque square tile of random palette colors.</summary>
+    public static RgbaImage Tile(int size, int seed)
+    {
+        var random = new Random(seed);
+        var tile = new RgbaImage(width: size, height: size);
+        for (var i = 0; i < tile.Pixels.Length; i++)
+        {
+            tile.Pixels[i] = Palette[random.Next(Palette.Length)];
+        }
+
+        return tile;
+    }
+
+    /// <summary>
+    /// Draws tiles (row by row, <paramref name="widths"/>.Length per row) as a generator would: each stretched to its
+    /// column's width and row's height, framed by separator lines <paramref name="separator"/> pixels wide (0 for
+    /// none), then softened and noised like <see cref="Upscale"/>.
+    /// </summary>
+    public static RgbaImage Sheet(
+        IReadOnlyList<RgbaImage> tiles,
+        double[] widths,
+        double[] heights,
+        int separator = 4,
+        bool soften = true,
+        int noise = 6,
+        int seed = 7)
+    {
+        var width = (int)Math.Round(widths.Sum() + separator * (widths.Length + 1));
+        var height = (int)Math.Round(heights.Sum() + separator * (heights.Length + 1));
+        var sharp = new RgbaImage(width, height);
+        Array.Fill(array: sharp.Pixels, value: Separator);
+
+        var top = (double)separator;
+        for (var row = 0; row < heights.Length; row++)
+        {
+            var left = (double)separator;
+            for (var column = 0; column < widths.Length; column++)
+            {
+                var tile = tiles[row * widths.Length + column];
+                for (var y = (int)Math.Round(top); y < (int)Math.Round(top + heights[row]); y++)
+                {
+                    var artY = Math.Clamp(
+                        value: (int)Math.Floor((y + 0.5 - top) / heights[row] * tile.Height),
+                        min: 0,
+                        max: tile.Height - 1
+                    );
+                    for (var x = (int)Math.Round(left); x < (int)Math.Round(left + widths[column]); x++)
+                    {
+                        var artX = Math.Clamp(
+                            value: (int)Math.Floor((x + 0.5 - left) / widths[column] * tile.Width),
+                            min: 0,
+                            max: tile.Width - 1
+                        );
+                        sharp[x, y] = tile[artX, artY];
+                    }
+                }
+
+                left += widths[column] + separator;
+            }
+
+            top += heights[row] + separator;
+        }
+
+        return Degrade(sharp, soften, noise, seed);
+    }
+
+    private static RgbaImage Degrade(RgbaImage sharp, bool soften, int noise, int seed)
+    {
+        var (width, height) = (sharp.Width, sharp.Height);
         var soft = soften ? Blur(sharp) : sharp;
         var random = new Random(seed);
         var noisy = new RgbaImage(width, height);

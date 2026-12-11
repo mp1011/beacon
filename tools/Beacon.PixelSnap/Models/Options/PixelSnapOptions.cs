@@ -23,6 +23,14 @@ public sealed record PixelSnapOptions(string InputPath)
     /// <summary>A source pixel with at least this alpha counts as opaque.</summary>
     public byte AlphaThreshold { get; init; } = DefaultAlphaThreshold;
 
+    public const int DefaultTileSize = 16;
+
+    /// <summary>Tile sheet mode: the sheet's layout. Null converts the image as one grid.</summary>
+    public TileCount? Tiles { get; init; }
+
+    /// <summary>Art pixels per tile side in the output.</summary>
+    public int TileSize { get; init; } = DefaultTileSize;
+
     /// <summary>Also write the source with the grid drawn over it.</summary>
     public bool Debug { get; init; }
 }

@@ -2,7 +2,7 @@ namespace Beacon.PixelSnap.Tests.Commands.Sampling;
 
 public class SampleArtPixelsTests
 {
-    private readonly SampleArtPixels _sut = new();
+    private readonly SampleArtPixels _sut = new(new SampleCells());
 
     [Theory]
     [InlineData(8.0)]

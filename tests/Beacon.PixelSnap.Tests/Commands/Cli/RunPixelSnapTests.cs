@@ -84,6 +84,48 @@ public class RunPixelSnapTests : IDisposable
         Assert.Contains(expectedSubstring: "pixel size 4", actualString: output);
     }
 
+    private string WriteSheet()
+    {
+        var path = Path.Combine(_directory, "sheet.png");
+        var tiles = Enumerable.Range(start: 0, count: 4).Select(i => SyntheticArt.Tile(size: 8, seed: i + 1)).ToList();
+        new SaveRgbaImage().Execute(image: SyntheticArt.Sheet(tiles, widths: [66, 65], heights: [64, 67]), path);
+        return path;
+    }
+
+    [Fact]
+    public void Tile_sheet_mode_writes_a_gapless_sheet_and_lists_the_interiors()
+    {
+        var options = new PixelSnapOptions(WriteSheet()) { Tiles = new TileCount(Columns: 2, Rows: 2), TileSize = 8 };
+
+        var (code, output, _) = Run(options with { Debug = true });
+
+        Assert.Equal(expected: 0, actual: code);
+        var written = new LoadRgbaImage().Execute(Path.Combine(_directory, "sheet.pixels.png"));
+        Assert.Equal(expected: 16, actual: written.Width);
+        Assert.Equal(expected: 16, actual: written.Height);
+        Assert.Contains(expectedSubstring: "sheet.pixels.png", actualString: output);
+        Assert.Contains(expectedSubstring: "Palette: 5 colors", actualString: output);
+        Assert.Matches(expectedRegexPattern: @"\(1,1\) \d+,\d+ \d+x\d+", actualString: output);
+        Assert.Contains(expectedSubstring: "sheet.grid.png", actualString: output);
+
+        var overlay = new LoadRgbaImage().Execute(Path.Combine(_directory, "sheet.grid.png"));
+        Assert.Equal(expected: 143, actual: overlay.Width);
+        // The interior's outline, then a line between its art pixels.
+        var start = Enumerable.Range(start: 0, count: 20).Select(x => overlay[x, 20]).ToList();
+        Assert.Contains(expected: DrawTileOverlay.InteriorColor, collection: start);
+        Assert.Contains(expected: DrawGridOverlay.LineColor, collection: start);
+    }
+
+    [Fact]
+    public void A_layout_that_is_not_in_the_sheet_returns_1_and_writes_nothing()
+    {
+        var (code, _, error) = Run(new PixelSnapOptions(WriteSheet()) { Tiles = new TileCount(Columns: 3, Rows: 3) });
+
+        Assert.Equal(expected: 1, actual: code);
+        Assert.Contains(expectedSubstring: "3x3", actualString: error);
+        Assert.False(File.Exists(Path.Combine(_directory, "sheet.pixels.png")));
+    }
+
     [Fact]
     public void A_missing_image_returns_1_with_a_message()
     {

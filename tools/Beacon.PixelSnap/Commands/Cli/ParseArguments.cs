@@ -16,15 +16,23 @@ public sealed class ParseArguments
                                  0: no palette reduction.
           --tolerance <n>        RMS color error allowed by --colors auto (0..255). Default: 8.
           --alpha-threshold <n>  Alpha (0..255) at which a source pixel counts as opaque. Default: 128.
+          --tiles <cols>x<rows>  Tile sheet mode: snap each tile on its own and write them with no gaps. Separator
+                                 lines are found and skipped; without them the image is split into equal cells.
+                                 Not with --pixel-size or --offset.
+          --tile-size <n>        Art pixels per tile side in tile sheet mode (1..256). Default: 16.
           --debug                Also write <name>.grid.png: the source with the grid drawn on it.
           --help                 Show this text.
         """;
 
     public const int MaxColors = 256;
 
+    /// <summary>Largest tile count per axis, and largest tile size.</summary>
+    public const int MaxTiles = 256;
+
     public ParsedArguments Execute(IReadOnlyList<string> args)
     {
         string? path = null;
+        var hasTileSize = false;
         var options = new PixelSnapOptions("");
         for (var i = 0; i < args.Count; i++)
         {
@@ -87,11 +95,30 @@ public sealed class ParseArguments
                 ):
                     options = options with { AlphaThreshold = threshold };
                     break;
-                case "--pixel-size" or "--offset" or "--colors" or "--tolerance" or "--alpha-threshold":
+                case "--tiles" when value.Split('x') is [var across, var down]
+                    && Count(across) is { } columns && Count(down) is { } rows:
+                    options = options with { Tiles = new TileCount(columns, rows) };
+                    break;
+                case "--tile-size" when Count(value) is { } tileSize:
+                    options = options with { TileSize = tileSize };
+                    hasTileSize = true;
+                    break;
+                case "--pixel-size" or "--offset" or "--colors" or "--tolerance" or "--alpha-threshold"
+                    or "--tiles" or "--tile-size":
                     return Fail($"Bad value for {arg}: '{value}'.");
                 default:
                     return Fail($"Unknown option {arg}.");
             }
+        }
+
+        if (options.Tiles is not null && (options.PixelSize is not null || options.OffsetX is not null))
+        {
+            return Fail("--tiles finds each tile's grid itself; drop --pixel-size and --offset.");
+        }
+
+        if (options.Tiles is null && hasTileSize)
+        {
+            return Fail("--tile-size needs --tiles.");
         }
 
         return path is null ? Fail("No image given.") : new ParsedArguments(
@@ -99,6 +126,17 @@ public sealed class ParseArguments
             Error: null
         );
     }
+
+    /// <summary>A whole number from 1 to <see cref="MaxTiles"/>, or null.</summary>
+    private static int? Count(string text) =>
+        int.TryParse(
+            s: text,
+            NumberStyles.None,
+            provider: CultureInfo.InvariantCulture,
+            result: out var value
+        ) && value is >= 1 and <= MaxTiles
+            ? value
+            : null;
 
     private static double? Number(string text) =>
         double.TryParse(

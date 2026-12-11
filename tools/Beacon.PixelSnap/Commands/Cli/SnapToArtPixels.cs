@@ -4,24 +4,14 @@ namespace Beacon.PixelSnap.Commands.Cli;
 public sealed class SnapToArtPixels(
     DetectPixelGrid detectPixelGrid,
     SampleArtPixels sampleArtPixels,
-    ChoosePalette choosePalette,
-    QuantizePalette quantizePalette)
+    ApplyPalette applyPalette)
 {
     public SnapResult Execute(RgbaImage source, PixelSnapOptions options)
     {
         var candidates = detectPixelGrid.Execute(image: source, options.PixelSize, options.OffsetX, options.OffsetY);
         var chosen = candidates[0];
         var sampled = sampleArtPixels.Execute(source, chosen.Grid, options.AlphaThreshold);
-        var quantized = options.Colors switch
-        {
-            null => choosePalette.Execute(image: sampled, options.Tolerance),
-            0 => new QuantizedImage(
-                Image: sampled,
-                PaletteSize: sampled.Pixels.Where(p => p.A != 0).Distinct().Count(),
-                Error: 0
-            ),
-            var colors => quantizePalette.Execute(image: sampled, colors.Value),
-        };
+        var quantized = applyPalette.Execute(image: sampled, options.Colors, options.Tolerance);
 
         return new SnapResult(
             ArtPixels: quantized.Image,
