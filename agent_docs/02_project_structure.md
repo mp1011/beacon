@@ -157,6 +157,8 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `DrawOrcSprite.cs` - draws the orc's current animation frame
         - `DrawSpriteFrame.cs` - draws one sprite frame of a body 1:1, optionally mirrored
         - `DrawTileLayers.cs` - draws the layers behind or in front of the Main Layer, shaded by its light
+        - `MapHeatColor.cs` - maps a colour by its brightness onto the heat ramp of the hurt flash
+        - `RotateHue.cs` - turns a colour's hue by a fraction of a turn, for the hurt flash's hue cycle
       - `Level\`
         - `LoadLevel.cs` - loads a numbered embedded level, then runs `StartLevel`
         - `WarpToRequestedLevel.cs` - loads the requested level, if any, and consumes the request

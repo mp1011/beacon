@@ -30,6 +30,31 @@ public sealed class ActorSprite
     /// </summary>
     public bool? MirrorOverride { get; set; }
 
+    /// <summary>How long the hurt flash lasts, in fixed steps.</summary>
+    public const int HurtFlashSteps = 12;
+
+    /// <summary>The last steps of the hurt flash, over which it fades out; before them it is at full strength.</summary>
+    public const int HurtFlashFadeSteps = 10;
+
+    /// <summary>Fixed steps of hurt flash left, whatever animation plays meanwhile.</summary>
+    public int HurtFlashStepsLeft { get; set; }
+
+    /// <summary>How strongly the shown frame's colours are transformed by a hurt: 1 fully, 0 not at all.</summary>
+    public float HurtFlashStrength => Math.Clamp(
+        value: HurtFlashStepsLeft / (float)HurtFlashFadeSteps,
+        min: 0f,
+        max: 1f
+    );
+
+    /// <summary>How many hues the hurt flash cycles through, one full turn of the colour wheel over the flash.</summary>
+    public const int HurtFlashHues = 8;
+
+    /// <summary>Which of the <see cref="HurtFlashHues"/> the hurt flash shows now, from 0.</summary>
+    public int HurtFlashHue => Math.Min(
+        val1: (HurtFlashSteps - HurtFlashStepsLeft) * HurtFlashHues / HurtFlashSteps,
+        val2: HurtFlashHues - 1
+    );
+
     /// <summary>The playing animation's frames; empty when no sheet has such an animation.</summary>
     public IReadOnlyList<SpriteFrame> Frames => FramesOf(Animation);
 

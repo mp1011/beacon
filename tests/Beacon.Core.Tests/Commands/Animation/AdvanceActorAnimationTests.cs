@@ -87,4 +87,27 @@ public class AdvanceActorAnimationTests
 
         Assert.Equal(expected: (0, 0), actual: (_sprite.Frame, _sprite.StepsOnFrame));
     }
+
+    [Fact]
+    public void EachStepUsesUpOneStepOfHurtFlashAndItStopsAtZero()
+    {
+        _sprite.HurtFlashStepsLeft = 3;
+
+        Step(2);
+        Assert.Equal(expected: 1, actual: _sprite.HurtFlashStepsLeft);
+
+        Step(5);
+        Assert.Equal(expected: 0, actual: _sprite.HurtFlashStepsLeft);
+    }
+
+    [Fact]
+    public void TheHurtFlashRunsOutEvenOnAFinishedAnimation()
+    {
+        _sprite.Finished = true;
+        _sprite.HurtFlashStepsLeft = 3;
+
+        Step(1);
+
+        Assert.Equal(expected: 2, actual: _sprite.HurtFlashStepsLeft);
+    }
 }

@@ -32,6 +32,7 @@ public sealed class HurtPlayerWithOrcAttack(Player player, ActorSprite playerSpr
         playerSprite.HoldFrame = null;
         playerSprite.Finished = false;
         playerSprite.MirrorOverride = null;
+        playerSprite.HurtFlashStepsLeft = ActorSprite.HurtFlashSteps;
     }
 
     private bool Overlaps(PixelRect box) =>

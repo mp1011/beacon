@@ -20,6 +20,8 @@ public static class BeaconWebRegistration
             .AddSingleton<VirtualScreen>()
             .AddSingleton<CreateVirtualScreen>()
             .AddSingleton<ShadeColor>()
+            .AddSingleton<MapHeatColor>()
+            .AddSingleton<RotateHue>()
             .AddSingleton<DrawTileLayers>()
             .AddSingleton<DrawTiles>()
             .AddSingleton<DrawBeacon>()

@@ -13,6 +13,13 @@ public sealed class DrawOrcSprite(Orc orc, DrawSpriteFrame drawSpriteFrame)
         }
 
         var frame = frames[sprite.Frame];
-        drawSpriteFrame.Execute(body: orc, sheet, frame, mirrored: orc.FacingLeft);
+        drawSpriteFrame.Execute(
+            body: orc,
+            sheet,
+            frame,
+            mirrored: orc.FacingLeft,
+            flashStrength: sprite.HurtFlashStrength,
+            flashHue: sprite.HurtFlashHue
+        );
     }
 }

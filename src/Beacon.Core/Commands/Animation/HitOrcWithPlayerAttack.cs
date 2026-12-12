@@ -32,6 +32,7 @@ public sealed class HitOrcWithPlayerAttack(Player player, ActorSprite playerSpri
         }
 
         player.AttackHitRegistered = true;
+        orc.Sprite.HurtFlashStepsLeft = ActorSprite.HurtFlashSteps;
         orc.PendingKnockbackDirection = orc.BoxCentreX >= player.BoxCentreX ? 1 : -1;
     }
 

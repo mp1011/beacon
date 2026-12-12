@@ -16,6 +16,13 @@ public sealed class DrawPlayerSprite(Player player, ActorSprite sprite, DrawSpri
 
         var frame = frames[sprite.Frame];
         var mirrored = sprite.MirrorOverride ?? player.FacingLeft;
-        drawSpriteFrame.Execute(body: player, sheet, frame, mirrored);
+        drawSpriteFrame.Execute(
+            body: player,
+            sheet,
+            frame,
+            mirrored,
+            flashStrength: sprite.HurtFlashStrength,
+            flashHue: sprite.HurtFlashHue
+        );
     }
 }

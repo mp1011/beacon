@@ -170,4 +170,25 @@ public sealed class HitOrcWithPlayerAttackTests : StepSimulationFixture
 
         Assert.Equal(expected: EnemyAnimations.Idle, actual: _orc.Sprite.Animation);
     }
+
+    [Fact]
+    public void AHitStartsTheOrcsHurtFlashAndNotThePlayers()
+    {
+        Swing();
+        Step(3);
+
+        Assert.InRange(actual: _orc.Sprite.HurtFlashStepsLeft, low: 1, high: ActorSprite.HurtFlashSteps);
+        Assert.Equal(expected: 0, actual: _playerSprite.HurtFlashStepsLeft);
+    }
+
+    [Fact]
+    public void ANewHitRestartsTheHurtFlash()
+    {
+        _orc.Sprite.HurtFlashStepsLeft = 5;
+
+        Swing();
+        Step(3);
+
+        Assert.True(_orc.Sprite.HurtFlashStepsLeft > 5);
+    }
 }

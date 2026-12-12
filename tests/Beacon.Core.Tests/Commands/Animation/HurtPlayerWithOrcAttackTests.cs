@@ -124,4 +124,25 @@ public sealed class HurtPlayerWithOrcAttackTests : StepSimulationFixture
 
         Assert.NotEqual(expected: PlayerAnimations.Hurt, actual: _playerSprite.Animation);
     }
+
+    [Fact]
+    public void BeingHurtStartsThePlayersHurtFlashAndNotTheOrcs()
+    {
+        OrcAt(48);
+
+        Step(2 * FrameSteps + 2);
+
+        Assert.InRange(actual: _playerSprite.HurtFlashStepsLeft, low: 1, high: ActorSprite.HurtFlashSteps);
+        Assert.Equal(expected: 0, actual: _orc.Sprite.HurtFlashStepsLeft);
+    }
+
+    [Fact]
+    public void ASwingThatMissesStartsNoHurtFlash()
+    {
+        OrcAt(30 + 3 * TileMap.TileSize / 2 + 40);
+
+        Step(5 * FrameSteps);
+
+        Assert.Equal(expected: 0, actual: _playerSprite.HurtFlashStepsLeft);
+    }
 }

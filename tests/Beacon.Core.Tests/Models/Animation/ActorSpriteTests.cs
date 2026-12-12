@@ -66,6 +66,32 @@ public class ActorSpriteTests
         Assert.Equal(expected, actual: _sprite.FrameDuration);
     }
 
+    [Theory]
+    [InlineData(0, 0f)]
+    [InlineData(ActorSprite.HurtFlashSteps, 1f)]
+    [InlineData(ActorSprite.HurtFlashFadeSteps, 1f)]
+    [InlineData(ActorSprite.HurtFlashFadeSteps / 2, 0.5f)]
+    public void TheHurtFlashIsAtFullStrengthThenFadesOut(int stepsLeft, float expected)
+    {
+        _sprite.HurtFlashStepsLeft = stepsLeft;
+
+        Assert.Equal(expected, actual: _sprite.HurtFlashStrength);
+    }
+
+    [Fact]
+    public void TheHurtFlashGoesThroughEveryHueOnceInOrder()
+    {
+        var hues = new List<int>();
+        for (var left = ActorSprite.HurtFlashSteps - 1; left >= 0; left--)
+        {
+            _sprite.HurtFlashStepsLeft = left;
+            hues.Add(_sprite.HurtFlashHue);
+        }
+
+        Assert.Equal(expected: Enumerable.Range(start: 0, count: ActorSprite.HurtFlashHues), actual: hues.Distinct());
+        Assert.Equal(expected: hues.Order(), actual: hues);
+    }
+
     private static SpriteSheet Sheet(string image, params (string Name, SpriteFrame Frame)[] animations) => new(
         animations.ToDictionary(
             keySelector: a => a.Name,
