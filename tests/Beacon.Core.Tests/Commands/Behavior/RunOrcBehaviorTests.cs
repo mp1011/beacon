@@ -15,7 +15,7 @@ public class RunOrcBehaviorTests
         _orc.Sprite.Animation = EnemyAnimations.Idle;
         _moveBody = new MoveBody(
             new ApplyGravity(),
-            new MoveWithTileCollision(new FindSolidTiles(new FindTileType(_map)))
+            new MoveWithTileCollision(new FindSolidTiles(_map.TypeFinder()))
         );
         for (var x = -20; x < 40; x++)
         {

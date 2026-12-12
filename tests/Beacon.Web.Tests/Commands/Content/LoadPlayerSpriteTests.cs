@@ -4,7 +4,7 @@ namespace Beacon.Web.Tests.Commands.Content;
 public class LoadPlayerSpriteTests
 {
     [Fact]
-    public void ThePlayerSpriteGetsTheEmbeddedHerosFourIdleFrames()
+    public void ThePlayerSpriteStartsOnTheEmbeddedHerosIdleFrames()
     {
         using var provider = new ServiceCollection().AddBeaconCore().AddBeaconWeb().BuildServiceProvider();
         var sprite = provider.GetRequiredService<ActorSprite>();
@@ -12,8 +12,7 @@ public class LoadPlayerSpriteTests
         provider.GetRequiredService<LoadPlayerSprite>().Execute();
 
         Assert.Equal(expected: PlayerAnimations.Idle, actual: sprite.Animation);
-        Assert.Equal(expected: 4, actual: sprite.Frames.Count);
-        Assert.Equal(expected: new PixelRect(X: 96, Y: 0, Width: 32, Height: 48), actual: sprite.Frames[3].Region);
+        Assert.NotEmpty(sprite.Frames);
     }
 
     [Theory]
@@ -33,13 +32,15 @@ public class LoadPlayerSpriteTests
     }
 
     [Fact]
-    public void ThePlayersBoxHangsFromTheHerosOriginLikeItsHitbox()
+    public void ThePlayersBoxIsFittedToTheLoadedSprite()
     {
         using var provider = new ServiceCollection().AddBeaconCore().AddBeaconWeb().BuildServiceProvider();
+        var player = provider.GetRequiredService<Player>();
 
         provider.GetRequiredService<LoadPlayerSprite>().Execute();
 
-        // Idle hitbox 10,22 under origin 16,46: the box's bottom is on the origin.
-        Assert.Equal(expected: new PixelPoint(X: -6, Y: -24), actual: provider.GetRequiredService<Player>().BoxOffset);
+        var fitted = new Player();
+        new FitPlayerBoxToSprite(player: fitted, sprite: provider.GetRequiredService<ActorSprite>()).Execute();
+        Assert.Equal(expected: fitted.BoxOffset, actual: player.BoxOffset);
     }
 }

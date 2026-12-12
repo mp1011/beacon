@@ -3,15 +3,20 @@
 How the Main Layer stores tiles. Plan: `agent_docs/plans/december_2026/tile_regions/plan.md`.
 
 ## Model
-- `TileMap.Regions`: non-overlapping `TileRegion`s. Each region has an `Origin` (upper left tile) and a dense `TileType[,] Tiles` indexed **`[x, y]`** relative to that origin. Each axis is 16 to 256 tiles (`TileRegion.MinSize` / `MaxSize`).
+- `TileMap.Regions`: non-overlapping `TileRegion`s. Each region has an `Origin` (upper left tile) and a dense `int[,] Tiles` of tile ids indexed **`[x, y]`** relative to that origin. Each axis is 16 to 256 tiles (`TileRegion.MinSize` / `MaxSize`).
 - **Outside every region is Solid.** Light stops there and actors cannot leave the authored area. A level's padding and the void beyond it read the same.
 - `TileMap.RegionsByCell` maps each 256x256 world cell, keyed `(x >> 8, y >> 8)`, to the regions overlapping it. A region spans at most 2x2 cells, so a lookup checks at most four regions. `>>` is floor division for negative ints too.
 - Spawn, NpcSpawn and BeaconTile are still on `TileMap`. **Where they should live is an open decision for the user**; do not move them without asking.
 
+## Tile sheets
+- A tile id is a cell of a tile sheet, numbered row-major from 1 (AA = 1, AB = 2, ... AH = 8); **0 is empty**. Each region names its sheet (`TileRegion.Sheet`, default `"tiles"`); `TileMap.Sheets` holds the parsed `TileSheet`s (`src/Content/tiles.pixels.json`, read by `ParseTileSheet`, which needs the sheet loaded before any level is parsed). `TileSheet.WallTile` (8, AH) is what `#` and the bitmap's red pixels become.
+- `PlaceTileRegions` throws if a region's sheet is not loaded or a non-zero id has no JSON entry, so a bad level fails at load.
+- `FindTileCell` returns `(Sheet, Id)` or null outside every region; `FindTileType` maps it to a `TileType` through the sheet. `DrawTiles` draws each id from `TileSheet.SourceRegion(id)` and still draws the outside as blue tiles.
+
 ## Commands
 - `PlaceTileRegions`: the only writer. It validates sizes, the int range and overlap (`ArgumentException`, map unchanged), then replaces the regions and rebuilds the index. Overlaps are found through the index, since two overlapping regions share a cell.
 - `FindTileType`: the only reader. `FindSolidTiles`, `MeasureTileBrightness`, `TraceBeaconLight` and `DrawTiles` all go through it.
-- `SplitIntoTileRegions`: a dense level grid becomes regions with origins from (0,0). An axis over 256 is cut into the fewest even pieces (1024 → 4×256, 257 → 128+129), so no piece is ever under 16. An axis under 16 is padded with Solid.
+- `SplitIntoTileRegions`: a dense level grid becomes regions with origins from (0,0). An axis over 256 is cut into the fewest even pieces (1024 → 4×256, 257 → 128+129), so no piece is ever under 16. An axis under 16 is padded with `TileSheet.WallTile`.
 - The parsers (`ParseLevelMap`, `ParseBitmapLevelMap`) build a dense grid, then split and place it. A text level's short rows end in Empty tiles, and a final line break does not add a row.
 
 ## Gotchas

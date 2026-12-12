@@ -6,6 +6,7 @@ public class BeaconCoreRegistrationTests
     public void ResolvedCommandsShareTheRegisteredModels()
     {
         using var provider = new ServiceCollection().AddBeaconCore().BuildServiceProvider();
+        provider.GetRequiredService<TileMap>().WithSheet();
         provider.GetRequiredService<PlaceTileRegions>().Execute(TestTileMaps.Open().Regions);
         provider.GetRequiredService<InputState>().RightHeld = true;
         provider.GetRequiredService<Orc>().BoxLeft = 100; // actors cannot share a spot

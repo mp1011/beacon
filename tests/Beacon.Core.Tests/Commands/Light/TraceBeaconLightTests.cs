@@ -10,7 +10,7 @@ public class TraceBeaconLightTests
     private void Trace(int beaconX, int beaconY)
     {
         _map.BeaconTile = new TileCoordinate(beaconX, beaconY);
-        new TraceBeaconLight(tileMap: _map, lightMap: _light, new FindTileType(_map)).Execute();
+        new TraceBeaconLight(tileMap: _map, lightMap: _light, findTileType: _map.TypeFinder()).Execute();
     }
 
     private float PathLength(int x, int y) => _light.PathLengthAt(new TileCoordinate(x, y));

@@ -1,25 +1,15 @@
 namespace Beacon.Core.Commands.Level;
 
-/// <summary>The tile at a Main Layer coordinate. A coordinate outside every region is solid.</summary>
-public sealed class FindTileType(TileMap tileMap)
+/// <summary>
+/// The tile type at a Main Layer coordinate: id 0 is empty, any other id is looked up in its region's sheet. A
+/// coordinate outside every region is solid.
+/// </summary>
+public sealed class FindTileType(TileMap tileMap, FindTileCell findTileCell)
 {
-    public TileType Execute(TileCoordinate tile)
+    public TileType Execute(TileCoordinate tile) => findTileCell.Execute(tile) switch
     {
-        var cell = new TileCoordinate(X: tile.X >> TileMap.CellShift, Y: tile.Y >> TileMap.CellShift);
-        if (tileMap.RegionsByCell.TryGetValue(key: cell, value: out var regions))
-        {
-            foreach (var region in regions)
-            {
-                // Unsigned compares fold the below-origin check into the size check; long avoids overflow at the edges.
-                var x = (ulong)((long)tile.X - region.Origin.X);
-                var y = (ulong)((long)tile.Y - region.Origin.Y);
-                if (x < (ulong)region.Width && y < (ulong)region.Height)
-                {
-                    return region.Tiles[x, y];
-                }
-            }
-        }
-
-        return TileType.Solid;
-    }
+        null => TileType.Solid,
+        (_, 0) => TileType.Empty,
+        var (sheet, id) => tileMap.Sheets[sheet].Types[id],
+    };
 }

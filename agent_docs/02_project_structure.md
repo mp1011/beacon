@@ -24,6 +24,9 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `FindTileType.cs` - the tile type at a Main Layer coordinate; outside every region is solid
         - `PlaceTileRegions.cs` - validates and sets the tile map's regions and rebuilds its cell index
         - `SplitIntoTileRegions.cs` - cuts a dense level grid into size-limited `TileRegion`s, padding short axes with solid
+        - `FindTileCell.cs` - returns the sheet name and tile id at a Main Layer coordinate, or null outside every region
+        - `ParseTileLayers.cs` - reads a level's layer file into `TileMap.Layers`
+        - `ParseTileSheet.cs` - reads a tile sheet's JSON into `TileMap.Sheets`
       - `Movement\`
         - `ApplyGravity.cs` - accelerates an `IMovable` downward, up to the maximum fall speed
         - `MoveWithTileCollision.cs` - moves an `ICollidable` X then Y, stopping flush on solid tiles (and when resting on a wall or floor) and setting grounded
@@ -47,6 +50,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `FollowPlayerWithCamera.cs` - one fixed step of smoothed camera motion that keeps the player in the deadzone
         - `FindVisibleTiles.cs` - the first and last tile (inclusive) under the camera's view
         - `UpdateView.cs` - what the player sees after a step's physics: camera follow, then animation selection and advance
+        - `PlaceLayerTiles.cs` - the pieces of a parallax layer the camera sees, cut at Main Layer tile borders
       - `Light\`
         - `MeasureTileBrightness.cs` - 0..1 brightness of a tile: straight-line distance for solid tiles, traced light path for empty ones
         - `TraceBeaconLight.cs` - casts reflecting rays from the Beacon (port of the light POC) and fills `LightMap` with shortest path lengths
@@ -94,6 +98,9 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `TileMap.cs` - the Main Layer as non-overlapping `TileRegion`s plus their 256-tile cell index, tile size, spawn tiles and the Beacon tile
         - `TileType.cs` - empty or solid (enum, so slopes can be added)
         - `TileRegion.cs` - a dense rectangle of tiles at an origin, with its size limits
+        - `LayerPiece.cs` - part of a layer tile to draw, and the Main Layer tile that shades it
+        - `TileLayer.cs` - a decorative parallax layer: repeating tiles, order and scroll factors
+        - `TileSheet.cs` - what each cell of a tile sheet is, and the image rectangle that draws a tile id
       - `View\`
         - `Camera.cs` - whole-pixel view position, and view, deadzone and follow constants
         - `ViewPlacement.cs` - size and window offset of the scaled view
@@ -149,6 +156,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `ListHitboxViewBoxes.cs` - the boxes the hitbox view shows: player and orc bodies, the shown secondary hitbox
         - `DrawOrcSprite.cs` - draws the orc's current animation frame
         - `DrawSpriteFrame.cs` - draws one sprite frame of a body 1:1, optionally mirrored
+        - `DrawTileLayers.cs` - draws the layers behind or in front of the Main Layer, shaded by its light
       - `Level\`
         - `LoadLevel.cs` - loads a numbered embedded level, then runs `StartLevel`
         - `WarpToRequestedLevel.cs` - loads the requested level, if any, and consumes the request
@@ -165,6 +173,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
     - `Levels\`
       - `level01.txt` - ASCII map of the first level, embedded in the web build
       - `level02.bmp` - bitmap map of the second level, embedded in the web build
+      - `level01.layers.json` - the first level's parallax layers, embedded in the web build
     - `Models\`
       - `Rendering\`
         - `VirtualScreen.cs` - holds the render texture the world is drawn to
@@ -184,4 +193,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
     - `orc.pixels.json` - frame data for `orc.pixels.png`: idle, walk, attack, hurt
     - `orc.pixels.png` - the orc sprite sheet at true pixel size, embedded by the web build
     - `orc.png` - upscale of the orc sheet, not used by the game
+    - `tiles.pixels.png` - Tile sheet image (8x8 cells of 16 px) the levels are drawn with.
+    - `tiles.png` - Original (unsnapped) tile sheet source art.
+    - `tiles.pixels.json` - tile types and tags for each cell of `tiles.pixels.png`, embedded by the web build
 <!-- END GENERATED FILE LISTING -->

@@ -2,9 +2,10 @@ namespace Beacon.Core.Commands.Level;
 
 /// <summary>
 /// Replaces the tile map with a level drawn as a 16 colour (4 bits per pixel, uncompressed) Windows bitmap: one pixel
-/// per tile. (128,0,0) is solid, (0,0,0) is empty and exactly one (0,128,0) pixel marks the player spawn. At most one
-/// (0,0,128) pixel marks the NPC spawn; without it the NPC spawns with the player. At most one (128,128,0) pixel marks
-/// the Beacon, on an empty tile; without it the Beacon is at (0,0). Outside the bitmap is solid.
+/// per tile. (128,0,0) is the wall tile AH of the <c>tiles</c> sheet, (0,0,0) is empty and exactly one (0,128,0) pixel
+/// marks the player spawn. At most one (0,0,128) pixel marks the NPC spawn; without it the NPC spawns with the player.
+/// At most one (128,128,0) pixel marks the Beacon, on an empty tile; without it the Beacon is at (0,0). Outside the
+/// bitmap is solid. The map is left with no layers.
 /// </summary>
 public sealed class ParseBitmapLevelMap(
     TileMap tileMap,
@@ -18,10 +19,12 @@ public sealed class ParseBitmapLevelMap(
     private const int PaletteEntrySize = 4;
 
     private const int Empty = 0x000000;
-    private const int Solid = 0x800000;
     private const int PlayerStart = 0x008000;
     private const int NpcStart = 0x000080;
     private const int Beacon = 0x808000;
+
+    /// <summary>The colours that draw a tile, and the tile sheet id each one stands for.</summary>
+    private static readonly Dictionary<int, int> TileIds = new() { [0x800000] = TileSheet.WallTile };
 
     public void Execute(byte[] bitmap)
     {
@@ -64,7 +67,7 @@ public sealed class ParseBitmapLevelMap(
             palette[i] = ReadInt32(bytes: bitmap, offset: (int)paletteOffset + i * PaletteEntrySize) & 0xFFFFFF;
         }
 
-        var grid = new TileType[width, height];
+        var grid = new int[width, height];
         TileCoordinate? spawn = null;
         TileCoordinate? npcSpawn = null;
         TileCoordinate? beacon = null;
@@ -84,8 +87,8 @@ public sealed class ParseBitmapLevelMap(
                 {
                     case Empty:
                         break;
-                    case Solid:
-                        grid[x, y] = TileType.Solid;
+                    case var _ when TileIds.TryGetValue(key: colour, value: out var id):
+                        grid[x, y] = id;
                         break;
                     case PlayerStart when spawn is null:
                         spawn = new TileCoordinate(x, y);
@@ -108,6 +111,7 @@ public sealed class ParseBitmapLevelMap(
         tileMap.Spawn = spawnTile;
         tileMap.NpcSpawn = npcSpawn ?? tileMap.Spawn;
         tileMap.BeaconTile = beacon ?? default;
+        tileMap.Layers = [];
     }
 
     private static int ReadInt32(byte[] bytes, int offset) =>

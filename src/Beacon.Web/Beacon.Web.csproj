@@ -24,11 +24,14 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Levels\level01.txt" LogicalName="level01.txt" />
+    <EmbeddedResource Include="Levels\level01.layers.json" LogicalName="level01.layers.json" />
     <EmbeddedResource Include="Levels\level02.bmp" LogicalName="level02.bmp" />
     <EmbeddedResource Include="..\Content\hero.pixels.json" LogicalName="hero.pixels.json" />
     <EmbeddedResource Include="..\Content\hero.pixels.png" LogicalName="hero.pixels.png" />
     <EmbeddedResource Include="..\Content\hero2.pixels.json" LogicalName="hero2.pixels.json" />
     <EmbeddedResource Include="..\Content\hero2.pixels.png" LogicalName="hero2.pixels.png" />
+    <EmbeddedResource Include="..\Content\tiles.pixels.json" LogicalName="tiles.pixels.json" />
+    <EmbeddedResource Include="..\Content\tiles.pixels.png" LogicalName="tiles.pixels.png" />
     <EmbeddedResource Include="..\Content\orc.pixels.json" LogicalName="orc.pixels.json" />
     <EmbeddedResource Include="..\Content\orc.pixels.png" LogicalName="orc.pixels.png" />
   </ItemGroup>

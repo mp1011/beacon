@@ -3,7 +3,7 @@ namespace Beacon.Core.Commands.Level;
 /// <summary>
 /// Cuts a dense level grid (indexed <c>[x, y]</c>, its upper left at tile (0,0)) into regions of at most
 /// <see cref="TileRegion.MaxSize"/> per axis, split as evenly as possible. An axis shorter than
-/// <see cref="TileRegion.MinSize"/> is padded with solid tiles, which reads the same as outside every region.
+/// <see cref="TileRegion.MinSize"/> is padded with <see cref="TileSheet.WallTile"/>, which reads the same as outside every region.
 /// </summary>
 /// <remarks>
 /// An axis longer than the maximum is cut into the fewest pieces that fit, so each piece is over half the maximum and
@@ -11,7 +11,7 @@ namespace Beacon.Core.Commands.Level;
 /// </remarks>
 public sealed class SplitIntoTileRegions
 {
-    public IReadOnlyList<TileRegion> Execute(TileType[,] grid)
+    public IReadOnlyList<TileRegion> Execute(int[,] grid, string sheet = TileSheet.DefaultName)
     {
         var width = grid.GetLength(0);
         var height = grid.GetLength(1);
@@ -21,17 +21,17 @@ public sealed class SplitIntoTileRegions
         {
             foreach (var (top, regionHeight) in Pieces(height))
             {
-                var tiles = new TileType[regionWidth, regionHeight];
+                var tiles = new int[regionWidth, regionHeight];
                 for (var x = 0; x < regionWidth; x++)
                 {
                     for (var y = 0; y < regionHeight; y++)
                     {
                         var inGrid = left + x < width && top + y < height;
-                        tiles[x, y] = inGrid ? grid[left + x, top + y] : TileType.Solid;
+                        tiles[x, y] = inGrid ? grid[left + x, top + y] : TileSheet.WallTile;
                     }
                 }
 
-                regions.Add(new TileRegion(origin: new TileCoordinate(X: left, Y: top), tiles));
+                regions.Add(new TileRegion(origin: new TileCoordinate(X: left, Y: top), tiles, sheet));
             }
         }
 

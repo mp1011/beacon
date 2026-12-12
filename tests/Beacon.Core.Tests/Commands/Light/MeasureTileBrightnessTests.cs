@@ -10,10 +10,14 @@ public class MeasureTileBrightnessTests
     private float Brightness(int x, int y) => new MeasureTileBrightness(
         tileMap: _map,
         lightMap: _light,
-        new FindTileType(_map)
+        findTileType: _map.TypeFinder()
     ).Execute(new TileCoordinate(x, y));
 
-    private void Trace() => new TraceBeaconLight(tileMap: _map, lightMap: _light, new FindTileType(_map)).Execute();
+    private void Trace() => new TraceBeaconLight(
+        tileMap: _map,
+        lightMap: _light,
+        findTileType: _map.TypeFinder()
+    ).Execute();
 
     [Fact]
     public void TheBeaconTileIsFullyLitAndEmptyTilesFadeLinearlyWithTheirLightPath()

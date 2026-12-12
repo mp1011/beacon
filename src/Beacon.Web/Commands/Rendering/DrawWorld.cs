@@ -1,9 +1,11 @@
 namespace Beacon.Web.Commands.Rendering;
 
 /// <summary>Draws the world, as the camera sees it, to the virtual screen.</summary>
+[ExceedsDependencyLimit("The level, the actors and the front layers, drawn through the camera to the screen.")]
 public sealed class DrawWorld(
     DrawLevel drawLevel,
     DrawActors drawActors,
+    DrawTileLayers drawTileLayers,
     Camera camera,
     VirtualScreen virtualScreen)
 {
@@ -20,6 +22,7 @@ public sealed class DrawWorld(
 
         drawLevel.Execute();
         drawActors.Execute();
+        drawTileLayers.Execute(inFront: true);
         Raylib.EndMode2D();
         Raylib.EndTextureMode();
     }

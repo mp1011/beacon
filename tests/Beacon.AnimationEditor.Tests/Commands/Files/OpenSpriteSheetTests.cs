@@ -18,9 +18,9 @@ public sealed class OpenSpriteSheetTests : IDisposable
     [Fact]
     public void ShowsTheChosenJsonWithTheImageBesideIt()
     {
-        _open.Execute(_state, jsonPath: Sheet(name: "first", source: "hero.pixels.json", imageWidth: 128));
+        _open.Execute(_state, jsonPath: Sheet(name: "first", animation: "idle", imageWidth: 128));
 
-        var second = Sheet(name: "second", source: "hero2.pixels.json", imageWidth: 64);
+        var second = Sheet(name: "second", animation: "crouch", imageWidth: 64);
         _state.Dirty = true;
         _open.Execute(_state, jsonPath: second);
 
@@ -34,10 +34,10 @@ public sealed class OpenSpriteSheetTests : IDisposable
     [Fact]
     public void ASheetWithoutAnImageLeavesTheOpenOne()
     {
-        var first = Sheet(name: "first", source: "hero.pixels.json", imageWidth: 128);
+        var first = Sheet(name: "first", animation: "idle", imageWidth: 128);
         _open.Execute(_state, jsonPath: first);
         var lonely = Path.Combine(_folder, "lonely.json");
-        File.Copy(sourceFileName: Path.Combine(AppContext.BaseDirectory, "hero2.pixels.json"), destFileName: lonely);
+        File.WriteAllText(path: lonely, contents: TestSheets.Json("crouch"));
 
         Assert.Throws<FileNotFoundException>(() => _open.Execute(_state, jsonPath: lonely));
 
@@ -45,10 +45,10 @@ public sealed class OpenSpriteSheetTests : IDisposable
         Assert.Equal(expected: 128, actual: _sheet.Image?.Width);
     }
 
-    private string Sheet(string name, string source, int imageWidth)
+    private string Sheet(string name, string animation, int imageWidth)
     {
         var json = Path.Combine(_folder, name + ".json");
-        File.Copy(sourceFileName: Path.Combine(AppContext.BaseDirectory, source), destFileName: json);
+        File.WriteAllText(path: json, contents: TestSheets.Json(animation));
         using var image = new Bitmap(imageWidth, height: 192);
         image.Save(filename: Path.ChangeExtension(path: json, extension: ".png"), ImageFormat.Png);
         return json;

@@ -2,12 +2,27 @@ namespace Beacon.Core.Tests.Commands.Level;
 
 public class PlaceTileRegionsTests
 {
-    private readonly TileMap _map = new();
+    private readonly TileMap _map = new TileMap().WithSheet();
 
     private static TileRegion Region(int left, int top, int width = 16, int height = 16) =>
-        new(origin: new TileCoordinate(X: left, Y: top), tiles: new TileType[width, height]);
+        new(origin: new TileCoordinate(X: left, Y: top), tiles: new int[width, height]);
 
     private void Place(params TileRegion[] regions) => new PlaceTileRegions(_map).Execute(regions);
+
+    [Fact]
+    public void RejectsATileIdItsSheetDoesNotDescribeAndLeavesTheMapUnchanged()
+    {
+        var tiles = new int[16, 16];
+        tiles[5, 5] = 65;
+
+        Assert.Throws<ArgumentException>(() => Place(new TileRegion(origin: new TileCoordinate(X: 0, Y: 0), tiles)));
+        Assert.Empty(_map.Regions);
+    }
+
+    [Fact]
+    public void RejectsARegionWhoseSheetIsNotLoaded() => Assert.Throws<ArgumentException>(() => Place(
+        new TileRegion(origin: new TileCoordinate(X: 0, Y: 0), tiles: new int[16, 16], sheet: "missing")
+    ));
 
     [Theory]
     [InlineData(15, 16)]
@@ -89,10 +104,10 @@ public class PlaceTileRegionsTests
         Assert.Throws<ArgumentException>(() => Place(Region(left: 100, top: 100), Region(left: 105, top: 105)));
 
         Assert.Equal(expected: [first], actual: _map.Regions);
-        Assert.Equal(expected: TileType.Empty, actual: new FindTileType(_map).Execute(new TileCoordinate(X: 0, Y: 0)));
+        Assert.Equal(expected: TileType.Empty, actual: _map.TypeFinder().Execute(new TileCoordinate(X: 0, Y: 0)));
         Assert.Equal(
             expected: TileType.Solid,
-            actual: new FindTileType(_map).Execute(new TileCoordinate(X: 100, Y: 100))
+            actual: _map.TypeFinder().Execute(new TileCoordinate(X: 100, Y: 100))
         );
     }
 

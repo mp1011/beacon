@@ -9,7 +9,7 @@ public class FindSolidTilesTests
     {
         _map.SetSolid(x: 1, y: 1);
         _map.SetSolid(x: -1, y: -1);
-        _command = new FindSolidTiles(new FindTileType(_map));
+        _command = new FindSolidTiles(_map.TypeFinder());
     }
 
     [Theory]

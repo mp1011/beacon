@@ -92,3 +92,7 @@ See `agent_docs/deep_dives/dependency_injection.md` for the reasoning and curren
 - follow the pattern in which the test project mirrors the structure of the system under test
 - Models only require tests if they have computed properties. Otherwise, all testing occurs through Commands
 - a composing Command is tested by constructing it from real sub-commands over hand-built Models and asserting on the combined effect
+- **Never write a test that depends on a specific configuration value**: sprite origins, hitbox dimensions, tile metadata, frame regions and durations, level layouts, speeds, jump heights and the like. These are tuned freely, and tuning one must not break a test.
+    - Don't load the shipped content (`src/Content/`, `src/Beacon.Web/Levels/`) to assert on what it says. Build the Model or JSON in the test, with values the test chooses.
+    - Don't copy a configured value from code into an assertion or a setup. Set it on a hand-built Model, or derive the expected result from the constant or property that holds it.
+    - Some existing tests break this rule (e.g. `ShippedSpriteSheetTests`); they are not a pattern to copy or extend.

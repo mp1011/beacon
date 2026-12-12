@@ -3,7 +3,7 @@ namespace Beacon.Core.Commands.Level;
 /// <summary>
 /// Replaces the tile map's regions and rebuilds its cell index. Throws <see cref="ArgumentException"/>, leaving the map
 /// unchanged, when a region is outside <see cref="TileRegion.MinSize"/>..<see cref="TileRegion.MaxSize"/> on either
-/// axis, runs past the integer range, or overlaps another.
+/// axis, runs past the integer range, overlaps another, or uses a tile id its sheet does not describe.
 /// </summary>
 /// <remarks>
 /// Two overlapping regions share at least one cell, so checking each region against the regions already indexed under
@@ -34,6 +34,25 @@ public sealed class PlaceTileRegions(TileMap tileMap)
                     message: $"The region at {region.Origin} runs past the integer range.",
                     paramName: nameof(regions)
                 );
+            }
+
+            if (!tileMap.Sheets.TryGetValue(key: region.Sheet, value: out var sheet))
+            {
+                throw new ArgumentException(
+                    message: $"The region at {region.Origin} uses the unknown tile sheet '{region.Sheet}'.",
+                    paramName: nameof(regions)
+                );
+            }
+
+            foreach (var id in region.Tiles)
+            {
+                if (id != 0 && !sheet.Types.ContainsKey(id))
+                {
+                    throw new ArgumentException(
+                        message: $"The region at {region.Origin} uses tile id {id}, which sheet '{region.Sheet}' does not describe.",
+                        paramName: nameof(regions)
+                    );
+                }
             }
 
             foreach (var cell in CellsOf(region))

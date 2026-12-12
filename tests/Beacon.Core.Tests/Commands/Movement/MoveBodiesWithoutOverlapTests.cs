@@ -5,7 +5,7 @@ public class MoveBodiesWithoutOverlapTests
     [Fact]
     public void MovesBothBodiesAndKeepsThemApart()
     {
-        var findSolidTiles = new FindSolidTiles(new FindTileType(TestTileMaps.Open()));
+        var findSolidTiles = new FindSolidTiles(TestTileMaps.Open().TypeFinder());
         var move = new MoveBodiesWithoutOverlap(
             new MoveBody(new ApplyGravity(), new MoveWithTileCollision(findSolidTiles)),
             new SeparateBodies(findSolidTiles)

@@ -58,4 +58,22 @@ public class LoadLevelTests
     [Fact]
     public void RejectsAnUnknownLevelNumber() =>
         Assert.Throws<ArgumentOutOfRangeException>(() => Get<LoadLevel>().Execute(3));
+
+    [Fact]
+    public void LevelOneLoadsItsLayers()
+    {
+        Get<LoadLevel>().Execute(1);
+
+        Assert.NotEmpty(Get<TileMap>().Layers);
+    }
+
+    [Fact]
+    public void LevelTwoHasNoLayers()
+    {
+        Get<LoadLevel>().Execute(1);
+
+        Get<LoadLevel>().Execute(2);
+
+        Assert.Empty(Get<TileMap>().Layers);
+    }
 }

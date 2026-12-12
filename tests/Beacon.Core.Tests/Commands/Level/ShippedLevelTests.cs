@@ -3,10 +3,22 @@ namespace Beacon.Core.Tests.Commands.Level;
 /// <summary>Loads the map files that Beacon.Web embeds (linked into the test output).</summary>
 public class ShippedLevelTests
 {
+    /// <summary>Core services with the shipped tile sheet loaded, as the web host does before parsing a level.</summary>
+    private static ServiceProvider ShippedProvider()
+    {
+        var provider = new ServiceCollection().AddBeaconCore().BuildServiceProvider();
+        provider.GetRequiredService<ParseTileSheet>().Execute(
+            name: TileSheet.DefaultName,
+            image: "tiles.pixels.png",
+            json: File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "tiles.pixels.json"))
+        );
+        return provider;
+    }
+
     [Fact]
     public void TheShippedMapIsWideAndTheActorsComeToRestOnItsGround()
     {
-        using var provider = new ServiceCollection().AddBeaconCore().BuildServiceProvider();
+        using var provider = ShippedProvider();
         provider.GetRequiredService<ParseLevelMap>()
             .Execute(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "level01.txt")));
         provider.GetRequiredService<SpawnActors>().Execute();
@@ -29,7 +41,7 @@ public class ShippedLevelTests
     [Fact]
     public void TheShippedBitmapMapStartsBothActorsOnSolidGround()
     {
-        using var provider = new ServiceCollection().AddBeaconCore().BuildServiceProvider();
+        using var provider = ShippedProvider();
         provider.GetRequiredService<ParseBitmapLevelMap>()
             .Execute(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "level02.bmp")));
         provider.GetRequiredService<SpawnActors>().Execute();
@@ -54,7 +66,7 @@ public class ShippedLevelTests
     [InlineData("level02.bmp")]
     public void EachShippedMapHasALitBeaconOnAnEmptyTileNearThePlayerSpawn(string file)
     {
-        using var provider = new ServiceCollection().AddBeaconCore().BuildServiceProvider();
+        using var provider = ShippedProvider();
         var path = Path.Combine(AppContext.BaseDirectory, file);
         if (file.EndsWith(".bmp"))
         {

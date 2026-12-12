@@ -3,9 +3,9 @@ namespace Beacon.Core.Commands.Level;
 /// <summary>
 /// Replaces the tile map with an ASCII level: one character per tile, one line per row, row 1 at Y 0. Short rows end
 /// in empty tiles; outside the level is solid.
-/// <c>#</c> is solid, <c>.</c> is empty and exactly one <c>P</c> marks the player spawn. At most one <c>N</c> marks the
+/// <c>#</c> is the wall tile AH of the <c>tiles</c> sheet, <c>.</c> is empty and exactly one <c>P</c> marks the player spawn. At most one <c>N</c> marks the
 /// NPC spawn; without it the NPC spawns with the player. At most one <c>B</c> marks the Beacon, on an empty tile;
-/// without it the Beacon is at (0,0).
+/// without it the Beacon is at (0,0). The map is left with no layers.
 /// </summary>
 public sealed class ParseLevelMap(
     TileMap tileMap,
@@ -24,7 +24,7 @@ public sealed class ParseLevelMap(
             rows = rows[..^1];
         }
 
-        var grid = new TileType[Math.Max(1, rows.Max(row => row.Length)), rows.Length];
+        var grid = new int[Math.Max(1, rows.Max(row => row.Length)), rows.Length];
 
         for (var y = 0; y < rows.Length; y++)
         {
@@ -33,7 +33,7 @@ public sealed class ParseLevelMap(
                 switch (rows[y][x])
                 {
                     case '#':
-                        grid[x, y] = TileType.Solid;
+                        grid[x, y] = TileSheet.WallTile;
                         break;
                     case '.':
                         break;
@@ -57,5 +57,6 @@ public sealed class ParseLevelMap(
         tileMap.Spawn = spawnTile;
         tileMap.NpcSpawn = npcSpawn ?? tileMap.Spawn;
         tileMap.BeaconTile = beacon ?? default;
+        tileMap.Layers = [];
     }
 }

@@ -70,9 +70,9 @@ The NPC has none of this: it walks at full speed at once and jumps only when gro
 
 ## Level files
 - `src/Beacon.Web/Levels/`, embedded in the web assembly; the test project links the same files (`ShippedLevelTests`). Both formats need exactly one player spawn and at most one NPC spawn (defaults to the player's), and reject anything unrecognised.
-- Text (`level01.txt`, `ParseLevelMap`): one character per tile; `#` solid, `.` empty, `P` player spawn, `N` NPC spawn, `B` Beacon (at most one; (0,0) if absent, see `beacon_light.md`). Row 1 is world Y 0.
+- Text (`level01.txt`, `ParseLevelMap`): one character per tile; `#` wall (tile AH), `.` empty, `P` player spawn, `N` NPC spawn, `B` Beacon (at most one; (0,0) if absent, see `beacon_light.md`). Row 1 is world Y 0.
 - Both formats become regions through `SplitIntoTileRegions`; outside the file is solid, so a spawn needs an empty tile above it (actors are 24 px).
-- Bitmap (`level02.bmp`, `ParseBitmapLevelMap`): one pixel per tile; the top-left pixel is tile (0,0). Colours, matched exactly by RGB (not palette index): (128,0,0) solid, (0,0,0) empty, (0,128,0) player spawn, (0,0,128) NPC spawn, (128,128,0) Beacon.
+- Bitmap (`level02.bmp`, `ParseBitmapLevelMap`): one pixel per tile; the top-left pixel is tile (0,0). Colours, matched exactly by RGB (not palette index): (128,0,0) wall (tile AH, id 8), (0,0,0) empty, (0,128,0) player spawn, (0,0,128) NPC spawn, (128,128,0) Beacon. Tile colours map to sheet ids in `ParseBitmapLevelMap.TileIds`; add an entry there when a level needs another tile.
 - Only 4 bpp uncompressed Windows bitmaps ("16 Color Bitmap" in Paint) are read. The decoder is hand-written so that Core stays platform-free and testable without a browser.
 - A new level needs an `EmbeddedResource` line in `Beacon.Web.csproj` and a case in `LoadLevel`. `LoadLevel` then runs `StartLevel` (spawn, camera, light). Keys 1 and 2 warp (`RequestLevelFromKeys`).
 - A level can be loaded mid-game, so spawning must reset any actor state that carries over (`PlaceOnTile`, `SpawnActors`).

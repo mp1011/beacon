@@ -33,7 +33,7 @@ public sealed class SaveAnimationDocumentTests : IDisposable
     [Fact]
     public void WritesTheEditsAndClearsTheUnsavedFlag()
     {
-        File.Copy(sourceFileName: TestSheets.HeroJsonPath, destFileName: _path);
+        File.WriteAllText(_path, contents: TestSheets.Json("idle", "walk"));
         var open = new OpenAnimationDocument(new ParseSpriteSheet());
         var state = new EditorState();
         open.Execute(state, jsonPath: _path, imageSize: new Size(width: 128, height: 192));

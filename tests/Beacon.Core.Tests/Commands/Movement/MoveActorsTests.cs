@@ -7,7 +7,7 @@ public class MoveActorsTests
     {
         var player = new Player();
         var orc = new Orc { BoxLeft = 100 };
-        var findSolidTiles = new FindSolidTiles(new FindTileType(TestTileMaps.Open()));
+        var findSolidTiles = new FindSolidTiles(TestTileMaps.Open().TypeFinder());
         var moveBodies = new MoveBodiesWithoutOverlap(
             new MoveBody(new ApplyGravity(), new MoveWithTileCollision(findSolidTiles)),
             new SeparateBodies(findSolidTiles)

@@ -14,7 +14,7 @@ public abstract class StepSimulationFixture : IDisposable
     {
         _player = _provider.GetRequiredService<Player>();
         _input = _provider.GetRequiredService<InputState>();
-        _map = _provider.GetRequiredService<TileMap>();
+        _map = _provider.GetRequiredService<TileMap>().WithSheet();
         _provider.GetRequiredService<PlaceTileRegions>().Execute(TestTileMaps.Open().Regions);
         for (var x = 0; x < 20; x++)
         {

@@ -2,22 +2,22 @@ namespace Beacon.Core.Tests.Commands.Level;
 
 public class FindTileTypeTests
 {
-    private readonly TileMap _map = new();
+    private readonly TileMap _map = new TileMap().WithSheet();
     private readonly FindTileType _command;
 
     public FindTileTypeTests()
     {
-        var straddling = new TileType[32, 32];
-        straddling[0, 0] = TileType.Solid;
-        straddling[31, 31] = TileType.Solid;
-        var negative = new TileType[16, 16];
-        negative[15, 15] = TileType.Solid;
+        var straddling = new int[32, 32];
+        straddling[0, 0] = TileSheet.WallTile;
+        straddling[31, 31] = TileSheet.WallTile;
+        var negative = new int[16, 16];
+        negative[15, 15] = TileSheet.WallTile;
 
         new PlaceTileRegions(_map).Execute([
             new TileRegion(origin: new TileCoordinate(X: 240, Y: 240), tiles: straddling),
             new TileRegion(origin: new TileCoordinate(X: -16, Y: -16), tiles: negative),
         ]);
-        _command = new FindTileType(_map);
+        _command = _map.TypeFinder();
     }
 
     private TileType At(int x, int y) => _command.Execute(new TileCoordinate(x, y));
@@ -49,6 +49,6 @@ public class FindTileTypeTests
     public void AnEmptyMapIsSolidEverywhere() =>
         Assert.Equal(
             expected: TileType.Solid,
-            actual: new FindTileType(new TileMap()).Execute(new TileCoordinate(X: 0, Y: 0))
+            actual: new TileMap().TypeFinder().Execute(new TileCoordinate(X: 0, Y: 0))
         );
 }

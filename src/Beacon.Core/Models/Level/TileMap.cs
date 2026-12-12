@@ -21,6 +21,15 @@ public sealed class TileMap
     /// </summary>
     public Dictionary<TileCoordinate, List<TileRegion>> RegionsByCell { get; } = [];
 
+    /// <summary>The tile sheets by name; every <see cref="TileRegion.Sheet"/> names one.</summary>
+    public Dictionary<string, TileSheet> Sheets { get; } = [];
+
+    /// <summary>The level's decorative layers, back to front.</summary>
+    public IReadOnlyList<TileLayer> Layers { get; set; } = [];
+
+    /// <summary>Whether any layer is drawn behind the Main Layer, so its empty tiles must stay see-through.</summary>
+    public bool HasLayersBehind => Layers.Any(layer => layer.Order < 0);
+
     public TileCoordinate Spawn { get; set; }
 
     public TileCoordinate NpcSpawn { get; set; }

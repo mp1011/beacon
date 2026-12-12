@@ -17,7 +17,7 @@ public class StartLevelTests
         new StartLevel(
             new SpawnActors(tileMap: map, player, orc, placeOnTile),
             new CenterCameraOnPlayer(camera, player),
-            new TraceBeaconLight(tileMap: map, lightMap: light, new FindTileType(map))
+            new TraceBeaconLight(tileMap: map, lightMap: light, findTileType: map.TypeFinder())
         )
             .Execute();
 

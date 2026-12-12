@@ -21,13 +21,23 @@ public class ParseLevelMapTests
     }
 
     [Fact]
+    public void WallsAreTileAhAndEmptySpaceIsTileZero()
+    {
+        Parse("..\nP#");
+
+        var find = new FindTileCell(_map);
+        Assert.Equal(expected: ("tiles", 8), actual: find.Execute(new TileCoordinate(X: 1, Y: 1)));
+        Assert.Equal(expected: ("tiles", 0), actual: find.Execute(new TileCoordinate(X: 0, Y: 0)));
+    }
+
+    [Fact]
     public void ParsingAgainReplacesThePreviousMap()
     {
         Parse("P##");
         Parse("#P");
 
         Assert.Equal(expected: [new TileCoordinate(X: 0, Y: 0)], actual: _map.SolidsWithin(width: 2, height: 1));
-        Assert.Equal(expected: TileType.Solid, actual: new FindTileType(_map).Execute(new TileCoordinate(X: 2, Y: 0)));
+        Assert.Equal(expected: TileType.Solid, actual: _map.TypeFinder().Execute(new TileCoordinate(X: 2, Y: 0)));
         Assert.Equal(expected: new TileCoordinate(X: 1, Y: 0), actual: _map.Spawn);
     }
 
@@ -55,7 +65,7 @@ public class ParseLevelMapTests
         Parse("P..\n.B#");
 
         Assert.Equal(expected: new TileCoordinate(X: 1, Y: 1), actual: _map.BeaconTile);
-        Assert.Equal(expected: TileType.Empty, actual: new FindTileType(_map).Execute(new TileCoordinate(X: 1, Y: 1)));
+        Assert.Equal(expected: TileType.Empty, actual: _map.TypeFinder().Execute(new TileCoordinate(X: 1, Y: 1)));
     }
 
     [Fact]
@@ -71,7 +81,7 @@ public class ParseLevelMapTests
     public void ShortRowsEndInEmptyTilesAndOutsideTheLevelIsSolid()
     {
         Parse("P...\n#\n");
-        var find = new FindTileType(_map);
+        var find = _map.TypeFinder();
 
         Assert.Equal(expected: TileType.Empty, actual: find.Execute(new TileCoordinate(X: 3, Y: 1)));
         Assert.Equal(expected: TileType.Solid, actual: find.Execute(new TileCoordinate(X: 0, Y: 2)));
@@ -84,7 +94,7 @@ public class ParseLevelMapTests
     {
         var row = new string(c: '.', count: 300) + "#";
         Parse("P" + row[1..] + "\n" + row);
-        var find = new FindTileType(_map);
+        var find = _map.TypeFinder();
 
         Assert.Equal(expected: 2, actual: _map.Regions.Count);
         Assert.Equal(expected: TileType.Empty, actual: find.Execute(new TileCoordinate(X: 299, Y: 1)));
@@ -99,4 +109,14 @@ public class ParseLevelMapTests
     [InlineData("P.x")]
     public void RejectsAMapWithoutExactlyOneSpawnOrWithUnknownMarkers(string text) =>
         Assert.Throws<FormatException>(() => Parse(text));
+
+    [Fact]
+    public void ForgetsThePreviousLevelsLayers()
+    {
+        var map = TestTileMaps.WithALayer();
+
+        TestTileMaps.TextParser(map).Execute("P");
+
+        Assert.Empty(map.Layers);
+    }
 }

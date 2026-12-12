@@ -1,0 +1,23 @@
+namespace Beacon.Core.Models.Level;
+
+/// <summary>
+/// A tile sheet's description: what each cell is. Cells are numbered row-major from 1 (AA = 1, AB = 2, ...), so a tile
+/// id of 0 is reserved for an empty tile. <see cref="Image"/> is the picture the cells are cut from, in
+/// <see cref="TileMap.TileSize"/> pixel squares.
+/// </summary>
+public sealed record TileSheet(string Name, string Image, int Columns, IReadOnlyDictionary<int, TileType> Types)
+{
+    /// <summary>The name level parsers give the one sheet every region uses.</summary>
+    public const string DefaultName = "tiles";
+
+    /// <summary>The id of tile AH, the wall of the text and bitmap levels.</summary>
+    public const int WallTile = 8;
+
+    /// <summary>The cell of the image that draws a tile id (1 = top left, row-major).</summary>
+    public PixelRect SourceRegion(int id) => new(
+        X: (id - 1) % Columns * TileMap.TileSize,
+        Y: (id - 1) / Columns * TileMap.TileSize,
+        Width: TileMap.TileSize,
+        Height: TileMap.TileSize
+    );
+}

@@ -81,13 +81,24 @@ public class ParseBitmapLevelMapTests
     }
 
     [Fact]
+    public void RedPixelsBecomeTileAhAndBlackPixelsStayEmpty()
+    {
+        Parse("P#.");
+
+        var cells = new FindTileCell(_map);
+        Assert.Equal(expected: 8, actual: cells.Execute(new TileCoordinate(X: 1, Y: 0))?.Id);
+        Assert.Equal(expected: 0, actual: cells.Execute(new TileCoordinate(X: 2, Y: 0))?.Id);
+        Assert.Equal(expected: TileType.Solid, actual: _map.TypeFinder().Execute(new TileCoordinate(X: 1, Y: 0)));
+    }
+
+    [Fact]
     public void ParsingAgainReplacesThePreviousMapAndNpcSpawn()
     {
         Parse("P##N");
         Parse("#P");
 
         Assert.Equal(expected: [new TileCoordinate(X: 0, Y: 0)], actual: _map.SolidsWithin(width: 2, height: 1));
-        Assert.Equal(expected: TileType.Solid, actual: new FindTileType(_map).Execute(new TileCoordinate(X: 2, Y: 0)));
+        Assert.Equal(expected: TileType.Solid, actual: _map.TypeFinder().Execute(new TileCoordinate(X: 2, Y: 0)));
         Assert.Equal(expected: new TileCoordinate(X: 1, Y: 0), actual: _map.Spawn);
         Assert.Equal(expected: new TileCoordinate(X: 1, Y: 0), actual: _map.NpcSpawn);
     }
@@ -138,4 +149,15 @@ public class ParseBitmapLevelMapTests
     [InlineData(75)]
     public void RejectsATruncatedBitmap(int length) =>
         Assert.Throws<FormatException>(() => Parse(Bitmap(["P#"])[..length]));
+
+    [Fact]
+    public void ForgetsThePreviousLevelsLayers()
+    {
+        var map = TestTileMaps.WithALayer();
+        var level = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "level02.bmp"));
+
+        TestTileMaps.BitmapParser(map).Execute(level);
+
+        Assert.Empty(map.Layers);
+    }
 }

@@ -5,7 +5,7 @@ public class MoveWithTileCollisionTests
     private readonly TileMap _map = TestTileMaps.Open();
     private readonly MoveWithTileCollision _command;
 
-    public MoveWithTileCollisionTests() => _command = new MoveWithTileCollision(new FindSolidTiles(new FindTileType(_map)));
+    public MoveWithTileCollisionTests() => _command = new MoveWithTileCollision(new FindSolidTiles(_map.TypeFinder()));
 
     private void Solid(int x, int y) => _map.SetSolid(x, y);
 

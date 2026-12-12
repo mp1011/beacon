@@ -56,6 +56,7 @@ Start every session by reading **only**:
 | Web host, native link, publish | `agent_docs/deep_dives/web_host_toolchain.md` |
 | Tile collision, jumping, level files | `agent_docs/deep_dives/tile_collision_and_movement.md` |
 | Tile storage: regions, lookup, level splitting | `agent_docs/deep_dives/tile_regions.md` |
+| Parallax layers: layer files, scrolling, shading | `agent_docs/deep_dives/tile_layers.md` |
 | Camera, shimmer, window scaling | `agent_docs/deep_dives/camera_and_scaling.md` |
 | Beacon light: tracing, shading, Beacon markers | `agent_docs/deep_dives/beacon_light.md` |
 | Enemy behavior: state machine, states, adding an enemy | `agent_docs/deep_dives/enemy_behavior.md` |

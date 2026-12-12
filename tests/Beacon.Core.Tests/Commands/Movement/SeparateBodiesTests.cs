@@ -159,7 +159,7 @@ public class SeparateBodiesTests
     }
 
     private void Separate(PixelRect smallBefore, PixelRect largeBefore) =>
-        new SeparateBodies(new FindSolidTiles(new FindTileType(_map))).Execute(
+        new SeparateBodies(new FindSolidTiles(_map.TypeFinder())).Execute(
             first: _small,
             firstBefore: smallBefore,
             second: _large,

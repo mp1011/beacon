@@ -14,7 +14,7 @@ public class MoveBodyTests
         _map.SetSolid(x: 3, y: 10);
         _command = new MoveBody(
             new ApplyGravity(),
-            new MoveWithTileCollision(new FindSolidTiles(new FindTileType(_map)))
+            new MoveWithTileCollision(new FindSolidTiles(_map.TypeFinder()))
         );
     }
 

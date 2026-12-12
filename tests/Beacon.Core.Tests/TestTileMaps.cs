@@ -9,20 +9,52 @@ internal static class TestTileMaps
     /// </summary>
     public static TileMap Open(int left = -200, int top = -200, int width = 400, int height = 400)
     {
-        var map = new TileMap();
-        var regions = new SplitIntoTileRegions().Execute(new TileType[width, height])
+        var map = new TileMap().WithSheet();
+        var regions = new SplitIntoTileRegions().Execute(new int[width, height])
             .Select(r => new TileRegion(origin: new TileCoordinate(X: r.Origin.X + left, Y: r.Origin.Y + top), r.Tiles))
             .ToArray();
         new PlaceTileRegions(map).Execute(regions);
         return map;
     }
 
+    /// <summary>Registers a stand-in for the shipped tile sheet: an 8 column sheet whose ids 1 to 64 are all solid.</summary>
+    public static TileMap WithSheet(this TileMap map)
+    {
+        map.Sheets[TileSheet.DefaultName] = new TileSheet(
+            Name: TileSheet.DefaultName,
+            Image: "tiles.pixels.png",
+            Columns: 8,
+            Types: Enumerable.Range(start: 1, count: 64).ToDictionary(
+                keySelector: id => id,
+                elementSelector: _ => TileType.Solid
+            )
+        );
+        return map;
+    }
+
+    /// <summary>A map still holding a tile layer, as after loading a level that has one.</summary>
+    public static TileMap WithALayer()
+    {
+        var layer = new TileLayer(
+            Order: -1,
+            ParallaxX: 1,
+            ParallaxY: 1,
+            Origin: default,
+            WorldWidth: 1,
+            WorldHeight: 1,
+            Tiles: new int[1, 1]
+        );
+        return new TileMap { Layers = [layer] };
+    }
+
+    public static FindTileType TypeFinder(this TileMap map) => new(tileMap: map, new FindTileCell(map));
+
     /// <summary>Sets a tile inside one of the map's regions.</summary>
     public static void Set(this TileMap map, int x, int y, TileType type)
     {
         var region = map.Regions.Single(r =>
             x >= r.Origin.X && y >= r.Origin.Y && x - r.Origin.X < r.Width && y - r.Origin.Y < r.Height);
-        region.Tiles[x - region.Origin.X, y - region.Origin.Y] = type;
+        region.Tiles[x - region.Origin.X, y - region.Origin.Y] = type == TileType.Solid ? TileSheet.WallTile : 0;
     }
 
     public static void SetSolid(this TileMap map, int x, int y) => map.Set(x, y, TileType.Solid);
@@ -30,7 +62,7 @@ internal static class TestTileMaps
     /// <summary>The solid tiles in the rectangle from (0,0) of the given size, ordered by X then Y.</summary>
     public static IReadOnlyList<TileCoordinate> SolidsWithin(this TileMap map, int width, int height)
     {
-        var find = new FindTileType(map);
+        var find = map.TypeFinder();
         var found = new List<TileCoordinate>();
         for (var x = 0; x < width; x++)
         {
@@ -47,11 +79,11 @@ internal static class TestTileMaps
     }
 
     public static ParseLevelMap TextParser(TileMap map) => new(
-        tileMap: map,
+        tileMap: map.WithSheet(),
         new SplitIntoTileRegions(),
         new PlaceTileRegions(map)
     );
 
     public static ParseBitmapLevelMap BitmapParser(TileMap map) =>
-        new(tileMap: map, new SplitIntoTileRegions(), new PlaceTileRegions(map));
+        new(tileMap: map.WithSheet(), new SplitIntoTileRegions(), new PlaceTileRegions(map));
 }

@@ -42,6 +42,15 @@ internal static class TestSheets
         };
     }
 
-    /// <summary>The shipped hero sheet JSON, copied next to the test assembly.</summary>
-    public static string HeroJsonPath => Path.Combine(AppContext.BaseDirectory, "hero.pixels.json");
+    /// <summary>A sheet JSON with the given animations, each of two 32x48 frames side by side.</summary>
+    public static string Json(params string[] animations) =>
+        $$"""{ "animations": { {{string.Join(separator: ',', values: animations.Select(Animation))}} } }""";
+
+    private static string Animation(string name) =>
+        $$"""
+        "{{name}}": { "cells": [[
+            { "region": "0,0,32,48", "hitbox": "10,22,12,24", "origin": "16,46" },
+            { "region": "32,0,32,48", "hitbox": "10,22,12,24", "origin": "16,46" }
+        ]] }
+        """;
 }
