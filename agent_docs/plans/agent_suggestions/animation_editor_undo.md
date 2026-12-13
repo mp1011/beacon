@@ -1,5 +1,5 @@
 ---
-status: Not Started
+status: Cancelled
 ---
 
 # Animation editor: undo
@@ -23,3 +23,6 @@ Through the Commands: a drag then undo restores the frame and selects it; redo r
 
 ## Verification Plan
 `dotnet test tests/Beacon.AnimationEditor.Tests`; in the tool, drag an edge, Ctrl+Z, see it return.
+
+# CANCELLED
+Justification: not required
