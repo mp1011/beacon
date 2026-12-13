@@ -1,0 +1,9 @@
+namespace Beacon.Core.Commands.View;
+
+/// <summary>
+/// The actors in drawing order, each one over those before it: living enemies, the player, then defeated enemies.
+/// </summary>
+public sealed class ListActorsBackToFront(Player player, Orc orc)
+{
+    public IReadOnlyList<IBounded> Execute() => orc.IsDead() ? [player, orc] : [orc, player];
+}

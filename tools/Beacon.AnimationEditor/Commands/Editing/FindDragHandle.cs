@@ -2,8 +2,8 @@ namespace Beacon.AnimationEditor.Commands.Editing;
 
 /// <summary>
 /// The handle under a screen point in the current edit mode, or None: in Region mode the nearest region edge within
-/// <see cref="GrabDistance"/>; in Hitbox mode a corner within it, else the hitbox's body; in SecondaryHitbox mode the same
-/// for the secondary hitbox, or a new one anywhere if the frame has none; in Origin mode anywhere.
+/// <see cref="GrabDistance"/>; in Hitbox mode a corner within it, else the hitbox's body; in the DamageHitbox and
+/// WeakspotHitbox modes the same for that box, or a new one anywhere if the frame has none; in Origin mode anywhere.
 /// </summary>
 public sealed class FindDragHandle
 {
@@ -22,8 +22,8 @@ public sealed class FindDragHandle
         {
             EditMode.Region => RegionEdge(region: ScreenRect(view, sheet: frame.Region), p: screen),
             EditMode.Hitbox => HitboxPart(hitbox: ScreenRect(view, InSheet(frame, box: frame.Hitbox)), p: screen),
-            EditMode.SecondaryHitbox => frame.SecondaryHitbox is { } secondary
-                ? HitboxPart(hitbox: ScreenRect(view, InSheet(frame, box: secondary)), p: screen)
+            EditMode.DamageHitbox or EditMode.WeakspotHitbox => frame.OptionalHitbox(state.Mode) is { } optional
+                ? HitboxPart(hitbox: ScreenRect(view, InSheet(frame, box: optional)), p: screen)
                 : DragHandle.NewHitbox,
             EditMode.Origin => DragHandle.Origin,
             _ => DragHandle.None,

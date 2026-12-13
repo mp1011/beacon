@@ -29,7 +29,7 @@ Find the natural phases in what the class does and give each its own Command. Cu
 | `DrawFrame` (Web) | `DrawWorld`, `DrawToWindow` | five dependencies |
 | `DrawWorld` (Web) | `DrawLevel`, `DrawActors`, `Camera`, `VirtualScreen` | five dependencies |
 | `DrawLevel` (Web) | `DrawTiles`, `DrawBeacon` | five dependencies in `DrawWorld` |
-| `DrawActors` (Web) | `DrawOrcSprite`, `DrawPlayerSprite`, `DrawHitboxView` | |
+| `DrawActors` (Web) | `ListActorsBackToFront`, `DrawOrcSprite`, `DrawPlayerSprite`, `DrawHitboxView` | |
 | `StartLevel` | `SpawnActors`, `CenterCameraOnPlayer`, `TraceBeaconLight` | five dependencies in `LoadLevel` |
 
 The sequence stays visible in `Execute`, which matters wherever order is behavior (the jump apex depends on gravity running before movement; the camera must follow after the player moves).

@@ -63,22 +63,47 @@ public class FindDragHandleTests
     [InlineData(489, 281, DragHandle.HitboxBottomRight)]
     [InlineData(460, 240, DragHandle.HitboxMove)]
     [InlineData(360, 400, DragHandle.None)]
-    public void SecondaryHitboxModeFindsTheSecondaryHitbox(int x, int y, DragHandle expected) =>
+    public void DamageHitboxModeFindsTheDamageHitbox(int x, int y, DragHandle expected) =>
         Assert.Equal(
             expected,
             actual: _find.Execute(
-                TestSheets.State(EditMode.SecondaryHitbox, TestSheets.SwordFrame),
+                TestSheets.State(EditMode.DamageHitbox, TestSheets.SwordFrame),
+                TestSheets.View,
+                screen: new Point(x, y)
+            )
+        );
+
+    [Theory]
+    [InlineData(431, 201, DragHandle.HitboxTopLeft)]
+    [InlineData(460, 240, DragHandle.HitboxMove)]
+    [InlineData(360, 400, DragHandle.None)]
+    public void WeakspotHitboxModeFindsTheWeakspotHitbox(int x, int y, DragHandle expected) =>
+        Assert.Equal(
+            expected,
+            actual: _find.Execute(
+                TestSheets.State(EditMode.WeakspotHitbox, TestSheets.WeakFrame),
                 TestSheets.View,
                 screen: new Point(x, y)
             )
         );
 
     [Fact]
-    public void AFrameWithoutASecondaryHitboxOffersANewOneAnywhere() =>
+    public void AFrameWithoutAWeakspotHitboxOffersANewOneAnywhere() =>
         Assert.Equal(
             expected: DragHandle.NewHitbox,
             actual: _find.Execute(
-                TestSheets.State(EditMode.SecondaryHitbox),
+                TestSheets.State(EditMode.WeakspotHitbox, TestSheets.SwordFrame),
+                TestSheets.View,
+                screen: new Point(x: 5, y: 5)
+            )
+        );
+
+    [Fact]
+    public void AFrameWithoutADamageHitboxOffersANewOneAnywhere() =>
+        Assert.Equal(
+            expected: DragHandle.NewHitbox,
+            actual: _find.Execute(
+                TestSheets.State(EditMode.DamageHitbox),
                 TestSheets.View,
                 screen: new Point(x: 5, y: 5)
             )

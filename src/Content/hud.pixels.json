@@ -1,0 +1,24 @@
+{
+    "regions": {
+        "heart_empty": "5,10,14,13",
+        "heart_full": "22,10,14,13",
+        "lighthouse": "39,2,25,24",
+        "block_cracked": "67,11,12,12",
+        "block_metal": "81,11,11,12",
+        "block_dotted": "95,11,11,12",
+        "border_top_left": "11,29,18,12",
+        "border_horizontal": "34,30,29,5",
+        "border_top_right": "68,29,16,12",
+        "border_vertical": "93,28,5,13",
+        "digit_0": "7,44,7,9",
+        "digit_1": "18,44,6,9",
+        "digit_2": "27,44,7,9",
+        "digit_3": "38,44,7,9",
+        "digit_4": "47,44,8,9",
+        "digit_5": "57,44,7,9",
+        "digit_6": "67,44,7,9",
+        "digit_7": "77,44,7,9",
+        "digit_8": "87,44,7,9",
+        "digit_9": "97,44,7,9"
+    }
+}

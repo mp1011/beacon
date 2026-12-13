@@ -121,13 +121,43 @@ public class FormatAnimationJsonTests
     }
 
     [Fact]
-    public void WritesASecondaryHitboxAfterTheHitbox()
+    public void WritesAWeakspotHitboxAfterTheDamageHitbox()
     {
         var frame = new SpriteFrame(
             Region: new PixelRect(X: 1, Y: 2, Width: 3, Height: 4),
             Hitbox: new PixelRect(X: 5, Y: 6, Width: 7, Height: 8),
             Origin: new PixelPoint(X: 9, Y: 10)
-        ) { SecondaryHitbox = new PixelRect(X: 11, Y: 12, Width: 13, Height: 14) };
+        )
+        {
+            DamageHitbox = new PixelRect(X: 11, Y: 12, Width: 13, Height: 14),
+            WeakspotHitbox = new PixelRect(X: 15, Y: 16, Width: 17, Height: 18),
+        };
+        var document = new AnimationDocument(
+            path: "unused.json",
+            animations: new OrderedDictionary<string, List<List<SpriteFrame>>> { ["one"] = [[frame]] }
+        );
+
+        var lines = _format.Execute(document).Split('\n').Select(line => line.Trim()).ToList();
+
+        var damage = lines.IndexOf("""
+            "damage_hitbox": "11,12,13,14",
+            """);
+        Assert.Equal(
+            expected: """
+                "weakspot_hitbox": "15,16,17,18",
+                """,
+            actual: lines[damage + 1]
+        );
+    }
+
+    [Fact]
+    public void WritesADamageHitboxAfterTheHitbox()
+    {
+        var frame = new SpriteFrame(
+            Region: new PixelRect(X: 1, Y: 2, Width: 3, Height: 4),
+            Hitbox: new PixelRect(X: 5, Y: 6, Width: 7, Height: 8),
+            Origin: new PixelPoint(X: 9, Y: 10)
+        ) { DamageHitbox = new PixelRect(X: 11, Y: 12, Width: 13, Height: 14) };
         var document = new AnimationDocument(
             path: "unused.json",
             animations: new OrderedDictionary<string, List<List<SpriteFrame>>> { ["one"] = [[frame]] }
@@ -141,7 +171,7 @@ public class FormatAnimationJsonTests
         Assert.Equal(
             expected: [
                 """
-                "secondary_hitbox": "11,12,13,14",
+                "damage_hitbox": "11,12,13,14",
                 """,
                 """
                 "origin": "9,10"

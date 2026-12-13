@@ -26,9 +26,16 @@ public class DescribeFrameTests
     }
 
     [Fact]
-    public void IncludesTheSecondaryHitboxWhenThereIsOne() =>
+    public void IncludesTheWeakspotHitboxWhenThereIsOne() =>
         Assert.Equal(
-            expected: "walk 1/1   region 20,10,32,48   hitbox 10,22,12,24   secondary 23,10,6,8   origin 16,48",
+            expected: "walk 1/1   region 20,10,32,48   hitbox 10,22,12,24   weakspot 23,10,6,8   origin 16,48",
+            actual: _describe.Execute(TestSheets.State(EditMode.None, TestSheets.WeakFrame))
+        );
+
+    [Fact]
+    public void IncludesTheDamageHitboxWhenThereIsOne() =>
+        Assert.Equal(
+            expected: "walk 1/1   region 20,10,32,48   hitbox 10,22,12,24   damage 23,10,6,8   origin 16,48",
             actual: _describe.Execute(TestSheets.State(EditMode.None, TestSheets.SwordFrame))
         );
 }

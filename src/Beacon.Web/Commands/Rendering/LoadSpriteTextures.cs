@@ -1,11 +1,11 @@
 namespace Beacon.Web.Commands.Rendering;
 
 /// <summary>
-/// Loads the embedded sprite and tile sheet images into point-filtered textures, plus heat-mapped copies of each actor
-/// sheet, one per hue of the hurt flash (see <see cref="MapHeatColor"/> and <see cref="RotateHue"/>). Needs the window to
-/// be open and the sheets read.
+/// Loads the embedded sprite, tile and HUD sheet images into point-filtered textures, plus heat-mapped copies of each actor
+/// sheet, one per hue of the hurt flash (see <see cref="MapHeatColor"/> and <see cref="RotateHue"/>), and copies of the HUD
+/// image with faded hearts (see <see cref="FadeHeartRed"/>). Needs the window to be open and the sheets read.
 /// </summary>
-[ExceedsDependencyLimit("Loads actor sprites, their hurt copies and the tile sheet images.")]
+[ExceedsDependencyLimit("Loads actor sprites, their hurt copies and the tile and HUD sheet images.")]
 public sealed class LoadSpriteTextures(
     OpenEmbeddedResource openEmbeddedResource,
     SpriteTextures textures,
@@ -13,7 +13,8 @@ public sealed class LoadSpriteTextures(
     Orc orc,
     TileMap tileMap,
     MapHeatColor mapHeatColor,
-    RotateHue rotateHue)
+    RotateHue rotateHue,
+    FadeHeartRed fadeHeartRed)
 {
     public void Execute()
     {
@@ -31,6 +32,11 @@ public sealed class LoadSpriteTextures(
             textures.ByImage[sheet.Image] = Upload(image);
             Raylib.UnloadImage(image);
         }
+
+        var hud = Load(HudSheet.Image);
+        textures.ByImage[HudSheet.Image] = Upload(hud);
+        textures.FadedHeartHud = UploadFadedHeartCopies(hud);
+        Raylib.UnloadImage(hud);
     }
 
     private Image Load(string name)
@@ -48,23 +54,36 @@ public sealed class LoadSpriteTextures(
         var copies = new Texture2D[ActorSprite.HurtFlashHues];
         for (var i = 0; i < copies.Length; i++)
         {
-            var copy = Raylib.ImageCopy(image);
-            ApplyHeatMap(image: ref copy, turns: (float)i / copies.Length);
-            copies[i] = Upload(copy);
-            Raylib.UnloadImage(copy);
+            var turns = (float)i / copies.Length;
+            copies[i] = UploadRecolored(image, recolor: color => rotateHue.Execute(mapHeatColor.Execute(color), turns));
         }
 
         return copies;
     }
 
-    private void ApplyHeatMap(ref Image image, float turns)
+    // A heart with no hitpoints left is drawn as the empty one, so there is no all-black copy.
+    private Texture2D[] UploadFadedHeartCopies(Image image)
     {
-        Raylib.ImageFormat(ref image, newFormat: PixelFormat.UncompressedR8G8B8A8);
-        for (var y = 0; y < image.Height; y++)
+        var copies = new Texture2D[PlayerVitals.HitpointsPerHeart - 1];
+        for (var i = 0; i < copies.Length; i++)
         {
-            for (var x = 0; x < image.Width; x++)
+            var missing = i + 1;
+            Color Fade(Color color) => fadeHeartRed.Execute(color, missingHitpoints: missing);
+            copies[i] = UploadRecolored(image, recolor: Fade);
+        }
+
+        return copies;
+    }
+
+    private static Texture2D UploadRecolored(Image image, Func<Color, Color> recolor)
+    {
+        var copy = Raylib.ImageCopy(image);
+        Raylib.ImageFormat(image: ref copy, newFormat: PixelFormat.UncompressedR8G8B8A8);
+        for (var y = 0; y < copy.Height; y++)
+        {
+            for (var x = 0; x < copy.Width; x++)
             {
-                var color = Raylib.GetImageColor(image, x, y);
+                var color = Raylib.GetImageColor(image: copy, x, y);
 
                 // Most of a sheet is clear, and stays so.
                 if (color.A == 0)
@@ -72,10 +91,13 @@ public sealed class LoadSpriteTextures(
                     continue;
                 }
 
-                var heat = rotateHue.Execute(mapHeatColor.Execute(color), turns);
-                Raylib.ImageDrawPixel(dst: ref image, posX: x, posY: y, color: heat);
+                Raylib.ImageDrawPixel(dst: ref copy, posX: x, posY: y, color: recolor(color));
             }
         }
+
+        var texture = Upload(copy);
+        Raylib.UnloadImage(copy);
+        return texture;
     }
 
     private static Texture2D Upload(Image image)

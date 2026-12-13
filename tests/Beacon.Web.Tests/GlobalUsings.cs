@@ -24,4 +24,6 @@ global using Beacon.Web.Composition;
 global using Beacon.Web.Models.Diagnostics;
 global using Microsoft.Extensions.DependencyInjection;
 global using Raylib_cs;
+global using Beacon.Core.Commands.Hud;
+global using Beacon.Core.Models.Hud;
 global using Xunit;

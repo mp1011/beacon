@@ -3,8 +3,9 @@ namespace Beacon.AnimationEditor.Commands.Editing;
 /// <summary>
 /// Applies the drag in progress for the mouse's current position, measured from where the drag began and snapped to
 /// the pixel grid. Region edges stay inside the image and at least 1 px apart; moving the left or top edge keeps the
-/// hitboxes and origin over the same sheet pixels. Hitbox corners stay at least 1 px apart. In SecondaryHitbox mode the
-/// hitbox handles change the secondary hitbox, and a new one is the rectangle dragged out, once it has an area.
+/// hitboxes and origin over the same sheet pixels. Hitbox corners stay at least 1 px apart. In the DamageHitbox and
+/// WeakspotHitbox modes the hitbox handles change that box, and a new one is the rectangle dragged out, once it has an
+/// area.
 /// </summary>
 public sealed class ContinueDrag
 {
@@ -29,15 +30,12 @@ public sealed class ContinueDrag
                 Y: Snap(y) - start.Region.Y
             ) },
             DragHandle.None => start,
-            DragHandle.NewHitbox => start with { SecondaryHitbox = NewHitbox(
-                start.Region,
-                x1: Snap(drag.StartX),
-                y1: Snap(drag.StartY),
-                x2: Snap(x),
-                y2: Snap(y)
-            ) },
-            _ when state.Mode == EditMode.SecondaryHitbox && start.SecondaryHitbox is { } secondary =>
-                start with { SecondaryHitbox = EditHitbox(hitbox: secondary, drag.Handle, dx, dy) },
+            DragHandle.NewHitbox => start.WithOptionalHitbox(
+                state.Mode,
+                box: NewHitbox(start.Region, x1: Snap(drag.StartX), y1: Snap(drag.StartY), x2: Snap(x), y2: Snap(y))
+            ),
+            _ when start.OptionalHitbox(state.Mode) is { } optional =>
+                start.WithOptionalHitbox(state.Mode, box: EditHitbox(hitbox: optional, drag.Handle, dx, dy)),
             _ => start with { Hitbox = EditHitbox(start.Hitbox, drag.Handle, dx, dy) },
         };
 
@@ -62,7 +60,8 @@ public sealed class ContinueDrag
                 {
                     Region = region with { X = left, Width = right - left },
                     Hitbox = start.Hitbox with { X = start.Hitbox.X - shiftX },
-                    SecondaryHitbox = start.SecondaryHitbox is { } besideX ? besideX with { X = besideX.X - shiftX } : null,
+                    DamageHitbox = Shift(box: start.DamageHitbox, dx: -shiftX, dy: 0),
+                    WeakspotHitbox = Shift(box: start.WeakspotHitbox, dx: -shiftX, dy: 0),
                     Origin = start.Origin with { X = start.Origin.X - shiftX },
                 };
             case DragHandle.RegionTop:
@@ -72,7 +71,8 @@ public sealed class ContinueDrag
                 {
                     Region = region with { Y = top, Height = bottom - top },
                     Hitbox = start.Hitbox with { Y = start.Hitbox.Y - shiftY },
-                    SecondaryHitbox = start.SecondaryHitbox is { } besideY ? besideY with { Y = besideY.Y - shiftY } : null,
+                    DamageHitbox = Shift(box: start.DamageHitbox, dx: 0, dy: -shiftY),
+                    WeakspotHitbox = Shift(box: start.WeakspotHitbox, dx: 0, dy: -shiftY),
                     Origin = start.Origin with { Y = start.Origin.Y - shiftY },
                 };
             case DragHandle.RegionRight:
@@ -89,6 +89,9 @@ public sealed class ContinueDrag
                 ) - region.Y } };
         }
     }
+
+    private static PixelRect? Shift(PixelRect? box, int dx, int dy) =>
+        box is { } present ? present with { X = present.X + dx, Y = present.Y + dy } : null;
 
     private static PixelRect EditHitbox(PixelRect hitbox, DragHandle handle, int dx, int dy) =>
         handle == DragHandle.HitboxMove

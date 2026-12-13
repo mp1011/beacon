@@ -3,7 +3,7 @@ namespace Beacon.Core.Commands.Animation;
 /// <summary>
 /// Reads a sprite sheet's JSON: <c>animations</c> maps each name to its <c>cells</c>, a list of variants that are each a list of frames, each frame
 /// with a <c>region</c> and <c>hitbox</c> as <c>"X,Y,Width,Height"</c>, an <c>origin</c> as <c>"X,Y"</c> and optionally a
-/// <c>secondary_hitbox</c> like the <c>hitbox</c>. The sheet,
+/// <c>damage_hitbox</c> and a <c>weakspot_hitbox</c>, both like the <c>hitbox</c>. The sheet,
 /// an animation and a frame may each have a <c>duration</c> in fixed steps, a positive whole number.
 /// </summary>
 public sealed class ParseSpriteSheet
@@ -38,12 +38,13 @@ public sealed class ParseSpriteSheet
             ReadDuration(frame)
         )
         {
-            SecondaryHitbox = frame.TryGetProperty(propertyName: "secondary_hitbox", value: out _) ? ReadRect(
-                frame,
-                property: "secondary_hitbox"
-            ) : null,
+            DamageHitbox = ReadOptionalRect(frame, property: "damage_hitbox"),
+            WeakspotHitbox = ReadOptionalRect(frame, property: "weakspot_hitbox"),
         };
     }
+
+    private static PixelRect? ReadOptionalRect(JsonElement frame, string property) =>
+        frame.TryGetProperty(propertyName: property, value: out _) ? ReadRect(frame, property) : null;
 
     private static PixelRect ReadRect(JsonElement frame, string property)
     {

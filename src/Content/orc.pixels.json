@@ -1,176 +1,216 @@
 {
-    "animations": {
-        "idle": {
-            "cells": [
+    "animations":
+    {
+        "idle":
+        {
+            "cells":
+            [
                 [
                     {
                         "region": "0,58,59,52",
                         "hitbox": "19,12,20,38",
+                        "weakspot_hitbox": "20,10,16,6",
                         "origin": "29,50"
                     },
                     {
                         "region": "59,58,57,52",
                         "hitbox": "17,12,20,38",
+                        "weakspot_hitbox": "19,10,16,6",
                         "origin": "27,50"
                     },
                     {
                         "region": "116,58,57,52",
                         "hitbox": "17,12,20,38",
+                        "weakspot_hitbox": "19,11,16,5",
                         "origin": "27,50"
                     },
                     {
                         "region": "173,58,58,52",
                         "hitbox": "18,12,20,38",
+                        "weakspot_hitbox": "20,11,16,5",
                         "origin": "28,50"
                     },
                     {
                         "region": "231,58,57,52",
                         "hitbox": "17,12,20,38",
+                        "weakspot_hitbox": "19,10,15,6",
                         "origin": "27,50"
                     },
                     {
                         "region": "288,58,56,52",
                         "hitbox": "17,12,20,38",
+                        "weakspot_hitbox": "19,10,16,6",
                         "origin": "27,50"
                     }
                 ]
             ]
         },
-        "walk": {
-            "cells": [
+        "walk":
+        {
+            "cells":
+            [
                 [
                     {
                         "region": "0,0,60,58",
                         "hitbox": "20,13,20,38",
+                        "weakspot_hitbox": "23,10,16,6",
                         "origin": "30,51"
                     },
                     {
                         "region": "60,0,58,58",
                         "hitbox": "19,13,20,38",
+                        "weakspot_hitbox": "22,11,16,5",
                         "origin": "29,51"
                     },
                     {
                         "region": "118,0,57,58",
                         "hitbox": "17,13,20,38",
+                        "weakspot_hitbox": "22,12,16,5",
                         "origin": "27,51"
                     },
                     {
                         "region": "175,0,57,58",
                         "hitbox": "18,13,20,38",
+                        "weakspot_hitbox": "22,11,17,5",
                         "origin": "28,51"
                     },
                     {
                         "region": "232,0,57,58",
                         "hitbox": "18,13,20,38",
+                        "weakspot_hitbox": "21,12,17,4",
                         "origin": "28,51"
                     },
                     {
                         "region": "289,0,55,58",
                         "hitbox": "18,13,20,38",
+                        "weakspot_hitbox": "22,11,17,5",
                         "origin": "28,51"
                     }
                 ]
             ]
         },
-        "attack": {
+        "attack":
+        {
             "duration": 4,
-            "cells": [
+            "cells":
+            [
                 [
                     {
                         "region": "0,110,57,65",
                         "hitbox": "19,20,20,38",
+                        "weakspot_hitbox": "21,18,16,6",
                         "origin": "29,58"
                     },
                     {
                         "region": "57,110,53,65",
                         "hitbox": "20,20,20,38",
+                        "weakspot_hitbox": "24,17,17,6",
                         "origin": "30,58"
                     },
                     {
                         "region": "110,110,59,65",
                         "hitbox": "23,20,20,38",
+                        "weakspot_hitbox": "27,17,15,5",
                         "origin": "33,58"
                     },
                     {
                         "region": "169,110,53,65",
                         "hitbox": "18,20,20,38",
-                        "origin": "28,58"
+                        "weakspot_hitbox": "22,19,16,4",
+                        "origin": "28,58",
+                        "duration": 20
                     },
                     {
                         "region": "222,110,62,65",
                         "hitbox": "21,20,20,38",
-                        "origin": "31,58",
-                        "secondary_hitbox": "40,40,17,19"
+                        "damage_hitbox": "40,40,17,19",
+                        "weakspot_hitbox": "29,20,16,6",
+                        "origin": "24,58"
                     },
                     {
                         "region": "284,110,60,65",
                         "hitbox": "16,20,20,38",
-                        "origin": "26,58",
-                        "secondary_hitbox": "31,42,23,18"
+                        "damage_hitbox": "31,42,23,18",
+                        "weakspot_hitbox": "23,24,17,6",
+                        "origin": "21,58"
                     }
                 ]
             ]
         },
-        "hurt": {
+        "hurt":
+        {
             "duration": 6,
-            "cells": [
+            "cells":
+            [
                 [
                     {
                         "region": "0,175,60,53",
                         "hitbox": "19,9,20,38",
+                        "weakspot_hitbox": "23,7,16,17",
                         "origin": "29,47"
                     },
                     {
                         "region": "60,175,56,53",
                         "hitbox": "17,9,20,38",
+                        "weakspot_hitbox": "19,9,17,16",
                         "origin": "27,47"
                     },
                     {
                         "region": "116,175,59,53",
                         "hitbox": "16,9,20,38",
+                        "weakspot_hitbox": "12,8,21,14",
                         "origin": "26,47"
                     },
                     {
                         "region": "175,175,57,53",
                         "hitbox": "15,9,20,38",
+                        "weakspot_hitbox": "21,9,15,16",
                         "origin": "25,47"
                     }
                 ]
             ]
         },
-        "dead": {
+        "dead":
+        {
             "duration": 8,
-            "cells": [
+            "cells":
+            [
                 [
                     {
                         "region": "0,228,57,58",
                         "hitbox": "17,10,20,38",
+                        "weakspot_hitbox": "25,9,16,17",
                         "origin": "27,48"
                     },
                     {
                         "region": "57,228,54,58",
                         "hitbox": "14,10,20,38",
+                        "weakspot_hitbox": "23,12,16,17",
                         "origin": "24,48"
                     },
                     {
                         "region": "111,228,56,58",
                         "hitbox": "12,10,20,38",
+                        "weakspot_hitbox": "23,18,17,17",
                         "origin": "22,48"
                     },
                     {
                         "region": "167,228,57,58",
-                        "hitbox": "12,12,20,38",
-                        "origin": "22,50"
+                        "hitbox": "12,10,20,38",
+                        "weakspot_hitbox": "27,25,17,17",
+                        "origin": "22,48"
                     },
                     {
                         "region": "224,228,58,58",
-                        "hitbox": "12,12,20,38",
-                        "origin": "22,50"
+                        "hitbox": "12,10,20,38",
+                        "weakspot_hitbox": "31,28,16,15",
+                        "origin": "22,48"
                     },
                     {
                         "region": "282,228,62,58",
-                        "hitbox": "12,12,20,38",
-                        "origin": "22,50"
+                        "hitbox": "12,10,20,38",
+                        "weakspot_hitbox": "28,30,17,13",
+                        "origin": "22,48"
                     }
                 ]
             ]

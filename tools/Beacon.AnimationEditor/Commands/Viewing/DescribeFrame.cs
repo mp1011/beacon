@@ -13,8 +13,9 @@ public sealed class DescribeFrame
     private static string Describe(string name, int index, List<SpriteFrame> frames)
     {
         var frame = frames[index];
-        var secondary = frame.SecondaryHitbox is { } box ? $"   secondary {Numbers(box)}" : "";
-        return $"{name} {index + 1}/{frames.Count}   region {Numbers(frame.Region)}   hitbox {Numbers(frame.Hitbox)}{secondary}"
+        var damage = frame.DamageHitbox is { } box ? $"   damage {Numbers(box)}" : "";
+        var weakspot = frame.WeakspotHitbox is { } weak ? $"   weakspot {Numbers(weak)}" : "";
+        return $"{name} {index + 1}/{frames.Count}   region {Numbers(frame.Region)}   hitbox {Numbers(frame.Hitbox)}{damage}{weakspot}"
             + $"   origin {frame.Origin.X},{frame.Origin.Y}";
     }
 

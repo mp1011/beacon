@@ -170,7 +170,7 @@ public class ContinueDragTests
 
     private static EditorState DraggingSword(DragHandle handle, int startX, int startY)
     {
-        var state = TestSheets.State(EditMode.SecondaryHitbox, TestSheets.SwordFrame);
+        var state = TestSheets.State(EditMode.DamageHitbox, TestSheets.SwordFrame);
         state.Drag = new DragState(
             handle,
             StartFrame: TestSheets.SwordFrame,
@@ -182,28 +182,28 @@ public class ContinueDragTests
     }
 
     [Fact]
-    public void MovingTheSecondaryHitboxLeavesTheHitboxAlone()
+    public void MovingTheDamageHitboxLeavesTheHitboxAlone()
     {
         var state = DraggingSword(DragHandle.HitboxMove, startX: 460, startY: 240);
 
         _continue.Execute(state, screen: new Point(x: 480, y: 230));
 
         Assert.Equal(
-            expected: TestSheets.Frame with { SecondaryHitbox = new PixelRect(X: 25, Y: 9, Width: 6, Height: 8) },
+            expected: TestSheets.Frame with { DamageHitbox = new PixelRect(X: 25, Y: 9, Width: 6, Height: 8) },
             actual: state.Frames[0]
         );
         Assert.True(state.Dirty);
     }
 
     [Fact]
-    public void ACornerResizesTheSecondaryHitbox()
+    public void ACornerResizesTheDamageHitbox()
     {
         var state = DraggingSword(DragHandle.HitboxBottomRight, startX: 490, startY: 280);
 
         _continue.Execute(state, screen: new Point(x: 510, y: 270));
 
         Assert.Equal(
-            expected: TestSheets.Frame with { SecondaryHitbox = new PixelRect(X: 23, Y: 10, Width: 8, Height: 7) },
+            expected: TestSheets.Frame with { DamageHitbox = new PixelRect(X: 23, Y: 10, Width: 8, Height: 7) },
             actual: state.Frames[0]
         );
     }
@@ -211,14 +211,14 @@ public class ContinueDragTests
     [Theory]
     [InlineData(300, 200, 360, 250)]
     [InlineData(360, 250, 300, 200)]
-    public void DraggingOutANewHitboxMakesTheSecondaryHitbox(int startX, int startY, int endX, int endY)
+    public void DraggingOutANewHitboxMakesTheDamageHitbox(int startX, int startY, int endX, int endY)
     {
-        var state = Dragging(EditMode.SecondaryHitbox, DragHandle.NewHitbox, startX, startY);
+        var state = Dragging(EditMode.DamageHitbox, DragHandle.NewHitbox, startX, startY);
 
         _continue.Execute(state, screen: new Point(endX, endY));
 
         Assert.Equal(
-            expected: TestSheets.Frame with { SecondaryHitbox = new PixelRect(X: 10, Y: 10, Width: 6, Height: 5) },
+            expected: TestSheets.Frame with { DamageHitbox = new PixelRect(X: 10, Y: 10, Width: 6, Height: 5) },
             actual: state.Frames[0]
         );
         Assert.True(state.Dirty);
@@ -227,20 +227,74 @@ public class ContinueDragTests
     [Theory]
     [InlineData(300, 200)]
     [InlineData(360, 200)]
-    public void AClickOrAFlatDragMakesNoSecondaryHitbox(int endX, int endY)
+    public void AClickOrAFlatDragMakesNoDamageHitbox(int endX, int endY)
     {
-        var state = Dragging(EditMode.SecondaryHitbox, DragHandle.NewHitbox, startX: 300, startY: 200);
+        var state = Dragging(EditMode.DamageHitbox, DragHandle.NewHitbox, startX: 300, startY: 200);
 
         _continue.Execute(state, screen: new Point(endX, endY));
 
-        Assert.Null(state.Frames[0].SecondaryHitbox);
+        Assert.Null(state.Frames[0].DamageHitbox);
         Assert.False(state.Dirty);
+    }
+
+    [Fact]
+    public void MovingTheWeakspotHitboxLeavesTheOtherBoxesAlone()
+    {
+        var start = TestSheets.WeakFrame with { DamageHitbox = new PixelRect(X: 1, Y: 2, Width: 3, Height: 4) };
+        var state = TestSheets.State(EditMode.WeakspotHitbox, start);
+        state.Drag = new DragState(
+            Handle: DragHandle.HitboxMove,
+            StartFrame: start,
+            StartX: 46,
+            StartY: 24,
+            TestSheets.View
+        );
+
+        _continue.Execute(state, screen: new Point(x: 480, y: 230));
+
+        Assert.Equal(
+            expected: start with { WeakspotHitbox = new PixelRect(X: 25, Y: 9, Width: 6, Height: 8) },
+            actual: state.Frames[0]
+        );
+        Assert.True(state.Dirty);
+    }
+
+    [Fact]
+    public void DraggingOutANewHitboxInWeakspotModeMakesTheWeakspotHitbox()
+    {
+        var state = Dragging(EditMode.WeakspotHitbox, DragHandle.NewHitbox, startX: 300, startY: 200);
+
+        _continue.Execute(state, screen: new Point(x: 360, y: 250));
+
+        Assert.Equal(
+            expected: TestSheets.Frame with { WeakspotHitbox = new PixelRect(X: 10, Y: 10, Width: 6, Height: 5) },
+            actual: state.Frames[0]
+        );
     }
 
     [Theory]
     [InlineData(DragHandle.RegionLeft, 170, 300, 26, 10)]
     [InlineData(DragHandle.RegionTop, 200, 80, 23, 12)]
-    public void MovingARegionEdgeKeepsTheSecondaryHitboxOnTheArt(DragHandle edge, int endX, int endY, int x, int y)
+    public void MovingARegionEdgeKeepsTheWeakspotHitboxOnTheArt(DragHandle edge, int endX, int endY, int x, int y)
+    {
+        var state = TestSheets.State(EditMode.Region, TestSheets.WeakFrame);
+        state.Drag = new DragState(
+            Handle: edge,
+            StartFrame: TestSheets.WeakFrame,
+            StartX: 20.0,
+            StartY: edge == DragHandle.RegionTop ? 10.0 : 30.0,
+            TestSheets.View
+        );
+
+        _continue.Execute(state, screen: new Point(endX, endY));
+
+        Assert.Equal(expected: new PixelRect(x, y, Width: 6, Height: 8), actual: state.Frames[0].WeakspotHitbox);
+    }
+
+    [Theory]
+    [InlineData(DragHandle.RegionLeft, 170, 300, 26, 10)]
+    [InlineData(DragHandle.RegionTop, 200, 80, 23, 12)]
+    public void MovingARegionEdgeKeepsTheDamageHitboxOnTheArt(DragHandle edge, int endX, int endY, int x, int y)
     {
         var state = TestSheets.State(EditMode.Region, TestSheets.SwordFrame);
         state.Drag = new DragState(
@@ -253,6 +307,6 @@ public class ContinueDragTests
 
         _continue.Execute(state, screen: new Point(endX, endY));
 
-        Assert.Equal(expected: new PixelRect(x, y, Width: 6, Height: 8), actual: state.Frames[0].SecondaryHitbox);
+        Assert.Equal(expected: new PixelRect(x, y, Width: 6, Height: 8), actual: state.Frames[0].DamageHitbox);
     }
 }

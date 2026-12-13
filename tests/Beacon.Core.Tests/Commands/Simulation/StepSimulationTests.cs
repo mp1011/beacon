@@ -250,29 +250,6 @@ public sealed class StepSimulationTests : StepSimulationFixture
         Assert.True(orc.BoxLeft > 100);
     }
 
-    [Fact]
-    public void ThePlayerCanStandOnTheOrcAndJumpOff()
-    {
-        var orc = StandOrcAt(100);
-        _player.BoxLeft = orc.BoxLeft + 4;
-        _player.BoxTop = orc.BoxTop - _player.Height - 20;
-
-        for (var i = 0; i < 60; i++)
-        {
-            Step();
-            AssertNoOverlap(orc);
-        }
-
-        Assert.Equal(expected: orc.BoxTop, actual: _player.BoxBottom);
-        Assert.True(_player.Collision.IsGrounded);
-
-        _input.JumpPressed = true;
-        _input.JumpHeld = true;
-        Step(10);
-
-        Assert.True(_player.BoxBottom < orc.BoxTop - 8);
-    }
-
     private void AssertNoOverlap(Orc orc) => Assert.False(
         condition: _player.BoxLeft < orc.BoxRight && orc.BoxLeft < _player.BoxRight
         && _player.BoxTop < orc.BoxBottom && orc.BoxTop < _player.BoxBottom,

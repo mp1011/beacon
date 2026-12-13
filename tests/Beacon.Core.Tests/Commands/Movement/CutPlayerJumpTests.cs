@@ -15,4 +15,14 @@ public class CutPlayerJumpTests
 
         Assert.Equal(expected, actual: player.Velocity.Y);
     }
+
+    [Fact]
+    public void AStompBounceIsNotCutShort()
+    {
+        var player = new Player { StompBounceDirection = 1, Velocity = { Y = -Player.StompBounceSpeed } };
+
+        new CutPlayerJump(player, new InputState()).Execute();
+
+        Assert.Equal(expected: -Player.StompBounceSpeed, actual: player.Velocity.Y);
+    }
 }

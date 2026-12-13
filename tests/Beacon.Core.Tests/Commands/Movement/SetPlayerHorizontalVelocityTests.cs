@@ -13,6 +13,30 @@ public class SetPlayerHorizontalVelocityTests
     }
 
     [Theory]
+    [InlineData(-1, false, true, -Player.MoveSpeed)]
+    [InlineData(1, true, false, Player.MoveSpeed)]
+    [InlineData(1, false, false, Player.MoveSpeed)]
+    public void AStompBounceCarriesThePlayerWhateverIsHeld(int bounce, bool left, bool right, int expected)
+    {
+        var player = new Player { StompBounceDirection = bounce };
+
+        new SetPlayerHorizontalVelocity(player, new InputState { LeftHeld = left, RightHeld = right }).Execute();
+
+        Assert.Equal(expected, actual: player.Velocity.X);
+    }
+
+    [Fact]
+    public void LandingEndsAStompBounce()
+    {
+        var player = new Player { StompBounceDirection = 1, Collision = { IsGrounded = true } };
+
+        new SetPlayerHorizontalVelocity(player, new InputState()).Execute();
+
+        Assert.Equal(expected: 0, actual: player.StompBounceDirection);
+        Assert.Equal(expected: 0, actual: player.Velocity.X);
+    }
+
+    [Theory]
     [InlineData(0, false, true, Player.Acceleration)]
     [InlineData(0, true, false, -Player.Acceleration)]
     [InlineData(100, false, true, 100 + Player.Acceleration)]

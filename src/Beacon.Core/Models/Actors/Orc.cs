@@ -21,7 +21,23 @@ public sealed class Orc : IEnemy
     /// <summary>Fixed steps it waits between the end of one swing and the start of the next.</summary>
     public const int SwingCooldownSteps = 15;
 
+    /// <summary>Hitpoints it spawns with, and can hold.</summary>
+    public const int Hitpoints = 50;
+
+    /// <summary>The <see cref="PainChance"/> it spawns with.</summary>
+    public const double DefaultPainChance = 0.2;
+
+    public double PainChance { get; set; } = DefaultPainChance;
+
+    public int Health { get; set; } = Hitpoints;
+    public int MaxHealth => Hitpoints;
+
+    /// <summary>Hitpoints one of its swings deducts.</summary>
+    public int DamageStrength => 6;
+
     /// <summary>Before a sprite sheet sets them: the idle frame's hitbox.</summary>
+    bool ICollidable.CollidesWithActors => !this.IsDead();
+
     public int Width { get; set; } = 20;
     public int Height { get; set; } = 38;
     public PixelPoint BoxOffset { get; set; } = new(X: -10, Y: -38);

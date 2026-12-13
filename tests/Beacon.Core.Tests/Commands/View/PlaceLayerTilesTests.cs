@@ -112,7 +112,8 @@ public class PlaceLayerTilesTests
     {
         var pieces = Place(Layer(worldWidth: 1000, worldHeight: 1000), cameraX: 320, cameraY: 160);
 
-        Assert.Equal(expected: 20 * 12, actual: pieces.Count);
+        var rows = (Camera.ViewHeight + TileMap.TileSize - 1) / TileMap.TileSize;
+        Assert.Equal(expected: 20 * rows, actual: pieces.Count);
         Assert.Equal(expected: 320, actual: pieces.Min(piece => piece.Destination.X));
         Assert.Equal(expected: 160, actual: pieces.Min(piece => piece.Destination.Y));
     }

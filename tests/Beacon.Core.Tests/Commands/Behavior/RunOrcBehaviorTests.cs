@@ -126,7 +126,7 @@ public class RunOrcBehaviorTests
     private void GiveAttackSheet(int playerTilesRight = 1)
     {
         var frame = TestSpriteSheets.OrcFrame;
-        var swing = frame with { SecondaryHitbox = new PixelRect(X: 14, Y: 10, Width: 10, Height: 10) };
+        var swing = frame with { DamageHitbox = new PixelRect(X: 14, Y: 10, Width: 10, Height: 10) };
         _orc.Sprite.Sheets =
         [
             new SpriteSheet(new Dictionary<string, IReadOnlyList<IReadOnlyList<SpriteFrame>>>
@@ -296,9 +296,10 @@ public class RunOrcBehaviorTests
         var sprite = _orc.Sprite;
         sprite.Frame = 2;
 
-        var box = new PlaceSecondaryHitbox(new PlaceSpriteFrame()).Execute(
+        var box = new PlaceFrameHitbox(new PlaceSpriteFrame()).Execute(
             body: _orc,
             sprite.Frames[sprite.Frame],
+            hitbox: sprite.Frames[sprite.Frame].DamageHitbox,
             mirrored: _orc.FacingLeft
         );
 

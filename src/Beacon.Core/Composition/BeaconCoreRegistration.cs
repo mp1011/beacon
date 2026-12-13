@@ -5,6 +5,7 @@ public static class BeaconCoreRegistration
     /// <summary>Registers the game-state Models and the Commands. Everything is a singleton: there is one game.</summary>
     public static IServiceCollection AddBeaconCore(this IServiceCollection services) =>
         services
+            .AddSingleton(Random.Shared)
             .AddSingleton<InputState>()
             .AddSingleton<Player>()
             .AddSingleton<Orc>()
@@ -25,6 +26,8 @@ public static class BeaconCoreRegistration
             .AddSingleton<FindSolidTiles>()
             .AddSingleton<PlaceOnTile>()
             .AddSingleton<SpawnActors>()
+            .AddSingleton<ResetActors>()
+            .AddSingleton<RestartLevelOnPlayerDeath>()
             .AddSingleton<StartLevel>()
             .AddSingleton<TraceBeaconLight>()
             .AddSingleton<MeasureLightDistance>()
@@ -35,6 +38,7 @@ public static class BeaconCoreRegistration
             .AddSingleton<MoveBody>()
             .AddSingleton<SeparateBodies>()
             .AddSingleton<MoveBodiesWithoutOverlap>()
+            .AddSingleton<StompEnemy>()
             .AddSingleton<MoveActors>()
             .AddSingleton<DriveDummyTestNPC>()
             .AddSingleton<SetPlayerHorizontalVelocity>()
@@ -53,7 +57,14 @@ public static class BeaconCoreRegistration
             .AddSingleton<CenterCameraOnPlayer>()
             .AddSingleton<FindVisibleTiles>()
             .AddSingleton<PlaceLayerTiles>()
+            .AddSingleton<ListActorsBackToFront>()
             .AddSingleton<FitViewToWindow>()
+            .AddSingleton<SplitScreen>()
+            .AddSingleton<PlayerVitals>()
+            .AddSingleton<HudSheet>()
+            .AddSingleton<ParseHudSheet>()
+            .AddSingleton<LayOutHud>()
+            .AddSingleton<AdjustPlayerVitals>()
             .AddSingleton<ParseSpriteSheet>()
             .AddSingleton<SelectPlayerAnimation>()
             .AddSingleton<AdvanceActorAnimation>()
@@ -66,6 +77,7 @@ public static class BeaconCoreRegistration
             .AddSingleton<ChaseBehavior>()
             .AddSingleton<MeleeAttackBehavior>()
             .AddSingleton<KnockbackBehavior>()
+            .AddSingleton<DeathBehavior>()
             .AddSingleton<RunBehavior>()
             .AddSingleton<ParseStaminaBands>()
             .AddSingleton<ParseEnemyStamina>()
@@ -74,7 +86,7 @@ public static class BeaconCoreRegistration
             .AddSingleton<BuildOrcBehavior>()
             .AddSingleton<RunOrcBehavior>()
             .AddSingleton<PlaceSpriteFrame>()
-            .AddSingleton<PlaceSecondaryHitbox>()
+            .AddSingleton<PlaceFrameHitbox>()
             .AddSingleton<FitPlayerBoxToSprite>()
             .AddSingleton<FitOrcBoxToSprite>();
 }

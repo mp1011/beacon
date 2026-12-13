@@ -42,14 +42,14 @@ public class ShippedSpriteSheetTests
     {
         var frames = new ActorSprite { Sheets = [LoadHero(), LoadHero("hero2")] }.FramesOf(animation);
 
-        var swords = frames.Where(f => f.SecondaryHitbox is not null).ToList();
+        var swords = frames.Where(f => f.DamageHitbox is not null).ToList();
 
         Assert.NotEmpty(swords);
         Assert.All(
             collection: swords,
             action: f =>
             {
-                var sword = f.SecondaryHitbox!.Value;
+                var sword = f.DamageHitbox!.Value;
                 Assert.InRange(actual: sword.X, low: 0, high: f.Region.Width - sword.Width);
                 Assert.InRange(actual: sword.Y, low: 0, high: f.Region.Height - sword.Height);
             }

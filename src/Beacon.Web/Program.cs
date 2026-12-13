@@ -16,10 +16,11 @@ public static partial class Program
         provider.GetRequiredService<LoadOrcSprite>().Execute();
         provider.GetRequiredService<LoadOrcStamina>().Execute();
         provider.GetRequiredService<LoadStaminaBands>().Execute();
+        provider.GetRequiredService<LoadHudSheet>().Execute();
         provider.GetRequiredService<LoadLevel>().Execute(1);
 
         // main.js calls Resize with the real size before the first frame.
-        Raylib.InitWindow(Camera.ViewWidth, Camera.ViewHeight, title: "Beacon");
+        Raylib.InitWindow(ScreenLayout.Width, ScreenLayout.Height, title: "Beacon");
         provider.GetRequiredService<CreateVirtualScreen>().Execute();
         provider.GetRequiredService<LoadSpriteTextures>().Execute();
         _runFrame = provider.GetRequiredService<RunFrame>();

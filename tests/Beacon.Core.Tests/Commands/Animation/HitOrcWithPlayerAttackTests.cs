@@ -18,7 +18,7 @@ public sealed class HitOrcWithPlayerAttackTests : StepSimulationFixture
             Hitbox: new PixelRect(X: 2, Y: 8, Width: 12, Height: 24),
             Origin: new PixelPoint(X: 8, Y: 32)
         );
-        var attack = idle with { SecondaryHitbox = new PixelRect(X: 12, Y: 10, Width: 10, Height: 10) };
+        var attack = idle with { DamageHitbox = new PixelRect(X: 12, Y: 10, Width: 10, Height: 10) };
         _playerSprite.Sheets =
         [
             new SpriteSheet(new Dictionary<string, IReadOnlyList<IReadOnlyList<SpriteFrame>>>
@@ -41,7 +41,28 @@ public sealed class HitOrcWithPlayerAttackTests : StepSimulationFixture
         _orc.Sprite.Animation = EnemyAnimations.Idle;
         _orc.BoxLeft = 55;
         _orc.BoxTop = FloorTop - _orc.Height;
+        _orc.PainChance = 1; // every hit hurts, unless a test says otherwise
         Step(); // settle on the floor
+    }
+
+    /// <summary>Gives the orc a weak spot, in its frame's pixels. The frame is 20 wide, standing on its bottom centre.</summary>
+    private void GiveTheOrcAWeakSpot(PixelRect weakspot)
+    {
+        var frame = TestSpriteSheets.OrcFrame with { WeakspotHitbox = weakspot };
+        _orc.Sprite.Sheets =
+        [
+            new SpriteSheet(new Dictionary<string, IReadOnlyList<IReadOnlyList<SpriteFrame>>>
+            {
+                [EnemyAnimations.Idle] = [[frame]],
+                [EnemyAnimations.Walk] = [[frame]], // out of reach, it chases
+                [EnemyAnimations.Hurt] = [[frame, frame]],
+            }),
+        ];
+    }
+
+    private sealed class FixedRoll(double roll) : Random
+    {
+        public override double NextDouble() => roll;
     }
 
     private void Swing()
@@ -132,6 +153,7 @@ public sealed class HitOrcWithPlayerAttackTests : StepSimulationFixture
         Step(2);
         _orc.Sprite.Frame = 1;
         _playerSprite.Animation = PlayerAnimations.Idle;
+        _orc.Sprite.HurtFlashStepsLeft = 0; // vulnerable again
         _orc.BoxLeft = 55; // back within reach
 
         Swing();
@@ -182,13 +204,112 @@ public sealed class HitOrcWithPlayerAttackTests : StepSimulationFixture
     }
 
     [Fact]
-    public void ANewHitRestartsTheHurtFlash()
+    public void AHitDeductsThePlayersDamageStrength()
     {
-        _orc.Sprite.HurtFlashStepsLeft = 5;
+        Swing();
+        Step(3);
+
+        Assert.Equal(expected: _orc.MaxHealth - _player.DamageStrength, actual: _orc.Health);
+    }
+
+    [Fact]
+    public void AFlashingOrcTakesNoDamageAndIsNotKnockedBack()
+    {
+        _orc.Sprite.HurtFlashStepsLeft = ActorSprite.HurtFlashSteps;
+        var startX = _orc.Position.X;
+
+        Swing();
+        Step(2);
+
+        Assert.Equal(
+            expected: (_orc.MaxHealth, EnemyAnimations.Idle, startX),
+            actual: (_orc.Health, _orc.Sprite.Animation, _orc.Position.X)
+        );
+    }
+
+    [Fact]
+    public void ADeadOrcCannotBeHit()
+    {
+        _orc.Health = 0;
 
         Swing();
         Step(3);
 
-        Assert.True(_orc.Sprite.HurtFlashStepsLeft > 5);
+        Assert.Equal(expected: 0, actual: _orc.Sprite.HurtFlashStepsLeft);
+        Assert.Equal(expected: 0, actual: _orc.PendingKnockbackDirection);
+    }
+
+    [Fact]
+    public void AHitThatCausesNoPainStillDamagesAndFlashesTheOrcWithoutHurtingIt()
+    {
+        _orc.PainChance = 0;
+        var startX = _orc.Position.X;
+
+        Swing();
+        Step(3);
+
+        Assert.Equal(expected: _orc.MaxHealth - _player.DamageStrength, actual: _orc.Health);
+        Assert.InRange(actual: _orc.Sprite.HurtFlashStepsLeft, low: 1, high: ActorSprite.HurtFlashSteps);
+        Assert.Equal(expected: (EnemyAnimations.Idle, startX), actual: (_orc.Sprite.Animation, _orc.Position.X));
+    }
+
+    [Theory]
+    [InlineData(0.29, true)]
+    [InlineData(0.3, false)]
+    public void AHitHurtsOnlyWhenTheRollIsBelowThePainChance(double roll, bool hurts)
+    {
+        _orc.PainChance = 0.3;
+        _playerSprite.Animation = PlayerAnimations.Attack;
+        var hit = new HitOrcWithPlayerAttack(
+            _player,
+            _playerSprite,
+            _orc,
+            placeFrameHitbox: _provider.GetRequiredService<PlaceFrameHitbox>(),
+            random: new FixedRoll(roll)
+        );
+
+        hit.Execute();
+
+        Assert.True(_orc.Health < _orc.MaxHealth);
+        Assert.Equal(expected: hurts, actual: _orc.PendingKnockbackDirection != 0);
+    }
+
+    [Fact]
+    public void AHitOnTheWeakSpotAlwaysHurts()
+    {
+        _orc.PainChance = 0;
+        GiveTheOrcAWeakSpot(new PixelRect(X: 0, Y: 16, Width: 20, Height: 8));
+
+        Swing();
+        Step(3);
+
+        Assert.Equal(expected: EnemyAnimations.Hurt, actual: _orc.Sprite.Animation);
+    }
+
+    [Fact]
+    public void AnAttackMissingTheWeakSpotIsLeftToThePainChance()
+    {
+        _orc.PainChance = 0;
+        GiveTheOrcAWeakSpot(new PixelRect(X: 0, Y: 0, Width: 20, Height: 8)); // above the swing
+
+        Swing();
+        Step(3);
+
+        Assert.True(_orc.Health < _orc.MaxHealth);
+        Assert.Equal(expected: EnemyAnimations.Idle, actual: _orc.Sprite.Animation);
+    }
+
+    [Fact]
+    public void AWeakSpotReachingPastTheBodyCanBeHitOnItsOwn()
+    {
+        _orc.PainChance = 0;
+        _orc.BoxLeft = 62; // the body is out of reach of the swing
+        GiveTheOrcAWeakSpot(new PixelRect(X: -4, Y: 16, Width: 28, Height: 8));
+
+        Swing();
+        Step(3);
+
+        Assert.True(_orc.Health < _orc.MaxHealth);
+        Assert.Equal(expected: EnemyAnimations.Hurt, actual: _orc.Sprite.Animation);
     }
 }

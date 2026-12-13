@@ -55,9 +55,14 @@ public sealed class FormatAnimationJson
         Line(json, depth: 5, text: "{");
         Line(json, depth: 6, text: $"\"region\": \"{Numbers(frame.Region)}\",");
         Line(json, depth: 6, text: $"\"hitbox\": \"{Numbers(frame.Hitbox)}\",");
-        if (frame.SecondaryHitbox is { } secondary)
+        if (frame.DamageHitbox is { } damage)
         {
-            Line(json, depth: 6, text: $"\"secondary_hitbox\": \"{Numbers(secondary)}\",");
+            Line(json, depth: 6, text: $"\"damage_hitbox\": \"{Numbers(damage)}\",");
+        }
+
+        if (frame.WeakspotHitbox is { } weakspot)
+        {
+            Line(json, depth: 6, text: $"\"weakspot_hitbox\": \"{Numbers(weakspot)}\",");
         }
 
         var comma = frame.Duration is null ? "" : ",";

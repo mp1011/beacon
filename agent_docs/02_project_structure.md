@@ -2,7 +2,7 @@
 
 This is a practical map of the repository. Summaries are intentionally brief.
 
-The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, see `deep_dives/pixel_snap.md`), `tools/Beacon.AnimationEditor/` (WinForms tool, see `deep_dives/animation_editor.md`), `tools/Beacon.Analyzers/` (build-time coding rules, see `deep_dives/architecture_tests.md`) and `tests/` (`Beacon.Core.Tests`, `Beacon.Web.Tests`, `Beacon.PixelSnap.Tests`, `Beacon.AnimationEditor.Tests`, `Beacon.Analyzers.Tests`) are not listed.
+The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, see `deep_dives/pixel_snap.md`), `tools/Beacon.AnimationEditor/` (WinForms tool, see `deep_dives/animation_editor.md`), `tools/Beacon.RegionEditor/` (WinForms tool, see `deep_dives/region_editor.md`), `tools/Beacon.Analyzers/` (build-time coding rules, see `deep_dives/architecture_tests.md`) and `tests/` (`Beacon.Core.Tests`, `Beacon.Web.Tests`, `Beacon.PixelSnap.Tests`, `Beacon.AnimationEditor.Tests`, `Beacon.RegionEditor.Tests`, `Beacon.Analyzers.Tests`) are not listed.
 
 <!-- BEGIN GENERATED FILE LISTING - do not edit by hand; run scripts/work_dot_bat/update-project-structure.sh -->
 
@@ -13,20 +13,22 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
       - `Simulation\`
         - `AccumulateFixedSteps.cs` - banks real frame time and returns how many fixed steps are due (clamped)
         - `StepSimulation.cs` - advances the game by exactly one fixed step (input, NPC behavior, physics, camera and animation); entry point for per-step game logic
-        - `ResolveAttacks.cs` - resolves a step's attacks: the player's on the orc, then the orc's on the player
+        - `ResolveAttacks.cs` - resolves a step's attacks, the player's on the orc then the orc's on the player, and restarts the level on the player's death
       - `Level\`
         - `FindSolidTiles.cs` - returns the solid tiles overlapping a rectangle in world pixels
         - `ParseLevelMap.cs` - loads an ASCII level into `TileMap`, including the player and NPC spawn tiles and the Beacon tile
         - `PlaceOnTile.cs` - places an `ICollidable` at rest on a tile
         - `SpawnActors.cs` - places the player and NPC on their spawn tiles and resets their jump timers
         - `ParseBitmapLevelMap.cs` - loads a 16 colour bitmap level into `TileMap`, one pixel per tile
-        - `StartLevel.cs` - runs after a level is parsed: spawns the actors, centres the camera, then traces the Beacon's light
+        - `StartLevel.cs` - runs after a level is parsed, or to restart it: resets and spawns the actors, centres the camera, then traces the Beacon's light
         - `FindTileType.cs` - the tile type at a Main Layer coordinate; outside every region is solid
         - `PlaceTileRegions.cs` - validates and sets the tile map's regions and rebuilds its cell index
         - `SplitIntoTileRegions.cs` - cuts a dense level grid into size-limited `TileRegion`s, padding short axes with solid
         - `FindTileCell.cs` - returns the sheet name and tile id at a Main Layer coordinate, or null outside every region
         - `ParseTileLayers.cs` - reads a level's layer file into `TileMap.Layers`
         - `ParseTileSheet.cs` - reads a tile sheet's JSON into `TileMap.Sheets`
+        - `ResetActors.cs` - restores full health, revives the orc and clears hits and animations before a level starts
+        - `RestartLevelOnPlayerDeath.cs` - restarts the level when the player has no health left
       - `Movement\`
         - `ApplyGravity.cs` - accelerates an `IMovable` downward, up to the maximum fall speed
         - `MoveWithTileCollision.cs` - moves an `ICollidable` X then Y, stopping flush on solid tiles (and when resting on a wall or floor) and setting grounded
@@ -44,6 +46,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `SetPlayerCrouch.cs` - crouches the player while Down is held on the ground
         - `MoveBodiesWithoutOverlap.cs` - moves two bodies one physics step, then separates their boxes
         - `SeparateBodies.cs` - pushes two overlapping boxes apart after a move: sideways weighted by width, or one standing on the other; never into a solid tile
+        - `StompEnemy.cs` - bounces a player who landed on the orc away from it, taking one hitpoint off it
       - `View\`
         - `CenterCameraOnPlayer.cs` - jumps the camera to centre the player (used after spawning)
         - `FitViewToWindow.cs` - centred rectangle that fills the window width or height at the view's aspect ratio
@@ -51,6 +54,8 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `FindVisibleTiles.cs` - the first and last tile (inclusive) under the camera's view
         - `UpdateView.cs` - what the player sees after a step's physics: camera follow, then animation selection and advance
         - `PlaceLayerTiles.cs` - the pieces of a parallax layer the camera sees, cut at Main Layer tile borders
+        - `ListActorsBackToFront.cs` - the actors in drawing order: living enemies, the player, then defeated enemies
+        - `SplitScreen.cs` - divides the screen's place in the window into the HUD panel and the world view
       - `Light\`
         - `MeasureTileBrightness.cs` - 0..1 brightness of a tile from its light distance (`MeasureLightDistance`)
         - `TraceBeaconLight.cs` - casts reflecting rays from the Beacon (port of the light POC) and fills `LightMap` with shortest path lengths
@@ -61,11 +66,11 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `FitPlayerBoxToSprite.cs` - sets the player's box offset from the first Idle frame's hitbox and origin
         - `AdvanceActorAnimation.cs` - one fixed step of an actor's looping animation, constant frame duration
         - `SelectPlayerAnimation.cs` - picks the player's animation: attacks, jump, crouch, turn, walk or idle
-        - `PlaceSecondaryHitbox.cs` - puts a frame's secondary (weapon) hitbox in the world, scaled and mirrored with the art
         - `AdvanceOrcAnimation.cs` - one fixed step of the orc's animation playback
         - `FitOrcBoxToSprite.cs` - sizes the orc's hitbox from its sprite sheet
         - `HitOrcWithPlayerAttack.cs` - records a hit on the orc when the player's attack box touches it
         - `HurtPlayerWithOrcAttack.cs` - plays the player's hurt animation when the orc's attack box touches them
+        - `PlaceFrameHitbox.cs` - puts one of a frame's optional (damage, weakspot) hitboxes in the world, scaled and mirrored with the art
       - `Behavior\`
         - `BuildOrcBehavior.cs` - builds the orc's state machine (idle, chase, attack, hurt, cooling idle/chase) and returns its initial state
         - `RunBehavior.cs` - one step of an enemy's state machine: update the current state, then take the highest-priority open transition, spending the entered state's stamina cost
@@ -75,6 +80,10 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `ParseStaminaBands.cs` - reads `stamina_bands.json` into `StaminaBands`, checking the bounds ascend
         - `RegulateEnemyStamina.cs` - one step of an enemy's stamina: true limit from native max and tile, loss above it, flat recovery
         - `ParseEnemyStamina.cs` - reads an enemy's stamina JSON (max, recovery, per-action costs) onto it and fills it up
+      - `Hud\`
+        - `AdjustPlayerVitals.cs` - steps health and light count together, each within its limits
+        - `LayOutHud.cs` - the HUD panel's pieces in drawing order: background, border, hearts, light icon and count
+        - `ParseHudSheet.cs` - reads the HUD sheet's JSON regions into `HudSheet`
     - `Composition\`
       - `BeaconCoreRegistration.cs` - `AddBeaconCore()` registers Core Models and Commands as DI singletons
       - `ExceedsDependencyLimitAttribute.cs` - allows a constructor over the four-dependency limit, with a reason
@@ -89,11 +98,14 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
       - `Behavior\`
         - `IBehaviorState.cs` - a stateless behavior with enter, update and exit hooks
         - `IEnemy.cs` - an actor driven by a behavior state machine: current state, stamina (current, native max, true limit, recovery), sight, knockback and attack cooldown; plus animation helpers
+      - `Combat\`
+        - `IHitpoints.cs` - health and its maximum, with a clamped change and `IsDead`
     - `Models\`
       - `Actors\`
         - `Player.cs` - player state: position (sprite origin), box offset, velocity, grounded, hitbox size, move speed and jump height
         - `DummyTestNPC.cs` - placeholder NPC state: movement, hitbox size, speeds and jump timer
         - `Orc.cs` - orc state: position, hitbox, sprite, behavior node, timers and pending hit
+        - `PlayerVitals.cs` - health, max health and light count shown on the HUD (display only so far)
       - `Input\`
         - `InputState.cs` - held walk, down and jump keys, pending jump and attack presses and the level warp request, written by the host
       - `Time\`
@@ -107,8 +119,10 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `TileLayer.cs` - a decorative parallax layer: repeating tiles, order and scroll factors
         - `TileSheet.cs` - what each cell of a tile sheet is, and the image rectangle that draws a tile id
       - `View\`
-        - `Camera.cs` - whole-pixel view position, and view, deadzone and follow constants
+        - `Camera.cs` - whole-pixel view position, and world view, deadzone and follow constants
         - `ViewPlacement.cs` - size and window offset of the scaled view
+        - `ScreenLayout.cs` - size of the virtual screen and of the HUD panel across its top
+        - `ScreenPlacement.cs` - window rectangles of the HUD panel and the world view
       - `Spatial\`
         - `Collision.cs` - what a body is touching (`IsGrounded`)
         - `IntVector.cs` - mutable integer X/Y pair, exposed get-only by its owner
@@ -129,6 +143,10 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `EnemyBehaviorState.cs` - a state machine node: its behavior, the action whose stamina cost entering spends, and outgoing transitions
         - `StaminaBands.cs` - stepped Stamina Limit bands by light distance (`StaminaBand`: bound, limit)
         - `EnemyActions.cs` - the names of enemy actions that can cost stamina
+      - `Hud\`
+        - `HudPiece.cs` - one image piece of the HUD: source rectangle, position, vertical flip
+        - `HudRegions.cs` - the names of the HUD sheet's regions
+        - `HudSheet.cs` - the HUD image's named regions
     - `GlobalUsings.cs` - every namespace import for the Core project, as global usings
     - `Behaviors\`
       - `ChaseBehavior.cs` - walks toward the player, facing them
@@ -136,6 +154,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
       - `IdleBehavior.cs` - stands still, facing the player while they are in sight
       - `KnockbackBehavior.cs` - plays Hurt once and kicks the enemy back for a few steps after a hit
       - `MeleeAttackBehavior.cs` - one standing swing toward the player; a finished swing starts the cooldown
+      - `DeathBehavior.cs` - plays Dead once and stands for good
   - `Beacon.Web\`
     - `Beacon.Web.csproj` - browser-wasm host project: Raylib-cs and native link settings
     - `Commands\`
@@ -144,29 +163,32 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `RequestLevelFromKeys.cs` - turns the 1, 2 and 3 keys into a level warp request
         - `ToggleHitboxViewFromKeys.cs` - Alt + H toggles the hitbox view (the browser reports Right Alt as Left Alt)
         - `ReadMovementKeys.cs` - copies the walk, crouch, jump and attack keys into `InputState`
+        - `AdjustVitalsFromKeys.cs` - Alt + minus / plus steps the HUD values
       - `Loop\`
         - `RunFrame.cs` - one animation frame: read input, warp if asked, run due steps, draw
         - `RunDueSteps.cs` - runs the fixed simulation steps that have come due
       - `Rendering\`
-        - `DrawFrame.cs` - one frame of drawing: `DrawWorld`, then `DrawToWindow`
-        - `CreateVirtualScreen.cs` - loads the point-filtered 320x180 render texture
-        - `DrawToWindow.cs` - scales the virtual screen to the window, letterboxed
+        - `DrawFrame.cs` - one frame of drawing: `DrawWorld`, `DrawHud`, then `DrawToWindow`
+        - `CreateVirtualScreen.cs` - loads the point-filtered world and HUD render textures
+        - `DrawToWindow.cs` - scales the HUD and world textures to the window, letterboxed
         - `DrawWorld.cs` - draws the level and actors through the camera to the virtual screen
-        - `DrawActors.cs` - draws the NPC as a placeholder rectangle, then the player sprite, then the hitbox view
+        - `DrawActors.cs` - draws the actor sprites back to front, then the hitbox view
         - `DrawTiles.cs` - draws the visible tiles, solid and empty, shaded by their light
         - `DrawBeacon.cs` - draws the Beacon as a small unshaded yellow square
         - `DrawLevel.cs` - draws the lit tiles, then the Beacon
         - `ShadeColor.cs` - scales a colour's RGB by a 0..1 light brightness
         - `DrawHitboxView.cs` - when on, draws the listed hitboxes translucent, the player's position as a yellow dot, and the listed labels
         - `DrawPlayerSprite.cs` - draws the player's current animation frame from its sheet's texture
-        - `LoadSpriteTextures.cs` - decodes the embedded sprite sheet images into point-filtered textures (after `InitWindow`)
-        - `ListHitboxViewBoxes.cs` - the boxes the hitbox view shows: player and orc bodies, the shown secondary hitbox
+        - `LoadSpriteTextures.cs` - decodes the embedded sprite, tile and HUD images into point-filtered textures, with recolored copies (after `InitWindow`)
+        - `ListHitboxViewBoxes.cs` - the boxes the hitbox view shows: player and orc bodies, the shown damage and weakspot hitboxes
         - `DrawOrcSprite.cs` - draws the orc's current animation frame
         - `DrawSpriteFrame.cs` - draws one sprite frame of a body 1:1, optionally mirrored
         - `DrawTileLayers.cs` - draws the layers behind or in front of the Main Layer, shaded by its light
         - `MapHeatColor.cs` - maps a colour by its brightness onto the heat ramp of the hurt flash
         - `RotateHue.cs` - turns a colour's hue by a fraction of a turn, for the hurt flash's hue cycle
         - `ListHitboxViewLabels.cs` - the text the hitbox view shows: the orc's `stamina/limit` above its box
+        - `DrawHud.cs` - draws the HUD panel to its own render target
+        - `FadeHeartRed.cs` - fades a heart's red toward black by the hitpoints it is missing
       - `Level\`
         - `LoadLevel.cs` - loads a numbered embedded level, then runs `StartLevel`
         - `WarpToRequestedLevel.cs` - loads the requested level, if any, and consumes the request
@@ -176,6 +198,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `LoadOrcSprite.cs` - reads the embedded `orc` sheet JSON into the orc's sprite
         - `LoadStaminaBands.cs` - reads the embedded `stamina_bands.json` into the stamina bands at startup
         - `LoadOrcStamina.cs` - reads the embedded `orc.stamina.json` onto the orc at startup
+        - `LoadHudSheet.cs` - reads the embedded `hud.pixels.json` into the HUD sheet
     - `Program.cs` - host entry point: builds DI, loads the first level and the hero sprite, opens the window, exports `Frame` and `Resize` to JS
     - `Properties\`
       - `AssemblyInfo.cs` - marks the web assembly as browser-only
@@ -189,8 +212,8 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
       - `level01.layers.json` - the first level's parallax layers, embedded in the web build
     - `Models\`
       - `Rendering\`
-        - `VirtualScreen.cs` - holds the render texture the world is drawn to
-        - `SpriteTextures.cs` - the loaded sprite sheet textures
+        - `VirtualScreen.cs` - holds the render textures the world and HUD are drawn to
+        - `SpriteTextures.cs` - the loaded sheet textures and their recolored copies
       - `Diagnostics\`
         - `DiagnosticsState.cs` - which developer overlays are on (hitbox view)
     - `GlobalUsings.cs` - every namespace import for the web host project, as global usings
@@ -211,4 +234,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
     - `tiles.pixels.json` - tile types and tags for each cell of `tiles.pixels.png`, embedded by the web build
     - `stamina_bands.json` - tunable Stamina Limit bands by distance from the Beacon (limit grows with distance)
     - `orc.stamina.json` - the orc's tunable stamina: native max, recovery per second, cost per action
+    - `hud.pixels.json` - named regions of `hud.pixels.png`, embedded by the web build
+    - `hud.pixels.png` - HUD border, block, heart, lighthouse and digit art, embedded by the web build
+    - `hud.png` - upscale of the HUD sheet, not used by the game
 <!-- END GENERATED FILE LISTING -->

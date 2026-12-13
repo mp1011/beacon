@@ -6,6 +6,7 @@ public enum EditMode
     None,
     Region,
     Hitbox,
-    SecondaryHitbox,
+    DamageHitbox,
+    WeakspotHitbox,
     Origin,
 }

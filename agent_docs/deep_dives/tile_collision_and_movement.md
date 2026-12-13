@@ -11,17 +11,22 @@
 - State is grouped in `Models/Spatial/`: `Position` (`IntVector`), `Motion` (`Subpixel`, `Velocity`) and `Collision` (`IsGrounded`). All are get-only: assign components (`player.Position.X = npc.Position.X`), never the whole object. `SpatialOwnershipTests` enforces this.
 - `body.Subpixel` and `body.Velocity` are extension properties for `body.Motion.*`; they need `using Beacon.Core.Interfaces.Spatial;`.
 - `Player` and `DummyTestNPC` implement all of these. What differs is who decides: input Commands for the player, `DriveDummyTestNPC` for the NPC.
-- A new actor needs its Model, a behavior Command, and a line each in `MoveActors`, `SpawnActors` and `DrawActors` (the player is drawn by `DrawPlayerSprite`, see `sprite_animation.md`).
+- A new actor needs its Model, a behavior Command, and a line each in `MoveActors`, `SpawnActors`, `ListActorsBackToFront` and `DrawActors` (the player is drawn by `DrawPlayerSprite`, see `sprite_animation.md`).
 - The player and orc cannot overlap boxes (attack hitboxes are unaffected); see Actor collision.
 
 ## Actor collision
 `MoveBodiesWithoutOverlap` notes both boxes, runs `MoveBody` on each, then `SeparateBodies`. The boxes before the move decide the axis and who is on which side.
 - **Sideways:** each body gives back the overlap in proportion to the other's width, so the pair moves together like two masses and the wider one wins. With widths 12 (player) and 20 (orc), the player pushes the orc at 12/32 of its speed.
 - **Velocity is not reduced sideways.** The player's velocity accumulates and the orc's is reset each step, so writing the shared speed back would compound for the player only.
-- **Vertically:** on a grounded body the upper one stands (grounded, so it can jump; resting there counts too). Two airborne bodies take the height-weighted velocity.
+- **Vertically:** on a grounded body the upper one stands (grounded, so it can jump; resting there counts too; a player on a live orc is then bounced off, see Stomping). Two airborne bodies take the height-weighted velocity.
 - A body is never pushed into a solid tile; the other gives up the rest.
 - Bodies that already overlap (e.g. a level with no NPC spawn) are pushed apart on the first step.
 - It handles one pair. More actors need a pass over every pair, and a rider is not carried by the body under it.
+
+## Stomping
+`MoveActors` runs `StompEnemy` after the bodies move. A player left resting on a live orc's head (`BoxBottom == BoxTop`, which `SeparateBodies` produces) is launched up and away, so they cannot stand there. `Player.StompBounceDirection` is non-zero until they land: meanwhile `SetPlayerHorizontalVelocity` ignores input and `CutPlayerJump` does not cut the rise. Coming down on the orc again first (a wall behind them) reverses the direction.
+
+A stomp takes `Player.StompDamage` and starts the hurt flash, never the hurt state; a flashing orc takes nothing.
 
 ## Subpixels
 - Motion is integer only. Each axis has an `sbyte` subpixel (`Subpixel.X/Y`) in -127..127; 1 pixel = 255 subpixels (`IMovable.SubpixelsPerPixel`).
@@ -39,6 +44,7 @@
 3. `MoveActors`: `MoveBodiesWithoutOverlap` for the player and orc
     1. `MoveBody` each: `ApplyGravity`, then `MoveWithTileCollision` (X, then Y)
     2. `SeparateBodies`
+    3. then `StompEnemy` (see Stomping)
 4. `UpdateView`
     1. `FollowPlayerWithCamera`
     2. `SelectPlayerAnimation`

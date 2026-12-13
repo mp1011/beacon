@@ -10,13 +10,16 @@ internal static class TestSheets
         Origin: new PixelPoint(X: 16, Y: 48)
     );
 
-    /// <summary><see cref="Frame"/> with a secondary hitbox at sheet x 43..49, y 20..28 (screen 430..490, 200..280).</summary>
-    public static SpriteFrame SwordFrame { get; } = Frame with { SecondaryHitbox = new PixelRect(
+    /// <summary><see cref="Frame"/> with a damage hitbox at sheet x 43..49, y 20..28 (screen 430..490, 200..280).</summary>
+    public static SpriteFrame SwordFrame { get; } = Frame with { DamageHitbox = new PixelRect(
         X: 23,
         Y: 10,
         Width: 6,
         Height: 8
     ) };
+
+    /// <summary><see cref="Frame"/> with a weakspot hitbox at sheet x 43..49, y 20..28, as <see cref="SwordFrame"/>.</summary>
+    public static SpriteFrame WeakFrame { get; } = Frame with { WeakspotHitbox = SwordFrame.DamageHitbox };
 
     /// <summary>
     /// 10 screen pixels a sheet pixel, sheet (0,0) at screen (0,0): the region's edges are at screen x 200 and 520, y 100

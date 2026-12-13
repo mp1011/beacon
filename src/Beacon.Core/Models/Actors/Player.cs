@@ -30,6 +30,18 @@ public sealed class Player : IWalker, IJumper
     /// <summary>Fixed steps before landing in which a jump press is still remembered.</summary>
     public const int JumpBufferSteps = 6;
 
+    /// <summary>Subpixels per fixed step, each way, of the bounce off a stomped enemy: about 30 px up.</summary>
+    public const int StompBounceSpeed = 1024;
+
+    /// <summary>Hitpoints landing on an enemy deducts.</summary>
+    public const int StompDamage = 1;
+
+    /// <summary>
+    /// Which way a bounce off a stomped enemy is carrying the player (-1 left, 1 right), or 0 when not bouncing. It lasts
+    /// until they land.
+    /// </summary>
+    public int StompBounceDirection { get; set; }
+
     /// <summary>Steps left in which an airborne player may still jump, having walked off the ground.</summary>
     public int CoyoteStepsLeft { get; set; }
 
@@ -41,6 +53,9 @@ public sealed class Player : IWalker, IJumper
 
     /// <summary>Whether the current attack has already hurt the orc, so one swing hits once. Cleared when an attack starts.</summary>
     public bool AttackHitRegistered { get; set; }
+
+    /// <summary>Hitpoints one of the player's attacks deducts. Their own hitpoints are in <see cref="PlayerVitals"/>.</summary>
+    public int DamageStrength => 10;
 
     public int Width => 12;
     public int Height => 24;

@@ -7,11 +7,13 @@ public sealed class HurtPlayerWithOrcAttackTests : StepSimulationFixture
     private const int FrameSteps = SpriteSheet.DefaultFrameDuration;
     private readonly Orc _orc;
     private readonly ActorSprite _playerSprite;
+    private readonly PlayerVitals _vitals;
 
     public HurtPlayerWithOrcAttackTests()
     {
         _orc = _provider.GetRequiredService<Orc>();
         _playerSprite = _provider.GetRequiredService<ActorSprite>();
+        _vitals = _provider.GetRequiredService<PlayerVitals>();
 
         var pf = new SpriteFrame(
             Region: new PixelRect(X: 0, Y: 0, Width: 16, Height: 32),
@@ -34,7 +36,7 @@ public sealed class HurtPlayerWithOrcAttackTests : StepSimulationFixture
             Hitbox: new PixelRect(X: 0, Y: 0, Width: 20, Height: 38),
             Origin: new PixelPoint(X: 10, Y: 38)
         );
-        var swing = frame with { SecondaryHitbox = new PixelRect(X: 12, Y: 10, Width: 10, Height: 10) };
+        var swing = frame with { DamageHitbox = new PixelRect(X: 12, Y: 10, Width: 10, Height: 10) };
         _orc.Sprite.Sheets =
         [
             new SpriteSheet(new Dictionary<string, IReadOnlyList<IReadOnlyList<SpriteFrame>>>
@@ -100,7 +102,7 @@ public sealed class HurtPlayerWithOrcAttackTests : StepSimulationFixture
                 Region: new PixelRect(X: 0, Y: 0, Width: 20, Height: 38),
                 Hitbox: new PixelRect(X: 0, Y: 0, Width: 20, Height: 38),
                 Origin: new PixelPoint(X: 10, Y: 38)
-            ) { SecondaryHitbox = new PixelRect(
+            ) { DamageHitbox = new PixelRect(
                 X: 0,
                 Y: 0,
                 Width: 20,
@@ -144,5 +146,38 @@ public sealed class HurtPlayerWithOrcAttackTests : StepSimulationFixture
         Step(5 * FrameSteps);
 
         Assert.Equal(expected: 0, actual: _playerSprite.HurtFlashStepsLeft);
+    }
+
+    [Fact]
+    public void AHitDeductsTheOrcsDamageStrength()
+    {
+        OrcAt(48);
+
+        Step(2 * FrameSteps + 2);
+
+        Assert.Equal(expected: _vitals.MaxHealth - _orc.DamageStrength, actual: _vitals.Health);
+    }
+
+    [Fact]
+    public void AFlashingPlayerTakesNoDamageAndIsNotHurtAgain()
+    {
+        OrcAt(48);
+        _playerSprite.HurtFlashStepsLeft = 10 * FrameSteps; // outlasts the swing
+
+        Step(2 * FrameSteps + 2); // on the swing
+
+        Assert.Equal(expected: _vitals.MaxHealth, actual: _vitals.Health);
+        Assert.Equal(expected: PlayerAnimations.Idle, actual: _playerSprite.Animation);
+    }
+
+    [Fact]
+    public void ADeadOrcHurtsNobody()
+    {
+        OrcAt(48);
+        _orc.Health = 0;
+
+        Step(5 * FrameSteps);
+
+        Assert.Equal(expected: _vitals.MaxHealth, actual: _vitals.Health);
     }
 }

@@ -3,8 +3,9 @@ namespace Beacon.Core.Models.View;
 /// <summary>Position is the top-left corner of the view, in whole world pixels.</summary>
 public sealed class Camera : IPositioned
 {
-    public const int ViewWidth = 320;
-    public const int ViewHeight = 180;
+    /// <summary>The size of the world view: the screen below the HUD panel.</summary>
+    public const int ViewWidth = ScreenLayout.Width;
+    public const int ViewHeight = ScreenLayout.Height - ScreenLayout.HudHeight;
 
     /// <summary>Size of the central rectangle the player can move in without moving the camera.</summary>
     public const int DeadzoneWidth = 48;

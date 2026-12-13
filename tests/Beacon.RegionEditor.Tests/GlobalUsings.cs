@@ -1,0 +1,17 @@
+global using System.Drawing.Imaging;
+global using System.Reflection;
+global using System.Reflection.Emit;
+global using System.Runtime.CompilerServices;
+global using System.Text.RegularExpressions;
+global using Beacon.Core.Composition;
+global using Beacon.Core.Models.Spatial;
+global using Beacon.Core.Tests.Architecture;
+global using Beacon.RegionEditor.Commands.Editing;
+global using Beacon.RegionEditor.Commands.Files;
+global using Beacon.RegionEditor.Commands.Viewing;
+global using Beacon.RegionEditor.Composition;
+global using Beacon.RegionEditor.Models.Editing;
+global using Beacon.RegionEditor.Models.Viewing;
+global using Beacon.RegionEditor.Tests;
+global using Microsoft.Extensions.DependencyInjection;
+global using Xunit;

@@ -1,13 +1,24 @@
 namespace Beacon.AnimationEditor.Tests.Commands.Editing;
 
-public class RemoveSecondaryHitboxTests
+public class RemoveOptionalHitboxTests
 {
-    private readonly RemoveSecondaryHitbox _remove = new();
+    private readonly RemoveOptionalHitbox _remove = new();
 
     [Fact]
-    public void RemovesTheCurrentFramesSecondaryHitbox()
+    public void RemovesTheCurrentFramesDamageHitbox()
     {
-        var state = TestSheets.State(EditMode.SecondaryHitbox, TestSheets.SwordFrame);
+        var state = TestSheets.State(EditMode.DamageHitbox, TestSheets.SwordFrame);
+
+        _remove.Execute(state);
+
+        Assert.Equal(expected: TestSheets.Frame, actual: state.Frames[0]);
+        Assert.True(state.Dirty);
+    }
+
+    [Fact]
+    public void RemovesTheCurrentFramesWeakspotHitbox()
+    {
+        var state = TestSheets.State(EditMode.WeakspotHitbox, TestSheets.WeakFrame);
 
         _remove.Execute(state);
 
@@ -31,7 +42,7 @@ public class RemoveSecondaryHitboxTests
     [Fact]
     public void AFrameWithoutOneStaysClean()
     {
-        var state = TestSheets.State(EditMode.SecondaryHitbox);
+        var state = TestSheets.State(EditMode.DamageHitbox);
 
         _remove.Execute(state);
 

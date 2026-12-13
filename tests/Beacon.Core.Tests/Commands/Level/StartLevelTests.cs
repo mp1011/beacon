@@ -15,6 +15,7 @@ public class StartLevelTests
         player.BoxLeft = -1000;
 
         new StartLevel(
+            new ResetActors(player, new PlayerVitals(), playerSprite: new ActorSprite(), orc),
             new SpawnActors(tileMap: map, player, orc, placeOnTile),
             new CenterCameraOnPlayer(camera, player),
             new TraceBeaconLight(tileMap: map, lightMap: light, findTileType: map.TypeFinder())

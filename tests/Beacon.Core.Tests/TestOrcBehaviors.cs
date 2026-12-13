@@ -11,6 +11,7 @@ internal static class TestOrcBehaviors
             new ChaseBehavior(sense),
             new MeleeAttackBehavior(sense),
             new KnockbackBehavior(),
+            new DeathBehavior(),
             sensePlayer: sense
         );
         var regulate = new RegulateEnemyStamina(new FindStaminaLimit(

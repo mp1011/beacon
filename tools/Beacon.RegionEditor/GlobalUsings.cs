@@ -1,0 +1,16 @@
+global using System.Drawing.Drawing2D;
+global using System.Drawing.Imaging;
+global using System.Text;
+global using System.Text.Json;
+global using Beacon.Core.Commands.Hud;
+global using Beacon.Core.Composition;
+global using Beacon.Core.Models.Hud;
+global using Beacon.Core.Models.Spatial;
+global using Beacon.RegionEditor.Commands.Editing;
+global using Beacon.RegionEditor.Commands.Files;
+global using Beacon.RegionEditor.Commands.Viewing;
+global using Beacon.RegionEditor.Composition;
+global using Beacon.RegionEditor.Models.Editing;
+global using Beacon.RegionEditor.Models.Viewing;
+global using Beacon.RegionEditor.Views;
+global using Microsoft.Extensions.DependencyInjection;

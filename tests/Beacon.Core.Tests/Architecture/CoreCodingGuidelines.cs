@@ -26,6 +26,8 @@ public class CoreCodingGuidelines
         [typeof(PixelPoint)] = "Value type created per use.",
         [typeof(PixelRect)] = "Value type created per use.",
         [typeof(ViewPlacement)] = "Value type returned by FitViewToWindow each frame.",
+        [typeof(ScreenPlacement)] = "Value type returned by SplitScreen each frame.",
+        [typeof(HudPiece)] = "Value type returned by LayOutHud each frame.",
     };
 
     /// <summary>Test classes that cover behavior spanning several types, and why.</summary>
@@ -34,6 +36,7 @@ public class CoreCodingGuidelines
         ["Beacon.Core.Tests.Commands.Animation.ShippedSpriteSheetTests"] = "Checks the shipped sprite sheet data, not a type.",
         ["Beacon.Core.Tests.Commands.Level.ShippedLevelTests"] = "Checks the shipped level files, not a type.",
         ["Beacon.Core.Tests.Commands.Simulation.PlayerControlStepTests"] = "Player control played out over StepSimulation.",
+        ["Beacon.Core.Tests.Commands.Simulation.StompStepTests"] = "Landing on the orc played out over StepSimulation.",
         ["Beacon.Core.Tests.Models.Spatial.SpatialOwnershipTests"] = "A rule across every owner of the spatial Models.",
     };
 

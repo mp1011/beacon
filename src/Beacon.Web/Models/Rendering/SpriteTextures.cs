@@ -11,4 +11,10 @@ public sealed class SpriteTextures
     /// <c>ActorSprite.HurtFlashHue</c>.
     /// </summary>
     public Dictionary<string, Texture2D[]> HeatByImage { get; } = [];
+
+    /// <summary>
+    /// Copies of the HUD image with its heart red faded, for partly filled hearts: the copy for a heart missing
+    /// <c>n</c> hitpoints is at <c>n - 1</c>.
+    /// </summary>
+    public Texture2D[] FadedHeartHud { get; set; } = [];
 }

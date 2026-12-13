@@ -1,7 +1,7 @@
 namespace Beacon.Core.Interfaces.Behavior;
 
 /// <summary>An actor driven by a behavior state machine (see <see cref="RunBehavior"/>).</summary>
-public interface IEnemy : IWalker, ICollidable
+public interface IEnemy : IWalker, ICollidable, IHitpoints
 {
     /// <summary>The state machine node it is in; null before its first step.</summary>
     EnemyBehaviorState? CurrentState { get; set; }
@@ -34,6 +34,9 @@ public interface IEnemy : IWalker, ICollidable
 
     /// <summary>How far above or below it notices the player, in pixels between the boxes' bottoms.</summary>
     int SightRangeY { get; }
+
+    /// <summary>The chance, from 0 to 1, that a hit which misses its weak spot puts it into its hurt state.</summary>
+    double PainChance { get; set; }
 
     /// <summary>A hit not yet reacted to: the direction to be knocked in (-1 left, 1 right), or 0 for none.</summary>
     int PendingKnockbackDirection { get; set; }

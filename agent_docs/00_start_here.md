@@ -30,10 +30,11 @@ Start every session by reading **only**:
 - `src/Beacon.Web/`: browser-wasm host (input, main loop, rendering).
 - `tests/Beacon.Core.Tests/`: xUnit tests, mirroring Core's folder structure.
 - `tests/Beacon.Web.Tests/`: xUnit tests for the web host that need no browser (needs `wasm-tools`).
-- `tools/`: developer tools (`Beacon.PixelSnap`, see `deep_dives/pixel_snap.md`; `Beacon.AnimationEditor`, see `deep_dives/animation_editor.md`; `Beacon.Analyzers`, build-time coding rules, see `deep_dives/architecture_tests.md`).
+- `tools/`: developer tools (`Beacon.PixelSnap`, see `deep_dives/pixel_snap.md`; `Beacon.AnimationEditor`, see `deep_dives/animation_editor.md`; `Beacon.RegionEditor`, see `deep_dives/region_editor.md`; `Beacon.Analyzers`, build-time coding rules, see `deep_dives/architecture_tests.md`).
 - `tests/Beacon.PixelSnap.Tests/`: xUnit tests for PixelSnap.
 - `tests/Beacon.Analyzers.Tests/`: xUnit tests for the analyzer.
 - `tests/Beacon.AnimationEditor.Tests/`: xUnit tests for the animation editor (Windows only).
+- `tests/Beacon.RegionEditor.Tests/`: xUnit tests for the region editor (Windows only).
 - `agent_docs/`: documentation, design documents and plans.
 - `scripts/work_dot_bat/`: managed tooling for plan status and checks (do not edit).
 
@@ -62,6 +63,7 @@ Start every session by reading **only**:
 | Enemy behavior: state machine, states, adding an enemy | `agent_docs/deep_dives/enemy_behavior.md` |
 | Sprite sheets, animation, hitbox view | `agent_docs/deep_dives/sprite_animation.md` |
 | Edit a sprite sheet's regions, hitboxes, origins (Animation Editor) | `agent_docs/deep_dives/animation_editor.md` |
+| Edit a sheet of named regions such as the HUD (Region Editor) | `agent_docs/deep_dives/region_editor.md` |
 | Turn AI-generated "pixel art" into true pixel art (PixelSnap tool) | `agent_docs/deep_dives/pixel_snap.md` |
 | Constructor dependencies, DI registration | `agent_docs/deep_dives/dependency_injection.md` |
 | Game design (world, tiles, light, monsters) | `agent_docs/documentation/design_documents/readme.md` and its subfolders |

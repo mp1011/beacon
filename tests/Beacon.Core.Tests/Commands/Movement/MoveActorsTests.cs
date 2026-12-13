@@ -16,7 +16,7 @@ public class MoveActorsTests
 
         var runOrcBehavior = TestOrcBehaviors.Build(orc, player, map);
 
-        new MoveActors(player, orc, runOrcBehavior, moveBodies).Execute();
+        new MoveActors(player, orc, runOrcBehavior, moveBodies, new StompEnemy(player, orc)).Execute();
 
         Assert.Equal(expected: ApplyGravity.Gravity, actual: player.Velocity.Y);
         Assert.Equal(expected: ApplyGravity.Gravity, actual: orc.Velocity.Y);

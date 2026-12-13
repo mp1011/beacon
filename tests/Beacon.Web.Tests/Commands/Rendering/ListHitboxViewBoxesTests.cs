@@ -6,7 +6,7 @@ public class ListHitboxViewBoxesTests
         Region: new PixelRect(X: 0, Y: 0, Width: 32, Height: 48),
         Hitbox: new PixelRect(X: 10, Y: 24, Width: 12, Height: 24),
         Origin: new PixelPoint(X: 16, Y: 48)
-    ) { SecondaryHitbox = new PixelRect(X: 24, Y: 20, Width: 6, Height: 8) };
+    ) { DamageHitbox = new PixelRect(X: 24, Y: 20, Width: 6, Height: 8) };
 
     private readonly DiagnosticsState _diagnostics = new() { ShowHitboxes = true };
     private readonly Player _player = new() { Position = { X = 100, Y = 50 } };
@@ -22,12 +22,12 @@ public class ListHitboxViewBoxesTests
             _player,
             _orc,
             _sprite,
-            new PlaceSecondaryHitbox(new PlaceSpriteFrame())
+            new PlaceFrameHitbox(new PlaceSpriteFrame())
         ).Execute();
     }
 
     [Fact]
-    public void TheSecondaryHitboxIsListedInRedAfterTheBodysBox()
+    public void TheDamageHitboxIsListedInRedAfterTheBodysBox()
     {
         var boxes = List(Frame);
 
@@ -50,14 +50,45 @@ public class ListHitboxViewBoxesTests
     }
 
     [Fact]
-    public void AFrameWithoutASecondaryHitboxListsOnlyTheBodyBoxes() =>
+    public void AFrameWithoutADamageHitboxListsOnlyTheBodyBoxes() =>
         Assert.Equal(
             expected: [
                 new PixelRect(X: 94, Y: 26, Width: 12, Height: 24),
                 new PixelRect(X: 190, Y: 12, Width: 20, Height: 38)
             ],
-            actual: List(Frame with { SecondaryHitbox = null }).Select(b => b.Box)
+            actual: List(Frame with { DamageHitbox = null }).Select(b => b.Box)
         );
+
+    [Fact]
+    public void TheWeakspotHitboxIsListedInGreenAfterTheDamageHitbox()
+    {
+        var boxes = List(Frame with { WeakspotHitbox = new PixelRect(X: 12, Y: 10, Width: 8, Height: 6) });
+
+        Assert.Equal(expected: new PixelRect(X: 96, Y: 12, Width: 8, Height: 6), actual: boxes[3].Box);
+        Assert.Equal(expected: new Color(r: 0, g: 255, b: 0, a: 96), actual: boxes[3].Color);
+        Assert.Equal(expected: 4, actual: boxes.Count);
+    }
+
+    [Fact]
+    public void TheOrcsWeakspotHitboxIsListedToo()
+    {
+        var frame = Frame with
+        {
+            DamageHitbox = null,
+            WeakspotHitbox = new PixelRect(X: 12, Y: 10, Width: 8, Height: 6),
+        };
+        _orc.Sprite.Animation = "attack";
+        _orc.Sprite.Sheets = [new SpriteSheet(new Dictionary<string, IReadOnlyList<IReadOnlyList<SpriteFrame>>>
+        {
+            ["attack"] = [[frame]],
+        })];
+
+        var boxes = List(Frame with { DamageHitbox = null });
+
+        Assert.Equal(expected: new PixelRect(X: 196, Y: 12, Width: 8, Height: 6), actual: boxes[2].Box);
+        Assert.Equal(expected: new Color(r: 0, g: 255, b: 0, a: 96), actual: boxes[2].Color);
+        Assert.Equal(expected: 3, actual: boxes.Count);
+    }
 
     [Theory]
     [InlineData(true, null, 86)]
@@ -88,7 +119,7 @@ public class ListHitboxViewBoxesTests
                 _player,
                 _orc,
                 new ActorSprite(),
-                new PlaceSecondaryHitbox(new PlaceSpriteFrame())
+                new PlaceFrameHitbox(new PlaceSpriteFrame())
             ).Execute().Count
         );
 }

@@ -112,25 +112,46 @@ public class DrawFrameViewTests
     }
 
     [Fact]
-    public void SecondaryHitboxModeOutlinesTheSecondaryHitboxInRed()
+    public void DamageHitboxModeOutlinesTheDamageHitboxInRed()
     {
         var frame = new SpriteFrame(
             Region: new PixelRect(X: 1, Y: 1, Width: 2, Height: 2),
             Hitbox: new PixelRect(X: 0, Y: 0, Width: 1, Height: 1),
             Origin: new PixelPoint(X: 2, Y: 2)
-        ) { SecondaryHitbox = new PixelRect(X: 1, Y: 1, Width: 1, Height: 1) };
-        var state = TestSheets.State(EditMode.SecondaryHitbox, frame);
+        ) { DamageHitbox = new PixelRect(X: 1, Y: 1, Width: 1, Height: 1) };
+        var state = TestSheets.State(EditMode.DamageHitbox, frame);
         using var canvas = new Bitmap(width: 100, height: 100);
         using var graphics = Graphics.FromImage(canvas);
         using var sheet = Sheet();
 
         _draw.Execute(graphics, state, sheet, new FrameView(Scale: 20, OriginX: 0, OriginY: 0));
 
-        // The secondary hitbox covers screen 40..59; its left edge is the grid line at screen x 40.
+        // The damage hitbox covers screen 40..59; its left edge is the grid line at screen x 40.
         Assert.Equal(
-            expected: DrawFrameView.SecondaryHitboxColor.ToArgb(),
+            expected: DrawFrameView.DamageHitboxColor.ToArgb(),
             actual: canvas.GetPixel(x: 40, y: 50).ToArgb()
         );
-        Assert.Equal(expected: Color.Red.ToArgb(), actual: DrawFrameView.SecondaryHitboxColor.ToArgb());
+        Assert.Equal(expected: Color.Red.ToArgb(), actual: DrawFrameView.DamageHitboxColor.ToArgb());
+    }
+
+    [Fact]
+    public void WeakspotHitboxModeOutlinesTheWeakspotHitboxInGreen()
+    {
+        var frame = new SpriteFrame(
+            Region: new PixelRect(X: 1, Y: 1, Width: 2, Height: 2),
+            Hitbox: new PixelRect(X: 0, Y: 0, Width: 1, Height: 1),
+            Origin: new PixelPoint(X: 2, Y: 2)
+        ) { WeakspotHitbox = new PixelRect(X: 1, Y: 1, Width: 1, Height: 1) };
+        var state = TestSheets.State(EditMode.WeakspotHitbox, frame);
+        using var canvas = new Bitmap(width: 100, height: 100);
+        using var graphics = Graphics.FromImage(canvas);
+        using var sheet = Sheet();
+
+        _draw.Execute(graphics, state, sheet, new FrameView(Scale: 20, OriginX: 0, OriginY: 0));
+
+        Assert.Equal(
+            expected: DrawFrameView.WeakspotHitboxColor.ToArgb(),
+            actual: canvas.GetPixel(x: 40, y: 50).ToArgb()
+        );
     }
 }

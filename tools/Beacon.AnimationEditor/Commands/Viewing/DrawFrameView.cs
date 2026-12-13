@@ -3,15 +3,16 @@ namespace Beacon.AnimationEditor.Commands.Viewing;
 /// <summary>
 /// Draws the current frame's region, each sheet pixel a solid square (nearest neighbour, no smoothing), over a
 /// checkerboard of the same squares so transparent pixels show the grid. On top: the region's border in Region mode,
-/// the hitbox, the secondary hitbox (red) if any and the origin, full colour when being edited and faint otherwise. Lines straddle the grid lines they
-/// mark, so they show where a value really is.
+/// the hitbox, the damage (red) and weakspot (green) hitboxes if any and the origin, full colour when being edited and
+/// faint otherwise. Lines straddle the grid lines they mark, so they show where a value really is.
 /// </summary>
 public sealed class DrawFrameView
 {
     public static readonly Color BackgroundColor = Color.FromArgb(alpha: 255, red: 32, green: 32, blue: 36);
     public static readonly Color RegionColor = Color.FromArgb(alpha: 255, red: 0, green: 220, blue: 255);
     public static readonly Color HitboxColor = Color.FromArgb(alpha: 255, red: 255, green: 0, blue: 255);
-    public static readonly Color SecondaryHitboxColor = Color.FromArgb(alpha: 255, red: 255, green: 0, blue: 0);
+    public static readonly Color DamageHitboxColor = Color.FromArgb(alpha: 255, red: 255, green: 0, blue: 0);
+    public static readonly Color WeakspotHitboxColor = Color.FromArgb(alpha: 255, red: 0, green: 255, blue: 0);
     public static readonly Color OriginColor = Color.FromArgb(alpha: 255, red: 255, green: 230, blue: 0);
 
     private static readonly Color CheckerLight = Color.FromArgb(alpha: 255, red: 92, green: 92, blue: 100);
@@ -43,15 +44,27 @@ public sealed class DrawFrameView
         }
 
         DrawHitbox(graphics, view, region, box: frame.Hitbox, HitboxColor, editing: state.Mode == EditMode.Hitbox);
-        if (frame.SecondaryHitbox is { } secondary)
+        if (frame.DamageHitbox is { } damage)
         {
             DrawHitbox(
                 graphics,
                 view,
                 region,
-                box: secondary,
-                SecondaryHitboxColor,
-                editing: state.Mode == EditMode.SecondaryHitbox
+                box: damage,
+                DamageHitboxColor,
+                editing: state.Mode == EditMode.DamageHitbox
+            );
+        }
+
+        if (frame.WeakspotHitbox is { } weakspot)
+        {
+            DrawHitbox(
+                graphics,
+                view,
+                region,
+                box: weakspot,
+                WeakspotHitboxColor,
+                editing: state.Mode == EditMode.WeakspotHitbox
             );
         }
 

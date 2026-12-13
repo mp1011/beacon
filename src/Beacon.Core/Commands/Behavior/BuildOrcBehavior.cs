@@ -4,7 +4,7 @@ namespace Beacon.Core.Commands.Behavior;
 /// The orc's state machine; returns its initial state. Idle until the player is in sight, chase them to the attack
 /// distance (a wall just stops it), then swing if it has the stamina for <see cref="EnemyActions.Attack"/>. A swing is not interrupted by the player leaving. After one it goes on
 /// idling or chasing in cooling states, which cannot swing until the cooldown runs out. A hit interrupts anything,
-/// including an earlier hit, and outlasts any cooldown, so none carries past it.
+/// including an earlier hit, and outlasts any cooldown, so none carries past it. With no health left it dies, from any state and for good.
 /// </summary>
 [ExceedsDependencyLimit("One per state of the orc's machine, plus the sensing its conditions need.")]
 public sealed class BuildOrcBehavior(
@@ -12,12 +12,14 @@ public sealed class BuildOrcBehavior(
     ChaseBehavior chaseBehavior,
     MeleeAttackBehavior meleeAttackBehavior,
     KnockbackBehavior knockbackBehavior,
+    DeathBehavior deathBehavior,
     SensePlayer sensePlayer)
 {
     private const int RestPriority = 0;
     private const int ChasePriority = 1;
     private const int AttackPriority = 2;
     private const int HurtPriority = 3;
+    private const int DeathPriority = 4;
 
     public EnemyBehaviorState Execute()
     {
@@ -27,6 +29,7 @@ public sealed class BuildOrcBehavior(
         var hurt = new EnemyBehaviorState(knockbackBehavior);
         var coolingIdle = new EnemyBehaviorState(new CooldownBehavior(idleBehavior));
         var coolingChase = new EnemyBehaviorState(new CooldownBehavior(chaseBehavior));
+        var dead = new EnemyBehaviorState(deathBehavior);
 
         Add(from: idle, to: attack, condition: CanAttack, AttackPriority);
         Add(from: idle, to: chase, condition: ShouldChase, ChasePriority);
@@ -78,6 +81,7 @@ public sealed class BuildOrcBehavior(
         foreach (var state in new[] { idle, chase, attack, hurt, coolingIdle, coolingChase })
         {
             Add(from: state, to: hurt, condition: enemy => enemy.PendingKnockbackDirection != 0, HurtPriority);
+            Add(from: state, to: dead, condition: enemy => enemy.IsDead(), DeathPriority);
         }
 
         return idle;

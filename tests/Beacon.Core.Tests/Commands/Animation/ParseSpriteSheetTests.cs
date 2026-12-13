@@ -111,18 +111,31 @@ public class ParseSpriteSheetTests
 
     [Theory]
     [InlineData("", null)]
-    [InlineData(", \"secondary_hitbox\": \"12,10,6,8\"", "12,10,6,8")]
-    public void ReadsAFramesOptionalSecondaryHitbox(string extra, string? expected)
+    [InlineData(", \"damage_hitbox\": \"12,10,6,8\"", "12,10,6,8")]
+    public void ReadsAFramesOptionalDamageHitbox(string extra, string? expected)
     {
         var frame = new ParseSpriteSheet().Execute(OneFrame(extra)).Animations["attack"][0][0];
 
         Assert.Equal(
             expected,
-            actual: frame.SecondaryHitbox is { } box ? $"{box.X},{box.Y},{box.Width},{box.Height}" : null
+            actual: frame.DamageHitbox is { } box ? $"{box.X},{box.Y},{box.Width},{box.Height}" : null
+        );
+    }
+
+    [Theory]
+    [InlineData("", null)]
+    [InlineData(", \"weakspot_hitbox\": \"6,2,5,4\"", "6,2,5,4")]
+    public void ReadsAFramesOptionalWeakspotHitbox(string extra, string? expected)
+    {
+        var frame = new ParseSpriteSheet().Execute(OneFrame(extra)).Animations["attack"][0][0];
+
+        Assert.Equal(
+            expected,
+            actual: frame.WeakspotHitbox is { } box ? $"{box.X},{box.Y},{box.Width},{box.Height}" : null
         );
     }
 
     [Fact]
-    public void ASecondaryHitboxNeedsFourNumbers() =>
-        Assert.Throws<FormatException>(() => new ParseSpriteSheet().Execute(OneFrame(", \"secondary_hitbox\": \"1,2,3\"")));
+    public void ADamageHitboxNeedsFourNumbers() =>
+        Assert.Throws<FormatException>(() => new ParseSpriteSheet().Execute(OneFrame(", \"damage_hitbox\": \"1,2,3\"")));
 }
