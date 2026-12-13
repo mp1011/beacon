@@ -15,5 +15,9 @@ public sealed class RequestLevelFromKeys(InputState input)
         {
             input.RequestedLevel = 2;
         }
+        else if (isPressed(KeyboardKey.Three))
+        {
+            input.RequestedLevel = 3;
+        }
     }
 }

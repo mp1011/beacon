@@ -2,7 +2,7 @@ namespace Beacon.Core.Commands.Behavior;
 
 /// <summary>
 /// The orc's state machine; returns its initial state. Idle until the player is in sight, chase them to the attack
-/// distance (a wall just stops it), then swing. A swing is not interrupted by the player leaving. After one it goes on
+/// distance (a wall just stops it), then swing if it has the stamina for <see cref="EnemyActions.Attack"/>. A swing is not interrupted by the player leaving. After one it goes on
 /// idling or chasing in cooling states, which cannot swing until the cooldown runs out. A hit interrupts anything,
 /// including an earlier hit, and outlasts any cooldown, so none carries past it.
 /// </summary>
@@ -23,7 +23,7 @@ public sealed class BuildOrcBehavior(
     {
         var idle = new EnemyBehaviorState(idleBehavior);
         var chase = new EnemyBehaviorState(chaseBehavior);
-        var attack = new EnemyBehaviorState(meleeAttackBehavior);
+        var attack = new EnemyBehaviorState(meleeAttackBehavior, staminaAction: EnemyActions.Attack);
         var hurt = new EnemyBehaviorState(knockbackBehavior);
         var coolingIdle = new EnemyBehaviorState(new CooldownBehavior(idleBehavior));
         var coolingChase = new EnemyBehaviorState(new CooldownBehavior(chaseBehavior));

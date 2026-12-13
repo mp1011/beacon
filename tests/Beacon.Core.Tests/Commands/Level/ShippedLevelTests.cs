@@ -64,6 +64,7 @@ public class ShippedLevelTests
     [Theory]
     [InlineData("level01.txt")]
     [InlineData("level02.bmp")]
+    [InlineData("level03.txt")]
     public void EachShippedMapHasALitBeaconOnAnEmptyTileNearThePlayerSpawn(string file)
     {
         using var provider = ShippedProvider();
@@ -88,6 +89,36 @@ public class ShippedLevelTests
         Assert.True(Math.Abs(map.BeaconTile.X - map.Spawn.X) <= 10 && Math.Abs(map.BeaconTile.Y - map.Spawn.Y) <= 10);
         Assert.Equal(expected: 1f, actual: brightness.Execute(map.BeaconTile));
         Assert.True(brightness.Execute(map.Spawn) > 0.9f);
+    }
+
+    [Fact]
+    public void TheLightTestMapIsAFlatHallwayLeadingFromTheBeaconAtTheLeftIntoTheDark()
+    {
+        using var provider = ShippedProvider();
+        provider.GetRequiredService<ParseLevelMap>()
+            .Execute(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "level03.txt")));
+        provider.GetRequiredService<StartLevel>().Execute();
+        var map = provider.GetRequiredService<TileMap>();
+        var tileType = provider.GetRequiredService<FindTileType>();
+        var brightness = provider.GetRequiredService<MeasureTileBrightness>();
+        var screenTiles = Camera.ViewWidth / TileMap.TileSize;
+        var darkX = map.BeaconTile.X + LightMap.FalloffRadius;
+
+        Assert.All(
+            collection: [map.BeaconTile, map.Spawn, map.NpcSpawn],
+            action: tile => Assert.InRange(actual: tile.X, low: 1, high: screenTiles)
+        );
+        Assert.Equal(expected: map.Spawn.Y, actual: map.NpcSpawn.Y);
+        for (var x = map.Spawn.X; x <= darkX; x++)
+        {
+            Assert.Equal(expected: TileType.Empty, actual: tileType.Execute(new TileCoordinate(X: x, Y: map.Spawn.Y)));
+            var floor = new TileCoordinate(X: x, Y: map.Spawn.Y + 1);
+            Assert.Equal(expected: TileType.Solid, actual: tileType.Execute(floor));
+        }
+
+        var halfway = new TileCoordinate(X: map.BeaconTile.X + LightMap.FalloffRadius / 2, Y: map.Spawn.Y);
+        Assert.InRange(actual: brightness.Execute(halfway), low: 0.25f, high: 0.75f);
+        Assert.Equal(expected: 0f, actual: brightness.Execute(new TileCoordinate(X: darkX, Y: map.Spawn.Y)));
     }
 
     private static void Step(IServiceProvider provider, int steps)

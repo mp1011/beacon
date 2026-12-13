@@ -2,7 +2,7 @@ namespace Beacon.Core.Commands.Behavior;
 
 /// <summary>
 /// One fixed step of an enemy's state machine: updates the current state, then takes the highest-priority open
-/// transition whose state the enemy has the stamina for. At most one transition per step. A state is not updated on the
+/// transition whose state the enemy has the stamina for; entering a state spends its cost. At most one transition per step. A state is not updated on the
 /// step it is entered; on the enemy's first step the initial state is entered instead of updated.
 /// </summary>
 public sealed class RunBehavior
@@ -19,7 +19,7 @@ public sealed class RunBehavior
         }
 
         var next = current.Transitions
-            .Where(transition => enemy.Stamina >= transition.Next.StaminaCost && transition.Condition(enemy))
+            .Where(transition => enemy.Stamina >= enemy.StaminaCostOf(transition.Next) && transition.Condition(enemy))
             .MaxBy(transition => transition.Priority);
         if (next is null)
         {
@@ -33,6 +33,7 @@ public sealed class RunBehavior
     private static EnemyBehaviorState Enter(IEnemy enemy, EnemyBehaviorState state)
     {
         enemy.CurrentState = state;
+        enemy.Stamina -= enemy.StaminaCostOf(state);
         state.Behavior.OnStateEnter(enemy);
         return state;
     }

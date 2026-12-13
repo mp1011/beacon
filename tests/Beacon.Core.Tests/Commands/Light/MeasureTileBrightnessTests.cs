@@ -7,11 +7,11 @@ public class MeasureTileBrightnessTests
     private readonly TileMap _map = TestTileMaps.Open();
     private readonly LightMap _light = new();
 
-    private float Brightness(int x, int y) => new MeasureTileBrightness(
+    private float Brightness(int x, int y) => new MeasureTileBrightness(new MeasureLightDistance(
         tileMap: _map,
         lightMap: _light,
         findTileType: _map.TypeFinder()
-    ).Execute(new TileCoordinate(x, y));
+    )).Execute(new TileCoordinate(x, y));
 
     private void Trace() => new TraceBeaconLight(
         tileMap: _map,

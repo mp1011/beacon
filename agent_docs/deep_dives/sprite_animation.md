@@ -44,7 +44,7 @@
 - `FitOrcBoxToSprite` sizes its one box from the first Idle frame's hitbox and hangs it from the origin. It is placed on `TileMap.NpcSpawn` by `SpawnActors` and falls and collides through `MoveActors`; it has no behavior yet. `DummyTestNPC` and `DriveDummyTestNPC` stay registered for their unit tests but nothing spawns, drives or draws them.
 
 ## Hitbox view
-- Right Alt + H toggles `DiagnosticsState.ShowHitboxes` (`ToggleHitboxViewFromKeys`, fed by `ReadKeyboardInput`). `DrawHitboxView` then draws, after the sprite, the boxes listed by `ListHitboxViewBoxes` (the player's and the orc's boxes in translucent magenta, the shown frame's secondary hitbox in red) and a yellow dot at `Position` (the origin, between the feet, on the box's bottom).
+- Right Alt + H toggles `DiagnosticsState.ShowHitboxes` (`ToggleHitboxViewFromKeys`, fed by `ReadKeyboardInput`). `DrawHitboxView` then draws, after the sprite, the boxes listed by `ListHitboxViewBoxes` (the player's and the orc's boxes in translucent magenta, the shown frame's secondary hitbox in red) a yellow dot at `Position` (the origin, between the feet, on the box's bottom), and the orc's `stamina/limit` above its box (`ListHitboxViewLabels`).
 - Either Alt works. Emscripten 3.1.56's GLFW (`library_glfw.js`, `DOMToGLFWKeyCode`) maps the DOM Alt key code (18) to `LeftAlt` for both sides, so raylib never reports `RightAlt` in the browser. Telling them apart would need `event.code === "AltRight"` from `main.js`.
 - Some keyboard layouts report Right Alt as AltGr; the browser may then report Ctrl as well, which does not matter here.
 

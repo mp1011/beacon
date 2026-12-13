@@ -27,6 +27,16 @@ public class SpawnActorsTests
     }
 
     [Fact]
+    public void RefillsTheOrcsStamina()
+    {
+        var orc = new Orc { MaxStamina = 55, Stamina = 0, StaminaRecoveryProgress = 7 };
+
+        new SpawnActors(new TileMap(), new Player(), orc, new PlaceOnTile()).Execute();
+
+        Assert.Equal(expected: (55, 0), actual: (orc.Stamina, orc.StaminaRecoveryProgress));
+    }
+
+    [Fact]
     public void LeavesTheDummyNpcAtItsDefault()
     {
         var dummy = new DummyTestNPC();

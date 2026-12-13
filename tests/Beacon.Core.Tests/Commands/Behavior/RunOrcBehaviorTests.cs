@@ -5,8 +5,19 @@ public class RunOrcBehaviorTests
     private const int Tile = TileMap.TileSize;
 
     private readonly Player _player = new();
-    private readonly Orc _orc = new();
+    private const int MaxStamina = 100;
+    private const int AttackCost = 40;
+    private const int RecoveryPerSecond = 20;
+
+    private readonly Orc _orc = new()
+    {
+        MaxStamina = MaxStamina,
+        Stamina = MaxStamina,
+        StaminaRecoveryPerSecond = RecoveryPerSecond,
+        StaminaCosts = { [EnemyActions.Attack] = AttackCost },
+    };
     private readonly TileMap _map = TestTileMaps.Open();
+    private readonly StaminaBands _bands = new();
     private readonly RunOrcBehavior _drive;
     private readonly MoveBody _moveBody;
 
@@ -22,15 +33,7 @@ public class RunOrcBehaviorTests
             _map.SetSolid(x, y: 0); // a floor with its top at y = 0
         }
 
-        var sense = new SensePlayer(_player);
-        var build = new BuildOrcBehavior(
-            new IdleBehavior(sense),
-            new ChaseBehavior(sense),
-            new MeleeAttackBehavior(sense),
-            new KnockbackBehavior(),
-            sensePlayer: sense
-        );
-        _drive = new RunOrcBehavior(_orc, buildOrcBehavior: build, new RunBehavior());
+        _drive = TestOrcBehaviors.Build(_orc, _player, map: _map, _bands);
         _orc.BoxLeft = 0;
         _orc.BoxTop = -_orc.Height;
         _player.BoxLeft = 0;
@@ -160,6 +163,44 @@ public class RunOrcBehaviorTests
 
         Assert.Equal(expected: EnemyAnimations.Attack, actual: _orc.Sprite.Animation);
         Assert.Equal(expected: x, actual: _orc.Position.X);
+    }
+
+    [Fact]
+    public void ASwingSpendsTheAttackCost()
+    {
+        GiveAttackSheet();
+
+        RunAnimated(1);
+
+        Assert.Equal(expected: EnemyAnimations.Attack, actual: _orc.Sprite.Animation);
+        Assert.Equal(expected: MaxStamina - AttackCost, actual: _orc.Stamina);
+    }
+
+    [Fact]
+    public void NeverSwingsWhereItsStaminaLimitIsBelowTheAttackCost()
+    {
+        _bands.Bands = [new StaminaBand(UpToDistance: null, Limit: AttackCost - 1)];
+        GiveAttackSheet();
+
+        for (var i = 0; i < FixedStepAccumulator.StepsPerSecond * 5; i++)
+        {
+            RunAnimated(1);
+            Assert.NotEqual(expected: EnemyAnimations.Attack, actual: _orc.Sprite.Animation);
+        }
+    }
+
+    [Fact]
+    public void WaitsForStaminaToRecoverBeforeSwinging()
+    {
+        GiveAttackSheet();
+        _orc.Stamina = 0;
+
+        RunAnimated(1);
+        Assert.NotEqual(expected: EnemyAnimations.Attack, actual: _orc.Sprite.Animation);
+
+        var stepsToRecover = AttackCost * FixedStepAccumulator.StepsPerSecond / RecoveryPerSecond;
+        RunAnimated(stepsToRecover + 1);
+        Assert.Equal(expected: EnemyAnimations.Attack, actual: _orc.Sprite.Animation);
     }
 
     [Fact]

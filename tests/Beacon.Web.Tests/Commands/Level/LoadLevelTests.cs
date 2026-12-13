@@ -11,6 +11,7 @@ public class LoadLevelTests
     [Theory]
     [InlineData(1)]
     [InlineData(2)]
+    [InlineData(3)]
     public void PlacesTheActorsAndCameraOnTheLoadedLevel(int number)
     {
         var player = Get<Player>();
@@ -57,7 +58,7 @@ public class LoadLevelTests
 
     [Fact]
     public void RejectsAnUnknownLevelNumber() =>
-        Assert.Throws<ArgumentOutOfRangeException>(() => Get<LoadLevel>().Execute(3));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Get<LoadLevel>().Execute(4));
 
     [Fact]
     public void LevelOneLoadsItsLayers()

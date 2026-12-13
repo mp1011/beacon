@@ -52,8 +52,9 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `UpdateView.cs` - what the player sees after a step's physics: camera follow, then animation selection and advance
         - `PlaceLayerTiles.cs` - the pieces of a parallax layer the camera sees, cut at Main Layer tile borders
       - `Light\`
-        - `MeasureTileBrightness.cs` - 0..1 brightness of a tile: straight-line distance for solid tiles, traced light path for empty ones
+        - `MeasureTileBrightness.cs` - 0..1 brightness of a tile from its light distance (`MeasureLightDistance`)
         - `TraceBeaconLight.cs` - casts reflecting rays from the Beacon (port of the light POC) and fills `LightMap` with shortest path lengths
+        - `MeasureLightDistance.cs` - a tile's light value in tiles: traced light path for empty tiles (+∞ unreached), straight-line distance for solid ones
       - `Animation\`
         - `ParseSpriteSheet.cs` - reads a sprite sheet's JSON (animations of frames with region, hitbox and origin) into `SpriteSheet`
         - `PlaceSpriteFrame.cs` - where a frame is drawn in the world so its hitbox covers a body
@@ -67,9 +68,13 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `HurtPlayerWithOrcAttack.cs` - plays the player's hurt animation when the orc's attack box touches them
       - `Behavior\`
         - `BuildOrcBehavior.cs` - builds the orc's state machine (idle, chase, attack, hurt, cooling idle/chase) and returns its initial state
-        - `RunBehavior.cs` - one step of an enemy's state machine: update the current state, then take the highest-priority open transition
+        - `RunBehavior.cs` - one step of an enemy's state machine: update the current state, then take the highest-priority open transition, spending the entered state's stamina cost
         - `RunOrcBehavior.cs` - one step of the orc's behavior, run before the physics
         - `SensePlayer.cs` - the player's horizontal offset from an enemy and whether they are in its sight range
+        - `FindStaminaLimit.cs` - a tile's Stamina Limit from the stepped stamina bands by its light distance
+        - `ParseStaminaBands.cs` - reads `stamina_bands.json` into `StaminaBands`, checking the bounds ascend
+        - `RegulateEnemyStamina.cs` - one step of an enemy's stamina: true limit from native max and tile, loss above it, flat recovery
+        - `ParseEnemyStamina.cs` - reads an enemy's stamina JSON (max, recovery, per-action costs) onto it and fills it up
     - `Composition\`
       - `BeaconCoreRegistration.cs` - `AddBeaconCore()` registers Core Models and Commands as DI singletons
       - `ExceedsDependencyLimitAttribute.cs` - allows a constructor over the four-dependency limit, with a reason
@@ -83,7 +88,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `IWalker.cs` - moving object with a walk speed, plus the `Walk` extension
       - `Behavior\`
         - `IBehaviorState.cs` - a stateless behavior with enter, update and exit hooks
-        - `IEnemy.cs` - an actor driven by a behavior state machine: current state, stamina, sight, knockback and attack cooldown; plus animation helpers
+        - `IEnemy.cs` - an actor driven by a behavior state machine: current state, stamina (current, native max, true limit, recovery), sight, knockback and attack cooldown; plus animation helpers
     - `Models\`
       - `Actors\`
         - `Player.cs` - player state: position (sprite origin), box offset, velocity, grounded, hitbox size, move speed and jump height
@@ -121,7 +126,9 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `EnemyAnimations.cs` - the names of an enemy's animations
       - `Behavior\`
         - `BehaviorTransition.cs` - a transition to a next state, with a condition and a priority
-        - `EnemyBehaviorState.cs` - a state machine node: its behavior, stamina cost and outgoing transitions
+        - `EnemyBehaviorState.cs` - a state machine node: its behavior, the action whose stamina cost entering spends, and outgoing transitions
+        - `StaminaBands.cs` - stepped Stamina Limit bands by light distance (`StaminaBand`: bound, limit)
+        - `EnemyActions.cs` - the names of enemy actions that can cost stamina
     - `GlobalUsings.cs` - every namespace import for the Core project, as global usings
     - `Behaviors\`
       - `ChaseBehavior.cs` - walks toward the player, facing them
@@ -134,7 +141,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
     - `Commands\`
       - `Input\`
         - `ReadKeyboardInput.cs` - feeds raylib key state to the movement, level warp and hitbox view Commands
-        - `RequestLevelFromKeys.cs` - turns the 1 and 2 keys into a level warp request
+        - `RequestLevelFromKeys.cs` - turns the 1, 2 and 3 keys into a level warp request
         - `ToggleHitboxViewFromKeys.cs` - Alt + H toggles the hitbox view (the browser reports Right Alt as Left Alt)
         - `ReadMovementKeys.cs` - copies the walk, crouch, jump and attack keys into `InputState`
       - `Loop\`
@@ -150,7 +157,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `DrawBeacon.cs` - draws the Beacon as a small unshaded yellow square
         - `DrawLevel.cs` - draws the lit tiles, then the Beacon
         - `ShadeColor.cs` - scales a colour's RGB by a 0..1 light brightness
-        - `DrawHitboxView.cs` - when on, draws the player's hitbox translucent and its position as a yellow dot
+        - `DrawHitboxView.cs` - when on, draws the listed hitboxes translucent, the player's position as a yellow dot, and the listed labels
         - `DrawPlayerSprite.cs` - draws the player's current animation frame from its sheet's texture
         - `LoadSpriteTextures.cs` - decodes the embedded sprite sheet images into point-filtered textures (after `InitWindow`)
         - `ListHitboxViewBoxes.cs` - the boxes the hitbox view shows: player and orc bodies, the shown secondary hitbox
@@ -159,6 +166,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `DrawTileLayers.cs` - draws the layers behind or in front of the Main Layer, shaded by its light
         - `MapHeatColor.cs` - maps a colour by its brightness onto the heat ramp of the hurt flash
         - `RotateHue.cs` - turns a colour's hue by a fraction of a turn, for the hurt flash's hue cycle
+        - `ListHitboxViewLabels.cs` - the text the hitbox view shows: the orc's `stamina/limit` above its box
       - `Level\`
         - `LoadLevel.cs` - loads a numbered embedded level, then runs `StartLevel`
         - `WarpToRequestedLevel.cs` - loads the requested level, if any, and consumes the request
@@ -166,6 +174,8 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `LoadPlayerSprite.cs` - reads the embedded `hero` and `hero2` sheet JSON into the player's `ActorSprite`
         - `OpenEmbeddedResource.cs` - opens a file embedded in the web build (levels, sprite sheets)
         - `LoadOrcSprite.cs` - reads the embedded `orc` sheet JSON into the orc's sprite
+        - `LoadStaminaBands.cs` - reads the embedded `stamina_bands.json` into the stamina bands at startup
+        - `LoadOrcStamina.cs` - reads the embedded `orc.stamina.json` onto the orc at startup
     - `Program.cs` - host entry point: builds DI, loads the first level and the hero sprite, opens the window, exports `Frame` and `Resize` to JS
     - `Properties\`
       - `AssemblyInfo.cs` - marks the web assembly as browser-only
@@ -175,6 +185,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
     - `Levels\`
       - `level01.txt` - ASCII map of the first level, embedded in the web build
       - `level02.bmp` - bitmap map of the second level, embedded in the web build
+      - `level03.txt` - the Light Test Map: a flat hallway from the Beacon into the dark, embedded in the web build
       - `level01.layers.json` - the first level's parallax layers, embedded in the web build
     - `Models\`
       - `Rendering\`
@@ -198,4 +209,6 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
     - `tiles.pixels.png` - Tile sheet image (8x8 cells of 16 px) the levels are drawn with.
     - `tiles.png` - Original (unsnapped) tile sheet source art.
     - `tiles.pixels.json` - tile types and tags for each cell of `tiles.pixels.png`, embedded by the web build
+    - `stamina_bands.json` - tunable Stamina Limit bands by distance from the Beacon (limit grows with distance)
+    - `orc.stamina.json` - the orc's tunable stamina: native max, recovery per second, cost per action
 <!-- END GENERATED FILE LISTING -->

@@ -33,8 +33,13 @@ public sealed class Orc : IEnemy
 
     public EnemyBehaviorState? CurrentState { get; set; }
 
-    /// <summary>Nothing spends or restores it yet, and every state of the orc's costs nothing.</summary>
+    /// <summary>Stamina tuning is read from <c>orc.stamina.json</c> (<c>ParseEnemyStamina</c>); until then it has none and every action is free.</summary>
+    public int MaxStamina { get; set; }
+    public int StaminaRecoveryPerSecond { get; set; }
+    public Dictionary<string, int> StaminaCosts { get; } = [];
     public int Stamina { get; set; }
+    public int StaminaLimit { get; set; }
+    public int StaminaRecoveryProgress { get; set; }
 
     public int PendingKnockbackDirection { get; set; }
     public int KnockbackStepsLeft { get; set; }

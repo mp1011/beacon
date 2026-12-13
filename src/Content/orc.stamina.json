@@ -1,0 +1,7 @@
+{
+  "maxStamina": 100,
+  "recoveryPerSecond": 20,
+  "costs": {
+    "attack": 40
+  }
+}

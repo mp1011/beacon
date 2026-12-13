@@ -9,6 +9,7 @@ public class RequestLevelFromKeysTests
     [Theory]
     [InlineData(KeyboardKey.One, 1)]
     [InlineData(KeyboardKey.Two, 2)]
+    [InlineData(KeyboardKey.Three, 3)]
     public void ANumberKeyRequestsItsLevel(KeyboardKey key, int level)
     {
         Press(key);
@@ -19,7 +20,7 @@ public class RequestLevelFromKeysTests
     [Fact]
     public void OtherKeysRequestNothingAndKeepAPendingRequest()
     {
-        Press(KeyboardKey.Three);
+        Press(KeyboardKey.Four);
         Assert.Null(_input.RequestedLevel);
 
         _input.RequestedLevel = 2;

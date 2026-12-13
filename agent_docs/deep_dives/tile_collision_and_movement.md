@@ -74,6 +74,7 @@ The NPC has none of this: it walks at full speed at once and jumps only when gro
 - Both formats become regions through `SplitIntoTileRegions`; outside the file is solid, so a spawn needs an empty tile above it (actors are 24 px).
 - Bitmap (`level02.bmp`, `ParseBitmapLevelMap`): one pixel per tile; the top-left pixel is tile (0,0). Colours, matched exactly by RGB (not palette index): (128,0,0) wall (tile AH, id 8), (0,0,0) empty, (0,128,0) player spawn, (0,0,128) NPC spawn, (128,128,0) Beacon. Tile colours map to sheet ids in `ParseBitmapLevelMap.TileIds`; add an entry there when a level needs another tile.
 - Only 4 bpp uncompressed Windows bitmaps ("16 Color Bitmap" in Paint) are read. The decoder is hand-written so that Core stays platform-free and testable without a browser.
-- A new level needs an `EmbeddedResource` line in `Beacon.Web.csproj` and a case in `LoadLevel`. `LoadLevel` then runs `StartLevel` (spawn, camera, light). Keys 1 and 2 warp (`RequestLevelFromKeys`).
+- A new level needs an `EmbeddedResource` line in `Beacon.Web.csproj` and a case in `LoadLevel`. `LoadLevel` then runs `StartLevel` (spawn, camera, light). Keys 1, 2 and 3 warp (`RequestLevelFromKeys`).
+- `level03.txt` is the Light Test Map (key 3): a flat hallway with the Beacon, player and orc at its left end, long enough to run into pure darkness, for watching how enemies change with light distance.
 - A level can be loaded mid-game, so spawning must reset any actor state that carries over (`PlaceOnTile`, `SpawnActors`).
 - The player's 68 px jump climbs at most a four-tile step; the NPC's 52 px jump, three.

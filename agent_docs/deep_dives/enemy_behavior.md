@@ -35,4 +35,12 @@ Attack (once the swing ends) goes to cooling Chase or cooling Idle: the same beh
 
 ## Stamina
 
-Only the gate exists: a state's `StaminaCost` against `IEnemy.Stamina`. Every cost is 0, and nothing spends or restores stamina.
+Design: `documentation/design_documents/monster_difficulty_scaling/stamina_mechanic.md`. Plan and interview decisions: `plans/december_2026/enemy_stamina_system/plan.md`.
+
+- **Gate and spend:** a node names the action it costs (`EnemyBehaviorState.StaminaAction`, one of `EnemyActions`); the amount is the enemy's own (`IEnemy.StaminaCosts`, looked up by `StaminaCostOf`; an unlisted action is free). A transition is open only if the enemy has that much. `RunBehavior` deducts it once, when it enters the state, including the initial state. The orc's Attack node is `EnemyActions.Attack`; its other states cost nothing.
+- **Tuning data:** an enemy's maximum, recovery rate and costs come from its stamina JSON, e.g. `src/Content/orc.stamina.json` (embedded, loaded by `LoadOrcStamina` at startup through `ParseEnemyStamina`): `{ "maxStamina": 100, "recoveryPerSecond": 20, "costs": { "attack": 40 } }`. Negative numbers and unknown action names are rejected. Until it is loaded the orc has no stamina and every action is free. A new costed action needs a name in `EnemyActions`.
+- **True limit:** each step, before the state machine, `RegulateEnemyStamina` sets `StaminaLimit = min(MaxStamina, tile limit)` for the tile under the box's centre. Stamina above it is lost at once.
+- **Tile limit:** `FindStaminaLimit` uses stepped bands by the tile's light distance (`MeasureLightDistance`, the same rule that shades tiles: traced path for empty tiles, +∞ unreached, straight line for solid ones). The bands live in `src/Content/stamina_bands.json` (embedded in the web build, loaded by `LoadStaminaBands` at startup): `{ "bands": [ { "upToDistance": <tiles>, "limit": <n> }, ..., { "limit": <n> } ] }`. Bounds must ascend, and only the last band may leave out `upToDistance`. Beyond every bound the last band applies; with no bands nothing is limited. **The limit grows with distance**, so enemies are weaker near a Beacon (this reverses the plan's original wording; the user confirmed it).
+- **Recovery:** a flat `StaminaRecoveryPerSecond` per enemy (from its JSON), carried between steps in `StaminaRecoveryProgress` (1/60ths of a point), so any integer rate is exact over a second. Nothing is banked while at the limit. Per-tile Stamina Recovery is not implemented yet.
+- **Spawn:** `SpawnActors` refills the orc to its native maximum.
+- **Hitbox view:** `ListHitboxViewLabels` puts `current/limit` above the orc's box while the view is on, and `DrawHitboxView` draws it in raylib's default font.

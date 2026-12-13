@@ -26,6 +26,7 @@
     <EmbeddedResource Include="Levels\level01.txt" LogicalName="level01.txt" />
     <EmbeddedResource Include="Levels\level01.layers.json" LogicalName="level01.layers.json" />
     <EmbeddedResource Include="Levels\level02.bmp" LogicalName="level02.bmp" />
+    <EmbeddedResource Include="Levels\level03.txt" LogicalName="level03.txt" />
     <EmbeddedResource Include="..\Content\hero.pixels.json" LogicalName="hero.pixels.json" />
     <EmbeddedResource Include="..\Content\hero.pixels.png" LogicalName="hero.pixels.png" />
     <EmbeddedResource Include="..\Content\hero2.pixels.json" LogicalName="hero2.pixels.json" />
@@ -34,6 +35,8 @@
     <EmbeddedResource Include="..\Content\tiles.pixels.png" LogicalName="tiles.pixels.png" />
     <EmbeddedResource Include="..\Content\orc.pixels.json" LogicalName="orc.pixels.json" />
     <EmbeddedResource Include="..\Content\orc.pixels.png" LogicalName="orc.pixels.png" />
+    <EmbeddedResource Include="..\Content\stamina_bands.json" LogicalName="stamina_bands.json" />
+    <EmbeddedResource Include="..\Content\orc.stamina.json" LogicalName="orc.stamina.json" />
   </ItemGroup>
 
   <ItemGroup>

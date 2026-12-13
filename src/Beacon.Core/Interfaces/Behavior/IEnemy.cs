@@ -11,8 +11,23 @@ public interface IEnemy : IWalker, ICollidable
     /// <summary>Whether it faces left (its art is drawn facing right, mirrored when this is set).</summary>
     bool FacingLeft { get; set; }
 
-    /// <summary>A state can only be entered with at least its cost in stamina.</summary>
-    int Stamina { get; }
+    /// <summary>A state can only be entered with at least its cost in stamina, which entering it spends.</summary>
+    int Stamina { get; set; }
+
+    /// <summary>Its native maximum stamina, wherever it is.</summary>
+    int MaxStamina { get; set; }
+
+    /// <summary>The maximum it can hold where it stands: the lower of <see cref="MaxStamina"/> and the tile's Stamina Limit.</summary>
+    int StaminaLimit { get; set; }
+
+    /// <summary>Stamina it recovers per second, up to <see cref="StaminaLimit"/>.</summary>
+    int StaminaRecoveryPerSecond { get; set; }
+
+    /// <summary>Stamina each action (<see cref="EnemyActions"/>) costs; an action not listed is free.</summary>
+    Dictionary<string, int> StaminaCosts { get; }
+
+    /// <summary>Recovery carried between fixed steps, in 1/<see cref="FixedStepAccumulator.StepsPerSecond"/> of a point.</summary>
+    int StaminaRecoveryProgress { get; set; }
 
     /// <summary>How far to each side it notices the player, in pixels between the boxes' centres.</summary>
     int SightRangeX { get; }
@@ -38,6 +53,10 @@ public interface IEnemy : IWalker, ICollidable
 
 public static class EnemyExtensions
 {
+    /// <summary>The stamina entering a state costs this enemy: its cost for the state's action, or 0.</summary>
+    public static int StaminaCostOf(this IEnemy enemy, EnemyBehaviorState state) =>
+        state.StaminaAction is { } action ? enemy.StaminaCosts.GetValueOrDefault(action) : 0;
+
     /// <summary>Starts an animation from its first frame, even if it is already playing.</summary>
     public static void Play(this IEnemy enemy, string animation, bool loops = true)
     {

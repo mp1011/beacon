@@ -44,6 +44,14 @@ public sealed class LoadLevel(
                 }
 
                 break;
+            case 3:
+                // The Light Test Map: a long flat hallway running from the Beacon into the dark.
+                using (var reader = new StreamReader(openEmbeddedResource.Execute("level03.txt")))
+                {
+                    parseLevelMap.Execute(reader.ReadToEnd());
+                }
+
+                break;
             default:
                 throw new ArgumentOutOfRangeException(
                     paramName: nameof(number),

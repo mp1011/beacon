@@ -22,6 +22,7 @@
   <ItemGroup>
     <Content Include="..\..\src\Beacon.Web\Levels\level01.txt" Link="level01.txt" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\src\Beacon.Web\Levels\level02.bmp" Link="level02.bmp" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\src\Beacon.Web\Levels\level03.txt" Link="level03.txt" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\src\Content\hero.pixels.json" Link="hero.pixels.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\src\Content\tiles.pixels.json" Link="tiles.pixels.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\src\Content\hero2.pixels.json" Link="hero2.pixels.json" CopyToOutputDirectory="PreserveNewest" />

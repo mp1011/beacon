@@ -1,0 +1,8 @@
+{
+  "bands": [
+    { "upToDistance": 20, "limit": 40 },
+    { "upToDistance": 60, "limit": 80 },
+    { "upToDistance": 120, "limit": 120 },
+    { "limit": 200 }
+  ]
+}

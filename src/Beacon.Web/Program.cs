@@ -14,6 +14,8 @@ public static partial class Program
         // The sprite sets the player's box, which spawning needs.
         provider.GetRequiredService<LoadPlayerSprite>().Execute();
         provider.GetRequiredService<LoadOrcSprite>().Execute();
+        provider.GetRequiredService<LoadOrcStamina>().Execute();
+        provider.GetRequiredService<LoadStaminaBands>().Execute();
         provider.GetRequiredService<LoadLevel>().Execute(1);
 
         // main.js calls Resize with the real size before the first frame.

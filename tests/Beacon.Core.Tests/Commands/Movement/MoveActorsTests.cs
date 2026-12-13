@@ -7,21 +7,14 @@ public class MoveActorsTests
     {
         var player = new Player();
         var orc = new Orc { BoxLeft = 100 };
-        var findSolidTiles = new FindSolidTiles(TestTileMaps.Open().TypeFinder());
+        var map = TestTileMaps.Open();
+        var findSolidTiles = new FindSolidTiles(map.TypeFinder());
         var moveBodies = new MoveBodiesWithoutOverlap(
             new MoveBody(new ApplyGravity(), new MoveWithTileCollision(findSolidTiles)),
             new SeparateBodies(findSolidTiles)
         );
 
-        var sense = new SensePlayer(player);
-        var build = new BuildOrcBehavior(
-            new IdleBehavior(sense),
-            new ChaseBehavior(sense),
-            new MeleeAttackBehavior(sense),
-            new KnockbackBehavior(),
-            sensePlayer: sense
-        );
-        var runOrcBehavior = new RunOrcBehavior(orc, buildOrcBehavior: build, new RunBehavior());
+        var runOrcBehavior = TestOrcBehaviors.Build(orc, player, map);
 
         new MoveActors(player, orc, runOrcBehavior, moveBodies).Execute();
 

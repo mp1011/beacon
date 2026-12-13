@@ -6,9 +6,9 @@ public class RunBehaviorTests
     private readonly Orc _orc = new();
     private readonly RunBehavior _run = new();
 
-    private EnemyBehaviorState State(string name, int staminaCost = 0) => new(
+    private EnemyBehaviorState State(string name, string? staminaAction = null) => new(
         behavior: new Recording(name, _calls),
-        staminaCost
+        staminaAction
     );
 
     private static void Lead(EnemyBehaviorState from, EnemyBehaviorState to, int priority = 0, bool open = true) =>
@@ -67,12 +67,38 @@ public class RunBehaviorTests
     public void AStateNeedsItsStaminaCostToBeEntered(int stamina, string last)
     {
         var a = State("a");
-        Lead(from: a, to: State(name: "costly", staminaCost: 5));
+        Lead(from: a, to: State(name: "costly", staminaAction: "swing"));
+        _orc.StaminaCosts["swing"] = 5;
         _orc.Stamina = stamina;
 
         Run(initial: a, steps: 1);
 
         Assert.Equal(expected: last, actual: _calls[^1]);
+    }
+
+    [Fact]
+    public void EnteringAStateSpendsItsCost()
+    {
+        var a = State("a");
+        Lead(from: a, to: State(name: "costly", staminaAction: "swing"));
+        _orc.StaminaCosts["swing"] = 5;
+        _orc.Stamina = 7;
+
+        Run(initial: a, steps: 1);
+
+        Assert.Equal(expected: 2, actual: _orc.Stamina);
+    }
+
+    [Fact]
+    public void AnActionTheEnemyHasNoCostForIsFree()
+    {
+        var a = State("a");
+        Lead(from: a, to: State(name: "free", staminaAction: "swing"));
+        _orc.Stamina = 0;
+
+        Run(initial: a, steps: 1);
+
+        Assert.Equal(expected: ("enter free", 0), actual: (_calls[^1], _orc.Stamina));
     }
 
     [Fact]
