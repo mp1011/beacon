@@ -1,4 +1,4 @@
-namespace Beacon.Core.Tests.Models.Spatial;
+namespace Beacon.Core.Tests.Integration;
 
 public class SpatialOwnershipTests
 {

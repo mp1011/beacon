@@ -23,6 +23,7 @@ global using Beacon.Core.Models.Light;
 global using Beacon.Core.Models.Spatial;
 global using Beacon.Core.Models.Time;
 global using Beacon.Core.Models.View;
+global using Beacon.Core.Tests.Commands.Simulation;
 global using Microsoft.Extensions.DependencyInjection;
 global using Beacon.Core.Commands.Hud;
 global using Beacon.Core.Models.Hud;

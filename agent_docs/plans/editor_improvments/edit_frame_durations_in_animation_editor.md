@@ -1,5 +1,6 @@
 ---
 status: Not Started
+subtask_of: plans/editor_improvments/plan.md
 ---
 
 # Edit frame durations in the Animation Editor

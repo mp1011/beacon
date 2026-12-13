@@ -11,7 +11,7 @@ Breaking one of these fails `dotnet test` (folder and namespace: `dotnet build`)
 - at most four constructor parameters, unless marked `[ExceedsDependencyLimit]`
 - every Command and Model is registered, or listed in the test's exclusions with a reason
 - no `using` directives outside `GlobalUsings.cs` (`src/` and `tools/`)
-- a test class `XTests` mirrors a type `X`, or is listed in the test's exclusions with a reason
+- a test class `XTests` mirrors a type `X`, sits in an `Integration/` folder, or is listed in the test's exclusions with a reason
 - a namespace matches its folder (`src/`)
 
 The build also enforces [Named Arguments](#named-arguments).
@@ -90,6 +90,7 @@ See `agent_docs/deep_dives/dependency_injection.md` for the reasoning and curren
 
 # Unit Test Guidelines
 - follow the pattern in which the test project mirrors the structure of the system under test
+    - a test of behavior that spans several types (a simulation played out over steps, a rule across many Models, a check of shipped files) goes in the test project's `Integration/` folder. A test of one type does not.
 - Models only require tests if they have computed properties. Otherwise, all testing occurs through Commands
 - a composing Command is tested by constructing it from real sub-commands over hand-built Models and asserting on the combined effect
 - **Never write a test that depends on a specific configuration value**: sprite origins, hitbox dimensions, tile metadata, frame regions and durations, level layouts, speeds, jump heights and the like. These are tuned freely, and tuning one must not break a test.

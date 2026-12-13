@@ -1,4 +1,4 @@
-namespace Beacon.Core.Tests.Commands.Animation;
+namespace Beacon.Core.Tests.Integration;
 
 /// <summary>
 /// Checks that the hero sprite sheet data Beacon.Web embeds (linked into the test output) is usable. The values in it

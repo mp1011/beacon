@@ -18,6 +18,7 @@
   <ItemGroup>
     <!-- The rule logic is shared with Beacon.Core.Tests, not copied. -->
     <Compile Include="..\Beacon.Core.Tests\Architecture\ArchitectureRules.cs" Link="Architecture\ArchitectureRules.cs" />
+    <Compile Include="..\Beacon.Core.Tests\Architecture\ToolCodingGuidelines.cs" Link="Architecture\ToolCodingGuidelines.cs" />
   </ItemGroup>
 
   <ItemGroup>

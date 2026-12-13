@@ -1,5 +1,6 @@
 ---
 status: Not Started
+subtask_of: plans/editor_improvments/plan.md
 ---
 
 # PixelSnap: Detect the Grid per Sprite Cell

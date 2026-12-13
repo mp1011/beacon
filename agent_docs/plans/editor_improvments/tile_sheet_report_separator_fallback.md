@@ -1,5 +1,6 @@
 ---
 status: Not Started
+subtask_of: plans/editor_improvments/plan.md
 ---
 
 # PixelSnap: say when a tile sheet was split into equal cells

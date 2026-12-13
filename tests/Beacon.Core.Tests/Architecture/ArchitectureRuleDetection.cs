@@ -64,6 +64,20 @@ public class ArchitectureRuleDetection
         Assert.Equal(expected: "The rule (03_coding_guidelines.md): First; Second", actual: failure.Message);
     }
 
+    [Fact]
+    public void OnlyTestsInTheIntegrationFolderNeedNoTypeToMirror()
+    {
+        // A system under test with none of the mirrored types, so every class that is not exempt is reported.
+        var offenders = ArchitectureRules.UnmirroredTestClasses(
+            tests: typeof(ArchitectureRuleDetection).Assembly,
+            systemUnderTest: typeof(object).Assembly,
+            exclusions: new Dictionary<string, string>()
+        );
+
+        Assert.Contains(collection: offenders, filter: o => o.Contains("Models.Actors.PlayerTests"));
+        Assert.DoesNotContain(collection: offenders, filter: o => o.Contains(".Integration."));
+    }
+
     private sealed class ReadsItsDependency(string name)
     {
         public int Execute() => name.Length;

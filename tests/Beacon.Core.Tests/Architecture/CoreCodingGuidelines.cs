@@ -30,15 +30,8 @@ public class CoreCodingGuidelines
         [typeof(HudPiece)] = "Value type returned by LayOutHud each frame.",
     };
 
-    /// <summary>Test classes that cover behavior spanning several types, and why.</summary>
-    private static readonly Dictionary<string, string> Unmirrored = new()
-    {
-        ["Beacon.Core.Tests.Commands.Animation.ShippedSpriteSheetTests"] = "Checks the shipped sprite sheet data, not a type.",
-        ["Beacon.Core.Tests.Commands.Level.ShippedLevelTests"] = "Checks the shipped level files, not a type.",
-        ["Beacon.Core.Tests.Commands.Simulation.PlayerControlStepTests"] = "Player control played out over StepSimulation.",
-        ["Beacon.Core.Tests.Commands.Simulation.StompStepTests"] = "Landing on the orc played out over StepSimulation.",
-        ["Beacon.Core.Tests.Models.Spatial.SpatialOwnershipTests"] = "A rule across every owner of the spatial Models.",
-    };
+    /// <summary>Test classes that deliberately mirror no type, and why. Integration tests go in Integration/.</summary>
+    private static readonly Dictionary<string, string> Unmirrored = [];
 
     [Fact]
     public void CommandsHaveOnlyExecute() => ArchitectureRules.AssertNone(

@@ -1,4 +1,4 @@
-namespace Beacon.Core.Tests.Commands.Level;
+namespace Beacon.Core.Tests.Integration;
 
 /// <summary>Loads the map files that Beacon.Web embeds (linked into the test output).</summary>
 public class ShippedLevelTests

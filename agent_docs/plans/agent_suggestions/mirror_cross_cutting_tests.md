@@ -1,5 +1,5 @@
 ---
-status: Not Started
+status: Ready for Review
 ---
 
 # Decide where cross-cutting tests live
@@ -21,3 +21,6 @@ A decision first. Renaming a class to dodge the `Tests` suffix would hide it fro
 
 ## Verification Plan
 `dotnet test Beacon.slnx` green.
+
+## Outcome
+Integration tests live in a test project's `Integration/` folder, which the mirroring rule exempts. Five classes moved there (`StompStepTests` had joined the four above), and the Core exclusion list is empty.

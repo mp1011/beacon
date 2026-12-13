@@ -1,4 +1,4 @@
-namespace Beacon.Core.Tests.Commands.Simulation;
+namespace Beacon.Core.Tests.Integration;
 
 public class StompStepTests : StepSimulationFixture
 {

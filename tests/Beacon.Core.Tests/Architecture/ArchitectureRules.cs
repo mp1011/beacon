@@ -134,8 +134,8 @@ internal static class ArchitectureRules
     }
 
     /// <summary>
-    /// Classes named <c>XTests</c> with no type <c>X</c> in the namespace they mirror. Exclusions are keyed by the test
-    /// class's full name.
+    /// Classes named <c>XTests</c> with no type <c>X</c> in the namespace they mirror. Tests in an <c>Integration</c>
+    /// folder cover behavior spanning several types and mirror none. Exclusions are keyed by the test class's full name.
     /// </summary>
     public static IReadOnlyList<string> UnmirroredTestClasses(
         Assembly tests, Assembly systemUnderTest, IReadOnlyDictionary<string, string> exclusions)
@@ -149,7 +149,7 @@ internal static class ArchitectureRules
                 value: suffix,
                 comparisonType: StringComparison.Ordinal
             )
-            where !exclusions.ContainsKey(test.FullName!)
+            where !IsIn(type: test, folder: "Integration") && !exclusions.ContainsKey(test.FullName!)
             let mirrored = $"{test.Namespace!.Replace(
                 oldValue: $".{suffix}",
                 newValue: ""

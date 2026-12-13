@@ -1,5 +1,6 @@
 ---
 status: Not Started
+subtask_of: plans/light_render_enhancements/plan.md
 ---
 
 # Per-pixel shading of solid tiles

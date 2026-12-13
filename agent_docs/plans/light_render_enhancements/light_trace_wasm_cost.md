@@ -1,5 +1,6 @@
 ---
 status: Not Started
+subtask_of: plans/light_render_enhancements/plan.md
 ---
 
 # Measure the Beacon light trace in the browser

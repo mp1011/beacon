@@ -1,4 +1,4 @@
-namespace Beacon.Core.Tests.Commands.Simulation;
+namespace Beacon.Core.Tests.Integration;
 
 /// <summary>How the player's walking, turning and jumping play out over fixed steps.</summary>
 public sealed class PlayerControlStepTests : StepSimulationFixture
