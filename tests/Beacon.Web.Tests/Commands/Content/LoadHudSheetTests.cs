@@ -16,15 +16,4 @@ public class LoadHudSheetTests
             Assert.NotEmpty(layOut.Execute());
         }
     }
-
-    [Fact]
-    public void TheShippedPanelIsItsTopAndBottomCornersWithNoMiddleSection()
-    {
-        var sheet = new HudSheet();
-        new LoadHudSheet(new OpenEmbeddedResource(), new ParseHudSheet(sheet)).Execute();
-
-        var pieces = new LayOutHud(sheet, new PlayerVitals()).Execute();
-
-        Assert.DoesNotContain(collection: pieces, filter: piece => piece.Region == HudRegions.BorderVertical);
-    }
 }

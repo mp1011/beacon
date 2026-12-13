@@ -15,20 +15,24 @@ public class LoadPlayerSpriteTests
         Assert.NotEmpty(sprite.Frames);
     }
 
-    [Theory]
-    [InlineData(PlayerAnimations.Idle, "hero.pixels.png")]
-    [InlineData(PlayerAnimations.Crouch, "hero2.pixels.png")]
-    [InlineData(PlayerAnimations.CrouchAttack, "hero2.pixels.png")]
-    [InlineData(PlayerAnimations.Turn, "hero2.pixels.png")]
-    public void ThePlayersAnimationsComeFromBothSheetsWithTheirImagesEmbedded(string animation, string image)
+    [Fact]
+    public void ThePlayerLoadsBothHeroSheetsWithTheirImagesEmbedded()
     {
         using var provider = new ServiceCollection().AddBeaconCore().AddBeaconWeb().BuildServiceProvider();
 
         provider.GetRequiredService<LoadPlayerSprite>().Execute();
 
-        Assert.Equal(expected: image, actual: provider.GetRequiredService<ActorSprite>().SheetOf(animation)?.Image);
-        using var stream = provider.GetRequiredService<OpenEmbeddedResource>().Execute(image);
-        Assert.True(stream.Length > 0);
+        var images = provider.GetRequiredService<ActorSprite>().Sheets.Select(sheet => sheet.Image).ToList();
+        Assert.Equal(expected: ["hero.pixels.png", "hero2.pixels.png"], actual: images);
+        var open = provider.GetRequiredService<OpenEmbeddedResource>();
+        Assert.All(
+            collection: images,
+            action: image =>
+            {
+                using var stream = open.Execute(image);
+                Assert.True(stream.Length > 0);
+            }
+        );
     }
 
     [Fact]

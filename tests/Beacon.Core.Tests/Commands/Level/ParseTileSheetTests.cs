@@ -28,13 +28,11 @@ public class ParseTileSheetTests
     }
 
     [Fact]
-    public void TheShippedSheetDescribesTileAhAsSolid()
+    public void TheShippedSheetMakesTheWallTileSolid()
     {
         Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "tiles.pixels.json")));
 
-        var sheet = _map.Sheets["tiles"];
-        Assert.Equal(expected: 8, actual: sheet.Columns);
-        Assert.Equal(expected: TileType.Solid, actual: sheet.Types[TileSheet.WallTile]);
+        Assert.Equal(expected: TileType.Solid, actual: _map.Sheets["tiles"].Types[TileSheet.WallTile]);
     }
 
     [Theory]

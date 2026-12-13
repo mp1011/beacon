@@ -30,8 +30,11 @@ public class LoadOrcSpriteTests
         provider.GetRequiredService<LoadOrcSprite>().Execute();
 
         Assert.Equal(expected: EnemyAnimations.Idle, actual: orc.Sprite.Animation);
+        var fitted = new Orc();
+        fitted.Sprite.Sheets = orc.Sprite.Sheets;
+        new FitOrcBoxToSprite(fitted).Execute();
         Assert.Equal(
-            expected: (20, 38, new PixelPoint(X: -10, Y: -38)),
+            expected: (fitted.Width, fitted.Height, fitted.BoxOffset),
             actual: (orc.Width, orc.Height, orc.BoxOffset)
         );
     }

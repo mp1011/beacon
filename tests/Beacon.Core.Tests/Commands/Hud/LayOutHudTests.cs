@@ -86,6 +86,16 @@ public class LayOutHudTests
     }
 
     [Fact]
+    public void CornersThatFillThePanelsHeightLeaveNoVerticalBorder()
+    {
+        const int half = (ScreenLayout.HudHeight + 1) / 2;
+        Region(name: HudRegions.BorderTopLeft, CornerWidth, height: half);
+        Region(name: HudRegions.BorderTopRight, CornerWidth, height: half);
+
+        Assert.Empty(Pieces(HudRegions.BorderVertical));
+    }
+
+    [Fact]
     public void TheBackgroundIsDrawnFirstAndCoversThePanelExactly()
     {
         var pieces = LayOut();
