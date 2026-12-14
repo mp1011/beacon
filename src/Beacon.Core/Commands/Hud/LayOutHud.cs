@@ -114,7 +114,7 @@ public sealed class LayOutHud(HudSheet sheet, PlayerVitals vitals)
         }
 
         x = AddCentred(pieces, region: HudRegions.LightIcon, x: x - HeartGap + IconGap);
-        AddCentred(pieces, region: HudRegions.Digit(vitals.Lights), x: x + DigitGap);
+        AddCentred(pieces, region: HudRegions.Digit(vitals.LightCharges), x: x + DigitGap);
         return pieces;
     }
 

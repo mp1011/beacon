@@ -12,6 +12,7 @@ public class ParseBitmapLevelMapTests
         ('.', 0, 0, 0),
         ('P', 0, 128, 0),
         ('B', 128, 128, 0),
+        ('b', 64, 64, 0),
         ('?', 255, 255, 255),
     ];
 
@@ -108,21 +109,31 @@ public class ParseBitmapLevelMapTests
     {
         Parse(".P.", "#.B");
 
-        Assert.Equal(expected: new TileCoordinate(X: 2, Y: 1), actual: _map.BeaconTile);
+        Assert.Equal(expected: new TileCoordinate(X: 2, Y: 1), actual: Assert.Single(_map.Beacons).Tile);
         Assert.Equal(expected: [new TileCoordinate(X: 0, Y: 1)], actual: _map.SolidsWithin(width: 3, height: 2));
     }
 
     [Fact]
-    public void WithoutABeaconColourTheBeaconDefaultsToTheOriginEvenAfterAMapThatHadOne()
+    public void WithoutABeaconColourTheLevelHasNoBeaconsEvenAfterAMapThatHadOne()
     {
         Parse("P.B");
         Parse(".P.");
 
-        Assert.Equal(expected: new TileCoordinate(X: 0, Y: 0), actual: _map.BeaconTile);
+        Assert.Empty(_map.Beacons);
+    }
+
+    [Fact]
+    public void TheBrighterBeaconColourIsActiveAndTheDarkerOneInactive()
+    {
+        Parse("PB.b", ".b.B");
+
+        Assert.Equal(
+            expected: [(1, 0, true), (3, 0, false), (1, 1, false), (3, 1, true)],
+            actual: _map.Beacons.Select(b => (b.Tile.X, b.Tile.Y, b.Active)).ToArray()
+        );
     }
 
     [Theory]
-    [InlineData("PBB")]
     [InlineData("##.")]
     [InlineData("P.P")]
     [InlineData("PNN")]

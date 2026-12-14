@@ -34,7 +34,7 @@ public class LoadLevelTests
         Get<LoadLevel>().Execute(number);
 
         var beacon = new TileCoordinate(beaconX, beaconY);
-        Assert.Equal(expected: beacon, actual: Get<TileMap>().BeaconTile);
+        Assert.Equal(expected: beacon, actual: Assert.Single(Get<TileMap>().Beacons).Tile);
         Assert.Equal(expected: 1f, actual: Get<MeasureTileBrightness>().Execute(beacon));
     }
 

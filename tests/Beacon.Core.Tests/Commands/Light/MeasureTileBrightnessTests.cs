@@ -7,6 +7,8 @@ public class MeasureTileBrightnessTests
     private readonly TileMap _map = TestTileMaps.Open();
     private readonly LightMap _light = new();
 
+    public MeasureTileBrightnessTests() => _map.SetBeacon(x: 0, y: 0);
+
     private float Brightness(int x, int y) => new MeasureTileBrightness(new MeasureLightDistance(
         tileMap: _map,
         lightMap: _light,
@@ -22,7 +24,7 @@ public class MeasureTileBrightnessTests
     [Fact]
     public void TheBeaconTileIsFullyLitAndEmptyTilesFadeLinearlyWithTheirLightPath()
     {
-        _map.BeaconTile = new TileCoordinate(X: 2, Y: 2);
+        _map.SetBeacon(x: 2, y: 2);
         Trace();
 
         Assert.Equal(expected: 1f, actual: Brightness(x: 2, y: 2));

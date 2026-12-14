@@ -11,6 +11,7 @@ public sealed class LoadSpriteTextures(
     SpriteTextures textures,
     ActorSprite sprite,
     Orc orc,
+    BeaconSheets beaconSheets,
     TileMap tileMap,
     MapHeatColor mapHeatColor,
     RotateHue rotateHue,
@@ -23,6 +24,14 @@ public sealed class LoadSpriteTextures(
             var image = Load(sheet.Image);
             textures.ByImage[sheet.Image] = Upload(image);
             textures.HeatByImage[sheet.Image] = UploadHeatCopies(image);
+            Raylib.UnloadImage(image);
+        }
+
+        // The Beacon is never hurt, so it has no heat-mapped copies.
+        foreach (var sheet in beaconSheets.Sheets)
+        {
+            var image = Load(sheet.Image);
+            textures.ByImage[sheet.Image] = Upload(image);
             Raylib.UnloadImage(image);
         }
 

@@ -3,7 +3,7 @@ namespace Beacon.Core.Tests.Commands.Level;
 public class ResetActorsTests
 {
     private readonly Player _player = new() { FacingLeft = true, TurnPending = true, IsCrouching = true, AttackHitRegistered = true, StompBounceDirection = 1 };
-    private readonly PlayerVitals _vitals = new() { Health = 0, MaxHealth = 40, Lights = 5 };
+    private readonly PlayerVitals _vitals = new() { Health = 0, MaxHealth = 40, LightCharges = 5 };
     private readonly ActorSprite _sprite = new()
     {
         Animation = PlayerAnimations.Hurt,
@@ -37,11 +37,11 @@ public class ResetActorsTests
     }
 
     [Fact]
-    public void RestoresThePlayersHealthAndKeepsTheirLights()
+    public void RestoresThePlayersHealthAndKeepsTheirLightCharges()
     {
         Reset();
 
-        Assert.Equal(expected: (40, 5), actual: (_vitals.Health, _vitals.Lights));
+        Assert.Equal(expected: (40, 5), actual: (_vitals.Health, _vitals.LightCharges));
     }
 
     [Fact]

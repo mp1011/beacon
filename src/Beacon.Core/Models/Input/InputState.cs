@@ -18,6 +18,9 @@ public sealed class InputState
     /// <summary>A jump key press that no simulation step has consumed yet.</summary>
     public bool JumpPressed { get; set; }
 
+    /// <summary>Whether the attack key is down now. Holding it at an unlit Beacon lights it.</summary>
+    public bool AttackHeld { get; set; }
+
     /// <summary>An attack key press that no simulation step has consumed yet.</summary>
     public bool AttackPressed { get; set; }
 

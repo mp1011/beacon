@@ -55,4 +55,13 @@ public class ShippedSpriteSheetTests
             }
         );
     }
+
+    [Fact]
+    public void TheBeaconSheetHasAnIdleFrameAndAGlowingLoop()
+    {
+        var sprite = new ActorSprite { Sheets = [LoadHero("beacon")] };
+
+        Assert.Single(sprite.FramesOf(BeaconAnimations.Idle));
+        Assert.True(sprite.FramesOf(BeaconAnimations.Glowing).Count > 1);
+    }
 }

@@ -14,6 +14,7 @@ public static partial class Program
         // The sprite sets the player's box, which spawning needs.
         provider.GetRequiredService<LoadPlayerSprite>().Execute();
         provider.GetRequiredService<LoadOrcSprite>().Execute();
+        provider.GetRequiredService<LoadBeaconSprite>().Execute();
         provider.GetRequiredService<LoadOrcStamina>().Execute();
         provider.GetRequiredService<LoadStaminaBands>().Execute();
         provider.GetRequiredService<LoadHudSheet>().Execute();

@@ -43,6 +43,10 @@
 - `orc.pixels` (`idle`, `walk`, `attack`, `hurt`, `dead`; names in `EnemyAnimations`) is embedded and read by `LoadOrcSprite`. Unlike the player, `Orc` owns its `ActorSprite` (`Orc.Sprite`), so a second actor needs no second DI registration; `AdvanceOrcAnimation` steps it and `DrawOrcSprite` draws it 1:1 (the art is not mirrored yet).
 - `FitOrcBoxToSprite` sizes its one box from the first Idle frame's hitbox and hangs it from the origin. It is placed on `TileMap.NpcSpawn` by `SpawnActors` and falls and collides through `MoveActors`; it has no behavior yet. `DummyTestNPC` and `DriveDummyTestNPC` stay registered for their unit tests but nothing spawns, drives or draws them.
 
+## The Beacon
+- `beacon.pixels` (`idle` = 1 frame, `glowing` = 3 looping frames, names in `BeaconAnimations`) comes from `src/Content/beacon.png` (2172x724, four generator frames side by side). It is snapped with `--pixel-size 4` (543x181, 38 colours at RMS 7.9), because the sprite is meant to be large and detailed. Do not use the detected grid: the default run picks a 24.92 px "pixel" and shrinks a frame to 17x20. The frames are up to 106x126 opaque pixels at a pitch of 136, at x = 15, 151, 287, 423 and y = 43.
+- Each frame's origin is the centre of the crystal, its hitbox the bounding box of its opaque pixels. `LevelBeacon` owns the sprite and implements `IBounded` from the shown frame's hitbox; see `beacon_light.md` for placement and draw order.
+
 ## Hitbox view
 - Right Alt + H toggles `DiagnosticsState.ShowHitboxes` (`ToggleHitboxViewFromKeys`, fed by `ReadKeyboardInput`). `DrawHitboxView` then draws, after the sprite, the boxes listed by `ListHitboxViewBoxes` (the player's and the orc's boxes in translucent magenta, the shown frames' damage hitboxes in red and weakspot hitboxes in green) a yellow dot at `Position` (the origin, between the feet, on the box's bottom), and the orc's `stamina/limit` above its box (`ListHitboxViewLabels`).
 - Either Alt works. Emscripten 3.1.56's GLFW (`library_glfw.js`, `DOMToGLFWKeyCode`) maps the DOM Alt key code (18) to `LeftAlt` for both sides, so raylib never reports `RightAlt` in the browser. Telling them apart would need `event.code === "AltRight"` from `main.js`.
@@ -62,7 +66,7 @@
 - The flash is also the invulnerability: a hit on a flashing victim is ignored altogether (no damage, hurt, kickback or new flash). The swing is not used up, so it can still land if its damage frame outlasts the flash.
 - **Orc death:** at 0 health the state machine goes to `DeathBehavior` (see `enemy_behavior.md`). A dead orc neither hurts nor can be hit, and `ICollidable.CollidesWithActors` is false, so `MoveBodiesWithoutOverlap` leaves it out; tiles still stop it.
 - **Player death:** there is no death sequence. `RestartLevelOnPlayerDeath` (last in `ResolveAttacks`) runs `StartLevel` again on the same step.
-- `StartLevel` runs `ResetActors` before placing them, so a restart or level warp restores full health and revives the orc. Lights are kept.
+- `StartLevel` runs `ResetActors` before placing them, so a restart or level warp restores full health and revives the orc. Light Charges are kept (`PlayerVitals.LightCharges`, 0-9, start 3: `TrySpendLightCharge` and `GainLightCharge` are the only ways gameplay changes them; the Alt + minus/plus debug keys step health only).
 
 ## Hurt flash
 - A hit sets the victim's `ActorSprite.HurtFlashStepsLeft` to `HurtFlashSteps` (both hit commands above); another hit restarts it. `AdvanceActorAnimation` counts it down, separately from the animation, so it outlasts `hurt`.

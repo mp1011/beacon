@@ -1,7 +1,8 @@
 namespace Beacon.Core.Commands.Light;
 
 /// <summary>
-/// Replaces the light map with the Beacon's light, traced over the current tile map. Rays leave the Beacon's tile
+/// Replaces the light map with the light of every active Beacon, traced over the current tile map; run it again when
+/// the set of active Beacons changes. Each Beacon gets its own window. Rays leave the Beacon's tile
 /// centre at evenly spaced angles, walk the tile grid and reflect off the faces of solid tiles. Each empty tile they
 /// cross keeps the shortest path length to its centre. A Beacon inside a solid tile lights nothing.
 /// </summary>
@@ -30,35 +31,40 @@ public sealed class TraceBeaconLight(TileMap tileMap, LightMap lightMap, FindTil
     private const double CornerEpsilon = 1e-9;
     private const double Nudge = 1e-7;
 
-    public void Execute()
+    public void Execute() =>
+        lightMap.Windows = tileMap.Beacons.Where(beacon => beacon.Active).Select(Trace).ToList();
+
+    private LightWindow Trace(LevelBeacon beacon)
     {
         var size = 2 * Reach + 1;
-        lightMap.Origin = new TileCoordinate(X: tileMap.BeaconTile.X - Reach, Y: tileMap.BeaconTile.Y - Reach);
-        lightMap.Size = size;
-        lightMap.PathLengths = new float[size * size];
-        Array.Fill(array: lightMap.PathLengths, value: float.PositiveInfinity);
+        var window = new LightWindow(
+            origin: new TileCoordinate(X: beacon.Tile.X - Reach, Y: beacon.Tile.Y - Reach),
+            size
+        );
 
         var solid = new bool[size * size];
         for (var y = 0; y < size; y++)
         {
             for (var x = 0; x < size; x++)
             {
-                var tile = new TileCoordinate(X: lightMap.Origin.X + x, Y: lightMap.Origin.Y + y);
+                var tile = new TileCoordinate(X: window.Origin.X + x, Y: window.Origin.Y + y);
                 solid[y * size + x] = findTileType.Execute(tile) == TileType.Solid;
             }
         }
 
         if (solid[Reach * size + Reach])
         {
-            return;
+            return window;
         }
 
-        var grid = new Grid(size, solid, lightMap.PathLengths);
+        var grid = new Grid(size, solid, window.PathLengths);
         for (var i = 0; i < RayCount; i++)
         {
             // The offset keeps rays off exact axes and diagonals, where they would run along tile edges.
             TraceRay(grid, ox: Reach + 0.5, oy: Reach + 0.5, theta: i * 2 * Math.PI / RayCount + 1e-5);
         }
+
+        return window;
     }
 
     private static void TraceRay(Grid grid, double ox, double oy, double theta)

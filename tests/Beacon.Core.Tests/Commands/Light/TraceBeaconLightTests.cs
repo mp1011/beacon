@@ -9,7 +9,7 @@ public class TraceBeaconLightTests
 
     private void Trace(int beaconX, int beaconY)
     {
-        _map.BeaconTile = new TileCoordinate(beaconX, beaconY);
+        _map.SetBeacon(x: beaconX, y: beaconY);
         new TraceBeaconLight(tileMap: _map, lightMap: _light, findTileType: _map.TypeFinder()).Execute();
     }
 
@@ -95,5 +95,55 @@ public class TraceBeaconLightTests
 
         Assert.True(float.IsPositiveInfinity(PathLength(x: 0, y: 0)));
         Assert.Equal(expected: 0f, actual: PathLength(x: 150, y: 0));
+    }
+
+    private void TraceAll() =>
+        new TraceBeaconLight(tileMap: _map, lightMap: _light, findTileType: _map.TypeFinder()).Execute();
+
+    [Fact]
+    public void WithTwoActiveBeaconsATileTakesTheShorterPath()
+    {
+        _map.SetBeacon(x: 0, y: 0);
+        _map.AddBeacon(x: 60, y: 0);
+
+        TraceAll();
+
+        Assert.Equal(expected: 10f, actual: PathLength(x: 10, y: 0), tolerance: 0.001f);
+        Assert.Equal(expected: 10f, actual: PathLength(x: 50, y: 0), tolerance: 0.001f);
+        Assert.Equal(expected: 0f, actual: PathLength(x: 60, y: 0));
+    }
+
+    [Fact]
+    public void LightFromABeaconReachesBeyondTheFirstBeaconsWindow()
+    {
+        _map.SetBeacon(x: 0, y: 0);
+        _map.AddBeacon(x: 150, y: 0);
+
+        TraceAll();
+
+        Assert.Equal(expected: 5f, actual: PathLength(x: 155, y: 0), tolerance: 0.001f);
+    }
+
+    [Fact]
+    public void AnInactiveBeaconContributesNothing()
+    {
+        _map.SetBeacon(x: 0, y: 0);
+        _map.AddBeacon(x: 60, y: 0, active: false);
+
+        TraceAll();
+
+        Assert.Equal(expected: 50f, actual: PathLength(x: 50, y: 0), tolerance: 0.001f);
+        Assert.Equal(expected: 60f, actual: PathLength(x: 60, y: 0), tolerance: 0.001f);
+    }
+
+    [Fact]
+    public void WithNoActiveBeaconEveryTileIsUnreached()
+    {
+        _map.SetBeacon(x: 0, y: 0, active: false);
+
+        TraceAll();
+
+        Assert.True(float.IsPositiveInfinity(PathLength(x: 0, y: 0)));
+        Assert.True(float.IsPositiveInfinity(PathLength(x: 3, y: 3)));
     }
 }

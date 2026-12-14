@@ -64,17 +64,29 @@ public class ParseLevelMapTests
     {
         Parse("P..\n.B#");
 
-        Assert.Equal(expected: new TileCoordinate(X: 1, Y: 1), actual: _map.BeaconTile);
+        Assert.Equal(expected: new TileCoordinate(X: 1, Y: 1), actual: Assert.Single(_map.Beacons).Tile);
         Assert.Equal(expected: TileType.Empty, actual: _map.TypeFinder().Execute(new TileCoordinate(X: 1, Y: 1)));
     }
 
     [Fact]
-    public void WithoutABeaconMarkerTheBeaconDefaultsToTheOriginEvenAfterAMapThatHadOne()
+    public void WithoutABeaconMarkerTheLevelHasNoBeaconsEvenAfterAMapThatHadOne()
     {
         Parse("P.B");
         Parse(".P.");
 
-        Assert.Equal(expected: new TileCoordinate(X: 0, Y: 0), actual: _map.BeaconTile);
+        Assert.Empty(_map.Beacons);
+    }
+
+    [Fact]
+    public void ACapitalMarkerIsAnActiveBeaconAndALowercaseOneAnInactiveBeacon()
+    {
+        Parse("PB.b\n.b.B");
+
+        Assert.Equal(
+            expected: [(1, 0, true), (3, 0, false), (1, 1, false), (3, 1, true)],
+            actual: _map.Beacons.Select(b => (b.Tile.X, b.Tile.Y, b.Active)).ToArray()
+        );
+        Assert.Equal(expected: TileType.Empty, actual: _map.TypeFinder().Execute(new TileCoordinate(X: 3, Y: 0)));
     }
 
     [Fact]
@@ -102,7 +114,6 @@ public class ParseLevelMapTests
     }
 
     [Theory]
-    [InlineData("PBB")]
     [InlineData("P.N.N")]
     [InlineData("###")]
     [InlineData("P.P")]

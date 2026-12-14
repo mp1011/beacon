@@ -1,9 +1,9 @@
 namespace Beacon.Web.Commands.Rendering;
 
 /// <summary>
-/// Draws every tile the camera sees, shaded by its light: tiles from their sheet, the outside of the level as blue
-/// tiles with a lighter outline, and empty tiles a desaturated green unless a layer behind has to show through them.
-/// Needs an active camera.
+/// Draws the tiles the camera sees, shaded by its light, in two passes so the Beacon can sit between them: the empty
+/// tiles (a desaturated green, unless a layer behind has to show through them), then the solid ones (from their sheet,
+/// and the outside of the level as blue tiles with a lighter outline). Needs an active camera.
 /// </summary>
 [ExceedsDependencyLimit("Tile lookup, sheet textures, and the light shading each need their own collaborator.")]
 public sealed class DrawTiles(
@@ -18,7 +18,7 @@ public sealed class DrawTiles(
     private static readonly Color SolidOutline = new(r: 135, g: 195, b: 255, a: 255);
     private static readonly Color EmptyFill = new(r: 110, g: 140, b: 110, a: 255);
 
-    public void Execute()
+    public void Execute(bool solid)
     {
         var (first, last) = findVisibleTiles.Execute();
 
@@ -27,11 +27,19 @@ public sealed class DrawTiles(
             for (var x = first.X; x <= last.X; x++)
             {
                 var tile = new TileCoordinate(x, y);
-                var brightness = measureTileBrightness.Execute(tile);
                 var left = x * TileMap.TileSize;
                 var top = y * TileMap.TileSize;
 
                 var cell = findTileCell.Execute(tile);
+
+                // An empty tile is a cell of id 0; the rest, including the outside of the level (no cell), is solid.
+                var isSolid = cell is not { Id: 0 };
+                if (isSolid != solid)
+                {
+                    continue;
+                }
+
+                var brightness = measureTileBrightness.Execute(tile);
 
                 if (cell is { Id: not 0 } filled)
                 {

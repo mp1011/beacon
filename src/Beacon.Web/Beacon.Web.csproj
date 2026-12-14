@@ -35,6 +35,8 @@
     <EmbeddedResource Include="..\Content\tiles.pixels.png" LogicalName="tiles.pixels.png" />
     <EmbeddedResource Include="..\Content\orc.pixels.json" LogicalName="orc.pixels.json" />
     <EmbeddedResource Include="..\Content\orc.pixels.png" LogicalName="orc.pixels.png" />
+    <EmbeddedResource Include="..\Content\beacon.pixels.json" LogicalName="beacon.pixels.json" />
+    <EmbeddedResource Include="..\Content\beacon.pixels.png" LogicalName="beacon.pixels.png" />
     <EmbeddedResource Include="..\Content\hud.pixels.json" LogicalName="hud.pixels.json" />
     <EmbeddedResource Include="..\Content\hud.pixels.png" LogicalName="hud.pixels.png" />
     <EmbeddedResource Include="..\Content\stamina_bands.json" LogicalName="stamina_bands.json" />

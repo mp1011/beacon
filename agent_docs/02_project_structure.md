@@ -81,9 +81,9 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `RegulateEnemyStamina.cs` - one step of an enemy's stamina: true limit from native max and tile, loss above it, flat recovery
         - `ParseEnemyStamina.cs` - reads an enemy's stamina JSON (max, recovery, per-action costs) onto it and fills it up
       - `Hud\`
-        - `AdjustPlayerVitals.cs` - steps health and light count together, each within its limits
         - `LayOutHud.cs` - the HUD panel's pieces in drawing order: background, border, hearts, light icon and count
         - `ParseHudSheet.cs` - reads the HUD sheet's JSON regions into `HudSheet`
+        - `AdjustPlayerHealth.cs` - steps the player's health within 0 and its maximum (Light Charges untouched)
     - `Composition\`
       - `BeaconCoreRegistration.cs` - `AddBeaconCore()` registers Core Models and Commands as DI singletons
       - `ExceedsDependencyLimitAttribute.cs` - allows a constructor over the four-dependency limit, with a reason
@@ -105,7 +105,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `Player.cs` - player state: position (sprite origin), box offset, velocity, grounded, hitbox size, move speed and jump height
         - `DummyTestNPC.cs` - placeholder NPC state: movement, hitbox size, speeds and jump timer
         - `Orc.cs` - orc state: position, hitbox, sprite, behavior node, timers and pending hit
-        - `PlayerVitals.cs` - health, max health and light count shown on the HUD (display only so far)
+        - `PlayerVitals.cs` - health, max health and Light Charges (spend/gain, 0 to 9) shown on the HUD
       - `Input\`
         - `InputState.cs` - held walk, down and jump keys, pending jump and attack presses and the level warp request, written by the host
       - `Time\`

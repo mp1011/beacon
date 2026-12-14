@@ -16,6 +16,8 @@ public class CoreCodingGuidelines
         [typeof(TileCoordinate)] = "Value type created wherever a tile is addressed.",
         [typeof(TileLayer)] = "Parsed from a level's layer file and held by TileMap.Layers.",
         [typeof(LayerPiece)] = "Value type returned by PlaceLayerTiles each frame.",
+        [typeof(LevelBeacon)] = "Built by the level parsers and held by TileMap.Beacons.",
+        [typeof(LightWindow)] = "Built by TraceBeaconLight and held by LightMap.Windows.",
         [typeof(TileRegion)] = "Built from level data and held by TileMap.",
         [typeof(TileSheet)] = "Parsed from the sheet JSON at load time and held by TileMap.Sheets.",
         [typeof(TileType)] = "Enum.",

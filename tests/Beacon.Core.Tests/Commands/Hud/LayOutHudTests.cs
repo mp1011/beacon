@@ -10,7 +10,7 @@ public class LayOutHudTests
     {
         Health = 2 * PlayerVitals.HitpointsPerHeart,
         MaxHealth = 4 * PlayerVitals.HitpointsPerHeart,
-        Lights = 7,
+        LightCharges = 7,
     };
 
     public LayOutHudTests()
@@ -23,7 +23,7 @@ public class LayOutHudTests
         Region(name: HudRegions.HeartFull, width: 8, height: 7);
         Region(name: HudRegions.HeartEmpty, width: 8, height: 7);
         Region(name: HudRegions.LightIcon, width: 12, height: 14);
-        for (var digit = 0; digit <= PlayerVitals.MaxLights; digit++)
+        for (var digit = 0; digit <= PlayerVitals.MaxLightCharges; digit++)
         {
             Region(name: HudRegions.Digit(digit), width: 5, height: 6);
         }
@@ -161,10 +161,11 @@ public class LayOutHudTests
 
     [Theory]
     [InlineData(0)]
-    [InlineData(PlayerVitals.MaxLights)]
-    public void ShowsTheLightCountRightOfTheLightIcon(int lights)
+    [InlineData(5)]
+    [InlineData(PlayerVitals.MaxLightCharges)]
+    public void ShowsTheLightChargesRightOfTheLightIcon(int lights)
     {
-        _vitals.Lights = lights;
+        _vitals.LightCharges = lights;
 
         var icon = Assert.Single(Pieces(HudRegions.LightIcon));
         var digit = Assert.Single(collection: LayOut(), predicate: piece => piece.Region.StartsWith("digit_"));

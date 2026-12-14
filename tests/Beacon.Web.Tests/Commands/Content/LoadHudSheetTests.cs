@@ -10,9 +10,9 @@ public class LoadHudSheetTests
 
         var vitals = new PlayerVitals { Health = 1, MaxHealth = 2 };
         var layOut = new LayOutHud(sheet, vitals);
-        for (var lights = 0; lights <= PlayerVitals.MaxLights; lights++)
+        for (var lights = 0; lights <= PlayerVitals.MaxLightCharges; lights++)
         {
-            vitals.Lights = lights;
+            vitals.LightCharges = lights;
             Assert.NotEmpty(layOut.Execute());
         }
     }

@@ -8,6 +8,7 @@ public class FindStaminaLimitTests
 
     public FindStaminaLimitTests()
     {
+        _map.SetBeacon(x: 0, y: 0);
         for (var y = -10; y <= 10; y++)
         {
             _map.SetSolid(x: -3, y); // shadow to the left of x = -3

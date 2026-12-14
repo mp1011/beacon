@@ -1,19 +1,26 @@
 namespace Beacon.Web.Commands.Rendering;
 
-/// <summary>Draws the Beacon as a small, unshaded yellow square at its tile centre. Needs an active camera.</summary>
-public sealed class DrawBeacon(TileMap tileMap)
+/// <summary>Draws every Beacon's current animation frame 1:1, unshaded: a Beacon is a light. Needs an active camera.</summary>
+public sealed class DrawBeacon(TileMap tileMap, DrawSpriteFrame drawSpriteFrame)
 {
-    private const int MarkerSize = 4;
-
     public void Execute()
     {
-        var offset = (TileMap.TileSize - MarkerSize) / 2;
-        Raylib.DrawRectangle(
-            posX: tileMap.BeaconTile.X * TileMap.TileSize + offset,
-            posY: tileMap.BeaconTile.Y * TileMap.TileSize + offset,
-            width: MarkerSize,
-            height: MarkerSize,
-            Color.Yellow
-        );
+        foreach (var beacon in tileMap.Beacons)
+        {
+            var sprite = beacon.Sprite;
+            if (sprite.Frame >= sprite.Frames.Count || sprite.SheetOf(sprite.Animation) is not { } sheet)
+            {
+                continue;
+            }
+
+            drawSpriteFrame.Execute(
+                body: beacon,
+                sheet,
+                sprite.Frames[sprite.Frame],
+                mirrored: false,
+                flashStrength: 0f,
+                flashHue: 0
+            );
+        }
     }
 }

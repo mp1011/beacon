@@ -4,7 +4,7 @@
 - The virtual screen is 320x180 (`ScreenLayout`). The top `HudHeight` (24) rows are the HUD panel and the world view is the 320x156 below it (`Camera.ViewWidth/ViewHeight`).
 - The HUD has its own render target (`VirtualScreen.HudTarget`), so no world drawing can reach it. Anything about the world (camera, culling, layers) uses `Camera.View*`; anything about the window (`FitViewToWindow`, window size) uses `ScreenLayout`.
 - `LayOutHud` (Core) decides what goes where; `DrawHud` (Web) only draws the pieces. Flipped pieces use a negative source height.
-- Alt + minus / plus changes the health (one hitpoint) and light count (`PlayerVitals`) by one. No game logic uses those values yet.
+- Alt + minus / plus changes the health (`PlayerVitals`, one hitpoint) by one; it does not touch the Light Charges.
 - A heart stands for `PlayerVitals.HitpointsPerHeart` hitpoints. A partly filled one is the full heart with its red faded toward black: `LoadSpriteTextures` uploads one faded copy of the HUD image per missing hitpoint (`FadeHeartRed`), and `HudPiece.MissingHitpoints` picks the copy.
 
 ## Camera (Core)

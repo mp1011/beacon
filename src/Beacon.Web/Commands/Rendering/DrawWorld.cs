@@ -6,6 +6,7 @@ public sealed class DrawWorld(
     DrawLevel drawLevel,
     DrawActors drawActors,
     DrawTileLayers drawTileLayers,
+    DrawBeaconPrompt drawBeaconPrompt,
     Camera camera,
     VirtualScreen virtualScreen)
 {
@@ -23,6 +24,7 @@ public sealed class DrawWorld(
         drawLevel.Execute();
         drawActors.Execute();
         drawTileLayers.Execute(inFront: true);
+        drawBeaconPrompt.Execute();
         Raylib.EndMode2D();
         Raylib.EndTextureMode();
     }

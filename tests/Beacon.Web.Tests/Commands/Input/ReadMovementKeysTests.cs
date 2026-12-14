@@ -44,4 +44,14 @@ public class ReadMovementKeysTests
 
         Assert.True(_input.AttackPressed);
     }
+
+    [Fact]
+    public void TheAttackKeyIsHeldOnlyWhileItIsDown()
+    {
+        Frame([KeyboardKey.A]);
+        Assert.True(_input.AttackHeld);
+
+        Frame([]);
+        Assert.False(_input.AttackHeld);
+    }
 }

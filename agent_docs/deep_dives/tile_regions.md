@@ -6,7 +6,7 @@ How the Main Layer stores tiles. Plan: `agent_docs/plans/december_2026/tile_regi
 - `TileMap.Regions`: non-overlapping `TileRegion`s. Each region has an `Origin` (upper left tile) and a dense `int[,] Tiles` of tile ids indexed **`[x, y]`** relative to that origin. Each axis is 16 to 256 tiles (`TileRegion.MinSize` / `MaxSize`).
 - **Outside every region is Solid.** Light stops there and actors cannot leave the authored area. A level's padding and the void beyond it read the same.
 - `TileMap.RegionsByCell` maps each 256x256 world cell, keyed `(x >> 8, y >> 8)`, to the regions overlapping it. A region spans at most 2x2 cells, so a lookup checks at most four regions. `>>` is floor division for negative ints too.
-- Spawn, NpcSpawn and BeaconTile are still on `TileMap`. **Where they should live is an open decision for the user**; do not move them without asking.
+- Spawn, NpcSpawn and Beacons are still on `TileMap`. **Where they should live is an open decision for the user**; do not move them without asking.
 
 ## Tile sheets
 - A tile id is a cell of a tile sheet, numbered row-major from 1 (AA = 1, AB = 2, ... AH = 8); **0 is empty**. Each region names its sheet (`TileRegion.Sheet`, default `"tiles"`); `TileMap.Sheets` holds the parsed `TileSheet`s (`src/Content/tiles.pixels.json`, read by `ParseTileSheet`, which needs the sheet loaded before any level is parsed). `TileSheet.WallTile` (8, AH) is what `#` and the bitmap's red pixels become.

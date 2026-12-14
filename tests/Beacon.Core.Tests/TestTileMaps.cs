@@ -47,6 +47,14 @@ internal static class TestTileMaps
         return new TileMap { Layers = [layer] };
     }
 
+    /// <summary>Puts a Beacon on a tile, replacing any the map has.</summary>
+    public static void SetBeacon(this TileMap map, int x, int y, bool active = true) =>
+        map.Beacons = [new LevelBeacon(new TileCoordinate(x, y), active)];
+
+    /// <summary>Adds a Beacon on a tile to those the map has.</summary>
+    public static void AddBeacon(this TileMap map, int x, int y, bool active = true) =>
+        map.Beacons = [.. map.Beacons, new LevelBeacon(new TileCoordinate(x, y), active)];
+
     public static FindTileType TypeFinder(this TileMap map) => new(tileMap: map, new FindTileCell(map));
 
     /// <summary>Sets a tile inside one of the map's regions.</summary>
