@@ -17,7 +17,7 @@ public sealed class SetPlayerHorizontalVelocity(Player player, InputState input)
 
         if (player.StompBounceDirection != 0)
         {
-            player.Velocity.X = player.StompBounceDirection * Player.MoveSpeed;
+            player.Velocity.X = player.StompBounceDirection * player.MoveSpeed;
             return;
         }
 
@@ -30,8 +30,8 @@ public sealed class SetPlayerHorizontalVelocity(Player player, InputState input)
         var direction = input.WalkDirection;
         var velocity = player.Velocity.X;
         var braking = velocity != 0 && Math.Sign(velocity) != direction;
-        var target = braking ? 0 : direction * Player.MoveSpeed;
-        var change = braking ? Player.Deceleration : Player.Acceleration;
+        var target = braking ? 0 : direction * player.MoveSpeed;
+        var change = braking ? player.Deceleration : player.Acceleration;
         player.Velocity.X = velocity + Math.Clamp(value: target - velocity, min: -change, max: change);
     }
 }

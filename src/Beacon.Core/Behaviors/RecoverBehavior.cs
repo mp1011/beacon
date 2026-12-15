@@ -10,16 +10,12 @@ public sealed class RecoverBehavior(FindGroundBelow findGroundBelow) : IBehavior
     {
         var seeker = (ITargetSeeker)enemy;
         var position = new PixelPoint(seeker.Position.X, seeker.Position.Y);
-        seeker.TargetPosition = position with { Y = findGroundBelow.Execute(position) - JawBat.RecoverHeight };
+        seeker.TargetPosition = position with { Y = findGroundBelow.Execute(position) - ((JawBat)enemy).RecoverHeight };
         enemy.KeepPlaying(EnemyAnimations.Flying);
         enemy.Velocity.X = 0;
     }
 
     public void OnStateUpdate(IEnemy enemy)
-    {
-    }
-
-    public void OnStateExit(IEnemy enemy)
     {
     }
 }

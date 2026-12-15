@@ -4,19 +4,13 @@ namespace Beacon.Core.Behaviors;
 /// Reacts to a hit (see <see cref="IEnemy.PendingKnockbackDirection"/>): plays Hurt once and is knocked back for a few
 /// steps, then stands.
 /// </summary>
-public sealed class KnockbackBehavior : IBehaviorState
+public sealed class KnockbackBehavior(KnockbackSettings settings) : IBehaviorState
 {
-    /// <summary>Subpixels per fixed step of the kickback (about 1.5 px).</summary>
-    public const int KnockbackSpeed = 383;
-
-    /// <summary>Fixed steps the kickback lasts: about 12 px in all.</summary>
-    public const int KnockbackSteps = 8;
-
     public void OnStateEnter(IEnemy enemy)
     {
         enemy.Play(EnemyAnimations.Hurt, loops: false);
-        enemy.Velocity.X = enemy.PendingKnockbackDirection * KnockbackSpeed;
-        enemy.KnockbackStepsLeft = KnockbackSteps;
+        enemy.Velocity.X = enemy.PendingKnockbackDirection * settings.Speed;
+        enemy.KnockbackStepsLeft = settings.Steps;
         enemy.PendingKnockbackDirection = 0;
     }
 

@@ -99,7 +99,7 @@ public sealed class BuildOrcBehavior(
     private bool ShouldChase(IEnemy enemy)
     {
         var (offset, inSight) = sensePlayer.Execute(enemy);
-        return inSight && Math.Abs(offset) > Orc.AttackDistance;
+        return inSight && Math.Abs(offset) > ((Orc)enemy).AttackDistance;
     }
 
     private bool CanAttack(IEnemy enemy) =>

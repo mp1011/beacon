@@ -7,7 +7,7 @@ internal static class TestJawBatBehaviors
     public static Player FarAwayPlayer()
     {
         var player = new Player();
-        player.Position.X = 100 * JawBat.AggroRangeX;
+        player.Position.X = 100 * JawBatTuning.AggroRangeX;
         return player;
     }
 

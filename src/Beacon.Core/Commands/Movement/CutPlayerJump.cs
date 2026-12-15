@@ -8,7 +8,7 @@ public sealed class CutPlayerJump(Player player, InputState input)
         if (!input.JumpHeld && player.StompBounceDirection == 0)
         {
             // Up is negative.
-            player.Velocity.Y = Math.Max(player.Velocity.Y, -Player.ReleasedJumpSpeed);
+            player.Velocity.Y = Math.Max(player.Velocity.Y, -player.ReleasedJumpSpeed);
         }
     }
 }

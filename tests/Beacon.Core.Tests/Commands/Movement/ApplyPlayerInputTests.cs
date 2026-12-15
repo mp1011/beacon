@@ -10,7 +10,7 @@ public class ApplyPlayerInputTests
 
         Apply(player, input);
 
-        Assert.Equal(expected: Player.Acceleration, actual: player.Velocity.X);
+        Assert.Equal(expected: PlayerTuning.Acceleration, actual: player.Velocity.X);
         Assert.True(player.Velocity.Y < 0);
         Assert.False(input.JumpPressed);
     }
@@ -30,7 +30,7 @@ public class ApplyPlayerInputTests
     public void ACrouchingPlayerTurnsButNeitherWalksNorJumps()
     {
         var player = new Player { Collision = { IsGrounded = true } };
-        player.Velocity.X = Player.MoveSpeed;
+        player.Velocity.X = PlayerTuning.MoveSpeed;
         var input = new InputState { DownHeld = true, LeftHeld = true, JumpPressed = true, JumpHeld = true };
 
         Apply(player, input);

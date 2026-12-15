@@ -26,24 +26,24 @@ public class HoverBehaviorTests
     {
         Assert.Equal(expected: EnemyAnimations.Flying, actual: _jawBat.Sprite.Animation);
         Assert.Equal(
-            expected: new PixelPoint(X: HomeX + JawBat.DriftRange, Y: HomeY),
+            expected: new PixelPoint(X: HomeX + JawBatTuning.DriftRange, Y: HomeY),
             actual: _jawBat.TargetPosition
         );
-        Assert.Equal(expected: (JawBat.DriftSpeed, false), actual: (_jawBat.Velocity.X, _jawBat.FacingLeft));
+        Assert.Equal(expected: (JawBatTuning.DriftSpeed, false), actual: (_jawBat.Velocity.X, _jawBat.FacingLeft));
     }
 
     [Fact]
     public void TurnsBackAtEachEndOfItsRange()
     {
-        UpdateAt(HomeX + JawBat.DriftRange);
+        UpdateAt(HomeX + JawBatTuning.DriftRange);
 
-        Assert.Equal(expected: HomeX - JawBat.DriftRange, actual: _jawBat.TargetPosition.X);
-        Assert.Equal(expected: (-JawBat.DriftSpeed, true), actual: (_jawBat.Velocity.X, _jawBat.FacingLeft));
+        Assert.Equal(expected: HomeX - JawBatTuning.DriftRange, actual: _jawBat.TargetPosition.X);
+        Assert.Equal(expected: (-JawBatTuning.DriftSpeed, true), actual: (_jawBat.Velocity.X, _jawBat.FacingLeft));
 
-        UpdateAt(HomeX - JawBat.DriftRange);
+        UpdateAt(HomeX - JawBatTuning.DriftRange);
 
-        Assert.Equal(expected: HomeX + JawBat.DriftRange, actual: _jawBat.TargetPosition.X);
-        Assert.Equal(expected: (JawBat.DriftSpeed, false), actual: (_jawBat.Velocity.X, _jawBat.FacingLeft));
+        Assert.Equal(expected: HomeX + JawBatTuning.DriftRange, actual: _jawBat.TargetPosition.X);
+        Assert.Equal(expected: (JawBatTuning.DriftSpeed, false), actual: (_jawBat.Velocity.X, _jawBat.FacingLeft));
     }
 
     [Fact]
@@ -53,6 +53,6 @@ public class HoverBehaviorTests
 
         UpdateAt(HomeX);
 
-        Assert.Equal(expected: (-JawBat.DriftSpeed, true), actual: (_jawBat.Velocity.X, _jawBat.FacingLeft));
+        Assert.Equal(expected: (-JawBatTuning.DriftSpeed, true), actual: (_jawBat.Velocity.X, _jawBat.FacingLeft));
     }
 }

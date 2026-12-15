@@ -15,15 +15,11 @@ public sealed class StompEnemy(Player player, Orc orc)
             return;
         }
 
-        player.StompBounceDirection = BounceDirection();
-        player.Velocity.X = player.StompBounceDirection * Player.MoveSpeed;
-        player.Velocity.Y = -Player.StompBounceSpeed;
-        player.Collision.IsGrounded = false;
-        player.CoyoteStepsLeft = 0;
+        player.BounceOffStomped(orc.BoxCentreX);
 
         if (orc.Sprite.HurtFlashStepsLeft == 0)
         {
-            orc.ChangeHealth(-Player.StompDamage);
+            orc.ChangeHealth(-player.StompDamage);
             orc.Sprite.HurtFlashStepsLeft = ActorSprite.HurtFlashSteps;
         }
     }
@@ -32,20 +28,4 @@ public sealed class StompEnemy(Player player, Orc orc)
     private bool IsOnTheOrc() =>
         player.Velocity.Y >= 0 && player.BoxBottom == orc.BoxTop
         && player.BoxLeft < orc.BoxRight && orc.BoxLeft < player.BoxRight;
-
-    private int BounceDirection()
-    {
-        if (player.StompBounceDirection != 0)
-        {
-            return -player.StompBounceDirection;
-        }
-
-        var away = Math.Sign(player.BoxCentreX - orc.BoxCentreX);
-        if (away != 0)
-        {
-            return away;
-        }
-
-        return player.FacingLeft ? 1 : -1;
-    }
 }

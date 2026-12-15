@@ -38,14 +38,7 @@ public sealed class HurtPlayerWithOrcAttack(Player player, ActorSprite playerSpr
 
         orc.AttackHitRegistered = true;
         vitals.ChangeHealth(-orc.DamageStrength);
-        playerSprite.Animation = PlayerAnimations.Hurt;
-        playerSprite.Frame = 0;
-        playerSprite.StepsOnFrame = 0;
-        playerSprite.Loops = false;
-        playerSprite.HoldFrame = null;
-        playerSprite.Finished = false;
-        playerSprite.MirrorOverride = null;
-        playerSprite.HurtFlashStepsLeft = ActorSprite.HurtFlashSteps;
+        playerSprite.StartHurt();
     }
 
     private bool Overlaps(PixelRect box) =>

@@ -33,8 +33,8 @@ public class TurnPlayerTests
     }
 
     [Theory]
-    [InlineData(false, Player.MoveSpeed)]
-    [InlineData(true, -Player.MoveSpeed)]
+    [InlineData(false, PlayerTuning.MoveSpeed)]
+    [InlineData(true, -PlayerTuning.MoveSpeed)]
     public void SlidingWithNoDirectionHeldDoesNotTurnThePlayer(bool facingLeft, int velocity)
     {
         _player.FacingLeft = facingLeft;

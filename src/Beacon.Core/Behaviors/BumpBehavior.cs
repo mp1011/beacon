@@ -11,14 +11,10 @@ public sealed class BumpBehavior : IBehaviorState
         enemy.Play(EnemyAnimations.Hurt, loops: false);
         enemy.PendingKnockbackDirection = 0;
         enemy.Velocity.X = 0;
-        enemy.Velocity.Y = -JawBat.BumpBounce;
+        enemy.Velocity.Y = -((JawBat)enemy).BumpBounce;
     }
 
     public void OnStateUpdate(IEnemy enemy)
-    {
-    }
-
-    public void OnStateExit(IEnemy enemy)
     {
     }
 }

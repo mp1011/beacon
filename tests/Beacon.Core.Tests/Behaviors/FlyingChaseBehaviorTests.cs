@@ -3,7 +3,7 @@ namespace Beacon.Core.Tests.Behaviors;
 public class FlyingChaseBehaviorTests
 {
     private const int PlayerX = 300;
-    private const int Distance = 4 * JawBat.OffsetBesidePlayer;
+    private const int Distance = 4 * JawBatTuning.OffsetBesidePlayer;
 
     private readonly Player _player = new();
     private readonly JawBat _jawBat = new();
@@ -25,7 +25,7 @@ public class FlyingChaseBehaviorTests
         _chase.OnStateEnter(_jawBat);
 
         Assert.Equal(expected: EnemyAnimations.Flying, actual: _jawBat.Sprite.Animation);
-        Assert.Equal(expected: -side * JawBat.ChasingSpeed, actual: _jawBat.Velocity.X);
+        Assert.Equal(expected: -side * JawBatTuning.ChasingSpeed, actual: _jawBat.Velocity.X);
         Assert.Equal(expected: side > 0, actual: _jawBat.FacingLeft);
     }
 

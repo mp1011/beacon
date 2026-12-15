@@ -22,7 +22,7 @@ public class StompStepTests : StepSimulationFixture
 
         Assert.Equal(expected: FloorTop, actual: _player.BoxBottom);
         Assert.True(_player.BoxRight <= orc.BoxLeft || _player.BoxLeft >= orc.BoxRight);
-        Assert.Equal(expected: orc.MaxHealth - Player.StompDamage, actual: orc.Health);
+        Assert.Equal(expected: orc.MaxHealth - PlayerTuning.StompDamage, actual: orc.Health);
     }
 
     [Fact]

@@ -23,7 +23,7 @@ public class CanJawBatBiteTests
     [InlineData(-1)]
     public void DoesNotBiteFromTooFarToTheSide(int side)
     {
-        BatAt(right: side * (JawBat.BiteRange + 1), up: _player.Height + 1);
+        BatAt(right: side * (JawBatTuning.BiteRange + 1), up: _player.Height + 1);
 
         Assert.False(Can());
     }
@@ -31,7 +31,7 @@ public class CanJawBatBiteTests
     [Fact]
     public void DoesNotBiteFromTooHigh()
     {
-        BatAt(right: 0, up: _player.Height + JawBat.BiteRange);
+        BatAt(right: 0, up: _player.Height + JawBatTuning.BiteRange);
 
         Assert.False(Can());
     }

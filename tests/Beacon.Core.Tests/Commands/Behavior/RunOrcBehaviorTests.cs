@@ -101,7 +101,7 @@ public class RunOrcBehaviorTests
         Run(600);
 
         Assert.Equal(expected: EnemyAnimations.Idle, actual: _orc.Sprite.Animation);
-        Assert.InRange(actual: _player.BoxCentreX - _orc.BoxCentreX, low: 1, high: Orc.AttackDistance);
+        Assert.InRange(actual: _player.BoxCentreX - _orc.BoxCentreX, low: 1, high: OrcTuning.AttackDistance);
     }
 
     [Fact]
@@ -222,7 +222,7 @@ public class RunOrcBehaviorTests
         RunAnimated(SwingSteps + 1);
         Assert.NotEqual(expected: EnemyAnimations.Attack, actual: _orc.Sprite.Animation);
 
-        RunAnimated(Orc.SwingCooldownSteps - 2);
+        RunAnimated(OrcTuning.SwingCooldownSteps - 2);
         Assert.NotEqual(expected: EnemyAnimations.Attack, actual: _orc.Sprite.Animation);
 
         RunAnimated(3);
@@ -239,7 +239,7 @@ public class RunOrcBehaviorTests
         Assert.Equal(expected: EnemyAnimations.Walk, actual: _orc.Sprite.Animation);
         _player.BoxLeft = _orc.BoxLeft + Tile;
 
-        RunAnimated(Orc.SwingCooldownSteps - 4);
+        RunAnimated(OrcTuning.SwingCooldownSteps - 4);
         Assert.NotEqual(expected: EnemyAnimations.Attack, actual: _orc.Sprite.Animation);
 
         RunAnimated(3);
@@ -252,7 +252,7 @@ public class RunOrcBehaviorTests
         GiveAttackSheet();
         RunAnimated(2);
         PlayerAt(5);
-        RunAnimated(SwingSteps + Orc.SwingCooldownSteps - 2);
+        RunAnimated(SwingSteps + OrcTuning.SwingCooldownSteps - 2);
         var shown = (_orc.Sprite.Frame, _orc.Sprite.StepsOnFrame);
 
         RunAnimated(1);
@@ -269,7 +269,7 @@ public class RunOrcBehaviorTests
         RunAnimated(2);
         PlayerAt(4);
 
-        RunAnimated(SwingSteps + Orc.SwingCooldownSteps + 5);
+        RunAnimated(SwingSteps + OrcTuning.SwingCooldownSteps + 5);
 
         Assert.Equal(expected: EnemyAnimations.Walk, actual: _orc.Sprite.Animation);
     }

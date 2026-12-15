@@ -7,7 +7,7 @@ public class RecoverBehaviorTests
     private readonly TileMap _map = TestTileMaps.Open();
     private readonly JawBat _jawBat = new()
     {
-        Velocity = { X = JawBat.BitingSpeed },
+        Velocity = { X = JawBatTuning.BitingSpeed },
         Sprite = { Animation = EnemyAnimations.Hurt },
     };
 
@@ -26,7 +26,7 @@ public class RecoverBehaviorTests
         Behavior().OnStateEnter(_jawBat);
 
         Assert.Equal(
-            expected: new PixelPoint(X: 40, Y: FloorRow * TileMap.TileSize - JawBat.RecoverHeight),
+            expected: new PixelPoint(X: 40, Y: FloorRow * TileMap.TileSize - JawBatTuning.RecoverHeight),
             actual: _jawBat.TargetPosition
         );
         Assert.Equal(expected: EnemyAnimations.Flying, actual: _jawBat.Sprite.Animation);

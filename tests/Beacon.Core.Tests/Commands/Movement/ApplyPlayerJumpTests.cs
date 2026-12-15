@@ -13,6 +13,6 @@ public class ApplyPlayerJumpTests
             new CutPlayerJump(player, input)
         ).Execute();
 
-        Assert.Equal(expected: -Player.ReleasedJumpSpeed, actual: player.Velocity.Y);
+        Assert.Equal(expected: -PlayerTuning.ReleasedJumpSpeed, actual: player.Velocity.Y);
     }
 }

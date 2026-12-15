@@ -16,8 +16,11 @@ public static partial class Program
         provider.GetRequiredService<LoadOrcSprite>().Execute();
         provider.GetRequiredService<LoadJawBatSprite>().Execute();
         provider.GetRequiredService<LoadBeaconSprite>().Execute();
-        provider.GetRequiredService<LoadOrcStamina>().Execute();
+        provider.GetRequiredService<LoadOrcStats>().Execute();
+        provider.GetRequiredService<LoadJawBatStats>().Execute();
+        provider.GetRequiredService<LoadPlayerStats>().Execute();
         provider.GetRequiredService<LoadStaminaBands>().Execute();
+        provider.GetRequiredService<LoadKnockbackSettings>().Execute();
         provider.GetRequiredService<LoadHudSheet>().Execute();
         provider.GetRequiredService<LoadLevel>().Execute(1);
 

@@ -10,8 +10,12 @@ public interface IBehaviorState
     void OnStateEnter(IEnemy enemy);
 
     /// <summary>Once per step while the enemy is in this state, from the step after it entered.</summary>
-    void OnStateUpdate(IEnemy enemy);
+    void OnStateUpdate(IEnemy enemy)
+    {
+    }
 
     /// <summary>Once, on the step the enemy leaves this state.</summary>
-    void OnStateExit(IEnemy enemy);
+    void OnStateExit(IEnemy enemy)
+    {
+    }
 }

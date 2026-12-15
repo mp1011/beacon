@@ -1,0 +1,26 @@
+{
+  "hitpoints": 20,
+  "biteDamage": 4,
+  "flapBoost": 544,
+  "minFlapDuration": 2,
+  "hoverFlapDuration": 4,
+  "maxFlapDuration": 6,
+  "pixelsPerFlapStep": 4,
+  "driftSpeed": 64,
+  "driftRange": 24,
+  "chasingSpeed": 256,
+  "heightAbovePlayer": 40,
+  "offsetBesidePlayer": 24,
+  "aggroRangeX": 112,
+  "aggroRangeY": 80,
+  "biteRange": 48,
+  "biteHop": 512,
+  "bitingSpeed": 384,
+  "bumpBounce": 768,
+  "recoverHeight": 48,
+  "stamina": {
+    "maxStamina": 100,
+    "recoveryPerSecond": 20,
+    "costs": {}
+  }
+}

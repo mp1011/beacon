@@ -74,7 +74,7 @@ public sealed class StepSimulationTests : StepSimulationFixture
         // Centre starts on the deadzone's right edge, so only this step's movement takes it past.
         camera.Position.X -= Camera.DeadzoneWidth / 2;
         _input.RightHeld = true;
-        _player.Velocity.X = Player.MoveSpeed; // already up to speed
+        _player.Velocity.X = PlayerTuning.MoveSpeed; // already up to speed
 
         Step();
 
@@ -82,8 +82,8 @@ public sealed class StepSimulationTests : StepSimulationFixture
     }
 
     [Theory]
-    [InlineData(40, false, Player.MoveSpeed)]
-    [InlineData(250, true, Player.MoveSpeed)]
+    [InlineData(40, false, PlayerTuning.MoveSpeed)]
+    [InlineData(250, true, PlayerTuning.MoveSpeed)]
     [InlineData(40, false, 100)] // slower than a pixel per step
     [InlineData(40, false, 640)]
     public void AWalkingPlayerDoesNotShimmerOnScreenOnceTheCameraIsFollowing(int startX, bool left, int speed)

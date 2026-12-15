@@ -8,25 +8,22 @@ public sealed class JawBatBiteBehavior(SensePlayer sensePlayer) : IBehaviorState
 {
     public void OnStateEnter(IEnemy enemy)
     {
+        var jawBat = (JawBat)enemy;
         enemy.Play(EnemyAnimations.Attack, loops: false);
         enemy.Sprite.HoldFrame = JawBat.BiteHoldFrame;
         enemy.Sprite.FrameDurationOverride = JawBat.BiteFrameDuration;
         enemy.AttackHitRegistered = false;
-        enemy.Velocity.Y = -JawBat.BiteHop;
+        enemy.Velocity.Y = -jawBat.BiteHop;
         OnStateUpdate(enemy);
     }
 
     public void OnStateUpdate(IEnemy enemy)
     {
         var offset = sensePlayer.Execute(enemy).Offset;
-        enemy.Velocity.X = Math.Sign(offset) * JawBat.BitingSpeed;
+        enemy.Velocity.X = Math.Sign(offset) * ((JawBat)enemy).BitingSpeed;
         if (offset != 0)
         {
             enemy.FacingLeft = offset < 0;
         }
-    }
-
-    public void OnStateExit(IEnemy enemy)
-    {
     }
 }

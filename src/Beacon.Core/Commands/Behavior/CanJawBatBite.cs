@@ -9,12 +9,13 @@ public sealed class CanJawBatBite(Player player, CheckLineOfSight checkLineOfSig
 {
     public bool Execute(IEnemy enemy)
     {
+        var biteRange = ((JawBat)enemy).BiteRange;
         var target = new PixelPoint(player.BoxCentreX, player.BoxCentreY);
         var from = new PixelPoint(enemy.Position.X, enemy.Position.Y);
         var (across, down) = (target.X - from.X, target.Y - from.Y);
 
         return enemy.Sprite.FramesOf(EnemyAnimations.Attack).Count > 0
-            && across * across + down * down <= JawBat.BiteRange * JawBat.BiteRange
+            && across * across + down * down <= biteRange * biteRange
             && from.Y < player.BoxTop
             && !enemy.Overlaps(player)
             && checkLineOfSight.Execute(from, to: target);

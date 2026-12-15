@@ -11,8 +11,8 @@ public class SelectPlayerAnimationTests
     private void Select() => new SelectPlayerAnimation(_player, _sprite, _input).Execute();
 
     [Theory]
-    [InlineData(-Player.MoveSpeed)]
-    [InlineData(Player.MoveSpeed)]
+    [InlineData(-PlayerTuning.MoveSpeed)]
+    [InlineData(PlayerTuning.MoveSpeed)]
     public void AMovingPlayerWalks(int velocity)
     {
         _player.FacingLeft = velocity < 0;
@@ -105,7 +105,7 @@ public class SelectPlayerAnimationTests
         Select();
         _player.Collision.IsGrounded = true;
         Select();
-        _player.Velocity.X = Player.MoveSpeed;
+        _player.Velocity.X = PlayerTuning.MoveSpeed;
 
         Select();
 
@@ -124,7 +124,7 @@ public class SelectPlayerAnimationTests
             actual: (_sprite.Animation, _sprite.Loops, _input.AttackPressed)
         );
 
-        _player.Velocity.X = Player.MoveSpeed;
+        _player.Velocity.X = PlayerTuning.MoveSpeed;
         Select();
         Assert.Equal(expected: PlayerAnimations.Attack, actual: _sprite.Animation);
 
@@ -243,7 +243,7 @@ public class SelectPlayerAnimationTests
     {
         Turn(facingLeft: true);
         _sprite.Frame = 1;
-        _player.Velocity.X = -Player.MoveSpeed;
+        _player.Velocity.X = -PlayerTuning.MoveSpeed;
 
         Select();
 
@@ -304,7 +304,7 @@ public class SelectPlayerAnimationTests
     {
         _sprite.Frame = 2;
         _sprite.StepsOnFrame = 7;
-        _player.Velocity.X = Player.MoveSpeed;
+        _player.Velocity.X = PlayerTuning.MoveSpeed;
 
         Select();
 

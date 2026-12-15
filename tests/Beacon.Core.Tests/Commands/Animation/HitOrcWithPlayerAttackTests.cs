@@ -10,6 +10,7 @@ public sealed class HitOrcWithPlayerAttackTests : StepSimulationFixture
     public HitOrcWithPlayerAttackTests()
     {
         _orc = _provider.GetRequiredService<Orc>();
+        _provider.GetRequiredService<ParseKnockbackSettings>().Execute("""{ "speed": 300, "steps": 6 }""");
         _playerSprite = _provider.GetRequiredService<ActorSprite>();
 
         // The player's art spans x 38..54 at the start; the attack frame's weapon box covers x 50..60.
@@ -125,7 +126,7 @@ public sealed class HitOrcWithPlayerAttackTests : StepSimulationFixture
         Assert.InRange(
             actual: total,
             low: 1,
-            high: KnockbackBehavior.KnockbackSteps * KnockbackBehavior.KnockbackSpeed / IMovable.SubpixelsPerPixel + 1
+            high: 6 * 300 / IMovable.SubpixelsPerPixel + 1
         );
         Assert.Equal(expected: 0, actual: _orc.KnockbackStepsLeft);
     }

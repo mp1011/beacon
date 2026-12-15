@@ -14,7 +14,7 @@ public class WalkerExtensionsTests
         player.Walk(direction);
         npc.Walk(direction);
 
-        Assert.Equal(expected: (direction * Player.MoveSpeed, 7), actual: (player.Velocity.X, player.Velocity.Y));
+        Assert.Equal(expected: (direction * PlayerTuning.MoveSpeed, 7), actual: (player.Velocity.X, player.Velocity.Y));
         Assert.Equal(expected: (direction * DummyTestNPC.MoveSpeed, 7), actual: (npc.Velocity.X, npc.Velocity.Y));
     }
 }

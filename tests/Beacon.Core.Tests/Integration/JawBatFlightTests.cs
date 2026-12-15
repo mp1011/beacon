@@ -65,11 +65,15 @@ public class JawBatFlightTests
         }
 
         var slack = TileMap.TileSize / 4;
-        Assert.InRange(actual: leftMost, low: home.X - JawBat.DriftRange - slack, high: home.X - JawBat.DriftRange / 2);
+        Assert.InRange(
+            actual: leftMost,
+            low: home.X - JawBatTuning.DriftRange - slack,
+            high: home.X - JawBatTuning.DriftRange / 2
+        );
         Assert.InRange(
             actual: rightMost,
-            low: home.X + JawBat.DriftRange / 2,
-            high: home.X + JawBat.DriftRange + slack
+            low: home.X + JawBatTuning.DriftRange / 2,
+            high: home.X + JawBatTuning.DriftRange + slack
         );
     }
 
@@ -78,7 +82,7 @@ public class JawBatFlightTests
     [InlineData(-1)]
     public void SettlesAboveAndBesideAPlayerStandingInRange(int side)
     {
-        PlayerStandsBelowHome(pixelsFromHome: side * JawBat.AggroRangeX / 2);
+        PlayerStandsBelowHome(pixelsFromHome: side * JawBatTuning.AggroRangeX / 2);
 
         for (var step = 0; step < ThreeSeconds; step++)
         {
@@ -86,8 +90,8 @@ public class JawBatFlightTests
         }
 
         var slack = TileMap.TileSize / 2;
-        var targetX = _player.Position.X - side * JawBat.OffsetBesidePlayer;
-        var targetY = _player.Position.Y - JawBat.HeightAbovePlayer;
+        var targetX = _player.Position.X - side * JawBatTuning.OffsetBesidePlayer;
+        var targetY = _player.Position.Y - JawBatTuning.HeightAbovePlayer;
         Assert.InRange(actual: _jawBat.Position.X, low: targetX - slack, high: targetX + slack);
         Assert.InRange(actual: _jawBat.Position.Y, low: targetY - slack, high: targetY + slack);
     }
@@ -96,14 +100,17 @@ public class JawBatFlightTests
     public void DriftsBackHomeOnceThePlayerHasGone()
     {
         var home = _jawBat.HomePosition;
-        PlayerStandsBelowHome(pixelsFromHome: JawBat.AggroRangeX * 3 / 4);
+        PlayerStandsBelowHome(pixelsFromHome: JawBatTuning.AggroRangeX * 3 / 4);
         for (var step = 0; step < ThreeSeconds; step++)
         {
             Step();
         }
 
-        Assert.True(condition: _jawBat.Position.X > home.X + JawBat.DriftRange, userMessage: "it never left home");
-        _player.Position.X = home.X + 100 * JawBat.AggroRangeX;
+        Assert.True(
+            condition: _jawBat.Position.X > home.X + JawBatTuning.DriftRange,
+            userMessage: "it never left home"
+        );
+        _player.Position.X = home.X + 100 * JawBatTuning.AggroRangeX;
         for (var step = 0; step < TenSeconds; step++)
         {
             Step();
@@ -112,8 +119,8 @@ public class JawBatFlightTests
         var slack = TileMap.TileSize / 2;
         Assert.InRange(
             actual: _jawBat.Position.X,
-            low: home.X - JawBat.DriftRange - slack,
-            high: home.X + JawBat.DriftRange + slack
+            low: home.X - JawBatTuning.DriftRange - slack,
+            high: home.X + JawBatTuning.DriftRange + slack
         );
         Assert.InRange(
             actual: _jawBat.Position.Y,

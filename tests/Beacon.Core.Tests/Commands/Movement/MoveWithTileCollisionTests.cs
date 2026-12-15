@@ -115,7 +115,7 @@ public class MoveWithTileCollisionTests
 
         for (var i = 0; i < 40; i++)
         {
-            player.Velocity.X = Player.MoveSpeed;
+            player.Velocity.X = PlayerTuning.MoveSpeed;
             player.Velocity.Y = ApplyGravity.Gravity;
             _command.Execute(player);
 

@@ -1,0 +1,11 @@
+{
+  "moveSpeed": 383,
+  "jumpHeight": 68,
+  "acceleration": 48,
+  "deceleration": 64,
+  "releasedJumpSpeed": 768,
+  "coyoteSteps": 6,
+  "jumpBufferSteps": 6,
+  "stompBounceSpeed": 1024,
+  "stompDamage": 1
+}

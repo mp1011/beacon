@@ -31,8 +31,8 @@ public class StompEnemyTests
 
         Stomp();
 
-        Assert.Equal(expected: -Player.StompBounceSpeed, actual: _player.Velocity.Y);
-        Assert.Equal(expected: direction * Player.MoveSpeed, actual: _player.Velocity.X);
+        Assert.Equal(expected: -PlayerTuning.StompBounceSpeed, actual: _player.Velocity.Y);
+        Assert.Equal(expected: direction * PlayerTuning.MoveSpeed, actual: _player.Velocity.X);
         Assert.Equal(expected: direction, actual: _player.StompBounceDirection);
         Assert.False(_player.Collision.IsGrounded);
     }
@@ -70,7 +70,7 @@ public class StompEnemyTests
 
         Stomp();
 
-        Assert.Equal(expected: _orc.MaxHealth - Player.StompDamage, actual: _orc.Health);
+        Assert.Equal(expected: _orc.MaxHealth - PlayerTuning.StompDamage, actual: _orc.Health);
         Assert.Equal(expected: ActorSprite.HurtFlashSteps, actual: _orc.Sprite.HurtFlashStepsLeft);
         Assert.Equal(expected: 0, actual: _orc.PendingKnockbackDirection);
     }
@@ -83,7 +83,7 @@ public class StompEnemyTests
 
         Stomp();
 
-        Assert.Equal(expected: -Player.StompBounceSpeed, actual: _player.Velocity.Y);
+        Assert.Equal(expected: -PlayerTuning.StompBounceSpeed, actual: _player.Velocity.Y);
         Assert.Equal(expected: _orc.MaxHealth, actual: _orc.Health);
         Assert.Equal(expected: 3, actual: _orc.Sprite.HurtFlashStepsLeft);
     }

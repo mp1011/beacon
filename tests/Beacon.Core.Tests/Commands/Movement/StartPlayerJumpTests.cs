@@ -35,8 +35,8 @@ public class StartPlayerJumpTests
 
     [Theory]
     [InlineData(1, true)]
-    [InlineData(Player.CoyoteSteps, true)]
-    [InlineData(Player.CoyoteSteps + 1, false)]
+    [InlineData(PlayerTuning.CoyoteSteps, true)]
+    [InlineData(PlayerTuning.CoyoteSteps + 1, false)]
     public void APressShortlyAfterLeavingTheGroundStillJumps(int airborneStep, bool jumps)
     {
         Step(grounded: true);
@@ -47,8 +47,8 @@ public class StartPlayerJumpTests
 
     [Theory]
     [InlineData(1, true)]
-    [InlineData(Player.JumpBufferSteps, true)]
-    [InlineData(Player.JumpBufferSteps + 1, false)]
+    [InlineData(PlayerTuning.JumpBufferSteps, true)]
+    [InlineData(PlayerTuning.JumpBufferSteps + 1, false)]
     public void APressShortlyBeforeLandingJumpsOnLanding(int stepsBeforeLanding, bool jumps)
     {
         Assert.False(Step(grounded: false, pressed: true));

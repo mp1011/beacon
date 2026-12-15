@@ -116,7 +116,7 @@ public sealed class JawBatCombatTests : StepSimulationFixture
 
         _provider.GetRequiredService<ResetActors>().Execute();
         _provider.GetRequiredService<SpawnActors>().Execute();
-        _player.Position.X += 3 * JawBat.AggroRangeX;
+        _player.Position.X += 3 * JawBatTuning.AggroRangeX;
         Step();
 
         Assert.Equal(expected: _jawBat.MaxHealth, actual: _jawBat.Health);
@@ -135,7 +135,7 @@ public sealed class JawBatCombatTests : StepSimulationFixture
             Step();
         }
 
-        Assert.Equal(expected: _jawBat.MaxHealth - Player.StompDamage, actual: _jawBat.Health);
+        Assert.Equal(expected: _jawBat.MaxHealth - PlayerTuning.StompDamage, actual: _jawBat.Health);
         Assert.True(_player.Velocity.Y < 0);
     }
 }

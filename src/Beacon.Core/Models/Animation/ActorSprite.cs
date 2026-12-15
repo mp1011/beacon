@@ -76,4 +76,17 @@ public sealed class ActorSprite
 
     /// <summary>The sheet holding the named animation, or null.</summary>
     public SpriteSheet? SheetOf(string animation) => Sheets.FirstOrDefault(sheet => sheet.Animations.ContainsKey(animation));
+
+    /// <summary>Plays the player's Hurt animation from the start, once, and starts the hurt flash.</summary>
+    public void StartHurt()
+    {
+        Animation = PlayerAnimations.Hurt;
+        Frame = 0;
+        StepsOnFrame = 0;
+        Loops = false;
+        HoldFrame = null;
+        Finished = false;
+        MirrorOverride = null;
+        HurtFlashStepsLeft = HurtFlashSteps;
+    }
 }

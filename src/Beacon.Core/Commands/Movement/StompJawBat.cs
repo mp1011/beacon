@@ -14,15 +14,11 @@ public sealed class StompJawBat(Player player, JawBat jawBat)
             return;
         }
 
-        player.StompBounceDirection = BounceDirection();
-        player.Velocity.X = player.StompBounceDirection * Player.MoveSpeed;
-        player.Velocity.Y = -Player.StompBounceSpeed;
-        player.Collision.IsGrounded = false;
-        player.CoyoteStepsLeft = 0;
+        player.BounceOffStomped(jawBat.BoxCentreX);
 
         if (jawBat.Sprite.HurtFlashStepsLeft == 0)
         {
-            jawBat.ChangeHealth(-Player.StompDamage);
+            jawBat.ChangeHealth(-player.StompDamage);
             jawBat.Sprite.HurtFlashStepsLeft = ActorSprite.HurtFlashSteps;
         }
     }
@@ -38,21 +34,5 @@ public sealed class StompJawBat(Player player, JawBat jawBat)
         var closed = (player.Velocity.Y - jawBat.Velocity.Y) / IMovable.SubpixelsPerPixel + 1;
         var depth = player.BoxBottom - jawBat.BoxTop;
         return depth > 0 && depth <= closed;
-    }
-
-    private int BounceDirection()
-    {
-        if (player.StompBounceDirection != 0)
-        {
-            return -player.StompBounceDirection;
-        }
-
-        var away = Math.Sign(player.BoxCentreX - jawBat.BoxCentreX);
-        if (away != 0)
-        {
-            return away;
-        }
-
-        return player.FacingLeft ? 1 : -1;
     }
 }

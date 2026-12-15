@@ -23,3 +23,25 @@ public sealed class PlaceFrameHitbox(PlaceSpriteFrame placeSpriteFrame)
         );
     }
 }
+
+/// <summary>The player's attack hitbox, shared by what the attack can hit.</summary>
+public static class PlayerAttackHitbox
+{
+    /// <summary>The damage hitbox of the shown frame of the player's attack, or null if they are not attacking or it has none.</summary>
+    public static PixelRect? PlayerAttack(this PlaceFrameHitbox placeFrameHitbox, Player player, ActorSprite playerSprite)
+    {
+        if (playerSprite.Animation is not (PlayerAnimations.Attack or PlayerAnimations.CrouchAttack)
+            || playerSprite.Frame >= playerSprite.Frames.Count)
+        {
+            return null;
+        }
+
+        var frame = playerSprite.Frames[playerSprite.Frame];
+        return placeFrameHitbox.Execute(
+            body: player,
+            frame,
+            hitbox: frame.DamageHitbox,
+            mirrored: playerSprite.MirrorOverride ?? player.FacingLeft
+        );
+    }
+}

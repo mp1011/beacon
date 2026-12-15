@@ -4,7 +4,7 @@ public class BumpBehaviorTests
 {
     private readonly JawBat _jawBat = new()
     {
-        Velocity = { X = JawBat.BitingSpeed },
+        Velocity = { X = JawBatTuning.BitingSpeed },
         Sprite = { Animation = EnemyAnimations.Attack, HoldFrame = JawBat.BiteHoldFrame },
     };
 
@@ -16,7 +16,7 @@ public class BumpBehaviorTests
         Assert.Equal(expected: EnemyAnimations.Hurt, actual: _jawBat.Sprite.Animation);
         Assert.False(_jawBat.Sprite.Loops);
         Assert.Null(_jawBat.Sprite.HoldFrame);
-        Assert.Equal(expected: -JawBat.BumpBounce, actual: _jawBat.Velocity.Y);
+        Assert.Equal(expected: -JawBatTuning.BumpBounce, actual: _jawBat.Velocity.Y);
         Assert.Equal(expected: 0, actual: _jawBat.Velocity.X);
     }
 

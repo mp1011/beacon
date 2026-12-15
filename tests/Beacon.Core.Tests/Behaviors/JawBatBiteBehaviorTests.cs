@@ -23,8 +23,8 @@ public class JawBatBiteBehaviorTests
 
         _bite.OnStateEnter(_jawBat);
 
-        Assert.Equal(expected: -JawBat.BiteHop, actual: _jawBat.Velocity.Y);
-        Assert.Equal(expected: side * JawBat.BitingSpeed, actual: _jawBat.Velocity.X);
+        Assert.Equal(expected: -JawBatTuning.BiteHop, actual: _jawBat.Velocity.Y);
+        Assert.Equal(expected: side * JawBatTuning.BitingSpeed, actual: _jawBat.Velocity.X);
         Assert.Equal(expected: side < 0, actual: _jawBat.FacingLeft);
         Assert.Equal(expected: EnemyAnimations.Attack, actual: _jawBat.Sprite.Animation);
         Assert.Equal(expected: JawBat.BiteHoldFrame, actual: _jawBat.Sprite.HoldFrame);
@@ -41,7 +41,7 @@ public class JawBatBiteBehaviorTests
 
         _bite.OnStateUpdate(_jawBat);
 
-        Assert.Equal(expected: -JawBat.BitingSpeed, actual: _jawBat.Velocity.X);
+        Assert.Equal(expected: -JawBatTuning.BitingSpeed, actual: _jawBat.Velocity.X);
         Assert.Equal(expected: 100, actual: _jawBat.Velocity.Y);
         Assert.True(_jawBat.FacingLeft);
     }

@@ -35,7 +35,7 @@ public class FlapJawBatTests
     {
         _jawBat.Sprite.Frame = JawBat.FlapFrame;
 
-        Assert.Equal(expected: -JawBat.FlapBoost, actual: VelocityAfterAStepFrom(fallingOrRising));
+        Assert.Equal(expected: -JawBatTuning.FlapBoost, actual: VelocityAfterAStepFrom(fallingOrRising));
         Assert.Equal(expected: 0, actual: VelocityAfterAStepFrom(0));
         Assert.Equal(expected: 0, actual: VelocityAfterAStepFrom(0));
     }
@@ -45,7 +45,7 @@ public class FlapJawBatTests
     {
         var advance = new AdvanceActorAnimation(_jawBat.Sprite);
         var boosts = 0;
-        for (var step = 0; step < 3 * 4 * JawBat.HoverFlapDuration; step++)
+        for (var step = 0; step < 3 * 4 * JawBatTuning.HoverFlapDuration; step++)
         {
             advance.Execute();
             boosts += VelocityAfterAStepFrom(0) == 0 ? 0 : 1;
@@ -74,13 +74,13 @@ public class FlapJawBatTests
 
     [Fact]
     public void FlapsAtTheHoverRateLevelWithItsTarget() =>
-        Assert.Equal(expected: JawBat.HoverFlapDuration, actual: DurationAt(TargetY));
+        Assert.Equal(expected: JawBatTuning.HoverFlapDuration, actual: DurationAt(TargetY));
 
     [Fact]
     public void FlapsFasterBelowItsTargetThanAbove()
     {
-        var below = DurationAt(TargetY + JawBat.PixelsPerFlapStep);
-        var above = DurationAt(TargetY - JawBat.PixelsPerFlapStep);
+        var below = DurationAt(TargetY + JawBatTuning.PixelsPerFlapStep);
+        var above = DurationAt(TargetY - JawBatTuning.PixelsPerFlapStep);
 
         Assert.True(condition: below < above, userMessage: $"below {below}, above {above}");
     }
@@ -88,7 +88,7 @@ public class FlapJawBatTests
     [Fact]
     public void KeepsTheFlapRateWithinItsLimits()
     {
-        Assert.Equal(expected: JawBat.MinFlapDuration, actual: DurationAt(TargetY + 1000));
-        Assert.Equal(expected: JawBat.MaxFlapDuration, actual: DurationAt(TargetY - 1000));
+        Assert.Equal(expected: JawBatTuning.MinFlapDuration, actual: DurationAt(TargetY + 1000));
+        Assert.Equal(expected: JawBatTuning.MaxFlapDuration, actual: DurationAt(TargetY - 1000));
     }
 }

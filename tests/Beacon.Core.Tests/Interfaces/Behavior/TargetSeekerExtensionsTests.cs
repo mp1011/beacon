@@ -25,6 +25,6 @@ public class TargetSeekerExtensionsTests
         _seeker.TargetPosition = new PixelPoint(X: targetX, Y: 0);
 
         Assert.Equal(expected: direction, actual: _seeker.WalkTowardsTarget());
-        Assert.Equal(expected: direction * JawBat.DriftSpeed, actual: _seeker.Velocity.X);
+        Assert.Equal(expected: direction * JawBatTuning.DriftSpeed, actual: _seeker.Velocity.X);
     }
 }

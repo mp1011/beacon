@@ -6,34 +6,31 @@ namespace Beacon.Core.Models.Actors;
 /// </summary>
 public sealed class Orc : IEnemy
 {
+    // The tuning properties below are set from orc.stats.json (ParseOrcStats); the initial values only stand in until it is loaded.
+
     /// <summary>Subpixels per fixed step (45 px per second).</summary>
-    public const int MoveSpeed = 191;
+    public int MoveSpeed { get; set; } = 191;
 
     /// <summary>Notices the player 6 tiles to each side.</summary>
-    public const int AggroRangeX = 6 * TileMap.TileSize;
+    public int AggroRangeX { get; set; } = 6 * TileMap.TileSize;
 
     /// <summary>Notices the player about 2 tiles above or below.</summary>
-    public const int AggroRangeY = 2 * TileMap.TileSize;
+    public int AggroRangeY { get; set; } = 2 * TileMap.TileSize;
 
     /// <summary>Stops chasing and swings this close (centre to centre): 1.5 tiles.</summary>
-    public const int AttackDistance = TileMap.TileSize * 3 / 2;
+    public int AttackDistance { get; set; } = TileMap.TileSize * 3 / 2;
 
     /// <summary>Fixed steps it waits between the end of one swing and the start of the next.</summary>
-    public const int SwingCooldownSteps = 15;
+    public int SwingCooldownSteps { get; set; } = 15;
 
-    /// <summary>Hitpoints it spawns with, and can hold.</summary>
-    public const int Hitpoints = 50;
+    public double PainChance { get; set; } = 0.2;
 
-    /// <summary>The <see cref="PainChance"/> it spawns with.</summary>
-    public const double DefaultPainChance = 0.2;
+    /// <summary>Set from <c>orc.stats.json</c> (<c>ParseOrcStats</c>); the initial values only stand in until it is loaded.</summary>
+    public int Health { get; set; } = 50;
+    public int MaxHealth { get; set; } = 50;
 
-    public double PainChance { get; set; } = DefaultPainChance;
-
-    public int Health { get; set; } = Hitpoints;
-    public int MaxHealth => Hitpoints;
-
-    /// <summary>Hitpoints one of its swings deducts.</summary>
-    public int DamageStrength => 6;
+    /// <summary>Hitpoints one of its swings deducts; set from <c>orc.stats.json</c>.</summary>
+    public int DamageStrength { get; set; } = 6;
 
     /// <summary>Before a sprite sheet sets them: the idle frame's hitbox.</summary>
     bool ICollidable.CollidesWithActors => !this.IsDead();
@@ -49,7 +46,7 @@ public sealed class Orc : IEnemy
 
     public EnemyBehaviorState? CurrentState { get; set; }
 
-    /// <summary>Stamina tuning is read from <c>orc.stamina.json</c> (<c>ParseEnemyStamina</c>); until then it has none and every action is free.</summary>
+    /// <summary>Stamina tuning is read from <c>orc.stats.json</c> (<c>ParseOrcStats</c>); until then it has none and every action is free.</summary>
     public int MaxStamina { get; set; }
     public int StaminaRecoveryPerSecond { get; set; }
     public Dictionary<string, int> StaminaCosts { get; } = [];

@@ -24,7 +24,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Levels\level01.txt" LogicalName="level01.txt" />
-    <EmbeddedResource Include="Levels\level01.layers.json" LogicalName="level01.layers.json" />
+    <EmbeddedResource Include="..\Content\Levels\level01.layers.json" LogicalName="level01.layers.json" />
     <EmbeddedResource Include="Levels\level02.bmp" LogicalName="level02.bmp" />
     <EmbeddedResource Include="Levels\level03.txt" LogicalName="level03.txt" />
     <EmbeddedResource Include="..\Content\hero.pixels.json" LogicalName="hero.pixels.json" />
@@ -41,8 +41,11 @@
     <EmbeddedResource Include="..\Content\beacon.pixels.png" LogicalName="beacon.pixels.png" />
     <EmbeddedResource Include="..\Content\hud.pixels.json" LogicalName="hud.pixels.json" />
     <EmbeddedResource Include="..\Content\hud.pixels.png" LogicalName="hud.pixels.png" />
-    <EmbeddedResource Include="..\Content\stamina_bands.json" LogicalName="stamina_bands.json" />
-    <EmbeddedResource Include="..\Content\orc.stamina.json" LogicalName="orc.stamina.json" />
+    <EmbeddedResource Include="..\Content\Config\stamina_bands.json" LogicalName="stamina_bands.json" />
+    <EmbeddedResource Include="..\Content\Config\knockback.json" LogicalName="knockback.json" />
+    <EmbeddedResource Include="..\Content\Config\orc.stats.json" LogicalName="orc.stats.json" />
+    <EmbeddedResource Include="..\Content\Config\jawbat.stats.json" LogicalName="jawbat.stats.json" />
+    <EmbeddedResource Include="..\Content\Config\player.stats.json" LogicalName="player.stats.json" />
   </ItemGroup>
 
   <ItemGroup>

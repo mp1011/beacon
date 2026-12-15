@@ -7,6 +7,9 @@ namespace Beacon.Core.Models.Actors;
 /// </summary>
 public sealed class JawBat : IEnemy, ITargetSeeker
 {
+    // The tuning properties below are set from jawbat.stats.json (ParseJawBatStats); the initial values only stand in until
+    // it is loaded. The frame indices stay constants: they belong to the sprite sheet.
+
     /// <summary>Index of the Flying frame on which a flap lifts it.</summary>
     public const int FlapFrame = 2;
 
@@ -16,48 +19,45 @@ public sealed class JawBat : IEnemy, ITargetSeeker
     /// steps a frame, sinks at more (about 60 px per second at the slowest) and climbs at fewer (about the same at the
     /// fastest).
     /// </summary>
-    public const int FlapBoost = 544;
+    public int FlapBoost { get; set; } = 544;
 
     /// <summary>Fixed steps per Flying frame: at its fastest flap, level with its target, and at its slowest.</summary>
-    public const int MinFlapDuration = 2;
-    public const int HoverFlapDuration = 4;
-    public const int MaxFlapDuration = 6;
+    public int MinFlapDuration { get; set; } = 2;
+    public int HoverFlapDuration { get; set; } = 4;
+    public int MaxFlapDuration { get; set; } = 6;
 
     /// <summary>Each this many pixels below (above) its target shortens (lengthens) a Flying frame by one step.</summary>
-    public const int PixelsPerFlapStep = 4;
+    public int PixelsPerFlapStep { get; set; } = 4;
 
     /// <summary>Its sideways speed in subpixels per fixed step (15 px per second).</summary>
-    public const int DriftSpeed = 64;
+    public int DriftSpeed { get; set; } = 64;
 
     /// <summary>How far to each side of home it drifts while idle: 1.5 tiles.</summary>
-    public const int DriftRange = TileMap.TileSize * 3 / 2;
+    public int DriftRange { get; set; } = TileMap.TileSize * 3 / 2;
 
     /// <summary>Its sideways speed while chasing, in subpixels per fixed step (60 px per second).</summary>
-    public const int ChasingSpeed = 256;
+    public int ChasingSpeed { get; set; } = 256;
 
     /// <summary>While chasing it flies this far above the player's position (their feet): 2.5 tiles.</summary>
-    public const int HeightAbovePlayer = TileMap.TileSize * 5 / 2;
+    public int HeightAbovePlayer { get; set; } = TileMap.TileSize * 5 / 2;
 
     /// <summary>While chasing it aims at most this far to the player's side: 1.5 tiles.</summary>
-    public const int OffsetBesidePlayer = TileMap.TileSize * 3 / 2;
+    public int OffsetBesidePlayer { get; set; } = TileMap.TileSize * 3 / 2;
 
     /// <summary>Notices the player 7 tiles to each side.</summary>
-    public const int AggroRangeX = 7 * TileMap.TileSize;
+    public int AggroRangeX { get; set; } = 7 * TileMap.TileSize;
 
     /// <summary>Notices the player 5 tiles above or below, so that hovering over them stays well within it.</summary>
-    public const int AggroRangeY = 5 * TileMap.TileSize;
-
-    /// <summary>Hitpoints it spawns with, and can hold.</summary>
-    public const int Hitpoints = 20;
+    public int AggroRangeY { get; set; } = 5 * TileMap.TileSize;
 
     /// <summary>It bites from within this distance of the middle of the player's box: 3 tiles.</summary>
-    public const int BiteRange = TileMap.TileSize * 3;
+    public int BiteRange { get; set; } = TileMap.TileSize * 3;
 
     /// <summary>The upward speed it starts a bite with, in subpixels per fixed step: it hops about 8 px.</summary>
-    public const int BiteHop = 512;
+    public int BiteHop { get; set; } = 512;
 
     /// <summary>Its sideways speed while biting, in subpixels per fixed step (90 px per second).</summary>
-    public const int BitingSpeed = 384;
+    public int BitingSpeed { get; set; } = 384;
 
     /// <summary>Fixed steps per Attack frame, short so that the jaws are open early in the dive.</summary>
     public const int BiteFrameDuration = 4;
@@ -65,14 +65,11 @@ public sealed class JawBat : IEnemy, ITargetSeeker
     /// <summary>Index of the Attack frame it holds for the dive.</summary>
     public const int BiteHoldFrame = 2;
 
-    /// <summary>Hitpoints a bite deducts.</summary>
-    public const int BiteDamage = 4;
-
     /// <summary>The upward speed a bump bounces it with, in subpixels per fixed step: it rises about 18 px.</summary>
-    public const int BumpBounce = 768;
+    public int BumpBounce { get; set; } = 768;
 
     /// <summary>Recovering from a bump or a bite, it climbs until it is this far above the ground: 3 tiles.</summary>
-    public const int RecoverHeight = TileMap.TileSize * 3;
+    public int RecoverHeight { get; set; } = TileMap.TileSize * 3;
 
     public PixelPoint HomePosition { get; set; }
     public PixelPoint TargetPosition { get; set; }
@@ -87,14 +84,18 @@ public sealed class JawBat : IEnemy, ITargetSeeker
 
     public EnemyBehaviorState? CurrentState { get; set; }
 
-    public int Health { get; set; } = Hitpoints;
-    public int MaxHealth => Hitpoints;
+    /// <summary>Set from <c>jawbat.stats.json</c> (<c>ParseJawBatStats</c>); the initial values only stand in until it is loaded.</summary>
+    public int Health { get; set; } = 20;
+    public int MaxHealth { get; set; } = 20;
+
+    /// <summary>Hitpoints a bite deducts; set from <c>jawbat.stats.json</c>.</summary>
+    public int BiteDamage { get; set; } = 4;
 
     int IEnemy.SightRangeX => AggroRangeX;
     int IEnemy.SightRangeY => AggroRangeY;
 
     // Every hit hurts it and the bounce is straight up, so it has no pain chance or kickback; its bite has no cooldown,
-    // and no action of its costs stamina.
+    // and its stamina tuning comes from jawbat.stats.json.
     int IEnemy.AttackCooldownSteps => 0;
     public double PainChance { get; set; }
     public int PendingKnockbackDirection { get; set; }

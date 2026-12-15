@@ -4,7 +4,7 @@ public class TargetBesidePlayerTests
 {
     private const int PlayerX = 300;
     private const int PlayerY = 200;
-    private const int Reach = JawBat.OffsetBesidePlayer;
+    private const int Reach = JawBatTuning.OffsetBesidePlayer;
 
     private readonly Player _player = new();
     private readonly JawBat _seeker = new();
@@ -29,7 +29,7 @@ public class TargetBesidePlayerTests
         new TargetBesidePlayer(_player).Execute(_seeker);
 
         Assert.Equal(
-            expected: new PixelPoint(X: PlayerX + targetOffset, Y: PlayerY - JawBat.HeightAbovePlayer),
+            expected: new PixelPoint(X: PlayerX + targetOffset, Y: PlayerY - JawBatTuning.HeightAbovePlayer),
             actual: _seeker.TargetPosition
         );
     }

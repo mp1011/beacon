@@ -13,7 +13,7 @@ public class RunJawBatBehaviorTests
         TestJawBatBehaviors.Build(jawBat).Execute();
 
         Assert.IsType<HoverBehavior>(jawBat.CurrentState?.Behavior);
-        Assert.Equal(expected: -JawBat.FlapBoost, actual: jawBat.Velocity.Y);
+        Assert.Equal(expected: -JawBatTuning.FlapBoost, actual: jawBat.Velocity.Y);
     }
 
     [Fact]
@@ -23,19 +23,22 @@ public class RunJawBatBehaviorTests
         var jawBat = new JawBat();
         jawBat.Sprite.Sheets = [TestSpriteSheets.Flying()];
         var behavior = TestJawBatBehaviors.Build(jawBat, player);
-        var outOfRange = JawBat.AggroRangeX + TileMap.TileSize;
+        var outOfRange = JawBatTuning.AggroRangeX + TileMap.TileSize;
 
         player.Position.X = outOfRange;
         behavior.Execute();
         Assert.IsType<HoverBehavior>(jawBat.CurrentState?.Behavior);
 
-        player.Position.X = JawBat.AggroRangeX / 2;
+        player.Position.X = JawBatTuning.AggroRangeX / 2;
         behavior.Execute();
         Assert.IsType<FlyingChaseBehavior>(jawBat.CurrentState?.Behavior);
 
         behavior.Execute();
         Assert.Equal(
-            expected: new PixelPoint(X: player.Position.X - JawBat.OffsetBesidePlayer, Y: -JawBat.HeightAbovePlayer),
+            expected: new PixelPoint(
+                X: player.Position.X - JawBatTuning.OffsetBesidePlayer,
+                Y: -JawBatTuning.HeightAbovePlayer
+            ),
             actual: jawBat.TargetPosition
         );
 
@@ -45,8 +48,8 @@ public class RunJawBatBehaviorTests
         Assert.Equal(expected: jawBat.HomePosition.Y, actual: jawBat.TargetPosition.Y);
         Assert.InRange(
             actual: jawBat.TargetPosition.X - jawBat.HomePosition.X,
-            low: -JawBat.DriftRange,
-            high: JawBat.DriftRange
+            low: -JawBatTuning.DriftRange,
+            high: JawBatTuning.DriftRange
         );
     }
 
@@ -58,7 +61,7 @@ public class RunJawBatBehaviorTests
         behavior.Execute();
 
         Assert.IsType<JawBatBiteBehavior>(jawBat.CurrentState?.Behavior);
-        Assert.Equal(expected: -JawBat.BiteHop, actual: jawBat.Velocity.Y);
+        Assert.Equal(expected: -JawBatTuning.BiteHop, actual: jawBat.Velocity.Y);
     }
 
     [Fact]
@@ -100,7 +103,7 @@ public class RunJawBatBehaviorTests
         jawBat.AttackHitRegistered = true;
         if (!playerStillInRange)
         {
-            player.Position.X = 2 * JawBat.AggroRangeX;
+            player.Position.X = 2 * JawBatTuning.AggroRangeX;
         }
 
         behavior.Execute();
@@ -195,7 +198,7 @@ public class RunJawBatBehaviorTests
         jawBat.AttackHitRegistered = true;
         behavior.Execute();
         Assert.IsType<RecoverBehavior>(jawBat.CurrentState?.Behavior);
-        player.Position.X = 2 * JawBat.AggroRangeX;
+        player.Position.X = 2 * JawBatTuning.AggroRangeX;
         jawBat.Position.Y = jawBat.TargetPosition.Y + TileMap.TileSize;
         jawBat.Collision.HitCeiling = true;
 
@@ -214,7 +217,7 @@ public class RunJawBatBehaviorTests
         behavior.Execute();
 
         Assert.Equal(expected: EnemyAnimations.Hurt, actual: jawBat.Sprite.Animation);
-        Assert.Equal(expected: -JawBat.BumpBounce, actual: jawBat.Velocity.Y);
+        Assert.Equal(expected: -JawBatTuning.BumpBounce, actual: jawBat.Velocity.Y);
         Assert.Equal(expected: 0, actual: jawBat.PendingKnockbackDirection);
 
         jawBat.Sprite.Finished = true;
@@ -242,7 +245,7 @@ public class RunJawBatBehaviorTests
             expected: (EnemyAnimations.Hurt, false),
             actual: (jawBat.Sprite.Animation, jawBat.Sprite.Finished)
         );
-        Assert.Equal(expected: -JawBat.BumpBounce, actual: jawBat.Velocity.Y);
+        Assert.Equal(expected: -JawBatTuning.BumpBounce, actual: jawBat.Velocity.Y);
     }
 
     public enum Stage { Hover, Chase, Bite, Bump, Recover }

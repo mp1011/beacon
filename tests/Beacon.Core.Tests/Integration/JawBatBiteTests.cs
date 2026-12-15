@@ -33,7 +33,7 @@ public sealed class JawBatBiteTests : StepSimulationFixture
 
         PlayOutOneBite();
 
-        Assert.Equal(expected: _vitals.MaxHealth - JawBat.BiteDamage, actual: _vitals.Health);
+        Assert.Equal(expected: _vitals.MaxHealth - _jawBat.BiteDamage, actual: _vitals.Health);
     }
 
     [Fact]
@@ -57,7 +57,7 @@ public sealed class JawBatBiteTests : StepSimulationFixture
         ];
         BatStarts(pixelsRight: 24);
         StepUntil<JawBatBiteBehavior>();
-        _player.Position.X += 3 * JawBat.AggroRangeX; // dodged: far enough to be forgotten
+        _player.Position.X += 3 * JawBatTuning.AggroRangeX; // dodged: far enough to be forgotten
 
         StepUntil<BumpBehavior>();
 
@@ -66,7 +66,7 @@ public sealed class JawBatBiteTests : StepSimulationFixture
 
         StepUntil<RecoverBehavior>();
         var target = _jawBat.TargetPosition;
-        Assert.Equal(expected: FloorTop - JawBat.RecoverHeight, actual: target.Y);
+        Assert.Equal(expected: FloorTop - JawBatTuning.RecoverHeight, actual: target.Y);
 
         StepUntil<HoverBehavior>();
 
@@ -91,7 +91,7 @@ public sealed class JawBatBiteTests : StepSimulationFixture
     private void BatStarts(int pixelsRight)
     {
         _jawBat.Position.X = _player.Position.X + pixelsRight;
-        _jawBat.Position.Y = _player.Position.Y - JawBat.HeightAbovePlayer;
+        _jawBat.Position.Y = _player.Position.Y - JawBatTuning.HeightAbovePlayer;
         _jawBat.SettleHere();
     }
 

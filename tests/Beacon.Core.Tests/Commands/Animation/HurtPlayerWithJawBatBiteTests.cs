@@ -25,7 +25,7 @@ public sealed class HurtPlayerWithJawBatBiteTests : StepSimulationFixture
     {
         Bite();
 
-        Assert.Equal(expected: _vitals.MaxHealth - JawBat.BiteDamage, actual: _vitals.Health);
+        Assert.Equal(expected: _vitals.MaxHealth - _jawBat.BiteDamage, actual: _vitals.Health);
         Assert.Equal(expected: PlayerAnimations.Hurt, actual: _playerSprite.Animation);
         Assert.Equal(expected: ActorSprite.HurtFlashSteps, actual: _playerSprite.HurtFlashStepsLeft);
         Assert.True(_jawBat.AttackHitRegistered);
@@ -39,7 +39,7 @@ public sealed class HurtPlayerWithJawBatBiteTests : StepSimulationFixture
 
         Bite();
 
-        Assert.Equal(expected: _vitals.MaxHealth - JawBat.BiteDamage, actual: _vitals.Health);
+        Assert.Equal(expected: _vitals.MaxHealth - _jawBat.BiteDamage, actual: _vitals.Health);
     }
 
     [Fact]

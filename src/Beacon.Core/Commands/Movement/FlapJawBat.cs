@@ -23,14 +23,14 @@ public sealed class FlapJawBat
         else if (!jawBat.HasFlapped)
         {
             jawBat.HasFlapped = true;
-            jawBat.Velocity.Y = -JawBat.FlapBoost;
+            jawBat.Velocity.Y = -jawBat.FlapBoost;
         }
 
         var below = jawBat.Position.Y - jawBat.TargetPosition.Y;
         sprite.FrameDurationOverride = Math.Clamp(
-            value: JawBat.HoverFlapDuration - below / JawBat.PixelsPerFlapStep,
-            min: JawBat.MinFlapDuration,
-            max: JawBat.MaxFlapDuration
+            value: jawBat.HoverFlapDuration - below / jawBat.PixelsPerFlapStep,
+            min: jawBat.MinFlapDuration,
+            max: jawBat.MaxFlapDuration
         );
     }
 }

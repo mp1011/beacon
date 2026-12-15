@@ -18,7 +18,7 @@ public sealed class PlayerControlStepTests : StepSimulationFixture
             apex = Math.Min(apex, _player.BoxTop);
         }
 
-        Assert.Equal(expected: Player.JumpHeight, actual: startY - apex);
+        Assert.Equal(expected: _player.JumpHeight, actual: startY - apex);
         Assert.Equal(expected: startY, actual: _player.BoxTop);
         Assert.True(_player.Collision.IsGrounded);
     }
@@ -70,7 +70,7 @@ public sealed class PlayerControlStepTests : StepSimulationFixture
             apex = Math.Min(apex, _player.BoxTop);
         }
 
-        Assert.InRange(actual: startY - apex, low: TileMap.TileSize, high: Player.JumpHeight / 2);
+        Assert.InRange(actual: startY - apex, low: TileMap.TileSize, high: _player.JumpHeight / 2);
         Assert.Equal(expected: startY, actual: _player.BoxTop);
     }
 

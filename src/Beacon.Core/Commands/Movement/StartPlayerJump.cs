@@ -12,7 +12,7 @@ public sealed class StartPlayerJump(Player player, InputState input, LaunchJump 
         if (input.JumpPressed)
         {
             // One more than the window, as the step of the press itself is counted down too.
-            player.JumpBufferStepsLeft = Player.JumpBufferSteps + 1;
+            player.JumpBufferStepsLeft = player.JumpBufferSteps + 1;
             input.JumpPressed = false;
         }
 
@@ -25,7 +25,7 @@ public sealed class StartPlayerJump(Player player, InputState input, LaunchJump 
         var grounded = player.Collision.IsGrounded;
         if (grounded)
         {
-            player.CoyoteStepsLeft = Player.CoyoteSteps;
+            player.CoyoteStepsLeft = player.CoyoteSteps;
         }
 
         if (player.JumpBufferStepsLeft > 0 && (grounded || player.CoyoteStepsLeft > 0))

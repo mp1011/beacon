@@ -33,6 +33,8 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `LightBeacon.cs` - spends a Light Charge, activates a Beacon and retraces its light
         - `PlaceBeaconsOnTiles.cs` - gives each Beacon its sheets and centres its origin on its tile
         - `UpdateBeaconLighting.cs` - one step of holding the attack key to light a Beacon
+        - `CheckLineOfSight.cs` - <!-- TODO: summarize -->
+        - `FindGroundBelow.cs` - <!-- TODO: summarize -->
       - `Movement\`
         - `ApplyGravity.cs` - accelerates an `IMovable` downward, up to the maximum fall speed
         - `MoveWithTileCollision.cs` - moves an `ICollidable` X then Y, stopping flush on solid tiles (and when resting on a wall or floor) and setting grounded
@@ -51,6 +53,8 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `MoveBodiesWithoutOverlap.cs` - moves two bodies one physics step, then separates their boxes
         - `SeparateBodies.cs` - pushes two overlapping boxes apart after a move: sideways weighted by width, or one standing on the other; never into a solid tile
         - `StompEnemy.cs` - bounces a player who landed on the orc away from it, taking one hitpoint off it
+        - `FlapJawBat.cs` - <!-- TODO: summarize -->
+        - `StompJawBat.cs` - <!-- TODO: summarize -->
       - `View\`
         - `CenterCameraOnPlayer.cs` - jumps the camera to centre the player (used after spawning)
         - `FitViewToWindow.cs` - centred rectangle that fills the window width or height at the view's aspect ratio
@@ -77,15 +81,24 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `PlaceFrameHitbox.cs` - puts one of a frame's optional (damage, weakspot) hitboxes in the world, scaled and mirrored with the art
         - `AdvanceBeaconAnimation.cs` - steps every Beacon's animation
         - `SelectBeaconAnimations.cs` - plays `glowing` on lit Beacons and `idle` on unlit ones
+        - `AdvanceJawBatAnimation.cs` - <!-- TODO: summarize -->
+        - `FitJawBatBoxToSprite.cs` - <!-- TODO: summarize -->
+        - `HitJawBatWithPlayerAttack.cs` - <!-- TODO: summarize -->
+        - `HurtPlayerWithJawBatBite.cs` - <!-- TODO: summarize -->
       - `Behavior\`
         - `BuildOrcBehavior.cs` - builds the orc's state machine (idle, chase, attack, hurt, cooling idle/chase) and returns its initial state
         - `RunBehavior.cs` - one step of an enemy's state machine: update the current state, then take the highest-priority open transition, spending the entered state's stamina cost
         - `RunOrcBehavior.cs` - one step of the orc's behavior, run before the physics
         - `SensePlayer.cs` - the player's horizontal offset from an enemy and whether they are in its sight range
         - `FindStaminaLimit.cs` - a tile's Stamina Limit from the stepped stamina bands by its light distance
-        - `ParseStaminaBands.cs` - reads `stamina_bands.json` into `StaminaBands`, checking the bounds ascend
+        - `ParseStaminaBands.cs` - reads `Config/stamina_bands.json` into `StaminaBands`, checking the bounds ascend
         - `RegulateEnemyStamina.cs` - one step of an enemy's stamina: true limit from native max and tile, loss above it, flat recovery
         - `ParseEnemyStamina.cs` - reads an enemy's stamina JSON (max, recovery, per-action costs) onto it and fills it up
+        - `BuildJawBatBehavior.cs` - <!-- TODO: summarize -->
+        - `CanJawBatBite.cs` - <!-- TODO: summarize -->
+        - `IsJawBatBiteOver.cs` - <!-- TODO: summarize -->
+        - `RunJawBatBehavior.cs` - <!-- TODO: summarize -->
+        - `TargetBesidePlayer.cs` - <!-- TODO: summarize -->
       - `Hud\`
         - `LayOutHud.cs` - the HUD panel's pieces in drawing order: background, border, hearts, light icon and count
         - `ParseHudSheet.cs` - reads the HUD sheet's JSON regions into `HudSheet`
@@ -104,6 +117,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
       - `Behavior\`
         - `IBehaviorState.cs` - a stateless behavior with enter, update and exit hooks
         - `IEnemy.cs` - an actor driven by a behavior state machine: current state, stamina (current, native max, true limit, recovery), sight, knockback and attack cooldown; plus animation helpers
+        - `ITargetSeeker.cs` - <!-- TODO: summarize -->
       - `Combat\`
         - `IHitpoints.cs` - health and its maximum, with a clamped change and `IsDead`
     - `Models\`
@@ -112,6 +126,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `DummyTestNPC.cs` - placeholder NPC state: movement, hitbox size, speeds and jump timer
         - `Orc.cs` - orc state: position, hitbox, sprite, behavior node, timers and pending hit
         - `PlayerVitals.cs` - health, max health and Light Charges (spend/gain, 0 to 9) shown on the HUD
+        - `JawBat.cs` - <!-- TODO: summarize -->
       - `Input\`
         - `InputState.cs` - held walk, down and jump keys, pending jump and attack presses and the level warp request, written by the host
       - `Time\`
@@ -166,6 +181,11 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
       - `KnockbackBehavior.cs` - plays Hurt once and kicks the enemy back for a few steps after a hit
       - `MeleeAttackBehavior.cs` - one standing swing toward the player; a finished swing starts the cooldown
       - `DeathBehavior.cs` - plays Dead once and stands for good
+      - `BumpBehavior.cs` - <!-- TODO: summarize -->
+      - `FlyingChaseBehavior.cs` - <!-- TODO: summarize -->
+      - `HoverBehavior.cs` - <!-- TODO: summarize -->
+      - `JawBatBiteBehavior.cs` - <!-- TODO: summarize -->
+      - `RecoverBehavior.cs` - <!-- TODO: summarize -->
   - `Beacon.Web\`
     - `Beacon.Web.csproj` - browser-wasm host project: Raylib-cs and native link settings
     - `Commands\`
@@ -201,6 +221,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `DrawHud.cs` - draws the HUD panel to its own render target
         - `FadeHeartRed.cs` - fades a heart's red toward black by the hitpoints it is missing
         - `DrawBeaconPrompt.cs` - draws the "Hold A to light" prompt and progress bar
+        - `DrawJawBatSprite.cs` - <!-- TODO: summarize -->
       - `Level\`
         - `LoadLevel.cs` - loads a numbered embedded level, then runs `StartLevel`
         - `WarpToRequestedLevel.cs` - loads the requested level, if any, and consumes the request
@@ -208,10 +229,11 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `LoadPlayerSprite.cs` - reads the embedded `hero` and `hero2` sheet JSON into the player's `ActorSprite`
         - `OpenEmbeddedResource.cs` - opens a file embedded in the web build (levels, sprite sheets)
         - `LoadOrcSprite.cs` - reads the embedded `orc` sheet JSON into the orc's sprite
-        - `LoadStaminaBands.cs` - reads the embedded `stamina_bands.json` into the stamina bands at startup
-        - `LoadOrcStamina.cs` - reads the embedded `orc.stamina.json` onto the orc at startup
+        - `LoadStaminaBands.cs` - reads the embedded `Config/stamina_bands.json` into the stamina bands at startup
+        - `LoadOrcStats.cs` - reads the embedded `Config/orc.stats.json` (hitpoints, damage, stamina) onto the orc at startup
         - `LoadHudSheet.cs` - reads the embedded `hud.pixels.json` into the HUD sheet
         - `LoadBeaconSprite.cs` - reads the embedded Beacon sheet's JSON
+        - `LoadJawBatSprite.cs` - <!-- TODO: summarize -->
     - `Program.cs` - host entry point: builds DI, loads the first level and the hero sprite, opens the window, exports `Frame` and `Resize` to JS
     - `Properties\`
       - `AssemblyInfo.cs` - marks the web assembly as browser-only
@@ -222,7 +244,6 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
       - `level01.txt` - ASCII map of the first level, embedded in the web build
       - `level02.bmp` - bitmap map of the second level, embedded in the web build
       - `level03.txt` - the Light Test Map: a flat hallway from the Beacon into the dark, embedded in the web build
-      - `level01.layers.json` - the first level's parallax layers, embedded in the web build
     - `Models\`
       - `Rendering\`
         - `VirtualScreen.cs` - holds the render textures the world and HUD are drawn to
@@ -245,12 +266,17 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
     - `tiles.pixels.png` - Tile sheet image (8x8 cells of 16 px) the levels are drawn with.
     - `tiles.png` - Original (unsnapped) tile sheet source art.
     - `tiles.pixels.json` - tile types and tags for each cell of `tiles.pixels.png`, embedded by the web build
-    - `stamina_bands.json` - tunable Stamina Limit bands by distance from the Beacon (limit grows with distance)
-    - `orc.stamina.json` - the orc's tunable stamina: native max, recovery per second, cost per action
+    - `Config/stamina_bands.json` - tunable Stamina Limit bands by distance from the Beacon (limit grows with distance)
+    - `Config/orc.stats.json` - the orc's tunable hitpoints, damage strength and stamina (native max, recovery per second, cost per action)
+    - `Levels/level01.layers.json` - the first level's parallax layers, embedded by the web build
     - `hud.pixels.json` - named regions of `hud.pixels.png`, embedded by the web build
     - `hud.pixels.png` - HUD border, block, heart, lighthouse and digit art, embedded by the web build
     - `hud.png` - upscale of the HUD sheet, not used by the game
     - `beacon.pixels.json` - frame data for `beacon.pixels.png`: idle, glowing
     - `beacon.pixels.png` - the Beacon sprite sheet at true pixel size, embedded by the web build
     - `beacon.png` - upscale of the Beacon sheet, not used by the game
+    - `hud_gem.png` - <!-- TODO: summarize -->
+    - `jaw_bat.pixels.json` - <!-- TODO: summarize -->
+    - `jaw_bat.pixels.png` - <!-- TODO: summarize -->
+    - `jaw_bat.png` - <!-- TODO: summarize -->
 <!-- END GENERATED FILE LISTING -->

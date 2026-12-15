@@ -17,20 +17,7 @@ public sealed class HitJawBatWithPlayerAttack(Player player, ActorSprite playerS
         }
 
         if (player.AttackHitJawBatRegistered
-            || playerSprite.Animation is not (PlayerAnimations.Attack or PlayerAnimations.CrouchAttack))
-        {
-            return;
-        }
-
-        var frames = playerSprite.Frames;
-        if (playerSprite.Frame >= frames.Count)
-        {
-            return;
-        }
-
-        var frame = frames[playerSprite.Frame];
-        var mirrored = playerSprite.MirrorOverride ?? player.FacingLeft;
-        if (placeFrameHitbox.Execute(body: player, frame, hitbox: frame.DamageHitbox, mirrored) is not { } attack
+            || placeFrameHitbox.PlayerAttack(player, playerSprite) is not { } attack
             || !jawBat.Overlaps(attack))
         {
             return;

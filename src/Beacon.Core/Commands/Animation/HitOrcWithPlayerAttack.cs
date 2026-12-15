@@ -19,24 +19,7 @@ public sealed class HitOrcWithPlayerAttack(Player player, ActorSprite playerSpri
             return;
         }
 
-        if (player.AttackHitRegistered || playerSprite.Animation is not (PlayerAnimations.Attack or PlayerAnimations.CrouchAttack))
-        {
-            return;
-        }
-
-        var frames = playerSprite.Frames;
-        if (playerSprite.Frame >= frames.Count)
-        {
-            return;
-        }
-
-        var mirrored = playerSprite.MirrorOverride ?? player.FacingLeft;
-        if (placeFrameHitbox.Execute(
-            body: player,
-            frames[playerSprite.Frame],
-            hitbox: frames[playerSprite.Frame].DamageHitbox,
-            mirrored
-        ) is not { } attack)
+        if (player.AttackHitRegistered || placeFrameHitbox.PlayerAttack(player, playerSprite) is not { } attack)
         {
             return;
         }

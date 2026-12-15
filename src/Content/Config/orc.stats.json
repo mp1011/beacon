@@ -1,0 +1,17 @@
+{
+  "hitpoints": 50,
+  "damageStrength": 6,
+  "moveSpeed": 191,
+  "aggroRangeX": 96,
+  "aggroRangeY": 32,
+  "attackDistance": 24,
+  "swingCooldownSteps": 15,
+  "painChance": 0.2,
+  "stamina": {
+    "maxStamina": 100,
+    "recoveryPerSecond": 20,
+    "costs": {
+      "attack": 40
+    }
+  }
+}

@@ -25,14 +25,7 @@ public sealed class HurtPlayerWithJawBatBite(Player player, ActorSprite playerSp
         }
 
         jawBat.AttackHitRegistered = true;
-        vitals.ChangeHealth(-JawBat.BiteDamage);
-        playerSprite.Animation = PlayerAnimations.Hurt;
-        playerSprite.Frame = 0;
-        playerSprite.StepsOnFrame = 0;
-        playerSprite.Loops = false;
-        playerSprite.HoldFrame = null;
-        playerSprite.Finished = false;
-        playerSprite.MirrorOverride = null;
-        playerSprite.HurtFlashStepsLeft = ActorSprite.HurtFlashSteps;
+        vitals.ChangeHealth(-jawBat.BiteDamage);
+        playerSprite.StartHurt();
     }
 }

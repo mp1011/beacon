@@ -32,8 +32,8 @@ public class StompJawBatTests
 
         Stomp();
 
-        Assert.Equal(expected: -Player.StompBounceSpeed, actual: _player.Velocity.Y);
-        Assert.Equal(expected: direction * Player.MoveSpeed, actual: _player.Velocity.X);
+        Assert.Equal(expected: -PlayerTuning.StompBounceSpeed, actual: _player.Velocity.Y);
+        Assert.Equal(expected: direction * PlayerTuning.MoveSpeed, actual: _player.Velocity.X);
         Assert.Equal(expected: direction, actual: _player.StompBounceDirection);
     }
 
@@ -42,7 +42,7 @@ public class StompJawBatTests
     {
         Stomp();
 
-        Assert.Equal(expected: _jawBat.MaxHealth - Player.StompDamage, actual: _jawBat.Health);
+        Assert.Equal(expected: _jawBat.MaxHealth - PlayerTuning.StompDamage, actual: _jawBat.Health);
         Assert.Equal(expected: ActorSprite.HurtFlashSteps, actual: _jawBat.Sprite.HurtFlashStepsLeft);
         Assert.Equal(expected: 0, actual: _jawBat.PendingKnockbackDirection);
     }
@@ -54,7 +54,7 @@ public class StompJawBatTests
 
         Stomp();
 
-        Assert.Equal(expected: -Player.StompBounceSpeed, actual: _player.Velocity.Y);
+        Assert.Equal(expected: -PlayerTuning.StompBounceSpeed, actual: _player.Velocity.Y);
         Assert.Equal(expected: _jawBat.MaxHealth, actual: _jawBat.Health);
     }
 

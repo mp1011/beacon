@@ -24,8 +24,4 @@ public sealed class FlyingChaseBehavior(SensePlayer sensePlayer, TargetBesidePla
             enemy.FacingLeft = offset < 0;
         }
     }
-
-    public void OnStateExit(IEnemy enemy)
-    {
-    }
 }
