@@ -70,6 +70,7 @@ public static class EnemyExtensions
         sprite.Loops = loops;
         sprite.HoldFrame = null;
         sprite.Finished = false;
+        sprite.FrameDurationOverride = null;
     }
 
     /// <summary>Starts a looping animation, unless it is already playing.</summary>

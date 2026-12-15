@@ -1,0 +1,30 @@
+namespace Beacon.Core.Tests.Commands.Level;
+
+public class FindGroundBelowTests
+{
+    private readonly TileMap _map = TestTileMaps.Open(left: 0, top: 0, width: 10, height: 10);
+
+    private int GroundBelow(int x, int y) => new FindGroundBelow(_map.TypeFinder()).Execute(new PixelPoint(x, y));
+
+    [Fact]
+    public void IsTheTopOfTheFirstSolidTileUnderThePoint()
+    {
+        _map.SetSolid(x: 2, y: 5);
+        _map.SetSolid(x: 2, y: 8);
+        _map.SetSolid(x: 3, y: 3); // another column
+
+        Assert.Equal(expected: 5 * TileMap.TileSize, actual: GroundBelow(x: 3 * TileMap.TileSize - 1, y: 20));
+    }
+
+    [Fact]
+    public void IsTheBottomOfTheMapOverAPit() =>
+        Assert.Equal(expected: 10 * TileMap.TileSize, actual: GroundBelow(x: 40, y: 20));
+
+    [Fact]
+    public void IgnoresSolidTilesAboveThePoint()
+    {
+        _map.SetSolid(x: 0, y: 1);
+
+        Assert.Equal(expected: 10 * TileMap.TileSize, actual: GroundBelow(x: 4, y: 40));
+    }
+}

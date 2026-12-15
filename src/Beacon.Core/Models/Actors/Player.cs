@@ -54,6 +54,9 @@ public sealed class Player : IWalker, IJumper
     /// <summary>Whether the current attack has already hurt the orc, so one swing hits once. Cleared when an attack starts.</summary>
     public bool AttackHitRegistered { get; set; }
 
+    /// <summary>As <see cref="AttackHitRegistered"/>, for the JawBat, so that one swing can hit both enemies.</summary>
+    public bool AttackHitJawBatRegistered { get; set; }
+
     /// <summary>Hitpoints one of the player's attacks deducts. Their own hitpoints are in <see cref="PlayerVitals"/>.</summary>
     public int DamageStrength => 10;
 

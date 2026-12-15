@@ -13,6 +13,7 @@ public class ParseBitmapLevelMapTests
         ('P', 0, 128, 0),
         ('B', 128, 128, 0),
         ('b', 64, 64, 0),
+        ('J', 0, 128, 128),
         ('?', 255, 255, 255),
     ];
 
@@ -105,6 +106,24 @@ public class ParseBitmapLevelMapTests
     }
 
     [Fact]
+    public void StoresTheJawBatSpawnFromItsColourAsAnEmptyTile()
+    {
+        Parse(".P.", "#.J");
+
+        Assert.Equal(expected: new TileCoordinate(X: 2, Y: 1), actual: _map.JawBatSpawn);
+        Assert.Equal(expected: [new TileCoordinate(X: 0, Y: 1)], actual: _map.SolidsWithin(width: 3, height: 2));
+    }
+
+    [Fact]
+    public void WithoutAJawBatColourItSpawnsWithThePlayerEvenAfterAMapThatHadOne()
+    {
+        Parse("P.J");
+        Parse(".P.");
+
+        Assert.Equal(expected: new TileCoordinate(X: 1, Y: 0), actual: _map.JawBatSpawn);
+    }
+
+    [Fact]
     public void StoresTheBeaconTileFromItsColourAsAnEmptyTile()
     {
         Parse(".P.", "#.B");
@@ -137,6 +156,7 @@ public class ParseBitmapLevelMapTests
     [InlineData("##.")]
     [InlineData("P.P")]
     [InlineData("PNN")]
+    [InlineData("PJJ")]
     [InlineData("P.?")]
     public void RejectsAMapWithoutExactlyOneSpawnOrWithUnknownColours(string row) =>
         Assert.Throws<FormatException>(() => Parse(row));

@@ -3,11 +3,14 @@ namespace Beacon.Core.Tests;
 /// <summary>Builds tile maps for tests. Outside every region is solid, so open space must be placed explicitly.</summary>
 internal static class TestTileMaps
 {
+    /// <summary>How far the default open map extends from the origin each way: well past the Beacon's light.</summary>
+    private const int OpenReach = LightMap.FalloffRadius + 80;
+
     /// <summary>
-    /// A map whose regions are empty over a rectangle, by default the 400x400 tiles from (-200,-200): wider than the
-    /// Beacon's light reaches from near the origin.
+    /// A map whose regions are empty over a rectangle, by default <see cref="OpenReach"/> tiles each way from the
+    /// origin: wider than the Beacon's light reaches from near the origin.
     /// </summary>
-    public static TileMap Open(int left = -200, int top = -200, int width = 400, int height = 400)
+    public static TileMap Open(int left = -OpenReach, int top = -OpenReach, int width = 2 * OpenReach, int height = 2 * OpenReach)
     {
         var map = new TileMap().WithSheet();
         var regions = new SplitIntoTileRegions().Execute(new int[width, height])

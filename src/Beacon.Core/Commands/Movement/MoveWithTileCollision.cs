@@ -14,6 +14,7 @@ public sealed class MoveWithTileCollision(FindSolidTiles findSolidTiles)
 
     private void MoveHorizontally(ICollidable body)
     {
+        body.Collision.HitWall = false;
         body.AddSubpixels(amountX: body.Velocity.X, amountY: 0);
         var hits = findSolidTiles.Execute(body.BoxLeft, body.BoxTop, body.Width, body.Height);
         if (hits.Count > 0 && body.Velocity.X != 0)
@@ -23,12 +24,14 @@ public sealed class MoveWithTileCollision(FindSolidTiles findSolidTiles)
                 : (hits.Max(t => t.X) + 1) * TileMap.TileSize;
             body.Subpixel.X = 0;
             body.Velocity.X = 0;
+            body.Collision.HitWall = true;
         }
         else if (body.Velocity.X != 0 && IsAgainstWall(body))
         {
             // A speed too low to change pixel would otherwise build up into a wall the body is already touching.
             body.Subpixel.X = 0;
             body.Velocity.X = 0;
+            body.Collision.HitWall = true;
         }
     }
 
@@ -41,11 +44,13 @@ public sealed class MoveWithTileCollision(FindSolidTiles findSolidTiles)
     private void MoveVertically(ICollidable body)
     {
         body.Collision.IsGrounded = false;
+        body.Collision.HitCeiling = false;
         body.AddSubpixels(amountX: 0, amountY: body.Velocity.Y);
         var hits = findSolidTiles.Execute(body.BoxLeft, body.BoxTop, body.Width, body.Height);
         if (hits.Count > 0 && body.Velocity.Y != 0)
         {
             body.Collision.IsGrounded = body.Velocity.Y > 0;
+            body.Collision.HitCeiling = body.Velocity.Y < 0;
             body.BoxTop = body.Velocity.Y > 0
                 ? hits.Min(t => t.Y) * TileMap.TileSize - body.Height
                 : (hits.Max(t => t.Y) + 1) * TileMap.TileSize;

@@ -66,6 +66,15 @@ public class ActorSpriteTests
         Assert.Equal(expected, actual: _sprite.FrameDuration);
     }
 
+    [Fact]
+    public void AnOverriddenDurationReplacesTheSheets()
+    {
+        _sprite.Animation = "idle";
+        _sprite.FrameDurationOverride = SpriteSheet.DefaultFrameDuration + 1;
+
+        Assert.Equal(expected: SpriteSheet.DefaultFrameDuration + 1, actual: _sprite.FrameDuration);
+    }
+
     [Theory]
     [InlineData(0, 0f)]
     [InlineData(ActorSprite.HurtFlashSteps, 1f)]

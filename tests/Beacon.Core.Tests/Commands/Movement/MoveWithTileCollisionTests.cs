@@ -126,4 +126,34 @@ public class MoveWithTileCollisionTests
         // 40 * 383 subpixels is 60 px and 20 over.
         Assert.Equal(expected: (62, (sbyte)20), actual: (player.BoxLeft, player.Subpixel.X));
     }
+
+    [Theory]
+    [InlineData(600, 0, true, false)]
+    [InlineData(-600, 0, true, false)]
+    [InlineData(0, -600, false, true)]
+    [InlineData(0, 600, false, false)]
+    public void ReportsRunningIntoAWallOrACeiling(int velocityX, int velocityY, bool wall, bool ceiling)
+    {
+        var player = new Player { BoxLeft = 50, BoxTop = 40, Velocity = { X = velocityX, Y = velocityY } };
+        Solid(x: (player.BoxRight + 1) / TileMap.TileSize, y: player.BoxTop / TileMap.TileSize);
+        Solid(x: (player.BoxLeft - 1) / TileMap.TileSize, y: player.BoxTop / TileMap.TileSize);
+        Solid(x: player.BoxLeft / TileMap.TileSize, y: (player.BoxTop - 1) / TileMap.TileSize);
+        Solid(x: player.BoxLeft / TileMap.TileSize, y: (player.BoxBottom + 1) / TileMap.TileSize);
+
+        _command.Execute(player);
+
+        Assert.Equal(expected: wall, actual: player.Collision.HitWall);
+        Assert.Equal(expected: ceiling, actual: player.Collision.HitCeiling);
+    }
+
+    [Fact]
+    public void ForgetsAWallAndACeilingOnceClearOfThem()
+    {
+        var player = new Player { BoxLeft = 50, BoxTop = 40, Collision = { HitWall = true, HitCeiling = true } };
+
+        _command.Execute(player);
+
+        Assert.False(player.Collision.HitWall);
+        Assert.False(player.Collision.HitCeiling);
+    }
 }

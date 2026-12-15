@@ -2,11 +2,17 @@ namespace Beacon.Web.Commands.Rendering;
 
 /// <summary>
 /// The boxes the hitbox view shows, in world pixels, with their translucent colours: none while it is off; otherwise the
-/// player's body box in magenta, then the orc's, then for each of them the shown frame's damage hitbox in red and
+/// player's body box in magenta, then the orc's and the JawBat's, then for each of them the shown frame's damage hitbox in red and
 /// weakspot hitbox in green, if it has them.
 /// </summary>
 [ExceedsDependencyLimit("It lists the boxes of every actor, and each actor and the sprite are separate models.")]
-public sealed class ListHitboxViewBoxes(DiagnosticsState diagnostics, Player player, Orc orc, ActorSprite sprite, PlaceFrameHitbox placeFrameHitbox)
+public sealed class ListHitboxViewBoxes(
+    DiagnosticsState diagnostics,
+    Player player,
+    Orc orc,
+    JawBat jawBat,
+    ActorSprite sprite,
+    PlaceFrameHitbox placeFrameHitbox)
 {
     private static readonly Color BodyColor = new(r: 255, g: 0, b: 255, a: 96);
     private static readonly Color DamageColor = new(r: 255, g: 0, b: 0, a: 96);
@@ -23,6 +29,7 @@ public sealed class ListHitboxViewBoxes(DiagnosticsState diagnostics, Player pla
         {
             (new PixelRect(X: player.BoxLeft, Y: player.BoxTop, player.Width, player.Height), BodyColor),
             (new PixelRect(X: orc.BoxLeft, Y: orc.BoxTop, orc.Width, orc.Height), BodyColor),
+            (new PixelRect(X: jawBat.BoxLeft, Y: jawBat.BoxTop, jawBat.Width, jawBat.Height), BodyColor),
         };
         var frames = sprite.Frames;
         if (frames.Count > 0)
@@ -47,8 +54,21 @@ public sealed class ListHitboxViewBoxes(DiagnosticsState diagnostics, Player pla
             );
         }
 
+        var jawBatSprite = jawBat.Sprite;
+        var jawBatFrames = jawBatSprite.Frames;
+        if (jawBatSprite.Frame < jawBatFrames.Count)
+        {
+            AddFrameBoxes(
+                boxes,
+                body: jawBat,
+                jawBatFrames[jawBatSprite.Frame],
+                mirrored: jawBatSprite.MirrorOverride ?? jawBat.FacingLeft
+            );
+        }
+
         return boxes;
     }
+
     private void AddFrameBoxes(List<(PixelRect, Color)> boxes, IBounded body, SpriteFrame frame, bool mirrored)
     {
         if (placeFrameHitbox.Execute(body, frame, hitbox: frame.DamageHitbox, mirrored) is { } damage)

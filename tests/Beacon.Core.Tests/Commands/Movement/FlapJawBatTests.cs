@@ -1,0 +1,94 @@
+namespace Beacon.Core.Tests.Commands.Movement;
+
+public class FlapJawBatTests
+{
+    private const int TargetY = 500;
+
+    private readonly JawBat _jawBat = new() { TargetPosition = new PixelPoint(X: 0, Y: TargetY) };
+    private readonly FlapJawBat _flap = new();
+
+    public FlapJawBatTests()
+    {
+        _jawBat.Sprite.Sheets = [TestSpriteSheets.Flying()];
+        _jawBat.Sprite.Animation = EnemyAnimations.Flying;
+        _jawBat.Position.Y = TargetY;
+    }
+
+    private int VelocityAfterAStepFrom(int velocity)
+    {
+        _jawBat.Velocity.Y = velocity;
+        _flap.Execute(_jawBat);
+        return _jawBat.Velocity.Y;
+    }
+
+    private int DurationAt(int y)
+    {
+        _jawBat.Position.Y = y;
+        _flap.Execute(_jawBat);
+        return _jawBat.Sprite.FrameDuration;
+    }
+
+    [Theory]
+    [InlineData(300)]
+    [InlineData(-900)]
+    public void ReachingTheFlapFrameSetsTheUpwardSpeedOnce(int fallingOrRising)
+    {
+        _jawBat.Sprite.Frame = JawBat.FlapFrame;
+
+        Assert.Equal(expected: -JawBat.FlapBoost, actual: VelocityAfterAStepFrom(fallingOrRising));
+        Assert.Equal(expected: 0, actual: VelocityAfterAStepFrom(0));
+        Assert.Equal(expected: 0, actual: VelocityAfterAStepFrom(0));
+    }
+
+    [Fact]
+    public void ALoopingAnimationBoostsOnceEachTimeAround()
+    {
+        var advance = new AdvanceActorAnimation(_jawBat.Sprite);
+        var boosts = 0;
+        for (var step = 0; step < 3 * 4 * JawBat.HoverFlapDuration; step++)
+        {
+            advance.Execute();
+            boosts += VelocityAfterAStepFrom(0) == 0 ? 0 : 1;
+        }
+
+        Assert.Equal(expected: 3, actual: boosts);
+    }
+
+    [Fact]
+    public void OtherFramesDoNotBoost()
+    {
+        _jawBat.Sprite.Frame = JawBat.FlapFrame - 1;
+
+        Assert.Equal(expected: 100, actual: VelocityAfterAStepFrom(100));
+    }
+
+    [Fact]
+    public void OtherAnimationsNeitherBoostNorChangeTheirDurations()
+    {
+        _jawBat.Sprite.Animation = EnemyAnimations.Attack;
+        _jawBat.Sprite.Frame = JawBat.FlapFrame;
+
+        Assert.Equal(expected: 100, actual: VelocityAfterAStepFrom(100));
+        Assert.Null(_jawBat.Sprite.FrameDurationOverride);
+    }
+
+    [Fact]
+    public void FlapsAtTheHoverRateLevelWithItsTarget() =>
+        Assert.Equal(expected: JawBat.HoverFlapDuration, actual: DurationAt(TargetY));
+
+    [Fact]
+    public void FlapsFasterBelowItsTargetThanAbove()
+    {
+        var below = DurationAt(TargetY + JawBat.PixelsPerFlapStep);
+        var above = DurationAt(TargetY - JawBat.PixelsPerFlapStep);
+
+        Assert.True(condition: below < above, userMessage: $"below {below}, above {above}");
+    }
+
+    [Fact]
+    public void KeepsTheFlapRateWithinItsLimits()
+    {
+        Assert.Equal(expected: JawBat.MinFlapDuration, actual: DurationAt(TargetY + 1000));
+        Assert.Equal(expected: JawBat.MaxFlapDuration, actual: DurationAt(TargetY - 1000));
+    }
+}

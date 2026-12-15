@@ -39,5 +39,14 @@ public static class BoundedExtensions
 
         public int BoxCentreX => body.BoxLeft + body.Width / 2;
         public int BoxCentreY => body.BoxTop + body.Height / 2;
+
+        /// <summary>Whether the box shares at least a pixel with a rectangle in world pixels.</summary>
+        public bool Overlaps(PixelRect area) =>
+            area.X < body.BoxRight && body.BoxLeft < area.X + area.Width
+            && area.Y < body.BoxBottom && body.BoxTop < area.Y + area.Height;
+
+        /// <summary>Whether the two boxes share at least a pixel.</summary>
+        public bool Overlaps(IBounded other) =>
+            body.Overlaps(new PixelRect(X: other.BoxLeft, Y: other.BoxTop, other.Width, other.Height));
     }
 }

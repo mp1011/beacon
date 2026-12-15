@@ -4,6 +4,7 @@ namespace Beacon.Core.Commands.Level;
 /// Replaces the tile map with a level drawn as a 16 colour (4 bits per pixel, uncompressed) Windows bitmap: one pixel
 /// per tile. (128,0,0) is the wall tile AH of the <c>tiles</c> sheet, (0,0,0) is empty and exactly one (0,128,0) pixel
 /// marks the player spawn. At most one (0,0,128) pixel marks the NPC spawn; without it the NPC spawns with the player.
+/// At most one (0,128,128) pixel marks the JawBat spawn, likewise defaulting to the player's.
 /// Any number of (128,128,0) pixels mark active Beacons and (64,64,0) pixels inactive ones, each on an empty tile;
 /// without any the level has no Beacon and is dark. Outside the
 /// bitmap is solid. The map is left with no layers.
@@ -22,6 +23,7 @@ public sealed class ParseBitmapLevelMap(
     private const int Empty = 0x000000;
     private const int PlayerStart = 0x008000;
     private const int NpcStart = 0x000080;
+    private const int JawBatStart = 0x008080;
     private const int ActiveBeacon = 0x808000;
     private const int InactiveBeacon = 0x404000;
 
@@ -72,6 +74,7 @@ public sealed class ParseBitmapLevelMap(
         var grid = new int[width, height];
         TileCoordinate? spawn = null;
         TileCoordinate? npcSpawn = null;
+        TileCoordinate? jawBatSpawn = null;
         var beacons = new List<LevelBeacon>();
 
         for (var y = 0; y < height; y++)
@@ -98,6 +101,9 @@ public sealed class ParseBitmapLevelMap(
                     case NpcStart when npcSpawn is null:
                         npcSpawn = new TileCoordinate(x, y);
                         break;
+                    case JawBatStart when jawBatSpawn is null:
+                        jawBatSpawn = new TileCoordinate(x, y);
+                        break;
                     case ActiveBeacon:
                         beacons.Add(new LevelBeacon(new TileCoordinate(x, y), active: true));
                         break;
@@ -115,6 +121,7 @@ public sealed class ParseBitmapLevelMap(
         placeTileRegions.Execute(splitIntoTileRegions.Execute(grid));
         tileMap.Spawn = spawnTile;
         tileMap.NpcSpawn = npcSpawn ?? tileMap.Spawn;
+        tileMap.JawBatSpawn = jawBatSpawn ?? tileMap.Spawn;
         tileMap.Beacons = beacons;
         tileMap.Layers = [];
     }

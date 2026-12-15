@@ -34,6 +34,8 @@ public sealed class TileMap
 
     public TileCoordinate NpcSpawn { get; set; }
 
+    public TileCoordinate JawBatSpawn { get; set; }
+
     /// <summary>The level's Beacons, active or not; empty when the level marks none, and then the level is dark.</summary>
     public IReadOnlyList<LevelBeacon> Beacons { get; set; } = [];
 }

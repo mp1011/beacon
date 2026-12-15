@@ -9,8 +9,8 @@ namespace Beacon.Core.Models.Light;
 /// </summary>
 public sealed class LightMap
 {
-    /// <summary>Path length, in tiles, at which light fades to pure darkness: six 320 px screen widths.</summary>
-    public const int FalloffRadius = 6 * Camera.ViewWidth / TileMap.TileSize;
+    /// <summary>Path length, in tiles, at which light fades to pure darkness: twelve 320 px screen widths.</summary>
+    public const int FalloffRadius = 12 * Camera.ViewWidth / TileMap.TileSize;
 
     /// <summary>One window per active Beacon.</summary>
     public IReadOnlyList<LightWindow> Windows { get; set; } = [];

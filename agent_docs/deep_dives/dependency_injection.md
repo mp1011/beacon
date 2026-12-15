@@ -12,7 +12,7 @@
 - The test project references the browser-wasm host, so building it needs the `wasm-tools` workload. It suppresses CA1416 (browser-only API) for that reason.
 
 ## The four-dependency soft limit
-A constructor with more than four parameters is hard to read and usually means the class does several jobs. Exceeding four is allowed when splitting would be artificial; mark the class `[ExceedsDependencyLimit("why")]` (`Beacon.Core.Composition`). The architecture tests fail a public constructor with more than four parameters and no non-blank reason. No class uses the attribute yet.
+A constructor with more than four parameters is hard to read and usually means the class does several jobs. Exceeding four is allowed when splitting would be artificial; mark the class `[ExceedsDependencyLimit("why")]` (`Beacon.Core.Composition`). The architecture tests fail a public constructor with more than four parameters and no non-blank reason. Classes that take one Model or Command per actor use it (e.g. `MoveActors`, `SpawnActors`, `DrawActors`).
 
 ### Option 1: group by phase into a composing Command (preferred)
 Find the natural phases in what the class does and give each its own Command. Current examples:
@@ -23,13 +23,11 @@ Find the natural phases in what the class does and give each its own Command. Cu
 | `UpdateView` | `FollowPlayerWithCamera`, `SelectPlayerAnimation`, `AdvanceActorAnimation` | five dependencies in `StepSimulation` |
 | `ApplyPlayerInput` | `SetPlayerCrouch`, `SetPlayerHorizontalVelocity`, `TurnPlayer`, `ApplyPlayerJump` | |
 | `ApplyPlayerJump` | `StartPlayerJump`, `CutPlayerJump` | |
-| `MoveActors` | `Player`, `Orc`, `MoveBody` | |
 | `MoveBody` | `ApplyGravity`, `MoveWithTileCollision` | |
 | `RunDueSteps` (Web) | `AccumulateFixedSteps`, `StepSimulation` | made room in `RunFrame` for level warping |
 | `DrawFrame` (Web) | `DrawWorld`, `DrawToWindow` | five dependencies |
 | `DrawWorld` (Web) | `DrawLevel`, `DrawActors`, `Camera`, `VirtualScreen` | five dependencies |
 | `DrawLevel` (Web) | `DrawTiles`, `DrawBeacon` | five dependencies in `DrawWorld` |
-| `DrawActors` (Web) | `ListActorsBackToFront`, `DrawOrcSprite`, `DrawPlayerSprite`, `DrawHitboxView` | |
 | `StartLevel` | `SpawnActors`, `CenterCameraOnPlayer`, `TraceBeaconLight` | five dependencies in `LoadLevel` |
 
 The sequence stays visible in `Execute`, which matters wherever order is behavior (the jump apex depends on gravity running before movement; the camera must follow after the player moves).

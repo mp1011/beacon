@@ -13,7 +13,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
       - `Simulation\`
         - `AccumulateFixedSteps.cs` - banks real frame time and returns how many fixed steps are due (clamped)
         - `StepSimulation.cs` - advances the game by exactly one fixed step (input, NPC behavior, physics, camera and animation); entry point for per-step game logic
-        - `ResolveAttacks.cs` - resolves a step's attacks, the player's on the orc then the orc's on the player, and restarts the level on the player's death
+        - `ResolveAttacks.cs` - resolves a step's attacks, the player's on the orc then the orc's and the JawBat's on the player, and restarts the level on the player's death
       - `Level\`
         - `FindSolidTiles.cs` - returns the solid tiles overlapping a rectangle in world pixels
         - `ParseLevelMap.cs` - loads an ASCII level into `TileMap`, including the player and NPC spawn tiles and the Beacon tile
@@ -29,6 +29,10 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `ParseTileSheet.cs` - reads a tile sheet's JSON into `TileMap.Sheets`
         - `ResetActors.cs` - restores full health, revives the orc and clears hits and animations before a level starts
         - `RestartLevelOnPlayerDeath.cs` - restarts the level when the player has no health left
+        - `FindBeaconToLight.cs` - the unlit Beacon the player overlaps and has a Light Charge for, or none
+        - `LightBeacon.cs` - spends a Light Charge, activates a Beacon and retraces its light
+        - `PlaceBeaconsOnTiles.cs` - gives each Beacon its sheets and centres its origin on its tile
+        - `UpdateBeaconLighting.cs` - one step of holding the attack key to light a Beacon
       - `Movement\`
         - `ApplyGravity.cs` - accelerates an `IMovable` downward, up to the maximum fall speed
         - `MoveWithTileCollision.cs` - moves an `ICollidable` X then Y, stopping flush on solid tiles (and when resting on a wall or floor) and setting grounded
@@ -71,6 +75,8 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `HitOrcWithPlayerAttack.cs` - records a hit on the orc when the player's attack box touches it
         - `HurtPlayerWithOrcAttack.cs` - plays the player's hurt animation when the orc's attack box touches them
         - `PlaceFrameHitbox.cs` - puts one of a frame's optional (damage, weakspot) hitboxes in the world, scaled and mirrored with the art
+        - `AdvanceBeaconAnimation.cs` - steps every Beacon's animation
+        - `SelectBeaconAnimations.cs` - plays `glowing` on lit Beacons and `idle` on unlit ones
       - `Behavior\`
         - `BuildOrcBehavior.cs` - builds the orc's state machine (idle, chase, attack, hurt, cooling idle/chase) and returns its initial state
         - `RunBehavior.cs` - one step of an enemy's state machine: update the current state, then take the highest-priority open transition, spending the entered state's stamina cost
@@ -118,6 +124,10 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `LayerPiece.cs` - part of a layer tile to draw, and the Main Layer tile that shades it
         - `TileLayer.cs` - a decorative parallax layer: repeating tiles, order and scroll factors
         - `TileSheet.cs` - what each cell of a tile sheet is, and the image rectangle that draws a tile id
+        - `BeaconAnimations.cs` - names of a Beacon's animations in its sheet
+        - `BeaconLighting.cs` - the Beacon being lit and how long the attack key has been held
+        - `BeaconSheets.cs` - the sprite sheets every Beacon draws from
+        - `LevelBeacon.cs` - a Beacon in the level: its tile, lit state, sprite and box
       - `View\`
         - `Camera.cs` - whole-pixel view position, and world view, deadzone and follow constants
         - `ViewPlacement.cs` - size and window offset of the scaled view
@@ -132,6 +142,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `PixelRect.cs` - immutable integer rectangle (top-left, width, height)
       - `Light\`
         - `LightMap.cs` - dense window of light path lengths (tiles) around the Beacon, plus the falloff radius
+        - `LightWindow.cs` - one Beacon's light over a square window of tiles
       - `Animation\`
         - `SpriteFrame.cs` - one sprite sheet frame: region, hitbox and fixed origin, in sheet pixels
         - `SpriteSheet.cs` - a sheet's frames by animation name and variant
@@ -189,6 +200,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `ListHitboxViewLabels.cs` - the text the hitbox view shows: the orc's `stamina/limit` above its box
         - `DrawHud.cs` - draws the HUD panel to its own render target
         - `FadeHeartRed.cs` - fades a heart's red toward black by the hitpoints it is missing
+        - `DrawBeaconPrompt.cs` - draws the "Hold A to light" prompt and progress bar
       - `Level\`
         - `LoadLevel.cs` - loads a numbered embedded level, then runs `StartLevel`
         - `WarpToRequestedLevel.cs` - loads the requested level, if any, and consumes the request
@@ -199,6 +211,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `LoadStaminaBands.cs` - reads the embedded `stamina_bands.json` into the stamina bands at startup
         - `LoadOrcStamina.cs` - reads the embedded `orc.stamina.json` onto the orc at startup
         - `LoadHudSheet.cs` - reads the embedded `hud.pixels.json` into the HUD sheet
+        - `LoadBeaconSprite.cs` - reads the embedded Beacon sheet's JSON
     - `Program.cs` - host entry point: builds DI, loads the first level and the hero sprite, opens the window, exports `Frame` and `Resize` to JS
     - `Properties\`
       - `AssemblyInfo.cs` - marks the web assembly as browser-only
@@ -237,4 +250,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
     - `hud.pixels.json` - named regions of `hud.pixels.png`, embedded by the web build
     - `hud.pixels.png` - HUD border, block, heart, lighthouse and digit art, embedded by the web build
     - `hud.png` - upscale of the HUD sheet, not used by the game
+    - `beacon.pixels.json` - frame data for `beacon.pixels.png`: idle, glowing
+    - `beacon.pixels.png` - the Beacon sprite sheet at true pixel size, embedded by the web build
+    - `beacon.png` - upscale of the Beacon sheet, not used by the game
 <!-- END GENERATED FILE LISTING -->

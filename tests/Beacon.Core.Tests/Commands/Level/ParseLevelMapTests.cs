@@ -51,6 +51,27 @@ public class ParseLevelMapTests
     }
 
     [Fact]
+    public void StoresTheJawBatSpawnFromItsMarkerAsAnEmptyTile()
+    {
+        Parse("P.J\n###");
+
+        Assert.Equal(expected: new TileCoordinate(X: 2, Y: 0), actual: _map.JawBatSpawn);
+        Assert.Equal(expected: 3, actual: _map.SolidsWithin(width: 3, height: 2).Count);
+    }
+
+    [Fact]
+    public void WithoutAJawBatMarkerItSpawnsWithThePlayerEvenAfterAMapThatHadOne()
+    {
+        Parse("P.J");
+        Parse(".P.");
+
+        Assert.Equal(expected: new TileCoordinate(X: 1, Y: 0), actual: _map.JawBatSpawn);
+    }
+
+    [Fact]
+    public void RejectsASecondJawBatMarker() => Assert.Throws<FormatException>(() => Parse("PJJ"));
+
+    [Fact]
     public void WithoutAnNpcMarkerTheNpcSpawnsWithThePlayerEvenAfterAMapThatHadOne()
     {
         Parse("P.N");

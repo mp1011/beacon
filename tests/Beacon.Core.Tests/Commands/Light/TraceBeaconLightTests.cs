@@ -91,10 +91,10 @@ public class TraceBeaconLightTests
     public void TracingAgainReplacesThePreviousLight()
     {
         Trace(beaconX: 0, beaconY: 0);
-        Trace(beaconX: 150, beaconY: 0);
+        Trace(beaconX: Far, beaconY: 0);
 
         Assert.True(float.IsPositiveInfinity(PathLength(x: 0, y: 0)));
-        Assert.Equal(expected: 0f, actual: PathLength(x: 150, y: 0));
+        Assert.Equal(expected: 0f, actual: PathLength(x: Far, y: 0));
     }
 
     private void TraceAll() =>
@@ -117,11 +117,11 @@ public class TraceBeaconLightTests
     public void LightFromABeaconReachesBeyondTheFirstBeaconsWindow()
     {
         _map.SetBeacon(x: 0, y: 0);
-        _map.AddBeacon(x: 150, y: 0);
+        _map.AddBeacon(x: Far, y: 0);
 
         TraceAll();
 
-        Assert.Equal(expected: 5f, actual: PathLength(x: 155, y: 0), tolerance: 0.001f);
+        Assert.Equal(expected: 5f, actual: PathLength(x: Far + 5, y: 0), tolerance: 0.001f);
     }
 
     [Fact]

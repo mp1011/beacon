@@ -1,6 +1,6 @@
 namespace Beacon.Core.Behaviors;
 
-/// <summary>Plays Dead once and stays on its last frame, standing still. The orc's machine never leaves it.</summary>
+/// <summary>Plays Dead once and stays on its last frame, standing still. No machine leaves it.</summary>
 public sealed class DeathBehavior : IBehaviorState
 {
     public void OnStateEnter(IEnemy enemy)

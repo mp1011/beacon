@@ -2,23 +2,80 @@ namespace Beacon.Core.Tests.Commands.Movement;
 
 public class MoveActorsTests
 {
-    [Fact]
-    public void MovesThePlayerAndTheOrc()
+    private readonly Player _player = new() { BoxLeft = -200 };
+    private readonly Orc _orc = new() { BoxLeft = 200 };
+    private readonly JawBat _jawBat = new();
+    private readonly TileMap _map = TestTileMaps.Open();
+
+    private MoveActors Build()
     {
-        var player = new Player();
-        var orc = new Orc { BoxLeft = 100 };
-        var map = TestTileMaps.Open();
-        var findSolidTiles = new FindSolidTiles(map.TypeFinder());
-        var moveBodies = new MoveBodiesWithoutOverlap(
-            new MoveBody(new ApplyGravity(), new MoveWithTileCollision(findSolidTiles)),
-            new SeparateBodies(findSolidTiles)
+        var findSolidTiles = new FindSolidTiles(_map.TypeFinder());
+        var moveBody = new MoveBody(new ApplyGravity(), new MoveWithTileCollision(findSolidTiles));
+        var moveBodies = new MoveBodiesWithoutOverlap(moveBody, new SeparateBodies(findSolidTiles));
+        var runOrcBehavior = TestOrcBehaviors.Build(_orc, _player, _map);
+
+        return new MoveActors(
+            _player,
+            _orc,
+            _jawBat,
+            moveBody,
+            runOrcBehavior,
+            runJawBatBehavior: TestJawBatBehaviors.Build(_jawBat),
+            moveBodies,
+            new StompEnemy(_player, _orc),
+            new StompJawBat(_player, _jawBat)
         );
+    }
 
-        var runOrcBehavior = TestOrcBehaviors.Build(orc, player, map);
+    [Fact]
+    public void MovesEveryActor()
+    {
+        Build().Execute();
 
-        new MoveActors(player, orc, runOrcBehavior, moveBodies, new StompEnemy(player, orc)).Execute();
+        Assert.Equal(expected: ApplyGravity.Gravity, actual: _player.Velocity.Y);
+        Assert.Equal(expected: ApplyGravity.Gravity, actual: _orc.Velocity.Y);
+        Assert.Equal(expected: ApplyGravity.Gravity, actual: _jawBat.Velocity.Y);
+    }
 
-        Assert.Equal(expected: ApplyGravity.Gravity, actual: player.Velocity.Y);
-        Assert.Equal(expected: ApplyGravity.Gravity, actual: orc.Velocity.Y);
+    [Fact]
+    public void TheJawBatFallsAndIsStoppedByTheFloor()
+    {
+        for (var x = -3; x <= 3; x++)
+        {
+            _map.SetSolid(x, y: 5);
+        }
+
+        var moveActors = Build();
+        for (var step = 0; step < 120 && !_jawBat.Collision.IsGrounded; step++)
+        {
+            moveActors.Execute();
+        }
+
+        Assert.True(_jawBat.Collision.IsGrounded);
+        Assert.Equal(expected: 5 * TileMap.TileSize, actual: _jawBat.BoxBottom);
+    }
+
+    [Fact]
+    public void TheJawBatIsStoppedByAWall()
+    {
+        for (var y = -1; y <= 10; y++)
+        {
+            _map.SetSolid(x: 2, y);
+        }
+
+        // It has no wings here, so it walks along a floor. It steers itself, so home is put far past the wall.
+        for (var x = -3; x < 2; x++)
+        {
+            _map.SetSolid(x, y: 5);
+        }
+
+        _jawBat.HomePosition = new PixelPoint(X: 20 * TileMap.TileSize, Y: 0);
+        var moveActors = Build();
+        for (var step = 0; step < 600; step++)
+        {
+            moveActors.Execute();
+        }
+
+        Assert.Equal(expected: 2 * TileMap.TileSize, actual: _jawBat.BoxRight);
     }
 }

@@ -11,6 +11,7 @@ public class ListHitboxViewBoxesTests
     private readonly DiagnosticsState _diagnostics = new() { ShowHitboxes = true };
     private readonly Player _player = new() { Position = { X = 100, Y = 50 } };
     private readonly Orc _orc = new() { Position = { X = 200, Y = 50 } };
+    private readonly JawBat _jawBat = new() { Position = { X = 300, Y = 50 } };
     private readonly ActorSprite _sprite = new() { Animation = "attack" };
 
     private IReadOnlyList<(PixelRect Box, Color Color)> List(SpriteFrame frame)
@@ -21,6 +22,7 @@ public class ListHitboxViewBoxesTests
             _diagnostics,
             _player,
             _orc,
+            _jawBat,
             _sprite,
             new PlaceFrameHitbox(new PlaceSpriteFrame())
         ).Execute();
@@ -35,12 +37,14 @@ public class ListHitboxViewBoxesTests
             expected: [
                 new PixelRect(X: 94, Y: 26, Width: 12, Height: 24),
                 new PixelRect(X: 190, Y: 12, Width: 20, Height: 38),
+                new PixelRect(X: 294, Y: 44, Width: 12, Height: 12),
                 new PixelRect(X: 108, Y: 22, Width: 6, Height: 8)
             ],
             actual: boxes.Select(b => b.Box)
         );
         Assert.Equal(
             expected: [
+                new Color(r: 255, g: 0, b: 255, a: 96),
                 new Color(r: 255, g: 0, b: 255, a: 96),
                 new Color(r: 255, g: 0, b: 255, a: 96),
                 new Color(r: 255, g: 0, b: 0, a: 96)
@@ -54,7 +58,8 @@ public class ListHitboxViewBoxesTests
         Assert.Equal(
             expected: [
                 new PixelRect(X: 94, Y: 26, Width: 12, Height: 24),
-                new PixelRect(X: 190, Y: 12, Width: 20, Height: 38)
+                new PixelRect(X: 190, Y: 12, Width: 20, Height: 38),
+                new PixelRect(X: 294, Y: 44, Width: 12, Height: 12)
             ],
             actual: List(Frame with { DamageHitbox = null }).Select(b => b.Box)
         );
@@ -64,9 +69,9 @@ public class ListHitboxViewBoxesTests
     {
         var boxes = List(Frame with { WeakspotHitbox = new PixelRect(X: 12, Y: 10, Width: 8, Height: 6) });
 
-        Assert.Equal(expected: new PixelRect(X: 96, Y: 12, Width: 8, Height: 6), actual: boxes[3].Box);
-        Assert.Equal(expected: new Color(r: 0, g: 255, b: 0, a: 96), actual: boxes[3].Color);
-        Assert.Equal(expected: 4, actual: boxes.Count);
+        Assert.Equal(expected: new PixelRect(X: 96, Y: 12, Width: 8, Height: 6), actual: boxes[4].Box);
+        Assert.Equal(expected: new Color(r: 0, g: 255, b: 0, a: 96), actual: boxes[4].Color);
+        Assert.Equal(expected: 5, actual: boxes.Count);
     }
 
     [Fact]
@@ -85,9 +90,9 @@ public class ListHitboxViewBoxesTests
 
         var boxes = List(Frame with { DamageHitbox = null });
 
-        Assert.Equal(expected: new PixelRect(X: 196, Y: 12, Width: 8, Height: 6), actual: boxes[2].Box);
-        Assert.Equal(expected: new Color(r: 0, g: 255, b: 0, a: 96), actual: boxes[2].Color);
-        Assert.Equal(expected: 3, actual: boxes.Count);
+        Assert.Equal(expected: new PixelRect(X: 196, Y: 12, Width: 8, Height: 6), actual: boxes[3].Box);
+        Assert.Equal(expected: new Color(r: 0, g: 255, b: 0, a: 96), actual: boxes[3].Color);
+        Assert.Equal(expected: 4, actual: boxes.Count);
     }
 
     [Theory]
@@ -99,7 +104,22 @@ public class ListHitboxViewBoxesTests
         _player.FacingLeft = facingLeft;
         _sprite.MirrorOverride = mirrorOverride;
 
-        Assert.Equal(expected: left, actual: List(Frame)[2].Box.X);
+        Assert.Equal(expected: left, actual: List(Frame)[3].Box.X);
+    }
+
+    [Fact]
+    public void TheJawBatsFrameHitboxesAreListedToo()
+    {
+        _jawBat.Sprite.Animation = "attack";
+        _jawBat.Sprite.Sheets = [new SpriteSheet(new Dictionary<string, IReadOnlyList<IReadOnlyList<SpriteFrame>>>
+        {
+            ["attack"] = [[Frame]],
+        })];
+
+        var boxes = List(Frame with { DamageHitbox = null });
+
+        Assert.Equal(expected: new PixelRect(X: 308, Y: 22, Width: 6, Height: 8), actual: boxes[3].Box);
+        Assert.Equal(expected: 4, actual: boxes.Count);
     }
 
     [Fact]
@@ -113,11 +133,12 @@ public class ListHitboxViewBoxesTests
     [Fact]
     public void WithNoSheetOnlyTheBodyBoxesAreListed() =>
         Assert.Equal(
-            expected: 2,
+            expected: 3,
             actual: new ListHitboxViewBoxes(
                 _diagnostics,
                 _player,
                 _orc,
+                _jawBat,
                 new ActorSprite(),
                 new PlaceFrameHitbox(new PlaceSpriteFrame())
             ).Execute().Count

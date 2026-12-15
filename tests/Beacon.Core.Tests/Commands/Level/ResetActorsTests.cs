@@ -26,6 +26,17 @@ public class ResetActorsTests
         CurrentState = new EnemyBehaviorState(new DeathBehavior()),
     };
 
+    private readonly JawBat _jawBat = new()
+    {
+        Health = 0,
+        FacingLeft = true,
+        HasFlapped = true,
+        Collision = { IsGrounded = true, HitWall = true, HitCeiling = true },
+        CurrentState = new EnemyBehaviorState(new HoverBehavior()),
+        PendingKnockbackDirection = 1,
+        AttackHitRegistered = true,
+    };
+
     private void Reset()
     {
         _orc.Sprite.Animation = EnemyAnimations.Dead;
@@ -33,7 +44,14 @@ public class ResetActorsTests
         _orc.Sprite.Loops = false;
         _orc.Sprite.Finished = true;
         _orc.Sprite.HurtFlashStepsLeft = 4;
-        new ResetActors(_player, _vitals, playerSprite: _sprite, _orc).Execute();
+        _jawBat.Sprite.Animation = EnemyAnimations.Hurt;
+        _jawBat.Sprite.Frame = 2;
+        _jawBat.Sprite.Loops = false;
+        _jawBat.Sprite.Finished = true;
+        _jawBat.Sprite.HurtFlashStepsLeft = 4;
+        _jawBat.Sprite.FrameDurationOverride = 2;
+        _player.AttackHitJawBatRegistered = true;
+        new ResetActors(_player, _vitals, playerSprite: _sprite, _orc, _jawBat).Execute();
     }
 
     [Fact]
@@ -72,6 +90,34 @@ public class ResetActorsTests
         );
         Assert.Null(_sprite.HoldFrame);
         Assert.Null(_sprite.MirrorOverride);
+    }
+
+    [Fact]
+    public void PutsTheJawBatBackToFlyingAsItStarted()
+    {
+        Reset();
+
+        Assert.False(_jawBat.FacingLeft);
+        Assert.False(_jawBat.HasFlapped);
+        Assert.False(_jawBat.Collision.IsGrounded);
+        Assert.False(_jawBat.Collision.HitWall);
+        Assert.False(_jawBat.Collision.HitCeiling);
+        Assert.Null(_jawBat.CurrentState);
+        Assert.Equal(expected: 0, actual: _jawBat.PendingKnockbackDirection);
+        Assert.False(_jawBat.AttackHitRegistered);
+        Assert.False(_player.AttackHitJawBatRegistered);
+        Assert.Null(_jawBat.Sprite.FrameDurationOverride);
+        Assert.Equal(expected: _jawBat.MaxHealth, actual: _jawBat.Health);
+        Assert.Equal(
+            expected: (EnemyAnimations.Flying, 0, true, false, 0),
+            actual: (
+                _jawBat.Sprite.Animation,
+                _jawBat.Sprite.Frame,
+                _jawBat.Sprite.Loops,
+                _jawBat.Sprite.Finished,
+                _jawBat.Sprite.HurtFlashStepsLeft
+            )
+        );
     }
 
     [Fact]

@@ -11,6 +11,7 @@ public sealed class LoadSpriteTextures(
     SpriteTextures textures,
     ActorSprite sprite,
     Orc orc,
+    JawBat jawBat,
     BeaconSheets beaconSheets,
     TileMap tileMap,
     MapHeatColor mapHeatColor,
@@ -19,7 +20,7 @@ public sealed class LoadSpriteTextures(
 {
     public void Execute()
     {
-        foreach (var sheet in sprite.Sheets.Concat(orc.Sprite.Sheets))
+        foreach (var sheet in sprite.Sheets.Concat(orc.Sprite.Sheets).Concat(jawBat.Sprite.Sheets))
         {
             var image = Load(sheet.Image);
             textures.ByImage[sheet.Image] = Upload(image);

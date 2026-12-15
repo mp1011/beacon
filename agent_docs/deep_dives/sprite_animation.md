@@ -48,12 +48,16 @@
 - Each frame's origin is the centre of the crystal, its hitbox the bounding box of its opaque pixels. `LevelBeacon` owns the sprite and implements `IBounded` from the shown frame's hitbox; see `beacon_light.md` for placement and draw order.
 
 ## Hitbox view
-- Right Alt + H toggles `DiagnosticsState.ShowHitboxes` (`ToggleHitboxViewFromKeys`, fed by `ReadKeyboardInput`). `DrawHitboxView` then draws, after the sprite, the boxes listed by `ListHitboxViewBoxes` (the player's and the orc's boxes in translucent magenta, the shown frames' damage hitboxes in red and weakspot hitboxes in green) a yellow dot at `Position` (the origin, between the feet, on the box's bottom), and the orc's `stamina/limit` above its box (`ListHitboxViewLabels`).
+- Right Alt + H toggles `DiagnosticsState.ShowHitboxes` (`ToggleHitboxViewFromKeys`, fed by `ReadKeyboardInput`). `DrawHitboxView` then draws, after the sprite, the boxes listed by `ListHitboxViewBoxes` (the player's, the orc's and the JawBat's boxes in translucent magenta, the shown frames' damage hitboxes in red and weakspot hitboxes in green) a yellow dot at `Position` (the origin, between the feet, on the box's bottom), and the orc's `stamina/limit` above its box (`ListHitboxViewLabels`).
 - Either Alt works. Emscripten 3.1.56's GLFW (`library_glfw.js`, `DOMToGLFWKeyCode`) maps the DOM Alt key code (18) to `LeftAlt` for both sides, so raylib never reports `RightAlt` in the browser. Telling them apart would need `event.code === "AltRight"` from `main.js`.
 - Some keyboard layouts report Right Alt as AltGr; the browser may then report Ctrl as well, which does not matter here.
 
 ## Editing
 - `tools/Beacon.AnimationEditor` edits a sheet's JSON by eye (region, hitbox, damage hitbox, weakspot hitbox, origin); see `animation_editor.md`. Run the tests after saving: it enforces none of the rules above, and the tests do not check hitbox size.
+
+## The JawBat
+- `jaw_bat.pixels` (`flying`, `attack`, `hurt`, `dead`) is read by `LoadJawBatSprite`. It mirrors the orc: `JawBat` owns its `ActorSprite`, `FitJawBatBoxToSprite` sizes its box from the first `flying` frame, `AdvanceJawBatAnimation` steps it and `DrawJawBatSprite` draws it. Its origin is the centre of its body, not its feet.
+- It plays `flying`, and `attack` for its bite (held on `JawBat.BiteHoldFrame`, which is the frame that needs the damage hitbox). It faces the way it drifts, or the player while chasing and biting. Both animations' frame durations are set in code (`ActorSprite.FrameDurationOverride`; see `enemy_behavior.md`). `SpawnActors` places it on `TileMap.JawBatSpawn`; it collides with tiles through `MoveBody`, and passes through the other actors.
 
 ## Orc hurt reaction
 

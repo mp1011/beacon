@@ -20,6 +20,57 @@ internal static class TestSpriteSheets
         Origin: new PixelPoint(X: 10, Y: 38)
     );
 
+    /// <summary>A sheet whose Flying animation has four frames, as the JawBat's does.</summary>
+    public static SpriteSheet Flying() => Sheet(frameCount: 4, EnemyAnimations.Flying);
+
+    /// <summary>
+    /// Flying and Attack, four 16x16 frames each, the hitbox 12x12 around a centred origin. Only the Attack frame held for
+    /// the bite has a damage hitbox, the size of the body.
+    /// </summary>
+    public static SpriteSheet FlyingAndBiting()
+    {
+        var frame = new SpriteFrame(
+            Region: new PixelRect(X: 0, Y: 0, Width: 16, Height: 16),
+            Hitbox: new PixelRect(X: 2, Y: 2, Width: 12, Height: 12),
+            Origin: new PixelPoint(X: 8, Y: 8)
+        );
+        var attack = Enumerable.Range(start: 0, count: 4)
+            .Select(i => i == JawBat.BiteHoldFrame ? frame with { DamageHitbox = frame.Hitbox } : frame)
+            .ToList();
+        return new SpriteSheet(new Dictionary<string, IReadOnlyList<IReadOnlyList<SpriteFrame>>>
+        {
+            [EnemyAnimations.Flying] = [[frame, frame, frame, frame]],
+            [EnemyAnimations.Attack] = [attack],
+        });
+    }
+
+    /// <summary>
+    /// The player's Idle, Attack and CrouchAttack: 16x32 frames standing on their bottom centre, whose attacks have a
+    /// damage hitbox reaching ahead at chest height.
+    /// </summary>
+    public static SpriteSheet Swinging()
+    {
+        var idle = new SpriteFrame(
+            Region: new PixelRect(X: 0, Y: 0, Width: 16, Height: 32),
+            Hitbox: new PixelRect(X: 2, Y: 8, Width: 12, Height: 24),
+            Origin: new PixelPoint(X: 8, Y: 32)
+        );
+        var attack = idle with { DamageHitbox = new PixelRect(X: 12, Y: 10, Width: 10, Height: 10) };
+        return new SpriteSheet(new Dictionary<string, IReadOnlyList<IReadOnlyList<SpriteFrame>>>
+        {
+            [PlayerAnimations.Idle] = [[idle]],
+            [PlayerAnimations.Attack] = [[attack, attack, attack, attack]],
+            [PlayerAnimations.CrouchAttack] = [[attack, attack, attack, attack]],
+        });
+    }
+
+    /// <summary>Puts the JawBat in the middle of a <see cref="Swinging"/> attack by a player facing right.</summary>
+    public static void PutInTheSwing(JawBat jawBat, Player player)
+    {
+        jawBat.Position.X = player.Position.X + 9;
+        jawBat.Position.Y = player.Position.Y - 17;
+    }
+
     /// <summary>A sheet with one animation of the given frames.</summary>
     public static SpriteSheet Of(string animation, params SpriteFrame[] frames) =>
         new(new Dictionary<string, IReadOnlyList<IReadOnlyList<SpriteFrame>>> { [animation] = [frames] });

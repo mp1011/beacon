@@ -58,10 +58,17 @@ public sealed class ActorSprite
     /// <summary>The playing animation's frames; empty when no sheet has such an animation.</summary>
     public IReadOnlyList<SpriteFrame> Frames => FramesOf(Animation);
 
-    /// <summary>Fixed steps the shown frame lasts (see <see cref="SpriteSheet.ResolveDuration"/>).</summary>
-    public int FrameDuration => SheetOf(Animation) is { } sheet && Frame < Frames.Count
+    /// <summary>When set, how long every frame lasts, in place of the sheet's durations, until a new animation starts.</summary>
+    public int? FrameDurationOverride { get; set; }
+
+    /// <summary>
+    /// Fixed steps the shown frame lasts: <see cref="FrameDurationOverride"/>, else as the sheet says
+    /// (see <see cref="SpriteSheet.ResolveDuration"/>).
+    /// </summary>
+    public int FrameDuration => FrameDurationOverride
+        ?? (SheetOf(Animation) is { } sheet && Frame < Frames.Count
         ? SpriteSheet.ResolveDuration(Frames[Frame], Animation, sheet.AnimationDurations, sheetDuration: sheet.Duration)
-        : SpriteSheet.DefaultFrameDuration;
+        : SpriteSheet.DefaultFrameDuration);
 
     /// <summary>The frames of the named animation; empty when no sheet has such an animation.</summary>
     public IReadOnlyList<SpriteFrame> FramesOf(string animation) =>

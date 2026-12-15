@@ -1,18 +1,18 @@
 # Tile Collision and Actor Movement
 
 ## Coordinates
-- World pixels, Y grows downward. An actor's `Position` is its **origin**: the point its sprite hangs from (for the player, the bottom-middle of the sprite frame). Its hitbox (12x24 for both actors) hangs from the position by `IBounded.BoxOffset`.
+- World pixels, Y grows downward. An actor's `Position` is its **origin**: the point its sprite hangs from (for the player, the bottom-middle of the sprite frame). Its hitbox (12x24 for the player) hangs from the position by `IBounded.BoxOffset`.
 - Collision, spawning, the camera and NPC behaviour work on the box through the `BoundedExtensions` in `IBounded.cs`: `BoxLeft`/`BoxTop` (settable; setting moves the position), `BoxRight`/`BoxBottom` (one past the edge), `BoxCentreX`/`BoxCentreY`. Never treat `Position` as a corner.
 - The player's offset comes from its sprite (`FitPlayerBoxToSprite`: first Idle frame's hitbox minus origin, `-6,-26` for the hero), so the hero's origin is 2 px below the floor it stands on. It is mirrored while the player faces left (see `sprite_animation.md`, Facing). Before a sheet loads, and for the NPC, the box's bottom-centre is on the position. `Program.Main` loads the sprite before the first level, so the spawn uses the right box.
 - Tiles are `TileMap.TileSize` (16) px. Tiles live in `TileRegion`s; read them with `FindTileType`, which is safe anywhere and returns Solid outside every region (see `tile_regions.md`).
 
 ## Actors
 - Movement is written against interfaces, not actor classes: `IMovable` (gravity), `ICollidable` (tile collision, `MoveBody`, `PlaceOnTile`), `IWalker` (`Walk`) and `IJumper` (`StartJump`).
-- State is grouped in `Models/Spatial/`: `Position` (`IntVector`), `Motion` (`Subpixel`, `Velocity`) and `Collision` (`IsGrounded`). All are get-only: assign components (`player.Position.X = npc.Position.X`), never the whole object. `SpatialOwnershipTests` enforces this.
+- State is grouped in `Models/Spatial/`: `Position` (`IntVector`), `Motion` (`Subpixel`, `Velocity`) and `Collision` (`IsGrounded`, `HitWall`, `HitCeiling`). All are get-only: assign components (`player.Position.X = npc.Position.X`), never the whole object. `SpatialOwnershipTests` enforces this.
 - `body.Subpixel` and `body.Velocity` are extension properties for `body.Motion.*`; they need `using Beacon.Core.Interfaces.Spatial;`.
 - `Player` and `DummyTestNPC` implement all of these. What differs is who decides: input Commands for the player, `DriveDummyTestNPC` for the NPC.
 - A new actor needs its Model, a behavior Command, and a line each in `MoveActors`, `SpawnActors`, `ListActorsBackToFront` and `DrawActors` (the player is drawn by `DrawPlayerSprite`, see `sprite_animation.md`).
-- The player and orc cannot overlap boxes (attack hitboxes are unaffected); see Actor collision.
+- The player and orc cannot overlap boxes (attack hitboxes are unaffected); see Actor collision. The `JawBat` passes through both.
 
 ## Actor collision
 `MoveBodiesWithoutOverlap` notes both boxes, runs `MoveBody` on each, then `SeparateBodies`. The boxes before the move decide the axis and who is on which side.
@@ -41,7 +41,7 @@ A stomp takes `Player.StompDamage` and starts the hurt flash, never the hurt sta
     3. `TurnPlayer` (faces the held direction, not the velocity, crouched or not; see `sprite_animation.md`)
     4. `ApplyPlayerJump`: `StartPlayerJump` (uses `Collision.IsGrounded` from the previous step; a press while crouching is dropped), then `CutPlayerJump` (after the launch, so a tap that is already released is cut on its first step)
 2. `DriveDummyTestNPC` (same `Collision.IsGrounded` rule; sees the player's position before this step's movement)
-3. `MoveActors`: `MoveBodiesWithoutOverlap` for the player and orc
+3. `MoveActors`: `MoveBodiesWithoutOverlap` for the player and orc, then `RunJawBatBehavior` and `MoveBody` for the JawBat
     1. `MoveBody` each: `ApplyGravity`, then `MoveWithTileCollision` (X, then Y)
     2. `SeparateBodies`
     3. then `StompEnemy` (see Stomping)
@@ -59,6 +59,7 @@ A stomp takes `Player.StompDamage` and starts the hurt flash, never the hurt sta
 - **Each axis moves less than one tile per step.** Collision only tests the destination box, so a faster body tunnels. Raising `MaxFallSpeed` or any `MoveSpeed` or `JumpHeight` must keep this true.
 - `FindSolidTiles` treats touching edges as not overlapping. This is what lets a body sit flush on a floor and still slide along it.
 - `Collision.IsGrounded` means a downward move was blocked, or the body did not move up and has solid pixels directly under it. The second case is needed because one step of gravity (64) does not change the pixel.
+- `Collision.HitCeiling` and `HitWall` mean the last step's upward or sideways movement was blocked. `MoveWithTileCollision` recomputes all three each step; only the JawBat's behavior reads the two new ones.
 - A body touching a wall and heading into it has its X velocity and subpixel zeroed, even though its pixel would not change yet. Without this an accelerating body alternates between 0 and a small speed, flickering Walk/Idle.
 - The jump launch speed (`LaunchJump`) is the smallest whose stepped arc reaches the jumper's `JumpHeight`. Changing the step order changes the apex.
 
@@ -75,10 +76,10 @@ The NPC has none of this: it walks at full speed at once and jumps only when gro
 `ReadMovementKeys` sets `InputState.JumpHeld` each frame but ORs the Space press into `JumpPressed`, which `StartPlayerJump` clears. A frame can run zero fixed steps (displays above 60 Hz), so assigning the press per frame would drop presses.
 
 ## Level files
-- `src/Beacon.Web/Levels/`, embedded in the web assembly; the test project links the same files (`ShippedLevelTests`). Both formats need exactly one player spawn and at most one NPC spawn (defaults to the player's), and reject anything unrecognised.
-- Text (`level01.txt`, `ParseLevelMap`): one character per tile; `#` wall (tile AH), `.` empty, `P` player spawn, `N` NPC spawn, `B` Beacon (at most one; (0,0) if absent, see `beacon_light.md`). Row 1 is world Y 0.
+- `src/Beacon.Web/Levels/`, embedded in the web assembly; the test project links the same files (`ShippedLevelTests`). Both formats need exactly one player spawn and at most one NPC (orc) spawn and one JawBat spawn (each defaults to the player's), and reject anything unrecognised.
+- Text (`level01.txt`, `ParseLevelMap`): one character per tile; `#` wall (tile AH), `.` empty, `P` player spawn, `N` NPC spawn, `J` JawBat spawn, `B` Beacon (at most one; (0,0) if absent, see `beacon_light.md`). Row 1 is world Y 0.
 - Both formats become regions through `SplitIntoTileRegions`; outside the file is solid, so a spawn needs an empty tile above it (actors are 24 px).
-- Bitmap (`level02.bmp`, `ParseBitmapLevelMap`): one pixel per tile; the top-left pixel is tile (0,0). Colours, matched exactly by RGB (not palette index): (128,0,0) wall (tile AH, id 8), (0,0,0) empty, (0,128,0) player spawn, (0,0,128) NPC spawn, (128,128,0) Beacon. Tile colours map to sheet ids in `ParseBitmapLevelMap.TileIds`; add an entry there when a level needs another tile.
+- Bitmap (`level02.bmp`, `ParseBitmapLevelMap`): one pixel per tile; the top-left pixel is tile (0,0). Colours, matched exactly by RGB (not palette index): (128,0,0) wall (tile AH, id 8), (0,0,0) empty, (0,128,0) player spawn, (0,0,128) NPC spawn, (0,128,128) JawBat spawn, (128,128,0) Beacon. Tile colours map to sheet ids in `ParseBitmapLevelMap.TileIds`; add an entry there when a level needs another tile.
 - Only 4 bpp uncompressed Windows bitmaps ("16 Color Bitmap" in Paint) are read. The decoder is hand-written so that Core stays platform-free and testable without a browser.
 - A new level needs an `EmbeddedResource` line in `Beacon.Web.csproj` and a case in `LoadLevel`. `LoadLevel` then runs `StartLevel` (spawn, camera, light). Keys 1, 2 and 3 warp (`RequestLevelFromKeys`).
 - `level03.txt` is the Light Test Map (key 3): a flat hallway with the Beacon, player and orc at its left end, long enough to run into pure darkness, for watching how enemies change with light distance.

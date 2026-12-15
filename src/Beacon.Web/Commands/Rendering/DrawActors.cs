@@ -4,9 +4,11 @@ namespace Beacon.Web.Commands.Rendering;
 /// Draws the actors' sprites in the order of <see cref="ListActorsBackToFront"/>, then the hitbox view if on. Needs an
 /// active camera.
 /// </summary>
+[ExceedsDependencyLimit("The drawing order, one draw command per actor and the hitbox view on top.")]
 public sealed class DrawActors(
     ListActorsBackToFront listActorsBackToFront,
     DrawOrcSprite drawOrcSprite,
+    DrawJawBatSprite drawJawBatSprite,
     DrawPlayerSprite drawPlayerSprite,
     DrawHitboxView drawHitboxView)
 {
@@ -14,13 +16,17 @@ public sealed class DrawActors(
     {
         foreach (var actor in listActorsBackToFront.Execute())
         {
-            if (actor is Orc)
+            switch (actor)
             {
-                drawOrcSprite.Execute();
-            }
-            else
-            {
-                drawPlayerSprite.Execute();
+                case Orc:
+                    drawOrcSprite.Execute();
+                    break;
+                case JawBat:
+                    drawJawBatSprite.Execute();
+                    break;
+                default:
+                    drawPlayerSprite.Execute();
+                    break;
             }
         }
 
