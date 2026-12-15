@@ -79,7 +79,7 @@ public sealed class EditorForm : Form
         {
             foreach (ToolStripMenuItem item in _editMenu.DropDownItems)
             {
-                item.Checked = (EditMode)item.Tag! == _state.Mode;
+                item.Checked = _state.Mode.Equals(item.Tag);
             }
         };
         _animateItem.Click += (_, _) => Run(() => _toggleAnimation.Execute(_state));

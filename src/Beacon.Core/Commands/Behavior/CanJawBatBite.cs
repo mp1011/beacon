@@ -7,9 +7,9 @@ namespace Beacon.Core.Commands.Behavior;
 /// </summary>
 public sealed class CanJawBatBite(Player player, CheckLineOfSight checkLineOfSight)
 {
-    public bool Execute(IEnemy enemy)
+    public bool Execute(JawBat enemy)
     {
-        var biteRange = ((JawBat)enemy).BiteRange;
+        var biteRange = enemy.BiteRange;
         var target = new PixelPoint(player.BoxCentreX, player.BoxCentreY);
         var from = new PixelPoint(enemy.Position.X, enemy.Position.Y);
         var (across, down) = (target.X - from.X, target.Y - from.Y);

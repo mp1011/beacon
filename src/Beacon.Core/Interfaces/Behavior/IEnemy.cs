@@ -3,9 +3,6 @@ namespace Beacon.Core.Interfaces.Behavior;
 /// <summary>An actor driven by a behavior state machine (see <see cref="RunBehavior"/>).</summary>
 public interface IEnemy : IWalker, ICollidable, IHitpoints
 {
-    /// <summary>The state machine node it is in; null before its first step.</summary>
-    EnemyBehaviorState? CurrentState { get; set; }
-
     ActorSprite Sprite { get; }
 
     /// <summary>Whether it faces left (its art is drawn facing right, mirrored when this is set).</summary>
@@ -54,10 +51,19 @@ public interface IEnemy : IWalker, ICollidable, IHitpoints
     bool AttackHitRegistered { get; set; }
 }
 
+/// <summary>An enemy whose state machine is made of states that accept it (see <see cref="IBehaviorState{TEnemy}"/>).</summary>
+public interface IEnemy<TSelf> : IEnemy
+    where TSelf : IEnemy<TSelf>
+{
+    /// <summary>The state machine node it is in; null before its first step.</summary>
+    EnemyBehaviorState<TSelf>? CurrentState { get; set; }
+}
+
 public static class EnemyExtensions
 {
     /// <summary>The stamina entering a state costs this enemy: its cost for the state's action, or 0.</summary>
-    public static int StaminaCostOf(this IEnemy enemy, EnemyBehaviorState state) =>
+    public static int StaminaCostOf<TEnemy>(this IEnemy enemy, EnemyBehaviorState<TEnemy> state)
+        where TEnemy : IEnemy =>
         state.StaminaAction is { } action ? enemy.StaminaCosts.GetValueOrDefault(action) : 0;
 
     /// <summary>Starts an animation from its first frame, even if it is already playing.</summary>

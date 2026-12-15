@@ -21,15 +21,15 @@ public sealed class BuildOrcBehavior(
     private const int HurtPriority = 3;
     private const int DeathPriority = 4;
 
-    public EnemyBehaviorState Execute()
+    public EnemyBehaviorState<Orc> Execute()
     {
-        var idle = new EnemyBehaviorState(idleBehavior);
-        var chase = new EnemyBehaviorState(chaseBehavior);
-        var attack = new EnemyBehaviorState(meleeAttackBehavior, staminaAction: EnemyActions.Attack);
-        var hurt = new EnemyBehaviorState(knockbackBehavior);
-        var coolingIdle = new EnemyBehaviorState(new CooldownBehavior(idleBehavior));
-        var coolingChase = new EnemyBehaviorState(new CooldownBehavior(chaseBehavior));
-        var dead = new EnemyBehaviorState(deathBehavior);
+        var idle = new EnemyBehaviorState<Orc>(idleBehavior);
+        var chase = new EnemyBehaviorState<Orc>(chaseBehavior);
+        var attack = new EnemyBehaviorState<Orc>(meleeAttackBehavior, staminaAction: EnemyActions.Attack);
+        var hurt = new EnemyBehaviorState<Orc>(knockbackBehavior);
+        var coolingIdle = new EnemyBehaviorState<Orc>(new CooldownBehavior(idleBehavior));
+        var coolingChase = new EnemyBehaviorState<Orc>(new CooldownBehavior(chaseBehavior));
+        var dead = new EnemyBehaviorState<Orc>(deathBehavior);
 
         Add(from: idle, to: attack, condition: CanAttack, AttackPriority);
         Add(from: idle, to: chase, condition: ShouldChase, ChasePriority);
@@ -87,22 +87,22 @@ public sealed class BuildOrcBehavior(
         return idle;
     }
 
-    private static void Add(EnemyBehaviorState from, EnemyBehaviorState to, Func<IEnemy, bool> condition, int priority) =>
-        from.Transitions.Add(new BehaviorTransition(Next: to, condition, priority));
+    private static void Add(EnemyBehaviorState<Orc> from, EnemyBehaviorState<Orc> to, Func<Orc, bool> condition, int priority) =>
+        from.Transitions.Add(new BehaviorTransition<Orc>(Next: to, condition, priority));
 
-    private static bool SwingIsOver(IEnemy enemy) => enemy.IsOver(EnemyAnimations.Attack);
+    private static bool SwingIsOver(Orc enemy) => enemy.IsOver(EnemyAnimations.Attack);
 
-    private static bool HasCooledDown(IEnemy enemy) => enemy.AttackCooldownStepsLeft == 0;
+    private static bool HasCooledDown(Orc enemy) => enemy.AttackCooldownStepsLeft == 0;
 
-    private static bool HasRecovered(IEnemy enemy) => enemy.KnockbackStepsLeft == 0 && enemy.IsOver(EnemyAnimations.Hurt);
+    private static bool HasRecovered(Orc enemy) => enemy.KnockbackStepsLeft == 0 && enemy.IsOver(EnemyAnimations.Hurt);
 
-    private bool ShouldChase(IEnemy enemy)
+    private bool ShouldChase(Orc enemy)
     {
         var (offset, inSight) = sensePlayer.Execute(enemy);
-        return inSight && Math.Abs(offset) > ((Orc)enemy).AttackDistance;
+        return inSight && Math.Abs(offset) > enemy.AttackDistance;
     }
 
-    private bool CanAttack(IEnemy enemy) =>
+    private bool CanAttack(Orc enemy) =>
         sensePlayer.Execute(enemy).InSight
         && !ShouldChase(enemy)
         && enemy.Sprite.FramesOf(EnemyAnimations.Attack).Count > 0;

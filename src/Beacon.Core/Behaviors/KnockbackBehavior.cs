@@ -4,7 +4,7 @@ namespace Beacon.Core.Behaviors;
 /// Reacts to a hit (see <see cref="IEnemy.PendingKnockbackDirection"/>): plays Hurt once and is knocked back for a few
 /// steps, then stands.
 /// </summary>
-public sealed class KnockbackBehavior(KnockbackSettings settings) : IBehaviorState
+public sealed class KnockbackBehavior(KnockbackSettings settings) : IBehaviorState<IEnemy>
 {
     public void OnStateEnter(IEnemy enemy)
     {

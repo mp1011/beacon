@@ -6,9 +6,10 @@ Enemies are finite state machines, following `documentation/design_documents/mon
 
 | Part | Where | Role |
 |---|---|---|
-| `IBehaviorState` | `Interfaces/Behavior` | enter / update / exit; stateless, works on any `IEnemy` |
-| `IEnemy` | `Interfaces/Behavior` | the enemy's state: current node, sprite, timers, pending hit |
-| `EnemyBehaviorState`, `BehaviorTransition` | `Models/Behavior` | the graph: behavior, stamina cost; next state, condition, priority |
+| `IBehaviorState<TEnemy>` | `Interfaces/Behavior` | enter / update / exit; stateless. Contravariant: an `IBehaviorState<IEnemy>` fits any enemy's machine, one that needs an enemy's own tuning names it (`<JawBat>`, `<ITargetSeeker>`), so no cast is needed |
+| `IEnemy` | `Interfaces/Behavior` | the enemy's state: sprite, timers, pending hit |
+| `IEnemy<TSelf>` | `Interfaces/Behavior` | an enemy that holds its current `EnemyBehaviorState<TSelf>` |
+| `EnemyBehaviorState<TEnemy>`, `BehaviorTransition<TEnemy>` | `Models/Behavior` | the graph: behavior, stamina cost; next state, condition, priority |
 | Idle, Chase, MeleeAttack, Knockback, Cooldown, Death, Hover, FlyingChase, JawBatBite, Bump, Recover | `Behaviors/` | the implementations |
 | `RunBehavior` | `Commands/Behavior` | one step of any machine |
 | `BuildOrcBehavior`, `RunOrcBehavior` | `Commands/Behavior` | the orc's graph and its step, run by `MoveActors` before the physics |
@@ -65,8 +66,8 @@ FlyingChase goes to JawBatBite while `CanJawBatBite` holds. A bite that `IsJawBa
 
 ## Adding to it
 
-- A new state: implement `IBehaviorState`, register it, and add its node and transitions where the enemy's graph is built. Keep anything it remembers on the enemy.
-- A new enemy: implement `IEnemy`, write its `Build…Behavior` and `Run…Behavior`.
+- A new state: implement `IBehaviorState<IEnemy>` (or `<YourEnemy>` if it reads that enemy's tuning), register it, and add its node and transitions where the enemy's graph is built. Keep anything it remembers on the enemy.
+- A new enemy: implement `IEnemy<TSelf>` (which holds its `CurrentState`), write its `Build…Behavior` and `Run…Behavior`.
 - An enemy's sheet uses the names in `EnemyAnimations`. A missing attack animation means it never attacks; a missing hurt animation ends Hurt with the kickback; `dead` plays once and stays on its last frame.
 
 ## Target points

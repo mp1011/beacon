@@ -23,53 +23,58 @@ public sealed class BuildJawBatBehavior(
     private const int HurtPriority = 3;
     private const int DeathPriority = 4;
 
-    public EnemyBehaviorState Execute()
+    public EnemyBehaviorState<JawBat> Execute()
     {
-        var idle = new EnemyBehaviorState(hoverBehavior);
-        var chase = new EnemyBehaviorState(flyingChaseBehavior);
-        var bite = new EnemyBehaviorState(jawBatBiteBehavior);
-        var bump = new EnemyBehaviorState(bumpBehavior);
-        var recover = new EnemyBehaviorState(recoverBehavior);
-        var hurt = new EnemyBehaviorState(bumpBehavior);
-        var dead = new EnemyBehaviorState(deathBehavior);
+        var idle = new EnemyBehaviorState<JawBat>(hoverBehavior);
+        var chase = new EnemyBehaviorState<JawBat>(flyingChaseBehavior);
+        var bite = new EnemyBehaviorState<JawBat>(jawBatBiteBehavior);
+        var bump = new EnemyBehaviorState<JawBat>(bumpBehavior);
+        var recover = new EnemyBehaviorState<JawBat>(recoverBehavior);
+        var hurt = new EnemyBehaviorState<JawBat>(bumpBehavior);
+        var dead = new EnemyBehaviorState<JawBat>(deathBehavior);
 
-        idle.Transitions.Add(new BehaviorTransition(Next: chase, Condition: PlayerInRange, Priority: 0));
-        idle.Transitions.Add(new BehaviorTransition(Next: bump, Condition: HitFloor, Priority: 2));
-        chase.Transitions.Add(
-            new BehaviorTransition(Next: idle, Condition: enemy => !PlayerInRange(enemy), Priority: 0)
-        );
-        chase.Transitions.Add(new BehaviorTransition(Next: bite, Condition: canJawBatBite.Execute, Priority: 1));
-        chase.Transitions.Add(new BehaviorTransition(Next: bump, Condition: HitFloor, Priority: 2));
-        bite.Transitions.Add(new BehaviorTransition(Next: recover, Condition: isJawBatBiteOver.Execute, Priority: 0));
-        bite.Transitions.Add(new BehaviorTransition(Next: bump, Condition: HitAnyTile, Priority: 1));
-        bump.Transitions.Add(new BehaviorTransition(Next: recover, Condition: BumpOver, Priority: 0));
-        recover.Transitions.Add(new BehaviorTransition(Next: idle, Condition: Recovered, Priority: 0));
+        Add(from: idle, to: chase, condition: PlayerInRange, priority: 0);
+        Add(from: idle, to: bump, condition: HitFloor, priority: 2);
+        Add(from: chase, to: idle, condition: enemy => !PlayerInRange(enemy), priority: 0);
+        Add(from: chase, to: bite, condition: canJawBatBite.Execute, priority: 1);
+        Add(from: chase, to: bump, condition: HitFloor, priority: 2);
+        Add(from: bite, to: recover, condition: isJawBatBiteOver.Execute, priority: 0);
+        Add(from: bite, to: bump, condition: HitAnyTile, priority: 1);
+        Add(from: bump, to: recover, condition: BumpOver, priority: 0);
+        Add(from: recover, to: idle, condition: Recovered, priority: 0);
 
-        hurt.Transitions.Add(new BehaviorTransition(Next: recover, Condition: BumpOver, Priority: 0));
+        Add(from: hurt, to: recover, condition: BumpOver, priority: 0);
 
         foreach (var state in new[] { idle, chase, bite, bump, recover, hurt })
         {
-            state.Transitions.Add(new BehaviorTransition(Next: hurt, Condition: WasHit, Priority: HurtPriority));
-            state.Transitions.Add(new BehaviorTransition(Next: dead, Condition: HasDied, Priority: DeathPriority));
+            Add(from: state, to: hurt, condition: WasHit, priority: HurtPriority);
+            Add(from: state, to: dead, condition: HasDied, priority: DeathPriority);
         }
 
         return idle;
     }
 
-    private bool PlayerInRange(IEnemy enemy) => sensePlayer.Execute(enemy).InSight;
+    private static void Add(
+        EnemyBehaviorState<JawBat> from,
+        EnemyBehaviorState<JawBat> to,
+        Func<JawBat, bool> condition,
+        int priority
+    ) => from.Transitions.Add(new BehaviorTransition<JawBat>(Next: to, condition, priority));
 
-    private static bool HitFloor(IEnemy enemy) => enemy.Collision.IsGrounded;
+    private bool PlayerInRange(JawBat enemy) => sensePlayer.Execute(enemy).InSight;
 
-    private static bool HitAnyTile(IEnemy enemy) =>
+    private static bool HitFloor(JawBat enemy) => enemy.Collision.IsGrounded;
+
+    private static bool HitAnyTile(JawBat enemy) =>
         enemy.Collision.IsGrounded || enemy.Collision.HitWall || enemy.Collision.HitCeiling;
 
-    private static bool WasHit(IEnemy enemy) => enemy.PendingKnockbackDirection != 0;
+    private static bool WasHit(JawBat enemy) => enemy.PendingKnockbackDirection != 0;
 
-    private static bool HasDied(IEnemy enemy) => enemy.IsDead();
+    private static bool HasDied(JawBat enemy) => enemy.IsDead();
 
-    private static bool BumpOver(IEnemy enemy) => enemy.IsOver(EnemyAnimations.Hurt);
+    private static bool BumpOver(JawBat enemy) => enemy.IsOver(EnemyAnimations.Hurt);
 
     /// <summary>It has climbed to its target, or a ceiling stops it short.</summary>
-    private static bool Recovered(IEnemy enemy) =>
-        enemy.Position.Y <= ((ITargetSeeker)enemy).TargetPosition.Y || enemy.Collision.HitCeiling;
+    private static bool Recovered(JawBat enemy) =>
+        enemy.Position.Y <= enemy.TargetPosition.Y || enemy.Collision.HitCeiling;
 }

@@ -1,7 +1,7 @@
 namespace Beacon.Core.Behaviors;
 
 /// <summary>Stands still, facing the player while they are in sight.</summary>
-public sealed class IdleBehavior(SensePlayer sensePlayer) : IBehaviorState
+public sealed class IdleBehavior(SensePlayer sensePlayer) : IBehaviorState<IEnemy>
 {
     public void OnStateEnter(IEnemy enemy)
     {

@@ -7,7 +7,7 @@ public sealed class RunOrcBehavior(
     RunBehavior runBehavior,
     RegulateEnemyStamina regulateEnemyStamina)
 {
-    private readonly EnemyBehaviorState _initial = buildOrcBehavior.Execute();
+    private readonly EnemyBehaviorState<Orc> _initial = buildOrcBehavior.Execute();
 
     public void Execute()
     {

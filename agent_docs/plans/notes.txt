@@ -1,0 +1,1 @@
+- check (Orc)enemy style casting

@@ -1,7 +1,7 @@
 namespace Beacon.Core.Behaviors;
 
 /// <summary>Plays Dead once and stays on its last frame, standing still. No machine leaves it.</summary>
-public sealed class DeathBehavior : IBehaviorState
+public sealed class DeathBehavior : IBehaviorState<IEnemy>
 {
     public void OnStateEnter(IEnemy enemy)
     {

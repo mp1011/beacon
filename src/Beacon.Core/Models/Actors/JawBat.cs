@@ -5,7 +5,7 @@ namespace Beacon.Core.Models.Actors;
 /// <see cref="BoxOffset"/>. It flies: gravity pulls it down and its flaps push it up (<c>FlapJawBat</c>). It chases the
 /// player and bites them, recoils from tiles it flies into and from hits, and dies when its health runs out. It owns its sprite, and its box is fitted to the sprite when it loads.
 /// </summary>
-public sealed class JawBat : IEnemy, ITargetSeeker
+public sealed class JawBat : IEnemy<JawBat>, ITargetSeeker
 {
     // The tuning properties below are set from jawbat.stats.json (ParseJawBatStats); the initial values only stand in until
     // it is loaded. The frame indices stay constants: they belong to the sprite sheet.
@@ -82,7 +82,7 @@ public sealed class JawBat : IEnemy, ITargetSeeker
     /// <summary>Whether the current showing of <see cref="FlapFrame"/> has already lifted it.</summary>
     public bool HasFlapped { get; set; }
 
-    public EnemyBehaviorState? CurrentState { get; set; }
+    public EnemyBehaviorState<JawBat>? CurrentState { get; set; }
 
     /// <summary>Set from <c>jawbat.stats.json</c> (<c>ParseJawBatStats</c>); the initial values only stand in until it is loaded.</summary>
     public int Health { get; set; } = 20;

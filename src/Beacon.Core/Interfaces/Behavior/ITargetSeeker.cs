@@ -4,7 +4,7 @@ namespace Beacon.Core.Interfaces.Behavior;
 /// Something that moves towards a target point. Its states choose <see cref="TargetPosition"/>; steering only reads it.
 /// Both points are positions (origins) in world pixels. No pathfinding.
 /// </summary>
-public interface ITargetSeeker : IWalker
+public interface ITargetSeeker : IEnemy
 {
     /// <summary>Where it was placed, and returns to.</summary>
     PixelPoint HomePosition { get; set; }

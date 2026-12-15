@@ -6,15 +6,15 @@ public class RunBehaviorTests
     private readonly Orc _orc = new();
     private readonly RunBehavior _run = new();
 
-    private EnemyBehaviorState State(string name, string? staminaAction = null) => new(
+    private EnemyBehaviorState<Orc> State(string name, string? staminaAction = null) => new(
         behavior: new Recording(name, _calls),
         staminaAction
     );
 
-    private static void Lead(EnemyBehaviorState from, EnemyBehaviorState to, int priority = 0, bool open = true) =>
-        from.Transitions.Add(new BehaviorTransition(Next: to, Condition: _ => open, priority));
+    private static void Lead(EnemyBehaviorState<Orc> from, EnemyBehaviorState<Orc> to, int priority = 0, bool open = true) =>
+        from.Transitions.Add(new BehaviorTransition<Orc>(Next: to, Condition: _ => open, priority));
 
-    private void Run(EnemyBehaviorState initial, int steps)
+    private void Run(EnemyBehaviorState<Orc> initial, int steps)
     {
         for (var i = 0; i < steps; i++)
         {
@@ -36,7 +36,7 @@ public class RunBehaviorTests
         var a = State("a");
         var b = State("b");
         var open = false;
-        a.Transitions.Add(new BehaviorTransition(Next: b, Condition: _ => open, Priority: 0));
+        a.Transitions.Add(new BehaviorTransition<Orc>(Next: b, Condition: _ => open, Priority: 0));
         Run(initial: a, steps: 1);
         open = true;
 
@@ -112,7 +112,7 @@ public class RunBehaviorTests
         Assert.Equal(expected: ["enter a", "exit a", "enter a"], actual: _calls);
     }
 
-    private sealed class Recording(string name, List<string> calls) : IBehaviorState
+    private sealed class Recording(string name, List<string> calls) : IBehaviorState<IEnemy>
     {
         public void OnStateEnter(IEnemy enemy) => calls.Add($"enter {name}");
 

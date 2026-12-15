@@ -1,5 +1,5 @@
 ---
-status: Ready for Review
+status: Done
 plan_order:
   - plans/december_2026/enemy_generalization/01_move_config_and_orc_stats.md
   - plans/december_2026/enemy_generalization/02_jawbat_stats_file.md

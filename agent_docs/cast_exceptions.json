@@ -1,0 +1,9 @@
+{
+  "exceptions": [
+    {
+      "type": "Beacon.Core.Tests.Architecture.ArchitectureRules",
+      "member": "OpCodesByValue",
+      "reason": "Reflection: FieldInfo.GetValue returns object, and every field of OpCodes is an OpCode."
+    }
+  ]
+}

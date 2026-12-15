@@ -7,7 +7,7 @@ public sealed class RunJawBatBehavior(
     RunBehavior runBehavior,
     FlapJawBat flapJawBat)
 {
-    private readonly EnemyBehaviorState _initial = buildJawBatBehavior.Execute();
+    private readonly EnemyBehaviorState<JawBat> _initial = buildJawBatBehavior.Execute();
 
     public void Execute()
     {

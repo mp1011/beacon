@@ -5,7 +5,7 @@
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
   </PropertyGroup>
 
-  <!-- The named argument rule (agent_docs/03_coding_guidelines.md), as build errors in every project.
+  <!-- The named argument and runtime cast rules (agent_docs/03_coding_guidelines.md), as build errors in every project.
        Beacon.Analyzers.Tests references the analyzer itself, to also compile against it. -->
   <ItemGroup Condition="'$(MSBuildProjectName)' != 'Beacon.Analyzers' And '$(MSBuildProjectName)' != 'Beacon.Analyzers.Tests'">
     <ProjectReference Include="$(MSBuildThisFileDirectory)tools\Beacon.Analyzers\Beacon.Analyzers.csproj"
@@ -14,6 +14,11 @@
                       SetTargetFramework="TargetFramework=netstandard2.0"
                       SkipGetTargetFrameworkProperties="true"
                       UndefineProperties="RuntimeIdentifier;SelfContained" />
+  </ItemGroup>
+
+  <!-- The deliberate exceptions to the cast rule (BEA003), read by the analyzer. -->
+  <ItemGroup>
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)agent_docs\cast_exceptions.json" />
   </ItemGroup>
 
 </Project>

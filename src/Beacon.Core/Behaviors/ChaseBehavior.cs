@@ -1,7 +1,7 @@
 namespace Beacon.Core.Behaviors;
 
 /// <summary>Walks toward the player, facing them. No pathfinding.</summary>
-public sealed class ChaseBehavior(SensePlayer sensePlayer) : IBehaviorState
+public sealed class ChaseBehavior(SensePlayer sensePlayer) : IBehaviorState<IEnemy>
 {
     public void OnStateEnter(IEnemy enemy)
     {

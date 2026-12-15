@@ -4,7 +4,7 @@ namespace Beacon.Core.Models.Actors;
 /// The first enemy. Position is its origin (its sprite frame's origin, between the feet) in pixels; the hitbox hangs from
 /// it by <see cref="BoxOffset"/>. Unlike the player it owns its sprite, and its box is fitted to the sprite when it loads.
 /// </summary>
-public sealed class Orc : IEnemy
+public sealed class Orc : IEnemy<Orc>
 {
     // The tuning properties below are set from orc.stats.json (ParseOrcStats); the initial values only stand in until it is loaded.
 
@@ -44,7 +44,7 @@ public sealed class Orc : IEnemy
     int IEnemy.SightRangeY => AggroRangeY;
     int IEnemy.AttackCooldownSteps => SwingCooldownSteps;
 
-    public EnemyBehaviorState? CurrentState { get; set; }
+    public EnemyBehaviorState<Orc>? CurrentState { get; set; }
 
     /// <summary>Stamina tuning is read from <c>orc.stats.json</c> (<c>ParseOrcStats</c>); until then it has none and every action is free.</summary>
     public int MaxStamina { get; set; }

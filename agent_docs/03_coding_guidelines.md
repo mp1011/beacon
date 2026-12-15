@@ -14,7 +14,7 @@ Breaking one of these fails `dotnet test` (folder and namespace: `dotnet build`)
 - a test class `XTests` mirrors a type `X`, sits in an `Integration/` folder, or is listed in the test's exclusions with a reason
 - a namespace matches its folder (`src/`)
 
-The build also enforces [Named Arguments](#named-arguments).
+The build also enforces [Named Arguments](#named-arguments) and [No Runtime Casts](#no-runtime-casts).
 
 Everything else here is left to review.
 
@@ -61,6 +61,30 @@ myObject.Foo(
 - **BEA002**, split the call. It applies to a call with named arguments that is longer than 120 characters, or is already split but not one argument per line.
 
 Not required, because C# cannot express it or it says nothing: expanded `params` arguments (the whole call), calls inside expression trees, and library parameters that are only numbered (`val1, val2`). Test code follows the same rule, so `Assert.Equal(expected: 2, actual: count)`.
+
+# No Runtime Casts
+Do not cast an object to a type the compiler cannot guarantee: no downcast `(Orc)enemy`, no `enemy as Orc`, no cast between unrelated interfaces, no unboxing `(int)boxed`. Such a cast hides a requirement from the signature and fails only at runtime.
+
+Casts that cannot fail on the type of what they convert are fine: numeric (`(int)3.5`), enum (`(Mood)0`), user-defined conversions, and upcasts written out (`(IBounded)this`).
+
+```csharp
+private void Foo(IBar item)
+{
+    ((OtherClass)item).Function();   // no
+}
+```
+
+Instead, ask:
+- does `Function` logically belong in `IBar`?
+- if not, is there another interface that has both `IBar`'s members and `Function`, which could be passed instead?
+
+`dotnet build` enforces this (`tools/Beacon.Analyzers`) as **BEA003**. A deliberate exception (reflection, a framework API that only returns `object`) goes in `agent_docs/cast_exceptions.json`, naming the containing type's full name, optionally a member, and a non-blank reason:
+
+```json
+{ "type": "Beacon.Core.Tests.Architecture.ArchitectureRules", "member": "OpCodesByValue", "reason": "Reflection returns object." }
+```
+
+An entry without a reason allows nothing; a file that cannot be read is **BEA004**. Pattern tests (`x is Orc orc`) and `foreach (Orc orc in enemies)` are not checked, but the same advice applies.
 
 # Interface Extension Methods
 Interface Extension methods are an alternative to Commands.

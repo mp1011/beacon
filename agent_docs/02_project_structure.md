@@ -99,6 +99,11 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `IsJawBatBiteOver.cs` - <!-- TODO: summarize -->
         - `RunJawBatBehavior.cs` - <!-- TODO: summarize -->
         - `TargetBesidePlayer.cs` - <!-- TODO: summarize -->
+        - `ParseJawBatStats.cs` - <!-- TODO: summarize -->
+        - `ParseKnockbackSettings.cs` - <!-- TODO: summarize -->
+        - `ParseOrcStats.cs` - <!-- TODO: summarize -->
+        - `ParsePlayerStats.cs` - <!-- TODO: summarize -->
+        - `StatsJson.cs` - <!-- TODO: summarize -->
       - `Hud\`
         - `LayOutHud.cs` - the HUD panel's pieces in drawing order: background, border, hearts, light icon and count
         - `ParseHudSheet.cs` - reads the HUD sheet's JSON regions into `HudSheet`
@@ -169,6 +174,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `EnemyBehaviorState.cs` - a state machine node: its behavior, the action whose stamina cost entering spends, and outgoing transitions
         - `StaminaBands.cs` - stepped Stamina Limit bands by light distance (`StaminaBand`: bound, limit)
         - `EnemyActions.cs` - the names of enemy actions that can cost stamina
+        - `KnockbackSettings.cs` - <!-- TODO: summarize -->
       - `Hud\`
         - `HudPiece.cs` - one image piece of the HUD: source rectangle, position, vertical flip
         - `HudRegions.cs` - the names of the HUD sheet's regions
@@ -234,6 +240,9 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `LoadHudSheet.cs` - reads the embedded `hud.pixels.json` into the HUD sheet
         - `LoadBeaconSprite.cs` - reads the embedded Beacon sheet's JSON
         - `LoadJawBatSprite.cs` - <!-- TODO: summarize -->
+        - `LoadJawBatStats.cs` - <!-- TODO: summarize -->
+        - `LoadKnockbackSettings.cs` - <!-- TODO: summarize -->
+        - `LoadPlayerStats.cs` - <!-- TODO: summarize -->
     - `Program.cs` - host entry point: builds DI, loads the first level and the hero sprite, opens the window, exports `Frame` and `Resize` to JS
     - `Properties\`
       - `AssemblyInfo.cs` - marks the web assembly as browser-only
@@ -279,4 +288,8 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
     - `jaw_bat.pixels.json` - <!-- TODO: summarize -->
     - `jaw_bat.pixels.png` - <!-- TODO: summarize -->
     - `jaw_bat.png` - <!-- TODO: summarize -->
+    - `Config\`
+      - `jawbat.stats.json` - <!-- TODO: summarize -->
+      - `knockback.json` - <!-- TODO: summarize -->
+      - `player.stats.json` - <!-- TODO: summarize -->
 <!-- END GENERATED FILE LISTING -->

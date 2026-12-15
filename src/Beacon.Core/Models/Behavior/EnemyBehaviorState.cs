@@ -4,9 +4,10 @@ namespace Beacon.Core.Models.Behavior;
 /// A node in an enemy's state machine: the behavior it runs, the action whose stamina cost entering spends and where it
 /// can go next. Holds nothing about any one enemy, and does not change once the machine is built.
 /// </summary>
-public sealed class EnemyBehaviorState(IBehaviorState behavior, string? staminaAction = null)
+public sealed class EnemyBehaviorState<TEnemy>(IBehaviorState<TEnemy> behavior, string? staminaAction = null)
+    where TEnemy : IEnemy
 {
-    public IBehaviorState Behavior { get; } = behavior;
+    public IBehaviorState<TEnemy> Behavior { get; } = behavior;
 
     /// <summary>
     /// One of <see cref="EnemyActions"/>, or null for free. The cost itself is the enemy's
@@ -15,5 +16,5 @@ public sealed class EnemyBehaviorState(IBehaviorState behavior, string? staminaA
     public string? StaminaAction { get; } = staminaAction;
 
     /// <summary>Added while the machine is built, since states can lead back to each other.</summary>
-    public List<BehaviorTransition> Transitions { get; } = [];
+    public List<BehaviorTransition<TEnemy>> Transitions { get; } = [];
 }

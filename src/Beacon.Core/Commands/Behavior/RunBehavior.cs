@@ -7,7 +7,8 @@ namespace Beacon.Core.Commands.Behavior;
 /// </summary>
 public sealed class RunBehavior
 {
-    public void Execute(IEnemy enemy, EnemyBehaviorState initial)
+    public void Execute<TEnemy>(TEnemy enemy, EnemyBehaviorState<TEnemy> initial)
+        where TEnemy : IEnemy<TEnemy>
     {
         if (enemy.CurrentState is { } current)
         {
@@ -30,7 +31,8 @@ public sealed class RunBehavior
         Enter(enemy, state: next.Next);
     }
 
-    private static EnemyBehaviorState Enter(IEnemy enemy, EnemyBehaviorState state)
+    private static EnemyBehaviorState<TEnemy> Enter<TEnemy>(TEnemy enemy, EnemyBehaviorState<TEnemy> state)
+        where TEnemy : IEnemy<TEnemy>
     {
         enemy.CurrentState = state;
         enemy.Stamina -= enemy.StaminaCostOf(state);

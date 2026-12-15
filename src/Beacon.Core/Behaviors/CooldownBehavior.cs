@@ -4,7 +4,7 @@ namespace Beacon.Core.Behaviors;
 /// Another behavior, run while the attack cooldown counts down (see <see cref="IEnemy.AttackCooldownStepsLeft"/>). The
 /// machine decides what the enemy may do once it has run out.
 /// </summary>
-public sealed class CooldownBehavior(IBehaviorState inner) : IBehaviorState
+public sealed class CooldownBehavior(IBehaviorState<IEnemy> inner) : IBehaviorState<IEnemy>
 {
     public void OnStateEnter(IEnemy enemy) => inner.OnStateEnter(enemy);
 

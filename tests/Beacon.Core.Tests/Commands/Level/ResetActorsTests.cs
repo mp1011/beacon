@@ -23,7 +23,7 @@ public class ResetActorsTests
         KnockbackStepsLeft = 3,
         AttackCooldownStepsLeft = 4,
         AttackHitRegistered = true,
-        CurrentState = new EnemyBehaviorState(new DeathBehavior()),
+        CurrentState = new EnemyBehaviorState<Orc>(new DeathBehavior()),
     };
 
     private readonly JawBat _jawBat = new()
@@ -32,7 +32,7 @@ public class ResetActorsTests
         FacingLeft = true,
         HasFlapped = true,
         Collision = { IsGrounded = true, HitWall = true, HitCeiling = true },
-        CurrentState = new EnemyBehaviorState(new HoverBehavior()),
+        CurrentState = new EnemyBehaviorState<JawBat>(new HoverBehavior()),
         PendingKnockbackDirection = 1,
         AttackHitRegistered = true,
     };

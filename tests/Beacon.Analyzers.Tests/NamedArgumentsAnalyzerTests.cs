@@ -111,7 +111,7 @@ public class NamedArgumentsAnalyzerTests
 
     private static async Task<ImmutableArray<Diagnostic>> Analyze(string member)
     {
-        var platform = (string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!;
+        var platform = AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!.ToString()!;
         var compilation = CSharpCompilation.Create(
             assemblyName: "Snippet",
             syntaxTrees: [CSharpSyntaxTree.ParseText(Declarations + member)],

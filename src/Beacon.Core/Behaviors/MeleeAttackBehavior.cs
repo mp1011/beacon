@@ -4,7 +4,7 @@ namespace Beacon.Core.Behaviors;
 /// One swing, standing still and facing where the player was when it started. A swing played to its end starts the
 /// cooldown; one cut short does not.
 /// </summary>
-public sealed class MeleeAttackBehavior(SensePlayer sensePlayer) : IBehaviorState
+public sealed class MeleeAttackBehavior(SensePlayer sensePlayer) : IBehaviorState<IEnemy>
 {
     public void OnStateEnter(IEnemy enemy)
     {
