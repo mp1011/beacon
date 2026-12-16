@@ -8,7 +8,7 @@ public sealed class ParseWorldRegions(CheckWorldRegionName checkName, CheckWorld
 {
     public List<WorldRegion> Execute(string json)
     {
-        using var file = Read(json);
+        using var file = WorldJson.Read(json);
         var root = file.RootElement;
         if (root.ValueKind != JsonValueKind.Object
             || root.EnumerateObject().Select(property => property.Name).ToList() is not ["regions"]
@@ -32,18 +32,6 @@ public sealed class ParseWorldRegions(CheckWorldRegionName checkName, CheckWorld
         }
 
         return regions;
-    }
-
-    private static JsonDocument Read(string json)
-    {
-        try
-        {
-            return JsonDocument.Parse(json);
-        }
-        catch (JsonException exception)
-        {
-            throw new FormatException(message: $"The file is not JSON: {exception.Message}", innerException: exception);
-        }
     }
 
     private static Rectangle Bounds(JsonProperty region)

@@ -5,49 +5,60 @@ public class DrawMountainsTests
     private static IReadOnlyList<Mountain> Draw(WorldGenerationSettings settings) =>
         new DrawMountains().Execute(settings, random: new Random(settings.Seed));
 
-    [Fact]
-    public void DrawsTheAskedNumberWithinTheRanges()
+    [Theory]
+    [InlineData(1)]
+    [InlineData(400)]
+    [InlineData(5000)]
+    public void CoversTheWholeWidthEndToEnd(int width)
     {
-        var settings = TestWorlds.Settings();
+        var mountains = Draw(TestWorlds.Settings() with { Width = width });
 
-        var mountains = Draw(settings);
-
-        Assert.Equal(expected: settings.MountainCount, actual: mountains.Count);
+        Assert.True(mountains[0].Start <= 0);
+        Assert.True(mountains[^1].Start + mountains[^1].Width >= width);
         Assert.All(
-            collection: mountains,
-            action: mountain =>
+            collection: mountains.Zip(mountains.Skip(1)),
+            action: pair =>
             {
-                Assert.InRange(actual: mountain.Center, low: 0, high: settings.Width - 1);
-                Assert.InRange(actual: mountain.Width, low: settings.MountainWidthMin, high: settings.MountainWidthMax);
-                Assert.InRange(
-                    actual: mountain.Height,
-                    low: settings.MountainHeightMin,
-                    high: settings.MountainHeightMax
-                );
+                Assert.Equal(expected: pair.First.Start + pair.First.Width, actual: pair.Second.Start, tolerance: 1e-9);
+                Assert.Equal(expected: pair.First.EndY, actual: pair.Second.StartY);
             }
         );
     }
 
     [Fact]
-    public void KeepsPeaksApart()
+    public void KeepsPeaksHighValleysLowAndBothInRange()
     {
-        for (var seed = 0; seed < 50; seed++)
-        {
-            var centers = Draw(TestWorlds.Settings() with { Seed = seed, MountainCount = 5, MountainMinSpacing = 50 })
-                .Select(mountain => mountain.Center)
-                .Order()
-                .ToList();
+        var settings = TestWorlds.Settings() with { Width = 5000 };
+        var middle = (settings.HighestY + settings.LowestY) / 2.0;
 
-            var gaps = centers.Zip(second: centers.Skip(1), resultSelector: (first, second) => second - first);
-            Assert.All(collection: gaps, action: gap => Assert.True(gap >= 50));
-        }
+        Assert.All(
+            collection: Draw(settings),
+            action: mountain =>
+            {
+                Assert.InRange(actual: mountain.Width, low: settings.MountainWidthMin, high: settings.MountainWidthMax);
+                Assert.InRange(actual: mountain.PeakY, low: settings.HighestY, high: middle - 1);
+                Assert.InRange(actual: mountain.StartY, low: middle + 1, high: settings.LowestY);
+                Assert.InRange(actual: mountain.EndY, low: middle + 1, high: settings.LowestY);
+            }
+        );
     }
 
-    [Fact]
-    public void LeavesOutPeaksThatCannotBeSpaced()
+    /// <summary>Otherwise the step limit would shave a steep mountain into a straight-sided triangle.</summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(4)]
+    public void WidensAMountainTooSteepForTheStepLimit(int maxStep)
     {
-        var mountains = Draw(TestWorlds.Settings() with { MountainCount = 10, MountainMinSpacing = 1000 });
+        var settings = TestWorlds.Settings() with { Width = 5000, MaxStep = maxStep };
 
-        Assert.Single(mountains);
+        Assert.All(
+            collection: Draw(settings),
+            action: mountain =>
+            {
+                var relief = Math.Max(mountain.StartY, val2: mountain.EndY) - mountain.PeakY;
+                var needed = Math.Min(4 * relief / maxStep, val2: settings.MountainWidthMax);
+                Assert.InRange(actual: mountain.Width, low: needed - 1e-9, high: settings.MountainWidthMax);
+            }
+        );
     }
 }

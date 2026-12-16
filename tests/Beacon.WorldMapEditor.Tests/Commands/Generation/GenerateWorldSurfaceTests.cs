@@ -23,31 +23,76 @@ public class GenerateWorldSurfaceTests
             actual: Generate(TestWorlds.Settings() with { Seed = 8 })
         );
 
-    [Fact]
-    public void IsTheSeaFloorWithoutMountainsOrRoughness()
+    private static int LongestFlat(int[] surface)
     {
-        var settings = TestWorlds.Settings() with { MountainCount = 0, RoughnessAmplitude = 0 };
+        var longest = 1;
+        var run = 1;
+        for (var x = 1; x < surface.Length; x++)
+        {
+            run = surface[x] == surface[x - 1] ? run + 1 : 1;
+            longest = Math.Max(longest, val2: run);
+        }
 
-        Assert.All(collection: Generate(settings), action: y => Assert.Equal(expected: settings.SeaFloorY, actual: y));
+        return longest;
     }
 
-    [Fact]
-    public void RoughensTheSeaFloor()
+    /// <summary>Only the few columns at the tip of a peak or the foot of a valley may share a height.</summary>
+    [Theory]
+    [InlineData(400, 1.0)]
+    [InlineData(8000, 1.0)]
+    [InlineData(8000, 3.0)]
+    public void HasNoFlatAreaAtAnyWidth(int width, double sharpness)
     {
-        var surface = Generate(TestWorlds.Settings() with { MountainCount = 0 });
+        var settings = TestWorlds.Settings() with
+        {
+            Width = width,
+            PeakSharpness = sharpness,
+            Roughness = 0,
+        };
 
-        Assert.True(surface.Distinct().Count() > 1);
+        Assert.InRange(actual: LongestFlat(Generate(settings)), low: 1, high: 20);
     }
 
+    /// <summary>Any stretch two widest mountains long holds a whole peak and a whole valley.</summary>
     [Fact]
-    public void StaysWithinTheSurfaceRange()
+    public void RisesAndFallsAllTheWayAcrossAWideWorld()
     {
-        var settings = TestWorlds.Settings() with { MinSurfaceY = -10, MaxSurfaceY = 22, RoughnessAmplitude = 30 };
+        var settings = TestWorlds.Settings() with { Width = 4800, Roughness = 0 };
+        var middle = (settings.HighestY + settings.LowestY) / 2;
 
         Assert.All(
-            collection: Generate(settings),
-            action: y => Assert.InRange(actual: y, low: settings.MinSurfaceY, high: settings.MaxSurfaceY)
+            collection: Generate(settings).Chunk(2 * settings.MountainWidthMax),
+            action: stretch =>
+            {
+                Assert.True(stretch.Min() < middle);
+                Assert.True(stretch.Max() > middle);
+            }
         );
+    }
+
+    [Fact]
+    public void StaysWithinTheMountainRange()
+    {
+        for (var seed = 0; seed < 20; seed++)
+        {
+            var settings = TestWorlds.Settings() with { Seed = seed, Width = 2000, Roughness = 1 };
+
+            Assert.All(
+                collection: Generate(settings),
+                action: y => Assert.InRange(actual: y, low: settings.HighestY, high: settings.LowestY)
+            );
+        }
+    }
+
+    [Fact]
+    public void NarrowsThePeaksAsTheyGetSharper()
+    {
+        var round = TestWorlds.Settings() with { Roughness = 0, PeakSharpness = 1 };
+
+        var pairs = Generate(round).Zip(Generate(round with { PeakSharpness = 3 })).ToList();
+
+        Assert.All(collection: pairs, action: pair => Assert.True(pair.Second >= pair.First));
+        Assert.Contains(collection: pairs, filter: pair => pair.Second > pair.First);
     }
 
     [Theory]
@@ -55,25 +100,36 @@ public class GenerateWorldSurfaceTests
     [InlineData(3)]
     public void LimitsTheStepBetweenColumns(int maxStep)
     {
-        var rough = TestWorlds.Settings() with { RoughnessAmplitude = 30, RoughnessWavelength = 8 };
+        var rough = TestWorlds.Settings() with { Roughness = 0.6 };
         Assert.True(LargestStep(Generate(rough)) > maxStep);
 
         Assert.True(LargestStep(Generate(rough with { MaxStep = maxStep })) <= maxStep);
     }
 
+    /// <summary>Fractal: the slope keeps changing at short and long scales, far more than on the bare curve.</summary>
     [Theory]
-    [InlineData(50, -30)]
-    [InlineData(500, -80)]
-    public void RaisesAMountainByItsHeightUpToTheClamp(int height, int highest)
+    [InlineData(4)]
+    [InlineData(16)]
+    public void BreaksUpTheSlopes(int scale)
     {
-        var settings = TestWorlds.Settings() with
+        var smooth = TestWorlds.Settings() with
         {
-            MountainCount = 1,
-            MountainHeightMin = height,
-            MountainHeightMax = height,
-            RoughnessAmplitude = 0,
+            Width = 4000,
+            MountainWidthMin = 300,
+            MountainWidthMax = 500,
+            Roughness = 0,
         };
 
-        Assert.Equal(expected: highest, actual: Generate(settings).Min());
+        var rough = Bending(surface: Generate(smooth with { Roughness = 0.5 }), scale);
+
+        Assert.True(rough > 1.5 * Bending(surface: Generate(smooth), scale));
+    }
+
+    /// <summary>How much the slope changes between samples taken every <paramref name="scale"/> columns.</summary>
+    private static int Bending(int[] surface, int scale)
+    {
+        var samples = surface.Where((_, x) => x % scale == 0).ToArray();
+        return Enumerable.Range(start: 1, count: samples.Length - 2)
+            .Sum(i => Math.Abs(samples[i - 1] - 2 * samples[i] + samples[i + 1]));
     }
 }

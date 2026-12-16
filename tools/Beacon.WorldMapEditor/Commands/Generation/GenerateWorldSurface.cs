@@ -1,73 +1,112 @@
 namespace Beacon.WorldMapEditor.Commands.Generation;
 
 /// <summary>
-/// The y of the topmost ground tile of every column: mountains over the sea floor, then octaves of value noise, then a
-/// clamp to the surface range and a limit on the step between neighbours. Everything random comes from one source
-/// seeded with the seed, drawn in a fixed order (mountains, then each octave's lattice).
+/// The y of the topmost ground tile of every column: the mountains, broken up by midpoint displacement, then a limit on
+/// the step between neighbours. Everything random comes from one source seeded with the seed, drawn in a fixed order
+/// (mountains, then each mountain's displacement from left to right).
 /// </summary>
 public sealed class GenerateWorldSurface(DrawMountains drawMountains)
 {
+    /// <summary>
+    /// How a bump's height grows with its length. Below 1, short bumps are steeper than long ones, which looks rocky.
+    /// </summary>
+    private const double Ruggedness = 0.75;
+
     public int[] Execute(WorldGenerationSettings settings)
     {
         var random = new Random(settings.Seed);
         var mountains = drawMountains.Execute(settings, random);
         var heights = new double[settings.Width];
-        for (var x = 0; x < heights.Length; x++)
-        {
-            heights[x] = settings.SeaFloorY - Lift(mountains, x, settings.PeakSharpness);
-        }
-
-        AddRoughness(heights, settings, random);
+        Shape(heights, mountains, settings.PeakSharpness);
+        Roughen(heights, mountains, settings.Roughness, random);
 
         var surface = heights
-            .Select(y => Math.Clamp(value: (int)Math.Round(y), settings.MinSurfaceY, settings.MaxSurfaceY))
+            .Select(y => (int)Math.Round(Reflect(y, highest: settings.HighestY, lowest: settings.LowestY)))
             .ToArray();
         LimitSteps(surface, settings.MaxStep);
         return surface;
     }
 
-    /// <summary>The height of the highest raised-cosine bump over a column, so overlapping peaks do not stack.</summary>
-    private static double Lift(IReadOnlyList<Mountain> mountains, int x, double sharpness)
+    private static void Shape(double[] heights, IReadOnlyList<Mountain> mountains, double sharpness)
     {
-        var lift = 0.0;
-        foreach (var mountain in mountains)
+        var i = 0;
+        for (var x = 0; x < heights.Length; x++)
         {
-            var distance = Math.Abs(x - mountain.Center) / (mountain.Width / 2);
-            if (distance < 1)
+            while (i < mountains.Count - 1 && x >= mountains[i].Start + mountains[i].Width)
             {
-                var bump = (1 + Math.Cos(distance * Math.PI)) / 2;
-                lift = Math.Max(lift, val2: mountain.Height * Math.Pow(x: bump, y: sharpness));
+                i++;
             }
-        }
 
-        return lift;
+            heights[x] = Height(mountains[i], x, sharpness);
+        }
     }
 
-    private static void AddRoughness(double[] heights, WorldGenerationSettings settings, Random random)
+    /// <summary>
+    /// A raised cosine from the nearer valley to the peak. A sharpness above 1 pulls the slopes in under the peak,
+    /// without flattening the valley.
+    /// </summary>
+    private static double Height(Mountain mountain, int x, double sharpness)
     {
-        var amplitude = settings.RoughnessAmplitude;
-        var wavelength = settings.RoughnessWavelength;
+        var along = (x - mountain.Start) / (mountain.Width / 2);
+        var (valley, up) = along < 1 ? (mountain.StartY, along) : (mountain.EndY, 2 - along);
+        var round = (1 - Math.Cos(up * Math.PI)) / 2;
+        var rise = 1 - Math.Pow(x: 1 - round, y: 1 / sharpness);
+        return valley + (mountain.PeakY - valley) * rise;
+    }
 
-        // A wave shorter than a tile cannot be seen.
-        for (var octave = 0; octave < settings.RoughnessOctaves && wavelength >= 1; octave++)
+    private static void Roughen(double[] heights, IReadOnlyList<Mountain> mountains, double roughness, Random random)
+    {
+        foreach (var mountain in mountains)
         {
-            var lattice = new double[(int)((heights.Length - 1) / wavelength) + 2];
-            for (var i = 0; i < lattice.Length; i++)
-            {
-                lattice[i] = random.NextDouble() * 2 - 1;
-            }
-
-            for (var x = 0; x < heights.Length; x++)
-            {
-                var position = x / wavelength;
-                var i = (int)position;
-                var blend = (1 - Math.Cos((position - i) * Math.PI)) / 2;
-                heights[x] += amplitude * (lattice[i] + (lattice[i + 1] - lattice[i]) * blend);
-            }
-
-            amplitude /= 2;
-            wavelength /= 2;
+            Displace(
+                heights,
+                left: ((int)Math.Round(mountain.Start), 0),
+                right: ((int)Math.Round(mountain.Start + mountain.Width), 0),
+                roughness,
+                random
+            );
         }
+    }
+
+    /// <summary>
+    /// Midpoint displacement: the column half way between two is moved off the line joining their offsets, by up to an
+    /// amount that grows with the distance between them and the roughness, and each half is then treated the same way. So
+    /// bumps come at every size. The ends of a mountain stay put, so neighbours still meet.
+    /// </summary>
+    private static void Displace(
+        double[] heights,
+        (int X, double Offset) left,
+        (int X, double Offset) right,
+        double roughness,
+        Random random
+    )
+    {
+        var length = right.X - left.X;
+        if (length < 2 || right.X <= 0 || left.X >= heights.Length)
+        {
+            return;
+        }
+
+        var x = left.X + length / 2;
+        var along = (double)(x - left.X) / length;
+        var offset = left.Offset + (right.Offset - left.Offset) * along
+            + (random.NextDouble() * 2 - 1) * roughness * 2 * Math.Pow(x: length, y: Ruggedness);
+        if (x >= 0 && x < heights.Length)
+        {
+            heights[x] += offset;
+        }
+
+        Displace(heights, left, right: (x, offset), roughness, random);
+        Displace(heights, left: (x, offset), right, roughness, random);
+    }
+
+    /// <summary>
+    /// Folds ground that left the mountain range back into it. Holding it at the edge would cut a plateau.
+    /// </summary>
+    private static double Reflect(double y, double highest, double lowest)
+    {
+        var folded = y < highest ? 2 * highest - y : y > lowest ? 2 * lowest - y : y;
+        return Math.Clamp(value: folded, min: highest, max: lowest);
     }
 
     /// <summary>A forward then a backward pass; after both, no two neighbours differ by more than the step.</summary>

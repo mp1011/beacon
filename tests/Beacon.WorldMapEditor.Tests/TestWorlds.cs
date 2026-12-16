@@ -8,19 +8,12 @@ internal static class TestWorlds
         Width: 400,
         TopY: -100,
         BottomY: 50,
-        MinSurfaceY: -80,
-        MaxSurfaceY: 40,
-        SeaFloorY: 20,
-        MountainCount: 3,
-        MountainMinSpacing: 60,
+        HighestY: -80,
+        LowestY: 40,
         MountainWidthMin: 40,
         MountainWidthMax: 120,
-        MountainHeightMin: 30,
-        MountainHeightMax: 90,
         PeakSharpness: 1.5,
-        RoughnessAmplitude: 6,
-        RoughnessWavelength: 32,
-        RoughnessOctaves: 3,
+        Roughness: 0.2,
         MaxStep: 0
     );
 

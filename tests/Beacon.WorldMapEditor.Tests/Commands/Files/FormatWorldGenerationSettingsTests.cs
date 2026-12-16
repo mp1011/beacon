@@ -9,19 +9,12 @@ public class FormatWorldGenerationSettingsTests
           "width": 300,
           "topY": -90,
           "bottomY": 70,
-          "minSurfaceY": -80,
-          "maxSurfaceY": 60,
-          "seaFloorY": 25,
-          "mountainCount": 4,
-          "mountainMinSpacing": 33,
+          "highestY": -80,
+          "lowestY": 60,
           "mountainWidthMin": 21,
           "mountainWidthMax": 99,
-          "mountainHeightMin": 12,
-          "mountainHeightMax": 88,
           "peakSharpness": 2.0,
-          "roughnessAmplitude": 3,
-          "roughnessWavelength": 48.5,
-          "roughnessOctaves": 2,
+          "roughness": 0.35,
           "maxStep": 5
         }
 
@@ -41,7 +34,7 @@ public class FormatWorldGenerationSettingsTests
     [Fact]
     public void FormattingThenParsingGivesTheSameSettings()
     {
-        var settings = TestWorlds.Settings() with { PeakSharpness = 0.1 + 0.2, RoughnessAmplitude = 1e-7 };
+        var settings = TestWorlds.Settings() with { PeakSharpness = 1.1 + 0.2, Roughness = 1e-7 };
 
         Assert.Equal(expected: settings, actual: _parse.Execute(_format.Execute(settings)));
     }

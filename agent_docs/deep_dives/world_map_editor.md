@@ -42,11 +42,20 @@ These apply in Regions mode, apart from the list and its buttons, which always w
 - The arrow keys move the caret while a box has focus, and choose a region while the list has it. Move the mouse over the map to pan with them again.
 
 ## Generation
-- The settings and their meanings are in the parent plan's "Generation settings" table. `ValidateWorldGenerationSettings` holds the rules for the file and the panel. It also rejects negative spacing, heights, amplitude or `maxStep`, a sharpness or wavelength that is not positive, and sizes too large to generate (its `Max*` constants), since a mistyped digit is applied at once. `ParseWorldGenerationSettings` also rejects fractions for whole-number fields.
-- One `System.Random(seed)` draws the mountains first, then each noise octave's lattice. Changing the order changes every world.
-- Peak centers are whole columns. A center too close to an earlier peak is redrawn up to 100 times, then that mountain is left out, so a crowded config yields fewer than `mountainCount`.
-- Noise octaves with a wavelength under one tile are skipped.
-- `maxStep` is applied after the clamp, so it cannot push a column out of the surface range.
+- `ValidateWorldGenerationSettings` holds the rules for the file and the panel, including sizes too large to generate (its `Max*` constants), since a mistyped digit is applied at once. `ParseWorldGenerationSettings` also rejects fractions for whole-number fields.
+- Settings (the parent plan's "Generation settings" table is out of date). Lengths are tiles, Y is down, sea level is 0:
+  - `seed`, `width`, `topY` / `bottomY`: the random source and the world bounds.
+  - `highestY` / `lowestY`: the range the ground stays in (`highestY` is the smaller number). Lower `lowestY` (a larger number) for more water.
+  - `mountainWidthMin` / `Max`: width from valley to valley.
+  - `peakSharpness`: at least 1; higher pulls the slopes in under the peak.
+  - `roughness`: 0 to 1, how far the fractal detail strays from the smooth curve. 0 is the bare curve.
+  - `maxStep`: the largest step between neighbouring columns, 0 for none.
+- One `System.Random(seed)` draws the mountains first, then each mountain's displacement from left to right. Changing the order changes every world.
+- There is no flat ground and no mountain count: mountains are laid end to end across the width, each a raised cosine from valley to peak to valley. Peaks come from the top 40% of the range and valleys from the bottom 40%.
+- Each mountain is then broken up by midpoint displacement (`GenerateWorldSurface.Displace`), its two ends held still. `Ruggedness` sets how bump height shrinks with bump length.
+- Ground pushed out of the range is folded back in, not clamped, which would cut plateaus.
+- A mountain steeper than the step limit allows is widened, up to `mountainWidthMax`; otherwise `maxStep` shaves it into a straight-sided triangle. Narrow limits (a low `mountainWidthMax` or `maxStep`) can still do that.
+- `maxStep` only moves a column toward its neighbour, so it cannot push one out of the range.
 
 ## Region file
 - `src/Content/World/regions.json`: `{ "regions": { "name": "X,Y,Width,Height" } }` in tiles, one region a line, in the order they were added. Save keeps the file's line endings and creates the folder.

@@ -8,7 +8,7 @@ public sealed class ParseWorldBeacons
 {
     public List<TileCoordinate> Execute(string json)
     {
-        using var file = Read(json);
+        using var file = WorldJson.Read(json);
         var root = file.RootElement;
         if (root.ValueKind != JsonValueKind.Object
             || root.EnumerateObject().Select(property => property.Name).ToList() is not ["beacons"]
@@ -18,18 +18,6 @@ public sealed class ParseWorldBeacons
         }
 
         return root.GetProperty("beacons").EnumerateArray().Select(Tile).ToList();
-    }
-
-    private static JsonDocument Read(string json)
-    {
-        try
-        {
-            return JsonDocument.Parse(json);
-        }
-        catch (JsonException exception)
-        {
-            throw new FormatException(message: $"The file is not JSON: {exception.Message}", innerException: exception);
-        }
     }
 
     private static TileCoordinate Tile(JsonElement beacon)

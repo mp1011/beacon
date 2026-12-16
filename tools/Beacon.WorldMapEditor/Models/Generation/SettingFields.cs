@@ -34,39 +34,18 @@ public static class SettingFields
             With: (settings, value) => settings with { BottomY = (int)value }
         ),
         new(
-            Name: "minSurfaceY",
-            Group: "Limits",
-            IsWhole: true,
-            Get: settings => settings.MinSurfaceY,
-            With: (settings, value) => settings with { MinSurfaceY = (int)value }
-        ),
-        new(
-            Name: "maxSurfaceY",
-            Group: "Limits",
-            IsWhole: true,
-            Get: settings => settings.MaxSurfaceY,
-            With: (settings, value) => settings with { MaxSurfaceY = (int)value }
-        ),
-        new(
-            Name: "seaFloorY",
+            Name: "highestY",
             Group: "Mountains",
             IsWhole: true,
-            Get: settings => settings.SeaFloorY,
-            With: (settings, value) => settings with { SeaFloorY = (int)value }
+            Get: settings => settings.HighestY,
+            With: (settings, value) => settings with { HighestY = (int)value }
         ),
         new(
-            Name: "mountainCount",
+            Name: "lowestY",
             Group: "Mountains",
             IsWhole: true,
-            Get: settings => settings.MountainCount,
-            With: (settings, value) => settings with { MountainCount = (int)value }
-        ),
-        new(
-            Name: "mountainMinSpacing",
-            Group: "Mountains",
-            IsWhole: true,
-            Get: settings => settings.MountainMinSpacing,
-            With: (settings, value) => settings with { MountainMinSpacing = (int)value }
+            Get: settings => settings.LowestY,
+            With: (settings, value) => settings with { LowestY = (int)value }
         ),
         new(
             Name: "mountainWidthMin",
@@ -83,20 +62,6 @@ public static class SettingFields
             With: (settings, value) => settings with { MountainWidthMax = (int)value }
         ),
         new(
-            Name: "mountainHeightMin",
-            Group: "Mountains",
-            IsWhole: true,
-            Get: settings => settings.MountainHeightMin,
-            With: (settings, value) => settings with { MountainHeightMin = (int)value }
-        ),
-        new(
-            Name: "mountainHeightMax",
-            Group: "Mountains",
-            IsWhole: true,
-            Get: settings => settings.MountainHeightMax,
-            With: (settings, value) => settings with { MountainHeightMax = (int)value }
-        ),
-        new(
             Name: "peakSharpness",
             Group: "Mountains",
             IsWhole: false,
@@ -104,25 +69,11 @@ public static class SettingFields
             With: (settings, value) => settings with { PeakSharpness = value }
         ) { KeepsDecimal = true },
         new(
-            Name: "roughnessAmplitude",
+            Name: "roughness",
             Group: "Roughness",
             IsWhole: false,
-            Get: settings => settings.RoughnessAmplitude,
-            With: (settings, value) => settings with { RoughnessAmplitude = value }
-        ),
-        new(
-            Name: "roughnessWavelength",
-            Group: "Roughness",
-            IsWhole: false,
-            Get: settings => settings.RoughnessWavelength,
-            With: (settings, value) => settings with { RoughnessWavelength = value }
-        ),
-        new(
-            Name: "roughnessOctaves",
-            Group: "Roughness",
-            IsWhole: true,
-            Get: settings => settings.RoughnessOctaves,
-            With: (settings, value) => settings with { RoughnessOctaves = (int)value }
+            Get: settings => settings.Roughness,
+            With: (settings, value) => settings with { Roughness = value }
         ),
         new(
             Name: "maxStep",

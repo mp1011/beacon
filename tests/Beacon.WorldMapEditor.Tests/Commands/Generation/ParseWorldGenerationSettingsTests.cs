@@ -10,19 +10,12 @@ public class ParseWorldGenerationSettingsTests
         ["width"] = "300",
         ["topY"] = "-90",
         ["bottomY"] = "70",
-        ["minSurfaceY"] = "-80",
-        ["maxSurfaceY"] = "60",
-        ["seaFloorY"] = "25",
-        ["mountainCount"] = "4",
-        ["mountainMinSpacing"] = "33",
+        ["highestY"] = "-80",
+        ["lowestY"] = "60",
         ["mountainWidthMin"] = "21",
         ["mountainWidthMax"] = "99",
-        ["mountainHeightMin"] = "12",
-        ["mountainHeightMax"] = "88",
         ["peakSharpness"] = "1.25",
-        ["roughnessAmplitude"] = "3.5",
-        ["roughnessWavelength"] = "48.5",
-        ["roughnessOctaves"] = "2",
+        ["roughness"] = "0.35",
         ["maxStep"] = "5",
     };
 
@@ -55,19 +48,12 @@ public class ParseWorldGenerationSettingsTests
                 Width: 300,
                 TopY: -90,
                 BottomY: 70,
-                MinSurfaceY: -80,
-                MaxSurfaceY: 60,
-                SeaFloorY: 25,
-                MountainCount: 4,
-                MountainMinSpacing: 33,
+                HighestY: -80,
+                LowestY: 60,
                 MountainWidthMin: 21,
                 MountainWidthMax: 99,
-                MountainHeightMin: 12,
-                MountainHeightMax: 88,
                 PeakSharpness: 1.25,
-                RoughnessAmplitude: 3.5,
-                RoughnessWavelength: 48.5,
-                RoughnessOctaves: 2,
+                Roughness: 0.35,
                 MaxStep: 5
             ),
             actual: settings
@@ -86,20 +72,15 @@ public class ParseWorldGenerationSettingsTests
 
     [Theory]
     [InlineData("mountainWidthMin", "100")]
-    [InlineData("mountainHeightMin", "89")]
-    [InlineData("minSurfaceY", "61")]
+    [InlineData("highestY", "60")]
     [InlineData("topY", "-80")]
     [InlineData("bottomY", "60")]
     [InlineData("width", "0")]
-    [InlineData("mountainCount", "0")]
     [InlineData("mountainWidthMin", "0")]
-    [InlineData("roughnessOctaves", "0")]
-    [InlineData("roughnessWavelength", "0")]
-    [InlineData("peakSharpness", "0")]
-    [InlineData("roughnessAmplitude", "-1")]
-    [InlineData("roughnessAmplitude", "1e999")]
-    [InlineData("mountainMinSpacing", "-1")]
-    [InlineData("mountainHeightMin", "-1")]
+    [InlineData("peakSharpness", "0.9")]
+    [InlineData("roughness", "-0.1")]
+    [InlineData("roughness", "1.1")]
+    [InlineData("roughness", "1e999")]
     [InlineData("maxStep", "-1")]
     [InlineData("seed", "1.5")]
     public void RejectsABrokenRule(string field, string value) =>

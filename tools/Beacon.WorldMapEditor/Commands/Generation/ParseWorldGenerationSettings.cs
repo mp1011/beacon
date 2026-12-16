@@ -36,19 +36,12 @@ public sealed class ParseWorldGenerationSettings(ValidateWorldGenerationSettings
         Width: Whole(root, name: "width"),
         TopY: Whole(root, name: "topY"),
         BottomY: Whole(root, name: "bottomY"),
-        MinSurfaceY: Whole(root, name: "minSurfaceY"),
-        MaxSurfaceY: Whole(root, name: "maxSurfaceY"),
-        SeaFloorY: Whole(root, name: "seaFloorY"),
-        MountainCount: Whole(root, name: "mountainCount"),
-        MountainMinSpacing: Whole(root, name: "mountainMinSpacing"),
+        HighestY: Whole(root, name: "highestY"),
+        LowestY: Whole(root, name: "lowestY"),
         MountainWidthMin: Whole(root, name: "mountainWidthMin"),
         MountainWidthMax: Whole(root, name: "mountainWidthMax"),
-        MountainHeightMin: Whole(root, name: "mountainHeightMin"),
-        MountainHeightMax: Whole(root, name: "mountainHeightMax"),
         PeakSharpness: Number(root, name: "peakSharpness"),
-        RoughnessAmplitude: Number(root, name: "roughnessAmplitude"),
-        RoughnessWavelength: Number(root, name: "roughnessWavelength"),
-        RoughnessOctaves: Whole(root, name: "roughnessOctaves"),
+        Roughness: Number(root, name: "roughness"),
         MaxStep: Whole(root, name: "maxStep")
     );
 

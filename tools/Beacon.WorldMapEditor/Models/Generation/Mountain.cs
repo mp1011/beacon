@@ -1,4 +1,7 @@
 namespace Beacon.WorldMapEditor.Models.Generation;
 
-/// <summary>One bump: the column of its peak, its width at the foot and its lift above the sea floor.</summary>
-public sealed record Mountain(int Center, double Width, double Height);
+/// <summary>
+/// One mountain: the column it starts at, its width from valley to valley, and the y of its first valley, its peak (half
+/// way along) and its last valley.
+/// </summary>
+public sealed record Mountain(double Start, double Width, double StartY, double PeakY, double EndY);
