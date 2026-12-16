@@ -2,7 +2,7 @@ namespace Beacon.Core.Tests.Commands.Behavior;
 
 public class ParseJawBatStatsTests
 {
-    private const string Stamina = """{ "maxStamina": 70, "recoveryPerSecond": 12, "costs": { "attack": 1 } }""";
+    private const string Stamina = """{ "maxStamina": 70, "recoveryPerSecond": 12, "costs": { "attack": 1, "flap": 2 } }""";
 
     private const string Tuning =
         """
@@ -25,6 +25,14 @@ public class ParseJawBatStatsTests
             expected: (8, 8, 2, 70, 12),
             actual: (_jawBat.MaxHealth, _jawBat.Health, _jawBat.BiteDamage, _jawBat.MaxStamina, _jawBat.StaminaRecoveryPerSecond)
         );
+    }
+
+    [Fact]
+    public void SetsTheFlapCost()
+    {
+        Parse($$"""{ "hitpoints": 8, "biteDamage": 2, {{Tuning}}, "stamina": {{Stamina}} }""");
+
+        Assert.Equal(expected: 2, actual: _jawBat.StaminaCosts[EnemyActions.Flap]);
     }
 
     [Fact]

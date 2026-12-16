@@ -1,25 +1,45 @@
 namespace Beacon.Core.Commands.Movement;
 
-/// <summary>Advances the physics of every actor by one fixed step, then bounces a player who landed on the orc or the JawBat. The JawBat passes through the other actors.</summary>
-[ExceedsDependencyLimit("Every actor, the enemies' behaviors, the physics and what landing on each of them does.")]
+/// <summary>
+/// Runs every enemy's behavior, pushes every actor out of the tiles its frame has grown into, then advances the physics of every actor by one fixed step, then bounces a player who
+/// landed on an orc or a JawBat. JawBats pass through the other actors.
+/// </summary>
+[ExceedsDependencyLimit("Every actor, the enemies' behavior, the physics and what landing on each kind does.")]
 public sealed class MoveActors(
     Player player,
-    Orc orc,
-    JawBat jawBat,
+    EnemyRoster roster,
     MoveBody moveBody,
-    RunOrcBehavior runOrcBehavior,
-    RunJawBatBehavior runJawBatBehavior,
+    PushOutOfTiles pushOutOfTiles,
+    RunEnemyBehavior runEnemyBehavior,
     MoveBodiesWithoutOverlap moveBodies,
     StompEnemy stompEnemy,
     StompJawBat stompJawBat)
 {
     public void Execute()
     {
-        runOrcBehavior.Execute();
-        moveBodies.Execute(first: player, second: orc);
-        runJawBatBehavior.Execute();
-        moveBody.Execute(jawBat);
-        stompEnemy.Execute();
-        stompJawBat.Execute();
+        runEnemyBehavior.Execute();
+
+        // Frames changed since the last move, so their boxes may now be in a tile.
+        pushOutOfTiles.Execute(body: player, player.FacingLeft);
+        foreach (var enemy in roster.All)
+        {
+            pushOutOfTiles.Execute(body: enemy, enemy.FacingLeft);
+        }
+
+        moveBodies.Execute(first: player, others: [.. roster.Orcs]);
+        foreach (var jawBat in roster.JawBats)
+        {
+            moveBody.Execute(jawBat);
+        }
+
+        foreach (var orc in roster.Orcs)
+        {
+            stompEnemy.Execute(orc);
+        }
+
+        foreach (var jawBat in roster.JawBats)
+        {
+            stompJawBat.Execute(jawBat);
+        }
     }
 }

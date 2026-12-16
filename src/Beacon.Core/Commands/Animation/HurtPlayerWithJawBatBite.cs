@@ -1,14 +1,13 @@
 namespace Beacon.Core.Commands.Animation;
 
 /// <summary>
-/// <see cref="HurtPlayerWithOrcAttack"/> for the JawBat: when the shown frame of its attack has a damage hitbox touching
+/// <see cref="HurtPlayerWithOrcAttack"/> for a JawBat: when the shown frame of its attack has a damage hitbox touching
 /// the player's main hitbox, the player loses <see cref="JawBat.BiteDamage"/> and plays Hurt with the flash. A bite hurts
 /// once, and not a player still flashing from an earlier hit. A JawBat just hit does not land its bite, nor does a dead one.
 /// </summary>
-[ExceedsDependencyLimit("Both combatants, the player's sprite and health, and the placing of the hitbox.")]
-public sealed class HurtPlayerWithJawBatBite(Player player, ActorSprite playerSprite, JawBat jawBat, PlaceFrameHitbox placeFrameHitbox, PlayerVitals vitals)
+public sealed class HurtPlayerWithJawBatBite(Player player, ActorSprite playerSprite, PlaceFrameHitbox placeFrameHitbox, PlayerVitals vitals)
 {
-    public void Execute()
+    public void Execute(JawBat jawBat)
     {
         var sprite = jawBat.Sprite;
         if (jawBat.IsDead() || jawBat.PendingKnockbackDirection != 0 || playerSprite.HurtFlashStepsLeft > 0 || jawBat.AttackHitRegistered

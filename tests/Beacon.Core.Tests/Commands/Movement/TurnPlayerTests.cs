@@ -48,7 +48,7 @@ public class TurnPlayerTests
     [Fact]
     public void TurningKeepsAnOffCentreBoxInPlaceAndMovesTheOriginAcrossIt()
     {
-        _player.RightFacingBoxOffset = new PixelPoint(X: -4, Y: -26);
+        _player.Sprite.Wear(TestSpriteSheets.Boxed(width: 12, height: 24, offsetX: -4, offsetY: -26));
 
         Turn(-1);
 

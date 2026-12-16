@@ -7,14 +7,15 @@ Enemies are finite state machines, following `documentation/design_documents/mon
 | Part | Where | Role |
 |---|---|---|
 | `IBehaviorState<TEnemy>` | `Interfaces/Behavior` | enter / update / exit; stateless. Contravariant: an `IBehaviorState<IEnemy>` fits any enemy's machine, one that needs an enemy's own tuning names it (`<JawBat>`, `<ITargetSeeker>`), so no cast is needed |
-| `IEnemy` | `Interfaces/Behavior` | the enemy's state: sprite, timers, pending hit |
-| `IEnemy<TSelf>` | `Interfaces/Behavior` | an enemy that holds its current `EnemyBehaviorState<TSelf>` |
+| `IEnemy` | `Interfaces/Behavior` | the enemy's state: sprite (`IAnimated`), timers, pending hit; `StepBehavior` steps its own machine |
+| `IEnemy<TSelf>` | `Interfaces/Behavior` | an enemy that holds its current and initial `EnemyBehaviorState<TSelf>` |
 | `EnemyBehaviorState<TEnemy>`, `BehaviorTransition<TEnemy>` | `Models/Behavior` | the graph: behavior, stamina cost; next state, condition, priority |
-| Idle, Chase, MeleeAttack, Knockback, Cooldown, Death, Hover, FlyingChase, JawBatBite, Bump, Recover | `Behaviors/` | the implementations |
+| Idle, Chase, MeleeAttack, Knockback, Cooldown, Death, Hover, FlyingChase, JawBatBite, Bump, Recover, Rest | `Behaviors/` | the implementations |
 | `RunBehavior` | `Commands/Behavior` | one step of any machine |
-| `BuildOrcBehavior`, `RunOrcBehavior` | `Commands/Behavior` | the orc's graph and its step, run by `MoveActors` before the physics |
-| `BuildJawBatBehavior`, `RunJawBatBehavior` | `Commands/Behavior` | the same for the JawBat; its step also flaps (`FlapJawBat`) |
+| `RunEnemyBehavior` | `Commands/Behavior` | every enemy's step, whatever its kind: stamina, then `IEnemy.StepBehavior`; run by `MoveActors` before the physics |
+| `BuildOrcBehavior`, `BuildJawBatBehavior` | `Commands/Behavior` | each kind's graph, built by `CreateEnemyTemplate` and handed to every enemy of the type as its `InitialState` |
 | `ITargetSeeker` | `Interfaces/Behavior` | home and target points, for any enemy that steers to a point |
+| `IFlyer` | `Interfaces/Behavior` | an `ITargetSeeker` with wings: the flap tuning that `FlapWings` reads |
 
 ## One step
 
@@ -24,7 +25,15 @@ Enemies are finite state machines, following `documentation/design_documents/mon
 - A transition from a state to itself exits and re-enters it. This is how a hit during Hurt restarts Hurt.
 - Events from outside the machine are recorded on the enemy and picked up by a transition. A painful hit (weak spot, or a `PainChance` roll) sets `PendingKnockbackDirection`; Knockback clears it on entry. `HurtPlayerWithOrcAttack` also checks it, so a swing hit on the same step does not land.
 
-The orc and the `JawBat` (`Models/Actors/JawBat.cs`) are hard-coded beside each other. The JawBat's machine has seven states, Hover, FlyingChase, JawBatBite, Bump, Recover, Hurt and Dead. It has no pain chance, kickback, cooldown or stamina, so those `IEnemy` members are inert (see `plans/december_2026/jawbat_enemy/plan.md`).
+The orc and the `JawBat` (`Models/Actors/JawBat.cs`) are hard-coded beside each other. The JawBat's machine has eight states, Hover, FlyingChase, JawBatBite, Bump, Recover, Rest, Hurt and Dead. It has no pain chance, kickback or cooldown, so those `IEnemy` members are inert (see `plans/december_2026/jawbat_enemy/plan.md`).
+
+## The roster
+
+A level holds any number of enemies of any number of types. **Kinds** stay in code (`EnemyKinds`: `orc` and `jawbat`, each a C# class plus its behavior graph); **types** are content. `src/Content/Config/enemies.json` (embedded) lists them: `{ "types": [ { "name", "kind", "stats", "sheet", "image", "marker", "colour" } ] }`, the colour as six hex digits (RRGGBB). `ParseEnemyTypes` fills `EnemyTypeRegistry` and rejects an unknown kind, a repeated name, and a marker or colour already taken by another type or reserved (`# . P B b`; the wall, empty, player and Beacon colours), naming the entry.
+
+At startup `LoadEnemyTypes` (Web) reads the registry, then for each type builds an `IEnemyTemplate` through `CreateEnemyTemplate` (the kind's template with the type's stats parsed and its sheet) into `EnemyTemplates`. The level parsers look markers up in the registry and store typed `EnemySpawn`s (`TileMap.EnemySpawns`; an unknown character still throws the same `FormatException`). `SpawnActors` rebuilds `EnemyRoster` (`Orcs`, `JawBats`, and `All` for both): for each spawn it asks the type's template to `Spawn` (create, place, stamina, and for the JawBat its home). Two types of one kind (e.g. `orc` and a tougher `brute`) coexist, each from its own stats. The sheets are shared and each texture is loaded once (`LoadSpriteTextures` goes over every template's sheets). Neither `Orc` nor `JawBat` is a DI service.
+
+**One enemy, or the group.** A command that acts on an enemy takes that one enemy in `Execute` (`StompEnemy`, `StompJawBat`, `HitOrcWithPlayerAttack`, `HitJawBatWithPlayerAttack`, `HurtPlayerWithOrcAttack`, `HurtPlayerWithJawBatBite`). Only a command that works on the group takes `EnemyRoster`: the step's orchestrators that loop over it (`MoveActors`, `ResolveAttacks`), the kind-blind steps (`RunEnemyBehavior` and `AdvanceEnemyAnimations`, over `roster.All`), and spawning, reset, draw order and the hitbox view. Each type's behavior graph is built once by `CreateEnemyTemplate` and shared by its enemies, since the state lives on each enemy. An enemy dispatches its own step (`StepBehavior` runs `RunBehavior` on itself from its `InitialState`), so one loop steps every kind without a cast. An enemy with no `InitialState` throws when stepped. Orcs are separated from the player (`MoveBodiesWithoutOverlap`) but pass through each other; JawBats pass through everything. The per-kind command pairs are not yet folded behind one per-kind interface (see `plans/agent_suggestions/enemy_kind_interface.md`).
 
 ## The orc's graph
 
@@ -43,7 +52,7 @@ FlyingChase goes to JawBatBite while `CanJawBatBite` holds. A bite that `IsJawBa
 ### The bite
 
 - **Entry** (`CanJawBatBite`): the sheet has `attack`; the bat's position is within `biteRange` (`jawbat.stats.json`) of the middle of the player's box; it is above the player's head and the two boxes are clear of each other; and `CheckLineOfSight` finds no solid tile between them. The box test matters: a bite ends while the bat is still touching the player, and without it the next bite would start at once, on top of them.
-- **Dive** (`JawBatBiteBehavior`): the vertical speed is set to `BiteHop` upward once, then only gravity acts; sideways it steers at the player at `BitingSpeed`. `attack` plays at `BiteFrameDuration` steps a frame and holds on `BiteHoldFrame`. No flapping, since `FlapJawBat` only works during `flying`.
+- **Dive** (`JawBatBiteBehavior`): the vertical speed is set to `BiteHop` upward once, then only gravity acts; sideways it steers at the player at `BitingSpeed`. `attack` plays at `BiteFrameDuration` steps a frame and holds on `BiteHoldFrame`. No flapping: only the flying states flap.
 - **Damage** (`HurtPlayerWithJawBatBite`, in `ResolveAttacks` after the orc's): as the orc's swing, with `JawBat.BiteDamage`.
 - **End:** the bite landed, or its jaws are open and it is touching the player (who was still flashing), both `IsJawBatBiteOver`; or it hit a tile, which is a bump and wins on the same step.
 - There is no cooldown or stamina cost.
@@ -57,22 +66,30 @@ FlyingChase goes to JawBatBite while `CanJawBatBite` holds. A bite that `IsJawBa
 - **Recover** (`RecoverBehavior`): targets `RecoverHeight` above the ground straight below (`FindGroundBelow`; over a pit, the bottom of the map) and flaps up to it. No obstacle avoidance. It ends on reaching that height, at once if already above it, or on hitting a ceiling.
 - **Spawn it in the air:** `PlaceOnTile` puts its box on the spawn tile's bottom edge, so a `J` directly on a floor makes its home the floor, and it bumps over and over (see `plans/agent_suggestions/jawbat_floor_spawn.md`).
 
+### Rest
+
+- **Cost:** each flap (`FlapWings`, on the boost frame) spends `costs.flap` (1) of the bat's stamina; one it cannot pay for gives no boost. `RunEnemyBehavior` regulates its stamina first, as for every enemy, and `SpawnActors` refills it.
+- **Entry** (priority 3, above everything but Hurt and Dead): Hover, FlyingChase and Recover go to Rest when `Stamina` is below the flap cost.
+- **Rest** (`RestBehavior`): plays `hurt` once and stops sideways. It is not a flying state, so it does not flap and gravity drops it. No bump on landing.
+- **Exit:** stamina has reached `max(flap cost, StaminaLimit)`, then Recover (climbs back to hover height). A hit goes to Hurt as from any state. If a tile's limit is below the flap cost it stays down.
+
 ### Hurt and dead
 
 - **A sword hit** (`HitJawBatWithPlayerAttack`, in `ResolveAttacks`): as on the orc, but every hit hurts. It deducts `Player.DamageStrength`, starts the flash and sets `PendingKnockbackDirection` (only its being non-zero matters: the bounce is straight up). Entering Hurt clears it. A flashing bat cannot be hit; a hit after the flash restarts Hurt.
-- **Once per swing:** the player remembers the two enemies separately (`AttackHitRegistered` for the orc, `AttackHitJawBatRegistered`), so one swing can hit both.
-- **A stomp** (`StompJawBat`, in `MoveActors`): the orc's bounce, damage and flash, without Hurt. Nothing rests on a body that actors pass through, so it looks for the falling player's feet crossing the top of the box during the step, rather than standing on it as `StompEnemy` does.
-- **Dead** (`DeathBehavior`, shared with the orc): plays `dead` once and stops moving sideways. It no longer flaps, since `FlapJawBat` only works during `flying`, so gravity drops it to the floor. It neither bites nor can be hit or stomped, until `ResetActors` brings it back.
+- **Once per swing:** the player remembers the enemies, of any kind, a swing has hit (`EnemiesHitBySwing`, cleared when a swing starts), so one swing hits each enemy once and several in reach all take it.
+- **A stomp** (`StompJawBat`, in `MoveActors`; every JawBat): the orc's bounce, damage and flash, without Hurt. Nothing rests on a body that actors pass through, so it looks for the falling player's feet crossing the top of the box during the step, rather than standing on it as `StompEnemy` does.
+- **Dead** (`DeathBehavior`, shared with the orc): plays `dead` once and stops moving sideways. It is not a flying state, so it no longer flaps and gravity drops it to the floor. It neither bites nor can be hit or stomped, until `ResetActors` brings it back.
 
 ## Adding to it
 
 - A new state: implement `IBehaviorState<IEnemy>` (or `<YourEnemy>` if it reads that enemy's tuning), register it, and add its node and transitions where the enemy's graph is built. Keep anything it remembers on the enemy.
-- A new enemy: implement `IEnemy<TSelf>` (which holds its `CurrentState`), write its `Build…Behavior` and `Run…Behavior`.
+- A new type of an existing kind (content only): add an entry to `enemies.json` with its own stats file, sheet (JSON and PNG) and an unused marker and colour, and an `EmbeddedResource` line for each new file in `Beacon.Web.csproj`. Placing the marker in a level spawns it.
+- A new kind: implement `IEnemy<TSelf>` (its `Width`, `Height` and `BoxOffset` come from `Sprite.BodyBox` with a default box, so there is nothing to fit at load; it holds its `CurrentState` and `InitialState`; `StepBehavior` is the one line `runBehavior.Execute(enemy: this, initial: …)`), write its `Build…Behavior`, an `IEnemyTemplate` whose `Create` copies the prototype's `InitialState`, a name in `EnemyKinds` and a case in `CreateEnemyTemplate` that builds the graph, plus its roster list and per-kind commands (draw, hit, stomp) and their loops in `MoveActors` and `ResolveAttacks`, until the kind interface suggestion is done. Its behavior and animation are stepped without further code.
 - An enemy's sheet uses the names in `EnemyAnimations`. A missing attack animation means it never attacks; a missing hurt animation ends Hurt with the kickback; `dead` plays once and stays on its last frame.
 
 ## Target points
 
-`ITargetSeeker` holds `HomePosition` and `TargetPosition` (positions in world pixels) and a drift range. `SettleHere` makes the current position both; `SpawnActors` calls it each time it places the JawBat. States choose the target; steering only reads it: `WalkTowardsTarget` sets the sideways speed (`RushTowardsTarget` at the chase speed), and height is up to the enemy (the JawBat's wings). There is no pathfinding.
+`ITargetSeeker` holds `HomePosition` and `TargetPosition` (positions in world pixels) and a drift range. `SettleHere` makes the current position both; `SpawnActors` calls it each time it places a JawBat. States choose the target; steering only reads it: `WalkTowardsTarget` sets the sideways speed (`RushTowardsTarget` at the chase speed), and height is up to the enemy (the JawBat's wings). There is no pathfinding.
 
 Hover (`HoverBehavior`) targets a point at home height, one drift range to a side, and swaps sides on arriving or when a tile stops it. It faces the way it goes. It is also how the bat gets home after a chase.
 
@@ -80,7 +97,10 @@ FlyingChase (`FlyingChaseBehavior`) re-aims every step with `TargetBesidePlayer`
 
 ## Flight
 
-`RunJawBatBehavior` runs the state machine, then `FlapJawBat`, both before the physics. Gravity always applies. `FlapJawBat` does nothing unless `flying` is playing.
+Flapping is part of flying: the flying states (Hover, FlyingChase and Recover, which play `flying`) run `FlapWings` on the step they are entered and on every step after, before the physics. No other state flaps. Gravity always applies. `FlapWings` takes any `IFlyer`, so Hover and FlyingChase fit any flier.
+
+- **Entering a flying state** from another state restarts `flying` at frame 0, so `HasFlapped` is cleared on that step and the next showing of the flap frame lifts it. Between two flying states the animation, and `HasFlapped`, carry on.
+- **Order within a step:** a state's update runs before its transitions, so on a step where it leaves Hover or FlyingChase while on the flap frame, the flap (and its stamina) lands first. The bite, bump and hurt states then set the vertical speed themselves; Death does not, so a bat killed on that step keeps the boost.
 
 - **Boost:** once each time the animation reaches frame index 2 (`JawBat.FlapFrame`), the vertical speed is *set* to `FlapBoost` upward. Setting, not adding, makes each flap independent of the last, so the height settles instead of oscillating. `HasFlapped` keeps it to once per showing of the frame.
 - **Height control:** every step it sets `ActorSprite.FrameDurationOverride` to `HoverFlapDuration - (pixels below the target) / PixelsPerFlapStep`, clamped to the minimum and maximum. Starting another animation (`Play`) or a reset clears the override.
@@ -111,5 +131,5 @@ Design: `documentation/design_documents/monster_difficulty_scaling/stamina_mecha
 - **Tile limit:** `FindStaminaLimit` uses stepped bands by the tile's light distance (`MeasureLightDistance`, the same rule that shades tiles: traced path for empty tiles, +∞ unreached, straight line for solid ones). The bands live in `src/Content/Config/stamina_bands.json` (embedded in the web build, loaded by `LoadStaminaBands` at startup): `{ "bands": [ { "upToDistance": <tiles>, "limit": <n> }, ..., { "limit": <n> } ] }`. Bounds must ascend, and only the last band may leave out `upToDistance`. Beyond every bound the last band applies; with no bands nothing is limited. **The limit grows with distance**, so enemies are weaker near a Beacon (this reverses the plan's original wording; the user confirmed it).
 - **Knockback:** `KnockbackBehavior` (shared by every enemy) takes its kick from `KnockbackSettings`, read from `src/Content/Config/knockback.json` (`{ "speed": <subpixels per step>, "steps": <fixed steps> }`) by `LoadKnockbackSettings` at startup.
 - **Recovery:** a flat `StaminaRecoveryPerSecond` per enemy (from its JSON), carried between steps in `StaminaRecoveryProgress` (1/60ths of a point), so any integer rate is exact over a second. Nothing is banked while at the limit. Per-tile Stamina Recovery is not implemented yet.
-- **Spawn:** `SpawnActors` refills the orc to its native maximum.
+- **Spawn:** `SpawnActors` creates each orc fresh, at its native maximum stamina.
 - **Hitbox view:** `ListHitboxViewLabels` puts `current/limit` above the orc's box while the view is on, and `DrawHitboxView` draws it in raylib's default font.

@@ -9,7 +9,7 @@ public sealed class DeathBehaviorTests : StepSimulationFixture
 
     public DeathBehaviorTests()
     {
-        _orc = _provider.GetRequiredService<Orc>();
+        _orc = _provider.AddOrc();
         var frame = TestSpriteSheets.OrcFrame;
         _orc.Sprite.Sheets =
         [

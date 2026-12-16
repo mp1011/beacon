@@ -1,12 +1,12 @@
 namespace Beacon.Core.Tests;
 
-/// <summary>Builds the orc's real behavior step for tests, over an untraced light map (every empty tile is unlit).</summary>
+/// <summary>Builds the orc's real state machine for tests, and the step that runs it.</summary>
 internal static class TestOrcBehaviors
 {
-    public static RunOrcBehavior Build(Orc orc, Player player, TileMap map, StaminaBands? bands = null, KnockbackSettings? knockback = null)
+    public static BuildOrcBehavior Graph(Player player, KnockbackSettings? knockback = null)
     {
         var sense = new SensePlayer(player);
-        var build = new BuildOrcBehavior(
+        return new BuildOrcBehavior(
             new IdleBehavior(sense),
             new ChaseBehavior(sense),
             new MeleeAttackBehavior(sense),
@@ -14,10 +14,12 @@ internal static class TestOrcBehaviors
             new DeathBehavior(),
             sensePlayer: sense
         );
-        var regulate = new RegulateEnemyStamina(new FindStaminaLimit(
-            staminaBands: bands ?? new StaminaBands(),
-            new MeasureLightDistance(tileMap: map, lightMap: new LightMap(), findTileType: map.TypeFinder())
-        ));
-        return new RunOrcBehavior(orc, buildOrcBehavior: build, new RunBehavior(), regulateEnemyStamina: regulate);
+    }
+
+    /// <summary>Gives the orc the machine, and returns the step of a roster holding only it.</summary>
+    public static RunEnemyBehavior Build(Orc orc, Player player, TileMap map, StaminaBands? bands = null, KnockbackSettings? knockback = null)
+    {
+        orc.InitialState = Graph(player, knockback).Execute();
+        return TestEnemyBehaviors.Run(TestRosters.Of(orc), map, bands);
     }
 }

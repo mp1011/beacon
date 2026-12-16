@@ -10,8 +10,7 @@ public sealed class LoadSpriteTextures(
     OpenEmbeddedResource openEmbeddedResource,
     SpriteTextures textures,
     ActorSprite sprite,
-    Orc orc,
-    JawBat jawBat,
+    EnemyTemplates enemyTemplates,
     BeaconSheets beaconSheets,
     TileMap tileMap,
     MapHeatColor mapHeatColor,
@@ -20,8 +19,13 @@ public sealed class LoadSpriteTextures(
 {
     public void Execute()
     {
-        foreach (var sheet in sprite.Sheets.Concat(orc.Sprite.Sheets).Concat(jawBat.Sprite.Sheets))
+        foreach (var sheet in sprite.Sheets.Concat(enemyTemplates.ByType.Values.SelectMany(template => template.Sheets)))
         {
+            if (textures.ByImage.ContainsKey(sheet.Image))
+            {
+                continue;
+            }
+
             var image = Load(sheet.Image);
             textures.ByImage[sheet.Image] = Upload(image);
             textures.HeatByImage[sheet.Image] = UploadHeatCopies(image);

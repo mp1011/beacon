@@ -12,7 +12,7 @@ public class FlyingChaseBehaviorTests
     public FlyingChaseBehaviorTests()
     {
         _player.Position.X = PlayerX;
-        _chase = new FlyingChaseBehavior(new SensePlayer(_player), new TargetBesidePlayer(_player));
+        _chase = new FlyingChaseBehavior(new SensePlayer(_player), new TargetBesidePlayer(_player), new FlapWings());
     }
 
     [Theory]
@@ -42,4 +42,23 @@ public class FlyingChaseBehaviorTests
         Assert.Equal(expected: 0, actual: _jawBat.Velocity.X);
         Assert.False(_jawBat.FacingLeft);
     }
+
+    [Fact]
+    public void FlapsOnTheStepItEntersAndOnEveryStepAfter()
+    {
+        var jawBat = OnTheFlapFrame();
+
+        _chase.OnStateEnter(jawBat);
+        var onEntry = jawBat.Velocity.Y;
+        jawBat.Velocity.Y = 0;
+        jawBat.HasFlapped = false;
+        _chase.OnStateUpdate(jawBat);
+
+        Assert.Equal(expected: (-jawBat.FlapBoost, -jawBat.FlapBoost), actual: (onEntry, jawBat.Velocity.Y));
+    }
+
+    private static JawBat OnTheFlapFrame() => new()
+    {
+        Sprite = { Sheets = [TestSpriteSheets.Flying()], Animation = EnemyAnimations.Flying, Frame = JawBat.FlapFrame },
+    };
 }

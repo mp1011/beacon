@@ -9,7 +9,7 @@ public sealed class HitOrcWithPlayerAttackTests : StepSimulationFixture
 
     public HitOrcWithPlayerAttackTests()
     {
-        _orc = _provider.GetRequiredService<Orc>();
+        _orc = _provider.AddOrc();
         _provider.GetRequiredService<ParseKnockbackSettings>().Execute("""{ "speed": 300, "steps": 6 }""");
         _playerSprite = _provider.GetRequiredService<ActorSprite>();
 
@@ -82,6 +82,25 @@ public sealed class HitOrcWithPlayerAttackTests : StepSimulationFixture
 
         Assert.Equal(expected: EnemyAnimations.Hurt, actual: _orc.Sprite.Animation);
         Assert.True(_orc.Position.X > startX);
+    }
+
+    [Fact]
+    public void OneSwingHitsEachOrcOverlappedOnceAndLeavesOthersAlone()
+    {
+        var second = _provider.AddOrc();
+        second.Sprite.Sheets = _orc.Sprite.Sheets;
+        second.BoxLeft = 57;
+        second.BoxTop = FloorTop - second.Height;
+        var far = _provider.AddOrc();
+        far.BoxLeft = 400;
+        far.BoxTop = FloorTop - far.Height;
+
+        Swing();
+        Step(20); // the damage box overlaps for several steps
+
+        Assert.Equal(expected: _orc.MaxHealth - _player.DamageStrength, actual: _orc.Health);
+        Assert.Equal(expected: second.MaxHealth - _player.DamageStrength, actual: second.Health);
+        Assert.Equal(expected: far.MaxHealth, actual: far.Health);
     }
 
     [Fact]
@@ -264,12 +283,11 @@ public sealed class HitOrcWithPlayerAttackTests : StepSimulationFixture
         var hit = new HitOrcWithPlayerAttack(
             _player,
             _playerSprite,
-            _orc,
             placeFrameHitbox: _provider.GetRequiredService<PlaceFrameHitbox>(),
             random: new FixedRoll(roll)
         );
 
-        hit.Execute();
+        hit.Execute(_orc);
 
         Assert.True(_orc.Health < _orc.MaxHealth);
         Assert.Equal(expected: hurts, actual: _orc.PendingKnockbackDirection != 0);

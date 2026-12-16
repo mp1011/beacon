@@ -14,7 +14,7 @@ public class BeaconWebRegistrationTests
         // ValidateOnBuild checks what registered services depend on; these are what Program.Main asks for itself.
         Assert.NotNull(provider.GetRequiredService<LoadLevel>());
         Assert.NotNull(provider.GetRequiredService<LoadPlayerSprite>());
-        Assert.NotNull(provider.GetRequiredService<LoadJawBatSprite>());
+        Assert.NotNull(provider.GetRequiredService<LoadEnemyTypes>());
         Assert.NotNull(provider.GetRequiredService<CreateVirtualScreen>());
         Assert.NotNull(provider.GetRequiredService<LoadSpriteTextures>());
         Assert.NotNull(provider.GetRequiredService<RunFrame>());

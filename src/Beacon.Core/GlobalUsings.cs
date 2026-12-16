@@ -1,5 +1,6 @@
 global using System.Buffers.Binary;
 global using System.Text.Json;
+global using System.Globalization;
 global using Beacon.Core.Behaviors;
 global using Beacon.Core.Commands.Animation;
 global using Beacon.Core.Commands.Behavior;
@@ -10,6 +11,7 @@ global using Beacon.Core.Commands.Movement;
 global using Beacon.Core.Commands.Simulation;
 global using Beacon.Core.Commands.View;
 global using Beacon.Core.Composition;
+global using Beacon.Core.Interfaces.Animation;
 global using Beacon.Core.Interfaces.Behavior;
 global using Beacon.Core.Interfaces.Combat;
 global using Beacon.Core.Interfaces.Spatial;

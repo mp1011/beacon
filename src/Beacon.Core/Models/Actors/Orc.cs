@@ -1,8 +1,8 @@
 namespace Beacon.Core.Models.Actors;
 
 /// <summary>
-/// The first enemy. Position is its origin (its sprite frame's origin, between the feet) in pixels; the hitbox hangs from
-/// it by <see cref="BoxOffset"/>. Unlike the player it owns its sprite, and its box is fitted to the sprite when it loads.
+/// The first enemy. Position is its origin (its sprite frame's origin, between the feet) in pixels; the box is the shown
+/// frame's hitbox (see <see cref="ActorSprite.BodyBox"/>).
 /// </summary>
 public sealed class Orc : IEnemy<Orc>
 {
@@ -32,12 +32,16 @@ public sealed class Orc : IEnemy<Orc>
     /// <summary>Hitpoints one of its swings deducts; set from <c>orc.stats.json</c>.</summary>
     public int DamageStrength { get; set; } = 6;
 
-    /// <summary>Before a sprite sheet sets them: the idle frame's hitbox.</summary>
     bool ICollidable.CollidesWithActors => !this.IsDead();
 
-    public int Width { get; set; } = 20;
-    public int Height { get; set; } = 38;
-    public PixelPoint BoxOffset { get; set; } = new(X: -10, Y: -38);
+    /// <summary>The box while the sprite has no frame to show.</summary>
+    private static readonly PixelRect DefaultBox = new(X: -10, Y: -38, Width: 20, Height: 38);
+
+    private PixelRect Box => Sprite.BodyBox(facingLeft: FacingLeft, fallback: DefaultBox);
+    public int Width => Box.Width;
+    public int Height => Box.Height;
+    public PixelPoint BoxOffset => new(X: Box.X, Y: Box.Y);
+
     int IWalker.WalkSpeed => MoveSpeed;
 
     int IEnemy.SightRangeX => AggroRangeX;
@@ -45,6 +49,13 @@ public sealed class Orc : IEnemy<Orc>
     int IEnemy.AttackCooldownSteps => SwingCooldownSteps;
 
     public EnemyBehaviorState<Orc>? CurrentState { get; set; }
+
+    public EnemyBehaviorState<Orc>? InitialState { get; set; }
+
+    public void StepBehavior(RunBehavior runBehavior) => runBehavior.Execute(
+        enemy: this,
+        initial: InitialState ?? throw new InvalidOperationException("This orc has no state machine: its template gives it one.")
+    );
 
     /// <summary>Stamina tuning is read from <c>orc.stats.json</c> (<c>ParseOrcStats</c>); until then it has none and every action is free.</summary>
     public int MaxStamina { get; set; }

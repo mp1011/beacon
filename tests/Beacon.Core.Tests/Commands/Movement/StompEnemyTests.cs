@@ -13,7 +13,7 @@ public class StompEnemyTests
         _player.Collision.IsGrounded = true;
     }
 
-    private void Stomp() => new StompEnemy(_player, _orc).Execute();
+    private void Stomp() => new StompEnemy(_player).Execute(_orc);
 
     private void AssertNotBounced()
     {
@@ -94,7 +94,7 @@ public class StompEnemyTests
         _orc.Health = 0;
         StandOnOrc();
 
-        new StompEnemy(_player, _orc).Execute();
+        new StompEnemy(_player).Execute(_orc);
 
         Assert.Equal(expected: 0, actual: _player.StompBounceDirection);
         Assert.Equal(expected: 0, actual: _orc.Health);

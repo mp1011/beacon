@@ -1,10 +1,10 @@
 namespace Beacon.Core.Models.Actors;
 
 /// <summary>
-/// Position is the player's origin (its sprite frame's origin, between the feet) in pixels; the hitbox hangs from it by
-/// <see cref="BoxOffset"/>. Velocity is in subpixels per fixed step.
+/// Position is the player's origin (its sprite frame's origin, between the feet) in pixels; the box is the shown frame's
+/// hitbox (see <see cref="ActorSprite.BodyBox"/>). Velocity is in subpixels per fixed step.
 /// </summary>
-public sealed class Player : IWalker, IJumper
+public sealed class Player : IWalker, IJumper, IAnimated
 {
     // The tuning properties below are set from player.stats.json (ParsePlayerStats); the initial values only stand in until it is loaded.
 
@@ -53,23 +53,19 @@ public sealed class Player : IWalker, IJumper
     /// <summary>Crouching players cannot walk or jump, but can turn.</summary>
     public bool IsCrouching { get; set; }
 
-    /// <summary>Whether the current attack has already hurt the orc, so one swing hits once. Cleared when an attack starts.</summary>
-    public bool AttackHitRegistered { get; set; }
-
-    /// <summary>As <see cref="AttackHitRegistered"/>, for the JawBat, so that one swing can hit both enemies.</summary>
-    public bool AttackHitJawBatRegistered { get; set; }
+    /// <summary>The enemies, of any kind, the current attack has already hurt, so one swing hits each once. Cleared when an attack starts.</summary>
+    public HashSet<IEnemy> EnemiesHitBySwing { get; } = [];
 
     /// <summary>Hitpoints one of the player's attacks deducts. Their own hitpoints are in <see cref="PlayerVitals"/>.</summary>
     public int DamageStrength => 10;
 
-    public int Width => 12;
-    public int Height => 24;
+    /// <summary>The box while the sprite has no frame to show: its bottom-centre is on the position.</summary>
+    private static readonly PixelRect DefaultBox = new(X: -6, Y: -24, Width: 12, Height: 24);
 
-    /// <summary>Before a sprite sheet sets it: the box's bottom-centre is on the position.</summary>
-    public static readonly PixelPoint DefaultBoxOffset = new(X: -6, Y: -24);
-
-    /// <summary>The box offset while facing right. Set from the sprite sheet's hitbox and origin when the sheet loads.</summary>
-    public PixelPoint RightFacingBoxOffset { get; set; } = DefaultBoxOffset;
+    private PixelRect Box => Sprite.BodyBox(facingLeft: FacingLeft, fallback: DefaultBox);
+    public int Width => Box.Width;
+    public int Height => Box.Height;
+    public PixelPoint BoxOffset => new(X: Box.X, Y: Box.Y);
 
     /// <summary>The sprite art faces right, so facing left mirrors it.</summary>
     public bool FacingLeft { get; set; }
@@ -77,13 +73,10 @@ public sealed class Player : IWalker, IJumper
     /// <summary>A change of facing that the animation has not consumed yet.</summary>
     public bool TurnPending { get; set; }
 
-    /// <summary><see cref="RightFacingBoxOffset"/>, mirrored about the position while facing left.</summary>
-    public PixelPoint BoxOffset => FacingLeft
-        ? RightFacingBoxOffset with { X = -(RightFacingBoxOffset.X + Width) }
-        : RightFacingBoxOffset;
     int IWalker.WalkSpeed => MoveSpeed;
     int IJumper.JumpHeight => JumpHeight;
 
+    public ActorSprite Sprite { get; } = new();
     public IntVector Position { get; } = new();
     public Motion Motion { get; } = new();
     public Collision Collision { get; } = new();

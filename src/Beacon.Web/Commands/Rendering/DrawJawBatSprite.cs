@@ -1,9 +1,9 @@
 namespace Beacon.Web.Commands.Rendering;
 
-/// <summary>Draws the JawBat's current animation frame 1:1, mirrored while it faces left. Needs an active camera.</summary>
-public sealed class DrawJawBatSprite(JawBat jawBat, DrawSpriteFrame drawSpriteFrame)
+/// <summary>Draws a JawBat's current animation frame 1:1, mirrored while it faces left. Needs an active camera.</summary>
+public sealed class DrawJawBatSprite(DrawSpriteFrame drawSpriteFrame)
 {
-    public void Execute()
+    public void Execute(JawBat jawBat)
     {
         var sprite = jawBat.Sprite;
         var frames = sprite.Frames;

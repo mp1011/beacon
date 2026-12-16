@@ -132,7 +132,7 @@ public sealed class StepSimulationTests : StepSimulationFixture
 
     private Orc StandOrcAt(int x)
     {
-        var orc = _provider.GetRequiredService<Orc>();
+        var orc = _provider.AddOrc();
         orc.BoxLeft = x;
         orc.BoxTop = FloorTop - orc.Height;
         return orc;
@@ -184,7 +184,7 @@ public sealed class StepSimulationTests : StepSimulationFixture
     [Fact]
     public void TheOrcsIdleAnimationAdvancesWithEachStep()
     {
-        var orc = _provider.GetRequiredService<Orc>();
+        var orc = _provider.AddOrc();
         var animations = new Dictionary<string, IReadOnlyList<IReadOnlyList<SpriteFrame>>>
         {
             [EnemyAnimations.Idle] = [[
@@ -225,7 +225,8 @@ public sealed class StepSimulationTests : StepSimulationFixture
     public void AHeroStandsWithItsBoxOnTheFloorAndItsOriginWhereTheSpriteSaysBelowIt()
     {
         // The hero sheet's hitbox ends 2 px above its origin (the frame's bottom-middle).
-        _player.RightFacingBoxOffset = new PixelPoint(X: -6, Y: -26);
+        var frame = TestSpriteSheets.Boxed(width: 12, height: 24, offsetX: -6, offsetY: -26);
+        _player.Sprite.Wear(frame, animations: [PlayerAnimations.Idle, PlayerAnimations.Jump]);
         _player.BoxTop = FloorTop - _player.Height - 10;
 
         Step(60);

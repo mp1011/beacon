@@ -1,1 +1,1 @@
-- check (Orc)enemy style casting
+- examine "EnemyRoster"

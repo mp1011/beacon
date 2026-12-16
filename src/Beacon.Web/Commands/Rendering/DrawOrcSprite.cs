@@ -1,9 +1,9 @@
 namespace Beacon.Web.Commands.Rendering;
 
-/// <summary>Draws the orc's current animation frame 1:1, mirrored while it faces left. Needs an active camera.</summary>
-public sealed class DrawOrcSprite(Orc orc, DrawSpriteFrame drawSpriteFrame)
+/// <summary>Draws an orc's current animation frame 1:1, mirrored while it faces left. Needs an active camera.</summary>
+public sealed class DrawOrcSprite(DrawSpriteFrame drawSpriteFrame)
 {
-    public void Execute()
+    public void Execute(Orc orc)
     {
         var sprite = orc.Sprite;
         var frames = sprite.Frames;

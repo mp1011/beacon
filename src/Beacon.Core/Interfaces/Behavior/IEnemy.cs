@@ -1,9 +1,14 @@
 namespace Beacon.Core.Interfaces.Behavior;
 
 /// <summary>An actor driven by a behavior state machine (see <see cref="RunBehavior"/>).</summary>
-public interface IEnemy : IWalker, ICollidable, IHitpoints
+public interface IEnemy : IWalker, ICollidable, IHitpoints, IAnimated
 {
-    ActorSprite Sprite { get; }
+    /// <summary>
+    /// One fixed step of its own state machine, through <paramref name="runBehavior"/> from its
+    /// <see cref="IEnemy{TSelf}.InitialState"/>. Its class is the one place that knows its kind, so
+    /// <see cref="RunEnemyBehavior"/> steps every kind in one loop, without a cast.
+    /// </summary>
+    void StepBehavior(RunBehavior runBehavior);
 
     /// <summary>Whether it faces left (its art is drawn facing right, mirrored when this is set).</summary>
     bool FacingLeft { get; set; }
@@ -57,6 +62,12 @@ public interface IEnemy<TSelf> : IEnemy
 {
     /// <summary>The state machine node it is in; null before its first step.</summary>
     EnemyBehaviorState<TSelf>? CurrentState { get; set; }
+
+    /// <summary>
+    /// The node its kind's machine starts in, given by its template (see <see cref="CreateEnemyTemplate"/>). The graph
+    /// is shared by every enemy of the type; each keeps its own <see cref="CurrentState"/>.
+    /// </summary>
+    EnemyBehaviorState<TSelf>? InitialState { get; set; }
 }
 
 public static class EnemyExtensions

@@ -7,7 +7,7 @@ public class StompStepTests : StepSimulationFixture
     [InlineData(true)]
     public void APlayerDroppedOnTheOrcWhileSteeringIntoItLandsClearOfIt(bool jumpHeld)
     {
-        var orc = _provider.GetRequiredService<Orc>();
+        var orc = _provider.AddOrc();
         orc.BoxLeft = 140;
         orc.BoxTop = FloorTop - orc.Height;
         _player.BoxLeft = orc.BoxLeft;
@@ -33,7 +33,7 @@ public class StompStepTests : StepSimulationFixture
             Solid(x: 0, y);
         }
 
-        var orc = _provider.GetRequiredService<Orc>();
+        var orc = _provider.AddOrc();
         orc.BoxLeft = TileMap.TileSize + _player.Width;
         orc.BoxTop = FloorTop - orc.Height;
         _player.BoxLeft = orc.BoxLeft - 4;

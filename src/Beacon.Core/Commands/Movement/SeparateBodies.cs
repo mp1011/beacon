@@ -99,8 +99,14 @@ public sealed class SeparateBodies(FindSolidTiles findSolidTiles)
     /// <summary>Moves a body along one axis by less than a tile, stopping it flush against any solid tile.</summary>
     private void Push(ICollidable body, int x, int y)
     {
+        var start = new PixelRect(X: body.BoxLeft, Y: body.BoxTop, body.Width, body.Height);
+        var overlapped = findSolidTiles.Execute(left: start.X, top: start.Y, start.Width, start.Height);
         body.AddSubpixels(amountX: x, amountY: y);
-        var hits = findSolidTiles.Execute(body.BoxLeft, body.BoxTop, body.Width, body.Height);
+
+        // A body already stuck in a tile is not clamped against it, which would throw it clear.
+        var hits = findSolidTiles.Execute(body.BoxLeft, body.BoxTop, body.Width, body.Height)
+            .Where(t => !overlapped.Contains(t) && !overlapped.IsCeiling(tile: t, start))
+            .ToList();
         if (hits.Count == 0)
         {
             return;

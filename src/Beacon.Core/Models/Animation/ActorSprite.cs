@@ -30,6 +30,26 @@ public sealed class ActorSprite
     /// </summary>
     public bool? MirrorOverride { get; set; }
 
+    /// <summary>Whether the art, and so every box on it, is mirrored: <see cref="MirrorOverride"/>, else the facing.</summary>
+    public bool Mirrors(bool facingLeft) => MirrorOverride ?? facingLeft;
+
+    /// <summary>
+    /// The actor's box, relative to its position: the shown frame's hitbox hung from the frame's origin, reflected about
+    /// the position when mirrored. With no frame to show, <paramref name="fallback"/>.
+    /// </summary>
+    public PixelRect BodyBox(bool facingLeft, PixelRect fallback)
+    {
+        var frames = Frames;
+        var box = Frame < frames.Count
+            ? frames[Frame].Hitbox with
+            {
+                X = frames[Frame].Hitbox.X - frames[Frame].Origin.X,
+                Y = frames[Frame].Hitbox.Y - frames[Frame].Origin.Y,
+            }
+            : fallback;
+        return Mirrors(facingLeft) ? box with { X = -(box.X + box.Width) } : box;
+    }
+
     /// <summary>How long the hurt flash lasts, in fixed steps.</summary>
     public const int HurtFlashSteps = 12;
 

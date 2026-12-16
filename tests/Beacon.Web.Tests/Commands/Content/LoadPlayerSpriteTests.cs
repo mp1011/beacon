@@ -36,15 +36,14 @@ public class LoadPlayerSpriteTests
     }
 
     [Fact]
-    public void ThePlayersBoxIsFittedToTheLoadedSprite()
+    public void ThePlayersBoxComesFromTheLoadedSprite()
     {
         using var provider = new ServiceCollection().AddBeaconCore().AddBeaconWeb().BuildServiceProvider();
         var player = provider.GetRequiredService<Player>();
 
         provider.GetRequiredService<LoadPlayerSprite>().Execute();
 
-        var fitted = new Player();
-        new FitPlayerBoxToSprite(player: fitted, sprite: provider.GetRequiredService<ActorSprite>()).Execute();
-        Assert.Equal(expected: fitted.BoxOffset, actual: player.BoxOffset);
+        Assert.Same(expected: player.Sprite, actual: provider.GetRequiredService<ActorSprite>());
+        Assert.NotEmpty(player.Sprite.Frames);
     }
 }

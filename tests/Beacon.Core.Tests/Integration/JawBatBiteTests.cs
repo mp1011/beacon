@@ -9,14 +9,14 @@ public sealed class JawBatBiteTests : StepSimulationFixture
 
     public JawBatBiteTests()
     {
-        _jawBat = _provider.GetRequiredService<JawBat>();
+        _jawBat = _provider.AddJawBat();
         _vitals = _provider.GetRequiredService<PlayerVitals>();
         _playerSprite = _provider.GetRequiredService<ActorSprite>();
         _jawBat.Sprite.Sheets = [TestSpriteSheets.FlyingAndBiting()];
         _jawBat.Sprite.Animation = EnemyAnimations.Flying;
 
         // The orc stays out of it.
-        var orc = _provider.GetRequiredService<Orc>();
+        var orc = _provider.AddOrc();
         orc.Health = 0;
         orc.BoxLeft = 280;
         orc.BoxTop = FloorTop - orc.Height;

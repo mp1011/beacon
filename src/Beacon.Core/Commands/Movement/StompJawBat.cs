@@ -1,15 +1,15 @@
 namespace Beacon.Core.Commands.Movement;
 
 /// <summary>
-/// <see cref="StompEnemy"/> for the JawBat: the same bounce, damage and flash, without putting it into its hurt state.
-/// The JawBat passes through the player, so nothing comes to rest on it: a stomp is the falling player's feet crossing
+/// <see cref="StompEnemy"/> for a JawBat: the same bounce, damage and flash, without putting it into its hurt state.
+/// A JawBat passes through the player, so nothing comes to rest on it: a stomp is the falling player's feet crossing
 /// the top of its box during the step. A dead JawBat is not stomped.
 /// </summary>
-public sealed class StompJawBat(Player player, JawBat jawBat)
+public sealed class StompJawBat(Player player)
 {
-    public void Execute()
+    public void Execute(JawBat jawBat)
     {
-        if (jawBat.IsDead() || !HasComeDownOnIt())
+        if (jawBat.IsDead() || !HasComeDownOn(jawBat))
         {
             return;
         }
@@ -23,7 +23,7 @@ public sealed class StompJawBat(Player player, JawBat jawBat)
         }
     }
 
-    private bool HasComeDownOnIt()
+    private bool HasComeDownOn(JawBat jawBat)
     {
         if (player.Velocity.Y <= 0 || player.BoxLeft >= jawBat.BoxRight || jawBat.BoxLeft >= player.BoxRight)
         {

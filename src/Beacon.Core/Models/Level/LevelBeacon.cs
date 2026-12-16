@@ -18,13 +18,11 @@ public sealed class LevelBeacon(TileCoordinate tile, bool active) : IBounded
 
     public ActorSprite Sprite { get; } = new();
 
-    public int Width => ShownFrame?.Hitbox.Width ?? 0;
+    private PixelRect Box => Sprite.BodyBox(facingLeft: false, fallback: default);
 
-    public int Height => ShownFrame?.Hitbox.Height ?? 0;
+    public int Width => Box.Width;
 
-    public PixelPoint BoxOffset => ShownFrame is { } frame
-        ? new PixelPoint(X: frame.Hitbox.X - frame.Origin.X, Y: frame.Hitbox.Y - frame.Origin.Y)
-        : default;
+    public int Height => Box.Height;
 
-    private SpriteFrame? ShownFrame => Sprite.Frame < Sprite.Frames.Count ? Sprite.Frames[Sprite.Frame] : null;
+    public PixelPoint BoxOffset => new(X: Box.X, Y: Box.Y);
 }

@@ -1,11 +1,12 @@
 namespace Beacon.Core.Commands.Simulation;
 
 /// <summary>
-/// Resolves this step's attacks, in both directions: the player's on the orc and the JawBat, then theirs on the
-/// player. A player left with no health restarts the level.
+/// Resolves this step's attacks, in both directions: the player's on every orc and JawBat, then theirs on the player.
+/// A player left with no health restarts the level.
 /// </summary>
-[ExceedsDependencyLimit("One per attack, in the order they resolve, plus what follows the player's death.")]
+[ExceedsDependencyLimit("The roster, one per attack in the order they resolve, plus what follows the player's death.")]
 public sealed class ResolveAttacks(
+    EnemyRoster roster,
     HitOrcWithPlayerAttack hitOrcWithPlayerAttack,
     HitJawBatWithPlayerAttack hitJawBatWithPlayerAttack,
     HurtPlayerWithOrcAttack hurtPlayerWithOrcAttack,
@@ -14,10 +15,26 @@ public sealed class ResolveAttacks(
 {
     public void Execute()
     {
-        hitOrcWithPlayerAttack.Execute();
-        hitJawBatWithPlayerAttack.Execute();
-        hurtPlayerWithOrcAttack.Execute();
-        hurtPlayerWithJawBatBite.Execute();
+        foreach (var orc in roster.Orcs)
+        {
+            hitOrcWithPlayerAttack.Execute(orc);
+        }
+
+        foreach (var jawBat in roster.JawBats)
+        {
+            hitJawBatWithPlayerAttack.Execute(jawBat);
+        }
+
+        foreach (var orc in roster.Orcs)
+        {
+            hurtPlayerWithOrcAttack.Execute(orc);
+        }
+
+        foreach (var jawBat in roster.JawBats)
+        {
+            hurtPlayerWithJawBatBite.Execute(jawBat);
+        }
+
         restartLevelOnPlayerDeath.Execute();
     }
 }

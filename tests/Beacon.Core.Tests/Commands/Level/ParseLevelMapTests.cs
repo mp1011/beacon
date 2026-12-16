@@ -46,8 +46,19 @@ public class ParseLevelMapTests
     {
         Parse("P.N\n###");
 
-        Assert.Equal(expected: new TileCoordinate(X: 2, Y: 0), actual: _map.NpcSpawn);
+        Assert.Equal(expected: [new TileCoordinate(X: 2, Y: 0)], actual: _map.TilesOf(TestEnemyTypes.Orc));
         Assert.Equal(expected: 3, actual: _map.SolidsWithin(width: 3, height: 2).Count);
+    }
+
+    [Fact]
+    public void EveryNpcMarkerIsAnOrcSpawn()
+    {
+        Parse("N.N\nP.N\n###");
+
+        Assert.Equal(
+            expected: [new TileCoordinate(X: 0, Y: 0), new TileCoordinate(X: 2, Y: 0), new TileCoordinate(X: 2, Y: 1)],
+            actual: _map.TilesOf(TestEnemyTypes.Orc)
+        );
     }
 
     [Fact]
@@ -55,29 +66,37 @@ public class ParseLevelMapTests
     {
         Parse("P.J\n###");
 
-        Assert.Equal(expected: new TileCoordinate(X: 2, Y: 0), actual: _map.JawBatSpawn);
+        Assert.Equal(expected: [new TileCoordinate(X: 2, Y: 0)], actual: _map.TilesOf(TestEnemyTypes.JawBat));
         Assert.Equal(expected: 3, actual: _map.SolidsWithin(width: 3, height: 2).Count);
     }
 
     [Fact]
-    public void WithoutAJawBatMarkerItSpawnsWithThePlayerEvenAfterAMapThatHadOne()
+    public void WithoutAJawBatMarkerThereIsNoJawBatEvenAfterAMapThatHadOne()
     {
         Parse("P.J");
         Parse(".P.");
 
-        Assert.Equal(expected: new TileCoordinate(X: 1, Y: 0), actual: _map.JawBatSpawn);
+        Assert.Empty(_map.TilesOf(TestEnemyTypes.JawBat));
     }
 
     [Fact]
-    public void RejectsASecondJawBatMarker() => Assert.Throws<FormatException>(() => Parse("PJJ"));
+    public void StoresEveryJawBatMarkerInReadingOrder()
+    {
+        Parse("J.J\nP.J\n###");
+
+        Assert.Equal(
+            expected: [new TileCoordinate(X: 0, Y: 0), new TileCoordinate(X: 2, Y: 0), new TileCoordinate(X: 2, Y: 1)],
+            actual: _map.TilesOf(TestEnemyTypes.JawBat)
+        );
+    }
 
     [Fact]
-    public void WithoutAnNpcMarkerTheNpcSpawnsWithThePlayerEvenAfterAMapThatHadOne()
+    public void WithoutAnNpcMarkerThereIsNoOrcEvenAfterAMapThatHadOne()
     {
         Parse("P.N");
         Parse(".P.");
 
-        Assert.Equal(expected: new TileCoordinate(X: 1, Y: 0), actual: _map.NpcSpawn);
+        Assert.Empty(_map.TilesOf(TestEnemyTypes.Orc));
     }
 
     [Fact]
@@ -135,7 +154,6 @@ public class ParseLevelMapTests
     }
 
     [Theory]
-    [InlineData("P.N.N")]
     [InlineData("###")]
     [InlineData("P.P")]
     [InlineData("P.x")]
@@ -150,5 +168,34 @@ public class ParseLevelMapTests
         TestTileMaps.TextParser(map).Execute("P");
 
         Assert.Empty(map.Layers);
+    }
+
+    private const string BruteTypes = """
+        { "types": [
+          { "name": "orc", "kind": "orc", "stats": "s", "sheet": "s", "image": "i", "marker": "N", "colour": "000080" },
+          { "name": "brute", "kind": "orc", "stats": "s", "sheet": "s", "image": "i", "marker": "X", "colour": "112233" }
+        ] }
+        """;
+
+    [Fact]
+    public void ARegisteredMarkerSpawnsItsTypeAtItsTile()
+    {
+        TestTileMaps.TextParser(_map, enemyTypes: TestEnemyTypes.Registry(BruteTypes)).Execute("P.XN\n####");
+
+        Assert.Equal(
+            expected: [
+                TestEnemyTypes.BruteAt(x: 2, y: 0),
+                TestEnemyTypes.OrcAt(x: 3, y: 0),
+            ],
+            actual: _map.EnemySpawns
+        );
+    }
+
+    [Fact]
+    public void AnUnregisteredCharacterStillThrows()
+    {
+        var error = Assert.Throws<FormatException>(() => Parse("P.X\n###"));
+
+        Assert.Equal(expected: "Unexpected 'X' at row 1, column 3 of the level map.", actual: error.Message);
     }
 }

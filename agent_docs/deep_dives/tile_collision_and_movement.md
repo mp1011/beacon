@@ -1,9 +1,9 @@
 # Tile Collision and Actor Movement
 
 ## Coordinates
-- World pixels, Y grows downward. An actor's `Position` is its **origin**: the point its sprite hangs from (for the player, the bottom-middle of the sprite frame). Its hitbox (12x24 for the player) hangs from the position by `IBounded.BoxOffset`.
+- World pixels, Y grows downward. An actor's `Position` is its **origin**: the point its sprite hangs from (for the player, the bottom-middle of the sprite frame). Its box, the shown frame's hitbox, hangs from the position by `IBounded.BoxOffset`.
 - Collision, spawning, the camera and NPC behaviour work on the box through the `BoundedExtensions` in `IBounded.cs`: `BoxLeft`/`BoxTop` (settable; setting moves the position), `BoxRight`/`BoxBottom` (one past the edge), `BoxCentreX`/`BoxCentreY`. Never treat `Position` as a corner.
-- The player's offset comes from its sprite (`FitPlayerBoxToSprite`: first Idle frame's hitbox minus origin, `-6,-26` for the hero), so the hero's origin is 2 px below the floor it stands on. It is mirrored while the player faces left (see `sprite_animation.md`, Facing). Before a sheet loads, and for the NPC, the box's bottom-centre is on the position. `Program.Main` loads the sprite before the first level, so the spawn uses the right box.
+- The box is computed from the sprite's current frame and mirrored while the actor faces left (`ActorSprite.BodyBox`; see `sprite_animation.md`). With no frame to show, and for the NPC, the box's bottom-centre is on the position (the JawBat's default is centred on it). `Program.Main` loads the sprite before the first level, so the spawn uses the right box.
 - Tiles are `TileMap.TileSize` (16) px. Tiles live in `TileRegion`s; read them with `FindTileType`, which is safe anywhere and returns Solid outside every region (see `tile_regions.md`).
 
 ## Actors
@@ -23,6 +23,13 @@
 - Bodies that already overlap (e.g. a level with no NPC spawn) are pushed apart on the first step.
 - It handles one pair. More actors need a pass over every pair, and a rider is not carried by the body under it.
 
+## Frame changes
+Animations advance after the physics, so a new frame can put a box into a tile or another body.
+
+- **Push-out** (`PushOutOfTiles`, in `MoveActors` after the behaviors and before any body moves): a box overlapping solid tiles is moved by the smallest whole number of pixels, along one axis and at most one tile, that leaves it clear. On a tie it goes sideways before up or down, so a grounded actor stays on the ground; sideways, away from where it faces first (new frames mostly grow forward); vertically, down first (feet do not move on a frame change, `ShippedSpriteSheetTests`, so growth is upward).
+- **No clear spot** (e.g. a tall frame in a low tunnel): the actor is not moved. `MoveWithTileCollision` and `SeparateBodies` then tolerate the tiles the box already overlapped when the move started (`OverlappedTiles`): it may leave them and fall from them, but not move further into them, so it cannot jump up into the ceiling. Sideways and downward it also passes the rest of a ceiling row it pokes into; without that the next ceiling tile would stop it, and it could not walk out. Every other tile blocks as usual. The next step's push-out clears it as soon as there is room.
+- **Other bodies:** left to `SeparateBodies`. Boxes already overlapping before the move are told apart by their centres.
+
 ## Stomping
 `MoveActors` runs `StompEnemy` after the bodies move. A player left resting on a live orc's head (`BoxBottom == BoxTop`, which `SeparateBodies` produces) is launched up and away, so they cannot stand there. `Player.StompBounceDirection` is non-zero until they land: meanwhile `SetPlayerHorizontalVelocity` ignores input and `CutPlayerJump` does not cut the rise. Coming down on the orc again first (a wall behind them) reverses the direction.
 
@@ -41,7 +48,7 @@ A stomp takes `Player.StompDamage` and starts the hurt flash, never the hurt sta
     3. `TurnPlayer` (faces the held direction, not the velocity, crouched or not; see `sprite_animation.md`)
     4. `ApplyPlayerJump`: `StartPlayerJump` (uses `Collision.IsGrounded` from the previous step; a press while crouching is dropped), then `CutPlayerJump` (after the launch, so a tap that is already released is cut on its first step)
 2. `DriveDummyTestNPC` (same `Collision.IsGrounded` rule; sees the player's position before this step's movement)
-3. `MoveActors`: `MoveBodiesWithoutOverlap` for the player and orc, then `RunJawBatBehavior` and `MoveBody` for the JawBat
+3. `MoveActors`: `RunEnemyBehavior` for every enemy, then `PushOutOfTiles` for every actor (see Frame changes), then `MoveBodiesWithoutOverlap` for the player and orcs, then `MoveBody` for each JawBat
     1. `MoveBody` each: `ApplyGravity`, then `MoveWithTileCollision` (X, then Y)
     2. `SeparateBodies`
     3. then `StompEnemy` (see Stomping)

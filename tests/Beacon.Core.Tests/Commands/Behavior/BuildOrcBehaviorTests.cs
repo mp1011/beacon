@@ -1,6 +1,6 @@
 namespace Beacon.Core.Tests.Commands.Behavior;
 
-public class RunOrcBehaviorTests
+public class BuildOrcBehaviorTests
 {
     private const int Tile = TileMap.TileSize;
 
@@ -18,10 +18,10 @@ public class RunOrcBehaviorTests
     };
     private readonly TileMap _map = TestTileMaps.Open();
     private readonly StaminaBands _bands = new();
-    private readonly RunOrcBehavior _drive;
+    private readonly RunEnemyBehavior _drive;
     private readonly MoveBody _moveBody;
 
-    public RunOrcBehaviorTests()
+    public BuildOrcBehaviorTests()
     {
         _orc.Sprite.Animation = EnemyAnimations.Idle;
         _moveBody = new MoveBody(

@@ -5,10 +5,8 @@ public class BoundedExtensionsTests
     [Fact]
     public void TheBoxHangsFromThePositionByItsOffset()
     {
-        var player = new Player { Position = { X = 100, Y = 50 }, RightFacingBoxOffset = new PixelPoint(
-            X: -6,
-            Y: -26
-        ) };
+        var player = new Player { Position = { X = 100, Y = 50 } };
+        player.Sprite.Wear(TestSpriteSheets.Boxed(width: 12, height: 24, offsetX: -6, offsetY: -26));
 
         Assert.Equal(
             expected: (94, 24, 106, 48),
@@ -20,7 +18,8 @@ public class BoundedExtensionsTests
     [Fact]
     public void SettingTheBoxsEdgesMovesThePositionWithIt()
     {
-        var player = new Player { RightFacingBoxOffset = new PixelPoint(X: -6, Y: -26) };
+        var player = new Player();
+        player.Sprite.Wear(TestSpriteSheets.Boxed(width: 12, height: 24, offsetX: -6, offsetY: -26));
 
         player.BoxLeft = 10;
         player.BoxTop = 20;

@@ -6,8 +6,15 @@ public class RunDueStepsTests
     public void RunsOneSimulationStepForEachDueStep()
     {
         using var provider = new ServiceCollection().AddBeaconCore().AddBeaconWeb().BuildServiceProvider();
-        provider.GetRequiredService<LoadOrcSprite>().Execute();
-        var orc = provider.GetRequiredService<Orc>();
+        provider.GetRequiredService<LoadEnemyTypes>().Execute();
+        var roster = provider.GetRequiredService<EnemyRoster>();
+        var template = provider.GetRequiredService<EnemyTemplates>().Find("orc");
+        template.Spawn(
+            roster: roster,
+            tile: new TileCoordinate(X: 0, Y: 0),
+            placeOnTile: new Beacon.Core.Commands.Level.PlaceOnTile()
+        );
+        var orc = roster.Orcs.Single();
 
         provider.GetRequiredService<RunDueSteps>().Execute(2.5 / 60);
 

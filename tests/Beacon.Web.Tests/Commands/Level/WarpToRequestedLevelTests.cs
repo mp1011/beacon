@@ -5,6 +5,8 @@ public class WarpToRequestedLevelTests
     private readonly ServiceProvider _provider =
         new ServiceCollection().AddBeaconCore().AddBeaconWeb().BuildServiceProvider();
 
+    public WarpToRequestedLevelTests() => Get<LoadEnemyTypes>().Execute();
+
     private T Get<T>() where T : notnull => _provider.GetRequiredService<T>();
 
     [Fact]

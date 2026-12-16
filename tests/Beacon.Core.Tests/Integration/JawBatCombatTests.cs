@@ -9,7 +9,7 @@ public sealed class JawBatCombatTests : StepSimulationFixture
 
     public JawBatCombatTests()
     {
-        _jawBat = _provider.GetRequiredService<JawBat>();
+        _jawBat = _provider.AddJawBat();
         _playerSprite = _provider.GetRequiredService<ActorSprite>();
         _vitals = _provider.GetRequiredService<PlayerVitals>();
         _playerSprite.Sheets = [TestSpriteSheets.Swinging()];
@@ -23,7 +23,7 @@ public sealed class JawBatCombatTests : StepSimulationFixture
         _jawBat.Sprite.Animation = EnemyAnimations.Flying;
 
         // The orc stays out of it.
-        var orc = _provider.GetRequiredService<Orc>();
+        var orc = _provider.AddOrc();
         orc.Health = 0;
         orc.BoxLeft = 280;
         orc.BoxTop = FloorTop - orc.Height;
@@ -113,14 +113,16 @@ public sealed class JawBatCombatTests : StepSimulationFixture
     public void RestartingTheLevelBringsTheBatBack()
     {
         Kill();
+        _map.EnemySpawns = [TestEnemyTypes.JawBatAt(x: 5, y: 5)];
 
         _provider.GetRequiredService<ResetActors>().Execute();
         _provider.GetRequiredService<SpawnActors>().Execute();
+        var bat = Assert.Single(_provider.GetRequiredService<EnemyRoster>().JawBats);
         _player.Position.X += 3 * JawBatTuning.AggroRangeX;
         Step();
 
-        Assert.Equal(expected: _jawBat.MaxHealth, actual: _jawBat.Health);
-        Assert.IsType<HoverBehavior>(_jawBat.CurrentState?.Behavior);
+        Assert.Equal(expected: bat.MaxHealth, actual: bat.Health);
+        Assert.IsType<HoverBehavior>(bat.CurrentState?.Behavior);
     }
 
     [Fact]

@@ -10,7 +10,7 @@ public sealed class HurtPlayerWithJawBatBiteTests : StepSimulationFixture
 
     public HurtPlayerWithJawBatBiteTests()
     {
-        _jawBat = _provider.GetRequiredService<JawBat>();
+        _jawBat = _provider.AddJawBat();
         _playerSprite = _provider.GetRequiredService<ActorSprite>();
         _vitals = _provider.GetRequiredService<PlayerVitals>();
         _jawBat.Sprite.Sheets = [TestSpriteSheets.FlyingAndBiting()];
@@ -83,5 +83,5 @@ public sealed class HurtPlayerWithJawBatBiteTests : StepSimulationFixture
         Assert.Equal(expected: _vitals.MaxHealth, actual: _vitals.Health);
     }
 
-    private void Bite() => _provider.GetRequiredService<HurtPlayerWithJawBatBite>().Execute();
+    private void Bite() => _provider.GetRequiredService<HurtPlayerWithJawBatBite>().Execute(_jawBat);
 }

@@ -7,6 +7,7 @@ public class ShippedLevelTests
     private static ServiceProvider ShippedProvider()
     {
         var provider = new ServiceCollection().AddBeaconCore().BuildServiceProvider();
+        TestEnemyTypes.Seed(provider, json: File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "enemies.json")));
         provider.GetRequiredService<ParseTileSheet>().Execute(
             name: TileSheet.DefaultName,
             image: "tiles.pixels.png",
@@ -25,7 +26,7 @@ public class ShippedLevelTests
         var map = provider.GetRequiredService<TileMap>();
         var player = provider.GetRequiredService<Player>();
         var spawnY = player.BoxTop;
-        var npc = provider.GetRequiredService<Orc>();
+        var npc = provider.GetRequiredService<EnemyRoster>().Orcs[0];
         var npcSpawn = (X: npc.BoxLeft, Y: npc.BoxTop);
 
         Step(provider, steps: 60);
@@ -33,7 +34,7 @@ public class ShippedLevelTests
         Assert.True(map.Regions.Max(r => r.Origin.X + r.Width) - map.Regions.Min(r => r.Origin.X) >= 60);
         Assert.True(player.Collision.IsGrounded);
         Assert.Equal(expected: spawnY, actual: player.BoxTop);
-        Assert.NotEqual(expected: map.Spawn, actual: map.NpcSpawn);
+        Assert.NotEqual(expected: map.Spawn, actual: map.TilesOf(TestEnemyTypes.Orc)[0]);
         Assert.True(npc.Collision.IsGrounded);
         Assert.Equal(expected: npcSpawn.Y, actual: npc.BoxTop);
     }
@@ -46,7 +47,7 @@ public class ShippedLevelTests
             .Execute(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "level02.bmp")));
         provider.GetRequiredService<SpawnActors>().Execute();
         var player = provider.GetRequiredService<Player>();
-        var npc = provider.GetRequiredService<Orc>();
+        var npc = provider.GetRequiredService<EnemyRoster>().Orcs[0];
         var spawnY = (Player: player.BoxTop, Npc: npc.BoxTop);
 
         Step(provider, steps: 1);
@@ -107,10 +108,10 @@ public class ShippedLevelTests
         var darkX = first.X + LightMap.FalloffRadius;
 
         Assert.All(
-            collection: [first, map.Spawn, map.NpcSpawn],
+            collection: [first, map.Spawn, map.TilesOf(TestEnemyTypes.Orc)[0]],
             action: tile => Assert.InRange(actual: tile.X, low: 1, high: screenTiles)
         );
-        Assert.Equal(expected: map.Spawn.Y, actual: map.NpcSpawn.Y);
+        Assert.Equal(expected: map.Spawn.Y, actual: map.TilesOf(TestEnemyTypes.Orc)[0].Y);
         for (var x = map.Spawn.X; x <= darkX; x++)
         {
             Assert.Equal(expected: TileType.Empty, actual: tileType.Execute(new TileCoordinate(X: x, Y: map.Spawn.Y)));

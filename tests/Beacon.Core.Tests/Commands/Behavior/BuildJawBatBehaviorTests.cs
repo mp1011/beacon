@@ -1,6 +1,6 @@
 namespace Beacon.Core.Tests.Commands.Behavior;
 
-public class RunJawBatBehaviorTests
+public class BuildJawBatBehaviorTests
 {
     [Fact]
     public void StartsHoveringAndWorksItsWings()
@@ -248,6 +248,114 @@ public class RunJawBatBehaviorTests
         Assert.Equal(expected: -JawBatTuning.BumpBounce, actual: jawBat.Velocity.Y);
     }
 
+    [Fact]
+    public void RestsWhenItCannotAffordAFlap()
+    {
+        var jawBat = ExhaustedBat(stamina: 0);
+        var behavior = TestJawBatBehaviors.Build(jawBat);
+        jawBat.Velocity.X = 50;
+
+        behavior.Execute();
+
+        Assert.IsType<RestBehavior>(jawBat.CurrentState?.Behavior);
+        Assert.Equal(expected: EnemyAnimations.Hurt, actual: jawBat.Sprite.Animation);
+        Assert.Equal(expected: 0, actual: jawBat.Velocity.X);
+    }
+
+    [Fact]
+    public void DoesNotRestWhileItCanAffordAFlap()
+    {
+        var jawBat = ExhaustedBat(stamina: 1);
+
+        TestJawBatBehaviors.Build(jawBat).Execute();
+
+        Assert.IsType<HoverBehavior>(jawBat.CurrentState?.Behavior);
+    }
+
+    [Fact]
+    public void StopsFlappingWhileResting()
+    {
+        var jawBat = ExhaustedBat(stamina: 0);
+        var behavior = TestJawBatBehaviors.Build(jawBat);
+        behavior.Execute();
+        jawBat.Sprite.Animation = EnemyAnimations.Flying; // even if the wings were somehow going
+        jawBat.Sprite.Frame = JawBat.FlapFrame;
+        jawBat.Velocity.Y = 0;
+
+        behavior.Execute();
+
+        Assert.Equal(expected: 0, actual: jawBat.Velocity.Y);
+    }
+
+    [Fact]
+    public void RestsOnTheFloorWithoutBumping()
+    {
+        var jawBat = ExhaustedBat(stamina: 0);
+        var behavior = TestJawBatBehaviors.Build(jawBat);
+        behavior.Execute();
+        Touch(jawBat, Contact.Floor);
+
+        behavior.Execute();
+        behavior.Execute();
+
+        Assert.IsType<RestBehavior>(jawBat.CurrentState?.Behavior);
+    }
+
+    [Fact]
+    public void GetsUpOnceItsStaminaIsBack()
+    {
+        var jawBat = ExhaustedBat(stamina: 0);
+        jawBat.MaxStamina = 3;
+        var behavior = TestJawBatBehaviors.Build(jawBat);
+        behavior.Execute();
+        Assert.IsType<RestBehavior>(jawBat.CurrentState?.Behavior);
+        jawBat.StaminaRecoveryPerSecond = FixedStepAccumulator.StepsPerSecond; // a point a step
+
+        behavior.Execute();
+        behavior.Execute();
+        Assert.IsType<RestBehavior>(jawBat.CurrentState?.Behavior);
+
+        behavior.Execute();
+        Assert.IsType<RecoverBehavior>(jawBat.CurrentState?.Behavior);
+    }
+
+    [Fact]
+    public void AHitWakesItFromItsRest()
+    {
+        var jawBat = ExhaustedBat(stamina: 0);
+        var behavior = TestJawBatBehaviors.Build(jawBat);
+        behavior.Execute();
+        jawBat.Velocity.Y = 0;
+        jawBat.PendingKnockbackDirection = 1;
+
+        behavior.Execute();
+
+        Assert.IsType<BumpBehavior>(jawBat.CurrentState?.Behavior);
+        Assert.Equal(expected: -JawBatTuning.BumpBounce, actual: jawBat.Velocity.Y);
+    }
+
+    [Fact]
+    public void DiesWhileResting()
+    {
+        var jawBat = ExhaustedBat(stamina: 0);
+        var behavior = TestJawBatBehaviors.Build(jawBat);
+        behavior.Execute();
+        jawBat.Health = 0;
+        jawBat.PendingKnockbackDirection = 1;
+
+        behavior.Execute();
+
+        Assert.IsType<DeathBehavior>(jawBat.CurrentState?.Behavior);
+    }
+
+    private static JawBat ExhaustedBat(int stamina)
+    {
+        var jawBat = new JawBat { MaxStamina = 100, Stamina = stamina };
+        jawBat.StaminaCosts[EnemyActions.Flap] = 1;
+        jawBat.Sprite.Sheets = [TestSpriteSheets.Flying(), HurtSheet()];
+        return jawBat;
+    }
+
     public enum Stage { Hover, Chase, Bite, Bump, Recover }
 
     [Theory]
@@ -274,7 +382,7 @@ public class RunJawBatBehaviorTests
     }
 
     /// <summary>A JawBat whose machine has been played into the stage.</summary>
-    private static (JawBat JawBat, RunJawBatBehavior Behavior) At(Stage stage)
+    private static (JawBat JawBat, RunEnemyBehavior Behavior) At(Stage stage)
     {
         if (stage == Stage.Hover)
         {
@@ -314,7 +422,7 @@ public class RunJawBatBehaviorTests
     }
 
     /// <summary>A JawBat two tiles straight above the player's feet, one step from leaving Hover for the chase.</summary>
-    private static (JawBat JawBat, Player Player, RunJawBatBehavior Behavior) ChasingCloseAbove(TileMap map)
+    private static (JawBat JawBat, Player Player, RunEnemyBehavior Behavior) ChasingCloseAbove(TileMap map)
     {
         var player = new Player();
         player.Position.X = TileMap.TileSize / 2;

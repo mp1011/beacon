@@ -9,14 +9,22 @@ public sealed class HitJawBatWithPlayerAttackTests : StepSimulationFixture
 
     public HitJawBatWithPlayerAttackTests()
     {
-        _jawBat = _provider.GetRequiredService<JawBat>();
+        _jawBat = _provider.AddJawBat();
         _playerSprite = _provider.GetRequiredService<ActorSprite>();
         _playerSprite.Sheets = [TestSpriteSheets.Swinging()];
         _playerSprite.Animation = PlayerAnimations.Attack;
         TestSpriteSheets.PutInTheSwing(_jawBat, _player);
     }
 
-    private void Hit() => _provider.GetRequiredService<HitJawBatWithPlayerAttack>().Execute();
+    /// <summary>The player's attack on every bat in the roster, as <see cref="ResolveAttacks"/> runs it.</summary>
+    private void Hit()
+    {
+        var hit = _provider.GetRequiredService<HitJawBatWithPlayerAttack>();
+        foreach (var jawBat in _provider.GetRequiredService<EnemyRoster>().JawBats)
+        {
+            hit.Execute(jawBat);
+        }
+    }
 
     private (int Health, int Flash, bool Pending) Outcome() =>
         (_jawBat.Health, _jawBat.Sprite.HurtFlashStepsLeft, _jawBat.PendingKnockbackDirection != 0);
@@ -52,11 +60,54 @@ public sealed class HitJawBatWithPlayerAttackTests : StepSimulationFixture
     [Fact]
     public void ASwingThatAlreadyHitTheOrcStillHitsTheBat()
     {
-        _player.AttackHitRegistered = true;
+        _player.EnemiesHitBySwing.Add(new Orc());
 
         Hit();
 
         Assert.True(_jawBat.Health < _jawBat.MaxHealth);
+    }
+
+    [Fact]
+    public void OneSwingHitsEveryBatInReachOnceAndLeavesTheOthersAlone()
+    {
+        var second = _provider.AddJawBat();
+        TestSpriteSheets.PutInTheSwing(jawBat: second, _player);
+        var far = _provider.AddJawBat();
+        far.Position.X = _player.Position.X + 500;
+
+        Hit();
+        Hit();
+        second.Sprite.HurtFlashStepsLeft = 0;
+        Hit();
+
+        var expected = _jawBat.MaxHealth - _player.DamageStrength;
+        Assert.Equal(
+            expected: (expected, second.MaxHealth - _player.DamageStrength, far.MaxHealth),
+            actual: (_jawBat.Health, second.Health, far.Health)
+        );
+    }
+
+    [Fact]
+    public void OneSwingHitsAnOrcAndABatEachOnceOverSeveralSteps()
+    {
+        var orc = _provider.AddOrc();
+        orc.Position.X = _jawBat.Position.X;
+        orc.Position.Y = _jawBat.Position.Y;
+        orc.PainChance = 0;
+        var hitOrc = _provider.GetRequiredService<HitOrcWithPlayerAttack>();
+
+        for (var step = 0; step < 3; step++)
+        {
+            hitOrc.Execute(orc);
+            Hit();
+            orc.Sprite.HurtFlashStepsLeft = 0;
+            _jawBat.Sprite.HurtFlashStepsLeft = 0;
+        }
+
+        Assert.Equal(
+            expected: (_jawBat.MaxHealth - _player.DamageStrength, orc.MaxHealth - _player.DamageStrength),
+            actual: (_jawBat.Health, orc.Health)
+        );
     }
 
     [Fact]

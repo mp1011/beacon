@@ -2,18 +2,19 @@ namespace Beacon.Core.Behaviors;
 
 /// <summary>
 /// Flies, drifting back and forth across <see cref="ITargetSeeker.HomePosition"/> at home height, facing the way it goes.
-/// It turns back at the end of its range, or when a tile stops it. Only for an enemy that is an <see cref="ITargetSeeker"/>.
+/// It turns back at the end of its range, or when a tile stops it. It flaps (<see cref="FlapWings"/>) on every step, so only for an <see cref="IFlyer"/>.
 /// </summary>
-public sealed class HoverBehavior : IBehaviorState<ITargetSeeker>
+public sealed class HoverBehavior(FlapWings flapWings) : IBehaviorState<IFlyer>
 {
-    public void OnStateEnter(ITargetSeeker enemy)
+    public void OnStateEnter(IFlyer enemy)
     {
         enemy.KeepPlaying(EnemyAnimations.Flying);
         DriftTo(enemy, side: 1);
         Face(enemy, direction: enemy.WalkTowardsTarget());
+        flapWings.Execute(enemy);
     }
 
-    public void OnStateUpdate(ITargetSeeker enemy)
+    public void OnStateUpdate(IFlyer enemy)
     {
         var side = Math.Sign(enemy.TargetPosition.X - enemy.HomePosition.X);
         var arrived = side * (enemy.TargetPosition.X - enemy.Position.X) <= 0;
@@ -25,20 +26,21 @@ public sealed class HoverBehavior : IBehaviorState<ITargetSeeker>
         }
 
         Face(enemy, direction: enemy.WalkTowardsTarget());
+        flapWings.Execute(enemy);
     }
 
-    public void OnStateExit(ITargetSeeker enemy)
+    public void OnStateExit(IFlyer enemy)
     {
     }
 
     /// <summary>Targets the end of the drift range on one side of home.</summary>
-    private static void DriftTo(ITargetSeeker enemy, int side)
+    private static void DriftTo(IFlyer enemy, int side)
     {
         var home = enemy.HomePosition;
         enemy.TargetPosition = home with { X = home.X + side * enemy.IdleDriftRange };
     }
 
-    private static void Face(ITargetSeeker enemy, int direction)
+    private static void Face(IFlyer enemy, int direction)
     {
         if (direction != 0)
         {

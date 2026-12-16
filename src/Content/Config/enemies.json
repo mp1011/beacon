@@ -1,0 +1,22 @@
+{
+  "types": [
+    {
+      "name": "orc",
+      "kind": "orc",
+      "stats": "orc.stats.json",
+      "sheet": "orc.pixels.json",
+      "image": "orc.pixels.png",
+      "marker": "N",
+      "colour": "000080"
+    },
+    {
+      "name": "jawbat",
+      "kind": "jawbat",
+      "stats": "jawbat.stats.json",
+      "sheet": "jaw_bat.pixels.json",
+      "image": "jaw_bat.pixels.png",
+      "marker": "J",
+      "colour": "008080"
+    }
+  ]
+}

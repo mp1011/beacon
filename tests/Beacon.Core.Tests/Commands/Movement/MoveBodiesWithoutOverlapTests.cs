@@ -16,7 +16,7 @@ public class MoveBodiesWithoutOverlapTests
         player.Velocity.X = 383;
         var orcLeft = orc.BoxLeft;
 
-        move.Execute(first: player, second: orc);
+        move.Execute(first: player, others: [orc]);
 
         Assert.Equal(expected: ApplyGravity.Gravity, actual: player.Velocity.Y);
         Assert.Equal(expected: ApplyGravity.Gravity, actual: orc.Velocity.Y);
@@ -38,7 +38,7 @@ public class MoveBodiesWithoutOverlapTests
         player.Velocity.X = 383;
         var orcLeft = orc.BoxLeft;
 
-        move.Execute(first: player, second: orc);
+        move.Execute(first: player, others: [orc]);
 
         Assert.Equal(expected: orcLeft, actual: orc.BoxLeft);
         Assert.True(player.BoxRight > orc.BoxLeft);

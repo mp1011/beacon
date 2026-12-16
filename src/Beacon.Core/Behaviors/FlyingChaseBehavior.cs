@@ -2,17 +2,18 @@ namespace Beacon.Core.Behaviors;
 
 /// <summary>
 /// Flies after the player, aiming above and beside them (<see cref="TargetBesidePlayer"/>) and facing them. No
-/// pathfinding. Only for an enemy that is an <see cref="ITargetSeeker"/>.
+/// pathfinding. It flaps (<see cref="FlapWings"/>) on every step, so only for an <see cref="IFlyer"/>.
 /// </summary>
-public sealed class FlyingChaseBehavior(SensePlayer sensePlayer, TargetBesidePlayer targetBesidePlayer) : IBehaviorState<ITargetSeeker>
+public sealed class FlyingChaseBehavior(SensePlayer sensePlayer, TargetBesidePlayer targetBesidePlayer, FlapWings flapWings)
+    : IBehaviorState<IFlyer>
 {
-    public void OnStateEnter(ITargetSeeker enemy)
+    public void OnStateEnter(IFlyer enemy)
     {
         enemy.KeepPlaying(EnemyAnimations.Flying);
         OnStateUpdate(enemy);
     }
 
-    public void OnStateUpdate(ITargetSeeker enemy)
+    public void OnStateUpdate(IFlyer enemy)
     {
         targetBesidePlayer.Execute(enemy);
         enemy.RushTowardsTarget();
@@ -22,5 +23,7 @@ public sealed class FlyingChaseBehavior(SensePlayer sensePlayer, TargetBesidePla
         {
             enemy.FacingLeft = offset < 0;
         }
+
+        flapWings.Execute(enemy);
     }
 }

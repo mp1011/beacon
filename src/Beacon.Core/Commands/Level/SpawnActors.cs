@@ -1,18 +1,28 @@
 namespace Beacon.Core.Commands.Level;
 
-/// <summary>Places every actor on its spawn tile, resets the jump allowances the player carries makes the JawBat's spawn its home and refills the orc's stamina.</summary>
-[ExceedsDependencyLimit("It places every actor, and each actor is a separate model.")]
-public sealed class SpawnActors(TileMap tileMap, Player player, Orc orc, JawBat jawBat, PlaceOnTile placeOnTile)
+/// <summary>
+/// Places the player on its spawn tile and resets the jump allowances it carries, and rebuilds the enemy roster with one fresh
+/// enemy per spawn: made from its type's <see cref="IEnemyTemplate"/>, placed on its tile at full stamina.
+/// </summary>
+[ExceedsDependencyLimit("The map, the player, the roster, the types' templates and the placement.")]
+public sealed class SpawnActors(
+    TileMap tileMap,
+    Player player,
+    EnemyRoster roster,
+    EnemyTemplates templates,
+    PlaceOnTile placeOnTile)
 {
     public void Execute()
     {
         placeOnTile.Execute(body: player, tileMap.Spawn);
-        placeOnTile.Execute(body: orc, tileMap.NpcSpawn);
-        placeOnTile.Execute(body: jawBat, tileMap.JawBatSpawn);
-        jawBat.SettleHere();
+        roster.Orcs.Clear();
+        roster.JawBats.Clear();
+        foreach (var spawn in tileMap.EnemySpawns)
+        {
+            templates.Find(spawn.Type).Spawn(roster: roster, tile: spawn.Tile, placeOnTile: placeOnTile);
+        }
+
         player.CoyoteStepsLeft = 0;
         player.JumpBufferStepsLeft = 0;
-        orc.Stamina = orc.MaxStamina;
-        orc.StaminaRecoveryProgress = 0;
     }
 }

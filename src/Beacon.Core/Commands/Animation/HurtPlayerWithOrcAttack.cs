@@ -7,10 +7,9 @@ namespace Beacon.Core.Commands.Animation;
 /// its swing, nor does a dead one. The hit deducts <see cref="Orc.DamageStrength"/>. A player still flashing from an
 /// earlier hit cannot be hit; a swing still out when the flash ends can.
 /// </summary>
-[ExceedsDependencyLimit("Both combatants, the player's sprite and health, and the placing of the hitbox.")]
-public sealed class HurtPlayerWithOrcAttack(Player player, ActorSprite playerSprite, Orc orc, PlaceFrameHitbox placeFrameHitbox, PlayerVitals vitals)
+public sealed class HurtPlayerWithOrcAttack(Player player, ActorSprite playerSprite, PlaceFrameHitbox placeFrameHitbox, PlayerVitals vitals)
 {
-    public void Execute()
+    public void Execute(Orc orc)
     {
         if (orc.IsDead() || playerSprite.HurtFlashStepsLeft > 0)
         {

@@ -1,13 +1,13 @@
 namespace Beacon.Core.Tests.Commands.Movement;
 
-public class FlapJawBatTests
+public class FlapWingsTests
 {
     private const int TargetY = 500;
 
     private readonly JawBat _jawBat = new() { TargetPosition = new PixelPoint(X: 0, Y: TargetY) };
-    private readonly FlapJawBat _flap = new();
+    private readonly FlapWings _flap = new();
 
-    public FlapJawBatTests()
+    public FlapWingsTests()
     {
         _jawBat.Sprite.Sheets = [TestSpriteSheets.Flying()];
         _jawBat.Sprite.Animation = EnemyAnimations.Flying;
@@ -41,6 +41,29 @@ public class FlapJawBatTests
     }
 
     [Fact]
+    public void AFlapSpendsItsStamina()
+    {
+        _jawBat.StaminaCosts[EnemyActions.Flap] = 3;
+        _jawBat.Stamina = 10;
+        _jawBat.Sprite.Frame = JawBat.FlapFrame;
+
+        VelocityAfterAStepFrom(0);
+
+        Assert.Equal(expected: 7, actual: _jawBat.Stamina);
+    }
+
+    [Fact]
+    public void AFlapItCannotPayForGivesNoBoost()
+    {
+        _jawBat.StaminaCosts[EnemyActions.Flap] = 3;
+        _jawBat.Stamina = 2;
+        _jawBat.Sprite.Frame = JawBat.FlapFrame;
+
+        Assert.Equal(expected: 0, actual: VelocityAfterAStepFrom(0));
+        Assert.Equal(expected: 2, actual: _jawBat.Stamina);
+    }
+
+    [Fact]
     public void ALoopingAnimationBoostsOnceEachTimeAround()
     {
         var advance = new AdvanceActorAnimation(_jawBat.Sprite);
@@ -60,16 +83,6 @@ public class FlapJawBatTests
         _jawBat.Sprite.Frame = JawBat.FlapFrame - 1;
 
         Assert.Equal(expected: 100, actual: VelocityAfterAStepFrom(100));
-    }
-
-    [Fact]
-    public void OtherAnimationsNeitherBoostNorChangeTheirDurations()
-    {
-        _jawBat.Sprite.Animation = EnemyAnimations.Attack;
-        _jawBat.Sprite.Frame = JawBat.FlapFrame;
-
-        Assert.Equal(expected: 100, actual: VelocityAfterAStepFrom(100));
-        Assert.Null(_jawBat.Sprite.FrameDurationOverride);
     }
 
     [Fact]

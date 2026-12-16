@@ -1,6 +1,6 @@
 namespace Beacon.Core.Tests;
 
-/// <summary>Builds the JawBat's real behavior step for tests.</summary>
+/// <summary>Builds the JawBat's real state machine for tests, and the step that runs it.</summary>
 internal static class TestJawBatBehaviors
 {
     /// <summary>A player too far away for any JawBat in a test to notice.</summary>
@@ -11,22 +11,30 @@ internal static class TestJawBatBehaviors
         return player;
     }
 
-    public static RunJawBatBehavior Build(JawBat jawBat, Player? player = null, TileMap? map = null)
+    public static BuildJawBatBehavior Graph(Player player, TileMap map)
     {
-        player ??= FarAwayPlayer();
         var sense = new SensePlayer(player);
-        var tiles = (map ?? TestTileMaps.Open()).TypeFinder();
-        var build = new BuildJawBatBehavior(
-            new HoverBehavior(),
-            new FlyingChaseBehavior(sensePlayer: sense, new TargetBesidePlayer(player)),
+        var tiles = map.TypeFinder();
+        var flap = new FlapWings();
+        return new BuildJawBatBehavior(
+            new HoverBehavior(flap),
+            new FlyingChaseBehavior(sensePlayer: sense, new TargetBesidePlayer(player), flapWings: flap),
             new JawBatBiteBehavior(sense),
             new BumpBehavior(),
-            new RecoverBehavior(new FindGroundBelow(tiles)),
+            new RecoverBehavior(new FindGroundBelow(tiles), flapWings: flap),
+            new RestBehavior(),
             new DeathBehavior(),
             sensePlayer: sense,
             new CanJawBatBite(player, new CheckLineOfSight(tiles)),
             new IsJawBatBiteOver(player)
         );
-        return new RunJawBatBehavior(jawBat, buildJawBatBehavior: build, new RunBehavior(), new FlapJawBat());
+    }
+
+    /// <summary>Gives the JawBat the machine, and returns the step of a roster holding only it.</summary>
+    public static RunEnemyBehavior Build(JawBat jawBat, Player? player = null, TileMap? map = null)
+    {
+        map ??= TestTileMaps.Open();
+        jawBat.InitialState = Graph(player: player ?? FarAwayPlayer(), map).Execute();
+        return TestEnemyBehaviors.Run(TestRosters.OfJawBats(jawBat), map);
     }
 }

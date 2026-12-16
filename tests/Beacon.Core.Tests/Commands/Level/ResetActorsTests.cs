@@ -2,7 +2,7 @@ namespace Beacon.Core.Tests.Commands.Level;
 
 public class ResetActorsTests
 {
-    private readonly Player _player = new() { FacingLeft = true, TurnPending = true, IsCrouching = true, AttackHitRegistered = true, StompBounceDirection = 1 };
+    private readonly Player _player = new() { FacingLeft = true, TurnPending = true, IsCrouching = true, StompBounceDirection = 1 };
     private readonly PlayerVitals _vitals = new() { Health = 0, MaxHealth = 40, LightCharges = 5 };
     private readonly ActorSprite _sprite = new()
     {
@@ -32,7 +32,7 @@ public class ResetActorsTests
         FacingLeft = true,
         HasFlapped = true,
         Collision = { IsGrounded = true, HitWall = true, HitCeiling = true },
-        CurrentState = new EnemyBehaviorState<JawBat>(new HoverBehavior()),
+        CurrentState = new EnemyBehaviorState<JawBat>(new HoverBehavior(new FlapWings())),
         PendingKnockbackDirection = 1,
         AttackHitRegistered = true,
     };
@@ -50,8 +50,10 @@ public class ResetActorsTests
         _jawBat.Sprite.Finished = true;
         _jawBat.Sprite.HurtFlashStepsLeft = 4;
         _jawBat.Sprite.FrameDurationOverride = 2;
-        _player.AttackHitJawBatRegistered = true;
-        new ResetActors(_player, _vitals, playerSprite: _sprite, _orc, _jawBat).Execute();
+        _player.EnemiesHitBySwing.Add(_orc);
+        var roster = TestRosters.Of(_orc);
+        roster.JawBats.Add(_jawBat);
+        new ResetActors(_player, _vitals, playerSprite: _sprite, roster).Execute();
     }
 
     [Fact]
@@ -73,7 +75,7 @@ public class ResetActorsTests
                 _player.FacingLeft,
                 _player.TurnPending,
                 _player.IsCrouching,
-                _player.AttackHitRegistered,
+                _player.EnemiesHitBySwing.Count > 0,
                 _player.StompBounceDirection
             )
         );
@@ -105,7 +107,6 @@ public class ResetActorsTests
         Assert.Null(_jawBat.CurrentState);
         Assert.Equal(expected: 0, actual: _jawBat.PendingKnockbackDirection);
         Assert.False(_jawBat.AttackHitRegistered);
-        Assert.False(_player.AttackHitJawBatRegistered);
         Assert.Null(_jawBat.Sprite.FrameDurationOverride);
         Assert.Equal(expected: _jawBat.MaxHealth, actual: _jawBat.Health);
         Assert.Equal(

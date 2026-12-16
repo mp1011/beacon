@@ -10,10 +10,10 @@ public sealed class RestartLevelOnPlayerDeathTests : StepSimulationFixture
 
     public RestartLevelOnPlayerDeathTests()
     {
-        _orc = _provider.GetRequiredService<Orc>();
+        _orc = _provider.AddOrc();
         _vitals = _provider.GetRequiredService<PlayerVitals>();
         _map.Spawn = new TileCoordinate(X: 1, Y: 9);
-        _map.NpcSpawn = new TileCoordinate(X: 15, Y: 9);
+        _map.EnemySpawns = [TestEnemyTypes.OrcAt(x: 15, y: 9)];
         _player.BoxLeft = 100;
         _orc.BoxLeft = 200;
         _orc.BoxTop = FloorTop - _orc.Height;
@@ -27,9 +27,10 @@ public sealed class RestartLevelOnPlayerDeathTests : StepSimulationFixture
 
         Step();
 
-        Assert.Equal(expected: (_vitals.MaxHealth, _orc.MaxHealth), actual: (_vitals.Health, _orc.Health));
+        var respawned = _provider.GetRequiredService<EnemyRoster>().Orcs.Single();
+        Assert.Equal(expected: (_vitals.MaxHealth, respawned.MaxHealth), actual: (_vitals.Health, respawned.Health));
         Assert.InRange(actual: _player.BoxCentreX, low: TileMap.TileSize, high: 2 * TileMap.TileSize);
-        Assert.InRange(actual: _orc.BoxCentreX, low: 15 * TileMap.TileSize, high: 16 * TileMap.TileSize);
+        Assert.InRange(actual: respawned.BoxCentreX, low: 15 * TileMap.TileSize, high: 16 * TileMap.TileSize);
     }
 
     [Fact]

@@ -18,7 +18,7 @@ public class RecoverBehaviorTests
         _jawBat.Position.Y = FloorRow * TileMap.TileSize - 4;
     }
 
-    private RecoverBehavior Behavior() => new(new FindGroundBelow(_map.TypeFinder()));
+    private RecoverBehavior Behavior() => new(new FindGroundBelow(_map.TypeFinder()), new FlapWings());
 
     [Fact]
     public void AimsStraightUpToTheRecoverHeightAboveTheGroundAndFlies()
@@ -46,4 +46,24 @@ public class RecoverBehaviorTests
 
         Assert.Equal(expected: target, actual: _jawBat.TargetPosition);
     }
+
+    [Fact]
+    public void FlapsOnTheStepItEntersAndOnEveryStepAfter()
+    {
+        var jawBat = OnTheFlapFrame();
+
+        var recover = Behavior();
+        recover.OnStateEnter(jawBat);
+        var onEntry = jawBat.Velocity.Y;
+        jawBat.Velocity.Y = 0;
+        jawBat.HasFlapped = false;
+        recover.OnStateUpdate(jawBat);
+
+        Assert.Equal(expected: (-jawBat.FlapBoost, -jawBat.FlapBoost), actual: (onEntry, jawBat.Velocity.Y));
+    }
+
+    private static JawBat OnTheFlapFrame() => new()
+    {
+        Sprite = { Sheets = [TestSpriteSheets.Flying()], Animation = EnemyAnimations.Flying, Frame = JawBat.FlapFrame },
+    };
 }

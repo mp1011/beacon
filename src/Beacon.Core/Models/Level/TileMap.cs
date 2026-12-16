@@ -32,9 +32,8 @@ public sealed class TileMap
 
     public TileCoordinate Spawn { get; set; }
 
-    public TileCoordinate NpcSpawn { get; set; }
-
-    public TileCoordinate JawBatSpawn { get; set; }
+    /// <summary>One spawn per enemy marker in the level, in reading order, each naming its enemy type; empty when it has none.</summary>
+    public IReadOnlyList<EnemySpawn> EnemySpawns { get; set; } = [];
 
     /// <summary>The level's Beacons, active or not; empty when the level marks none, and then the level is dark.</summary>
     public IReadOnlyList<LevelBeacon> Beacons { get; set; } = [];

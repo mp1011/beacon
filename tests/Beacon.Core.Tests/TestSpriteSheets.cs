@@ -20,6 +20,31 @@ internal static class TestSpriteSheets
         Origin: new PixelPoint(X: 10, Y: 38)
     );
 
+    /// <summary>
+    /// A frame whose hitbox has the given size and offset from its origin: by default standing on the origin, under its
+    /// middle.
+    /// </summary>
+    public static SpriteFrame Boxed(int width, int height, int? offsetX = null, int? offsetY = null) => new(
+        Region: new PixelRect(X: 0, Y: 0, Width: 64, Height: 64),
+        Hitbox: new PixelRect(X: 32 + (offsetX ?? -width / 2), Y: 48 + (offsetY ?? -height), width, height),
+        Origin: new PixelPoint(X: 32, Y: 48)
+    );
+
+    /// <summary>
+    /// Gives the sprite a sheet on which each of these animations shows this frame, four times over (the player holds
+    /// later frames of some), and shows the first.
+    /// </summary>
+    public static void Wear(this ActorSprite sprite, SpriteFrame frame, params string[] animations)
+    {
+        var names = animations.Length > 0 ? animations : [PlayerAnimations.Idle];
+        sprite.Sheets = [new SpriteSheet(names.ToDictionary(
+            keySelector: name => name,
+            elementSelector: _ => (IReadOnlyList<IReadOnlyList<SpriteFrame>>)[[frame, frame, frame, frame]]
+        ))];
+        sprite.Animation = names[0];
+        sprite.Frame = 0;
+    }
+
     /// <summary>A sheet whose Flying animation has four frames, as the JawBat's does.</summary>
     public static SpriteSheet Flying() => Sheet(frameCount: 4, EnemyAnimations.Flying);
 

@@ -1,11 +1,11 @@
 namespace Beacon.Core.Models.Actors;
 
 /// <summary>
-/// A flying enemy. Position is its origin, the centre of its body, in pixels; the hitbox hangs from it by
-/// <see cref="BoxOffset"/>. It flies: gravity pulls it down and its flaps push it up (<c>FlapJawBat</c>). It chases the
-/// player and bites them, recoils from tiles it flies into and from hits, and dies when its health runs out. It owns its sprite, and its box is fitted to the sprite when it loads.
+/// A flying enemy. Position is its origin, the centre of its body, in pixels; the box is the shown frame's
+/// hitbox (see <see cref="ActorSprite.BodyBox"/>). It flies: gravity pulls it down and its flaps push it up (<see cref="FlapWings"/>). It chases the
+/// player and bites them, recoils from tiles it flies into and from hits, and dies when its health runs out.
 /// </summary>
-public sealed class JawBat : IEnemy<JawBat>, ITargetSeeker
+public sealed class JawBat : IEnemy<JawBat>, IFlyer
 {
     // The tuning properties below are set from jawbat.stats.json (ParseJawBatStats); the initial values only stand in until
     // it is loaded. The frame indices stay constants: they belong to the sprite sheet.
@@ -78,11 +78,19 @@ public sealed class JawBat : IEnemy<JawBat>, ITargetSeeker
     int ITargetSeeker.ChaseReach => OffsetBesidePlayer;
     int ITargetSeeker.ChaseSpeed => ChasingSpeed;
     int IWalker.WalkSpeed => DriftSpeed;
+    int IFlyer.FlapFrame => FlapFrame;
 
     /// <summary>Whether the current showing of <see cref="FlapFrame"/> has already lifted it.</summary>
     public bool HasFlapped { get; set; }
 
     public EnemyBehaviorState<JawBat>? CurrentState { get; set; }
+
+    public EnemyBehaviorState<JawBat>? InitialState { get; set; }
+
+    public void StepBehavior(RunBehavior runBehavior) => runBehavior.Execute(
+        enemy: this,
+        initial: InitialState ?? throw new InvalidOperationException("This JawBat has no state machine: its template gives it one.")
+    );
 
     /// <summary>Set from <c>jawbat.stats.json</c> (<c>ParseJawBatStats</c>); the initial values only stand in until it is loaded.</summary>
     public int Health { get; set; } = 20;
@@ -112,10 +120,13 @@ public sealed class JawBat : IEnemy<JawBat>, ITargetSeeker
     /// <summary>It passes through the other actors, and they through it.</summary>
     bool ICollidable.CollidesWithActors => false;
 
-    /// <summary>Before a sprite sheet sets them: a 12x12 box around the position.</summary>
-    public int Width { get; set; } = 12;
-    public int Height { get; set; } = 12;
-    public PixelPoint BoxOffset { get; set; } = new(X: -6, Y: -6);
+    /// <summary>The box while the sprite has no frame to show: 12x12 around the position.</summary>
+    private static readonly PixelRect DefaultBox = new(X: -6, Y: -6, Width: 12, Height: 12);
+
+    private PixelRect Box => Sprite.BodyBox(facingLeft: FacingLeft, fallback: DefaultBox);
+    public int Width => Box.Width;
+    public int Height => Box.Height;
+    public PixelPoint BoxOffset => new(X: Box.X, Y: Box.Y);
 
     /// <summary>Whether it faces left (its art is drawn facing right, mirrored when this is set).</summary>
     public bool FacingLeft { get; set; }

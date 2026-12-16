@@ -11,7 +11,7 @@ public sealed class HurtPlayerWithOrcAttackTests : StepSimulationFixture
 
     public HurtPlayerWithOrcAttackTests()
     {
-        _orc = _provider.GetRequiredService<Orc>();
+        _orc = _provider.AddOrc();
         _playerSprite = _provider.GetRequiredService<ActorSprite>();
         _vitals = _provider.GetRequiredService<PlayerVitals>();
 
@@ -68,6 +68,19 @@ public sealed class HurtPlayerWithOrcAttackTests : StepSimulationFixture
         _player.BoxLeft = 250; // out of the orc's reach
         Step(3 * FrameSteps);
         Assert.Equal(expected: PlayerAnimations.Idle, actual: _playerSprite.Animation);
+    }
+
+    [Fact]
+    public void AnyOrcsSwingHurtsThePlayer()
+    {
+        var idler = _provider.AddOrc();
+        idler.BoxLeft = 400;
+        idler.BoxTop = FloorTop - idler.Height;
+        OrcAt(48);
+
+        Step(2 * FrameSteps + 2);
+
+        Assert.Equal(expected: PlayerAnimations.Hurt, actual: _playerSprite.Animation);
     }
 
     [Fact]

@@ -8,6 +8,7 @@
 - Damage Hitbox mode (drawn in red) and Weakspot Hitbox mode (green) work like Hitbox mode. On a frame without one, drag out a rectangle to create it (a click does nothing); **Delete** removes it.
 - The status bar shows the frame's values; `(unsaved)` and the `*` in the title mark unsaved changes.
 - Durations are not editable here: change them in the JSON, then reopen. A save keeps them. The preview timer is coarse (about 15 ms on Windows), so durations of a step or two play slower than in game.
+- The hitbox edited here is the actor's collision box on that frame (see `sprite_animation.md`), so it decides where the actor stops, stands and can be hit.
 - No game rule is enforced (e.g. the feet height): `ShippedSpriteSheetTests` catches a bad save. Hitbox size is not checked.
 
 ## Design notes

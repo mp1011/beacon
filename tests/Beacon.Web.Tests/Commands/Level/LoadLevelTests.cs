@@ -6,6 +6,8 @@ public class LoadLevelTests
     private readonly ServiceProvider _provider =
         new ServiceCollection().AddBeaconCore().AddBeaconWeb().BuildServiceProvider();
 
+    public LoadLevelTests() => Get<LoadEnemyTypes>().Execute();
+
     private T Get<T>() where T : notnull => _provider.GetRequiredService<T>();
 
     [Theory]
@@ -48,7 +50,8 @@ public class LoadLevelTests
 
         Get<LoadLevel>().Execute(2);
         Assert.Equal(expected: new TileCoordinate(X: 12, Y: 28), actual: map.Spawn);
-        Assert.Equal(expected: new TileCoordinate(X: 19, Y: 25), actual: map.NpcSpawn);
+        var orcTile = map.EnemySpawns.First(spawn => spawn.Type == "orc").Tile;
+        Assert.Equal(expected: new TileCoordinate(X: 19, Y: 25), actual: orcTile);
         Assert.Equal(expected: 16, actual: map.Regions.Count);
 
         Get<LoadLevel>().Execute(1);

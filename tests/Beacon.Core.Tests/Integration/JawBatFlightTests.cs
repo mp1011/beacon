@@ -13,9 +13,9 @@ public class JawBatFlightTests
     private const int FloorRow = HomeTile + 1 + TilesOfAirBelow;
 
     private readonly TileMap _map = TestTileMaps.Open();
-    private readonly JawBat _jawBat = new();
+    private readonly JawBat _jawBat;
     private readonly Player _player = TestJawBatBehaviors.FarAwayPlayer();
-    private readonly RunJawBatBehavior _behavior;
+    private readonly RunEnemyBehavior _behavior;
     private readonly MoveBody _moveBody;
     private readonly AdvanceActorAnimation _advance;
 
@@ -26,10 +26,18 @@ public class JawBatFlightTests
             _map.SetSolid(x, y: FloorRow);
         }
 
-        _jawBat.Sprite.Sheets = [TestSpriteSheets.Flying()];
-        _jawBat.Sprite.Animation = EnemyAnimations.Flying;
-        _map.JawBatSpawn = new TileCoordinate(X: 10, Y: HomeTile);
-        new SpawnActors(tileMap: _map, new Player(), new Orc(), _jawBat, new PlaceOnTile()).Execute();
+        var template = new JawBatTemplate();
+        template.Prototype.Sprite.Sheets = [TestSpriteSheets.Flying()];
+        _map.EnemySpawns = [TestEnemyTypes.JawBatAt(x: 10, y: HomeTile)];
+        var roster = new EnemyRoster();
+        new SpawnActors(
+            tileMap: _map,
+            new Player(),
+            roster,
+            TestEnemyTypes.Templates(jawBat: template),
+            new PlaceOnTile()
+        ).Execute();
+        _jawBat = Assert.Single(roster.JawBats);
         _behavior = TestJawBatBehaviors.Build(_jawBat, _player);
         _moveBody = new MoveBody(
             new ApplyGravity(),

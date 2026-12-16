@@ -12,7 +12,21 @@ public class ListHitboxViewBoxesTests
     private readonly Player _player = new() { Position = { X = 100, Y = 50 } };
     private readonly Orc _orc = new() { Position = { X = 200, Y = 50 } };
     private readonly JawBat _jawBat = new() { Position = { X = 300, Y = 50 } };
-    private readonly ActorSprite _sprite = new() { Animation = "attack" };
+    private readonly ActorSprite _sprite;
+
+    public ListHitboxViewBoxesTests()
+    {
+        _sprite = _player.Sprite;
+        _sprite.Animation = "attack";
+    }
+
+    private EnemyRoster Roster(Orc orc)
+    {
+        var roster = new EnemyRoster();
+        roster.Orcs.Add(orc);
+        roster.JawBats.Add(_jawBat);
+        return roster;
+    }
 
     private IReadOnlyList<(PixelRect Box, Color Color)> List(SpriteFrame frame)
     {
@@ -21,8 +35,7 @@ public class ListHitboxViewBoxesTests
         return new ListHitboxViewBoxes(
             _diagnostics,
             _player,
-            _orc,
-            _jawBat,
+            Roster(_orc),
             _sprite,
             new PlaceFrameHitbox(new PlaceSpriteFrame())
         ).Execute();
@@ -123,6 +136,14 @@ public class ListHitboxViewBoxesTests
     }
 
     [Fact]
+    public void TheBodyBoxIsTheShownFramesHitbox()
+    {
+        var boxes = List(Frame with { Hitbox = new PixelRect(X: 6, Y: 18, Width: 20, Height: 30) });
+
+        Assert.Equal(expected: new PixelRect(X: 90, Y: 20, Width: 20, Height: 30), actual: boxes[0].Box);
+    }
+
+    [Fact]
     public void NothingIsListedWhileTheViewIsOff()
     {
         _diagnostics.ShowHitboxes = false;
@@ -137,9 +158,8 @@ public class ListHitboxViewBoxesTests
             actual: new ListHitboxViewBoxes(
                 _diagnostics,
                 _player,
-                _orc,
-                _jawBat,
-                new ActorSprite(),
+                Roster(_orc),
+                    new ActorSprite(),
                 new PlaceFrameHitbox(new PlaceSpriteFrame())
             ).Execute().Count
         );

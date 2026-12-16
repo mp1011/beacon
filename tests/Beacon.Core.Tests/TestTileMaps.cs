@@ -89,12 +89,18 @@ internal static class TestTileMaps
         return found;
     }
 
-    public static ParseLevelMap TextParser(TileMap map) => new(
+    public static ParseLevelMap TextParser(TileMap map, EnemyTypeRegistry? enemyTypes = null) => new(
         tileMap: map.WithSheet(),
+        enemyTypes: enemyTypes ?? TestEnemyTypes.Registry(),
         new SplitIntoTileRegions(),
         new PlaceTileRegions(map)
     );
 
-    public static ParseBitmapLevelMap BitmapParser(TileMap map) =>
-        new(tileMap: map.WithSheet(), new SplitIntoTileRegions(), new PlaceTileRegions(map));
+    public static ParseBitmapLevelMap BitmapParser(TileMap map, EnemyTypeRegistry? enemyTypes = null) =>
+        new(
+            tileMap: map.WithSheet(),
+            enemyTypes: enemyTypes ?? TestEnemyTypes.Registry(),
+            new SplitIntoTileRegions(),
+            new PlaceTileRegions(map)
+        );
 }

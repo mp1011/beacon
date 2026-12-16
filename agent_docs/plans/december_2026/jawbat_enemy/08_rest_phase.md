@@ -1,5 +1,5 @@
 ---
-status: Not Started
+status: Done
 subtask_of: plans/december_2026/jawbat_enemy/plan.md
 ---
 

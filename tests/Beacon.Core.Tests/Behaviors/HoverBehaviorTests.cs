@@ -6,7 +6,7 @@ public class HoverBehaviorTests
     private const int HomeY = 100;
 
     private readonly JawBat _jawBat = new() { HomePosition = new PixelPoint(X: HomeX, Y: HomeY) };
-    private readonly HoverBehavior _hover = new();
+    private readonly HoverBehavior _hover = new(new FlapWings());
 
     public HoverBehaviorTests()
     {
@@ -55,4 +55,23 @@ public class HoverBehaviorTests
 
         Assert.Equal(expected: (-JawBatTuning.DriftSpeed, true), actual: (_jawBat.Velocity.X, _jawBat.FacingLeft));
     }
+
+    [Fact]
+    public void FlapsOnTheStepItEntersAndOnEveryStepAfter()
+    {
+        var jawBat = OnTheFlapFrame();
+
+        _hover.OnStateEnter(jawBat);
+        var onEntry = jawBat.Velocity.Y;
+        jawBat.Velocity.Y = 0;
+        jawBat.HasFlapped = false;
+        _hover.OnStateUpdate(jawBat);
+
+        Assert.Equal(expected: (-jawBat.FlapBoost, -jawBat.FlapBoost), actual: (onEntry, jawBat.Velocity.Y));
+    }
+
+    private static JawBat OnTheFlapFrame() => new()
+    {
+        Sprite = { Sheets = [TestSpriteSheets.Flying()], Animation = EnemyAnimations.Flying, Frame = JawBat.FlapFrame },
+    };
 }

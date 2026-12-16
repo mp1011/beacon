@@ -15,6 +15,7 @@ public class ParseBitmapLevelMapTests
         ('b', 64, 64, 0),
         ('J', 0, 128, 128),
         ('?', 255, 255, 255),
+        ('X', 0x11, 0x22, 0x33),
     ];
 
     private void Parse(params string[] rows) => Parse(Bitmap(rows));
@@ -79,7 +80,18 @@ public class ParseBitmapLevelMapTests
             actual: _map.SolidsWithin(width: 5, height: 3)
         );
         Assert.Equal(expected: new TileCoordinate(X: 1, Y: 1), actual: _map.Spawn);
-        Assert.Equal(expected: new TileCoordinate(X: 3, Y: 2), actual: _map.NpcSpawn);
+        Assert.Equal(expected: [new TileCoordinate(X: 3, Y: 2)], actual: _map.TilesOf(TestEnemyTypes.Orc));
+    }
+
+    [Fact]
+    public void EveryNpcPixelIsAnOrcSpawn()
+    {
+        Parse(Bitmap(rows: ["N.N", "P.N"], topDown: true));
+
+        Assert.Equal(
+            expected: [new TileCoordinate(X: 0, Y: 0), new TileCoordinate(X: 2, Y: 0), new TileCoordinate(X: 2, Y: 1)],
+            actual: _map.TilesOf(TestEnemyTypes.Orc)
+        );
     }
 
     [Fact]
@@ -102,7 +114,7 @@ public class ParseBitmapLevelMapTests
         Assert.Equal(expected: [new TileCoordinate(X: 0, Y: 0)], actual: _map.SolidsWithin(width: 2, height: 1));
         Assert.Equal(expected: TileType.Solid, actual: _map.TypeFinder().Execute(new TileCoordinate(X: 2, Y: 0)));
         Assert.Equal(expected: new TileCoordinate(X: 1, Y: 0), actual: _map.Spawn);
-        Assert.Equal(expected: new TileCoordinate(X: 1, Y: 0), actual: _map.NpcSpawn);
+        Assert.Empty(_map.TilesOf(TestEnemyTypes.Orc));
     }
 
     [Fact]
@@ -110,17 +122,28 @@ public class ParseBitmapLevelMapTests
     {
         Parse(".P.", "#.J");
 
-        Assert.Equal(expected: new TileCoordinate(X: 2, Y: 1), actual: _map.JawBatSpawn);
+        Assert.Equal(expected: [new TileCoordinate(X: 2, Y: 1)], actual: _map.TilesOf(TestEnemyTypes.JawBat));
         Assert.Equal(expected: [new TileCoordinate(X: 0, Y: 1)], actual: _map.SolidsWithin(width: 3, height: 2));
     }
 
     [Fact]
-    public void WithoutAJawBatColourItSpawnsWithThePlayerEvenAfterAMapThatHadOne()
+    public void StoresEveryJawBatSpawnInReadingOrder()
+    {
+        Parse("J.J", "P.J");
+
+        Assert.Equal(
+            expected: [new TileCoordinate(X: 0, Y: 0), new TileCoordinate(X: 2, Y: 0), new TileCoordinate(X: 2, Y: 1)],
+            actual: _map.TilesOf(TestEnemyTypes.JawBat)
+        );
+    }
+
+    [Fact]
+    public void WithoutAJawBatColourThereIsNoJawBatEvenAfterAMapThatHadOne()
     {
         Parse("P.J");
         Parse(".P.");
 
-        Assert.Equal(expected: new TileCoordinate(X: 1, Y: 0), actual: _map.JawBatSpawn);
+        Assert.Empty(_map.TilesOf(TestEnemyTypes.JawBat));
     }
 
     [Fact]
@@ -155,8 +178,6 @@ public class ParseBitmapLevelMapTests
     [Theory]
     [InlineData("##.")]
     [InlineData("P.P")]
-    [InlineData("PNN")]
-    [InlineData("PJJ")]
     [InlineData("P.?")]
     public void RejectsAMapWithoutExactlyOneSpawnOrWithUnknownColours(string row) =>
         Assert.Throws<FormatException>(() => Parse(row));
@@ -190,5 +211,34 @@ public class ParseBitmapLevelMapTests
         TestTileMaps.BitmapParser(map).Execute(level);
 
         Assert.Empty(map.Layers);
+    }
+
+    [Fact]
+    public void ARegisteredColourSpawnsItsTypeAtItsTile()
+    {
+        var types = TestEnemyTypes.Registry("""
+            { "types": [
+              { "name": "orc", "kind": "orc", "stats": "s", "sheet": "s", "image": "i", "marker": "N", "colour": "000080" },
+              { "name": "brute", "kind": "orc", "stats": "s", "sheet": "s", "image": "i", "marker": "Q", "colour": "112233" }
+            ] }
+            """);
+
+        TestTileMaps.BitmapParser(_map, enemyTypes: types).Execute(Bitmap(rows: [".XN", "P.#"]));
+
+        Assert.Equal(
+            expected: [
+                TestEnemyTypes.BruteAt(x: 1, y: 0),
+                TestEnemyTypes.OrcAt(x: 2, y: 0),
+            ],
+            actual: _map.EnemySpawns
+        );
+    }
+
+    [Fact]
+    public void AnUnregisteredColourStillThrows()
+    {
+        var error = Assert.Throws<FormatException>(() => Parse("P.X"));
+
+        Assert.Equal(expected: "Unexpected colour #112233 at row 1, column 3 of the level map.", actual: error.Message);
     }
 }

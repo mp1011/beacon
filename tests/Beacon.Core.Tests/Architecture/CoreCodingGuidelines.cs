@@ -8,6 +8,12 @@ public class CoreCodingGuidelines
     /// <summary>Models and Commands that are deliberately not registered, and why.</summary>
     private static readonly Dictionary<Type, string> Unregistered = new()
     {
+        [typeof(Orc)] = "Created by OrcTemplate for each orc-kind marker in a level and held by EnemyRoster.",
+        [typeof(JawBat)] = "Created by JawBatTemplate for each JawBat marker in a level and held by EnemyRoster.",
+        [typeof(OrcTemplate)] = "Created by CreateEnemyTemplate for each orc-kind type and held by EnemyTemplates.",
+        [typeof(JawBatTemplate)] = "Created by CreateEnemyTemplate for each JawBat-kind type and held by EnemyTemplates.",
+        [typeof(EnemyTypeDefinition)] = "Parsed from enemies.json and held by EnemyTypeRegistry.",
+        [typeof(EnemySpawn)] = "Built by the level parsers and held by TileMap.EnemySpawns.",
         [typeof(SpriteFrame)] = "Immutable data parsed from a sprite sheet, held by SpriteSheet.",
         [typeof(SpriteSheet)] = "Parsed at load time and held by ActorSprite.Sheets.",
         [typeof(BehaviorTransition<>)] = "Built into an enemy's state machine, owned by the EnemyBehaviorState it leaves.",

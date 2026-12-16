@@ -9,8 +9,7 @@ namespace Beacon.Web.Commands.Rendering;
 public sealed class ListHitboxViewBoxes(
     DiagnosticsState diagnostics,
     Player player,
-    Orc orc,
-    JawBat jawBat,
+    EnemyRoster roster,
     ActorSprite sprite,
     PlaceFrameHitbox placeFrameHitbox)
 {
@@ -28,9 +27,17 @@ public sealed class ListHitboxViewBoxes(
         var boxes = new List<(PixelRect, Color)>
         {
             (new PixelRect(X: player.BoxLeft, Y: player.BoxTop, player.Width, player.Height), BodyColor),
-            (new PixelRect(X: orc.BoxLeft, Y: orc.BoxTop, orc.Width, orc.Height), BodyColor),
-            (new PixelRect(X: jawBat.BoxLeft, Y: jawBat.BoxTop, jawBat.Width, jawBat.Height), BodyColor),
         };
+        foreach (var orc in roster.Orcs)
+        {
+            boxes.Add((new PixelRect(X: orc.BoxLeft, Y: orc.BoxTop, orc.Width, orc.Height), BodyColor));
+        }
+
+        foreach (var jawBat in roster.JawBats)
+        {
+            boxes.Add((new PixelRect(X: jawBat.BoxLeft, Y: jawBat.BoxTop, jawBat.Width, jawBat.Height), BodyColor));
+        }
+
         var frames = sprite.Frames;
         if (frames.Count > 0)
         {
@@ -42,28 +49,34 @@ public sealed class ListHitboxViewBoxes(
             );
         }
 
-        var orcSprite = orc.Sprite;
-        var orcFrames = orcSprite.Frames;
-        if (orcSprite.Frame < orcFrames.Count)
+        foreach (var orc in roster.Orcs)
         {
-            AddFrameBoxes(
-                boxes,
-                body: orc,
-                orcFrames[orcSprite.Frame],
-                mirrored: orcSprite.MirrorOverride ?? orc.FacingLeft
-            );
+            var orcSprite = orc.Sprite;
+            var orcFrames = orcSprite.Frames;
+            if (orcSprite.Frame < orcFrames.Count)
+            {
+                AddFrameBoxes(
+                    boxes,
+                    body: orc,
+                    orcFrames[orcSprite.Frame],
+                    mirrored: orcSprite.MirrorOverride ?? orc.FacingLeft
+                );
+            }
         }
 
-        var jawBatSprite = jawBat.Sprite;
-        var jawBatFrames = jawBatSprite.Frames;
-        if (jawBatSprite.Frame < jawBatFrames.Count)
+        foreach (var jawBat in roster.JawBats)
         {
-            AddFrameBoxes(
-                boxes,
-                body: jawBat,
-                jawBatFrames[jawBatSprite.Frame],
-                mirrored: jawBatSprite.MirrorOverride ?? jawBat.FacingLeft
-            );
+            var jawBatSprite = jawBat.Sprite;
+            var jawBatFrames = jawBatSprite.Frames;
+            if (jawBatSprite.Frame < jawBatFrames.Count)
+            {
+                AddFrameBoxes(
+                    boxes,
+                    body: jawBat,
+                    jawBatFrames[jawBatSprite.Frame],
+                    mirrored: jawBatSprite.MirrorOverride ?? jawBat.FacingLeft
+                );
+            }
         }
 
         return boxes;

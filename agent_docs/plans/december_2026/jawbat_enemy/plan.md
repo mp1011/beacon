@@ -1,5 +1,5 @@
 ---
-status: Ready for Review
+status: Done
 plan_order:
   - plans/december_2026/jawbat_enemy/01_jawbat_sprite_sheet.md
   - plans/december_2026/jawbat_enemy/02_jawbat_in_levels.md

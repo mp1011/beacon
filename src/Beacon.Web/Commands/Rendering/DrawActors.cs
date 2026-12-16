@@ -18,11 +18,11 @@ public sealed class DrawActors(
         {
             switch (actor)
             {
-                case Orc:
-                    drawOrcSprite.Execute();
+                case Orc orc:
+                    drawOrcSprite.Execute(orc);
                     break;
-                case JawBat:
-                    drawJawBatSprite.Execute();
+                case JawBat jawBat:
+                    drawJawBatSprite.Execute(jawBat);
                     break;
                 default:
                     drawPlayerSprite.Execute();

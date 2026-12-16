@@ -12,6 +12,7 @@ public abstract class StepSimulationFixture : IDisposable
 
     protected StepSimulationFixture()
     {
+        TestEnemyTypes.Seed(_provider);
         _player = _provider.GetRequiredService<Player>();
         _input = _provider.GetRequiredService<InputState>();
         _map = _provider.GetRequiredService<TileMap>().WithSheet();

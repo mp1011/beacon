@@ -30,3 +30,22 @@ public sealed class FindSolidTiles(FindTileType findTileType)
     private static int TileAt(int pixel) =>
         (pixel >= 0 ? pixel : pixel - (TileMap.TileSize - 1)) / TileMap.TileSize;
 }
+
+/// <summary>
+/// Leniency for a body whose box already overlapped solid tiles when a move started, because a frame change grew it
+/// where there was no room to push it out (see <see cref="Movement.PushOutOfTiles"/>).
+/// </summary>
+public static class OverlappedTiles
+{
+    extension(IReadOnlyList<TileCoordinate> overlapped)
+    {
+        /// <summary>
+        /// Whether the tile is in a row the box pokes up into, with more of the box below it: a ceiling, along which the
+        /// body may slide past tiles it did not overlap yet.
+        /// </summary>
+        public bool IsCeiling(TileCoordinate tile, PixelRect start) =>
+            overlapped.Any(o => o.Y == tile.Y)
+            && tile.Y * TileMap.TileSize <= start.Y
+            && (tile.Y + 1) * TileMap.TileSize < start.Y + start.Height;
+    }
+}

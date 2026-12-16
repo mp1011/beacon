@@ -179,4 +179,29 @@ public class SeparateBodiesTests
     private static PixelRect Box(IBounded body) => new(X: body.BoxLeft, Y: body.BoxTop, body.Width, body.Height);
 
     private static int Total(IMovable body) => body.Position.X * IMovable.SubpixelsPerPixel + body.Subpixel.X;
+
+    [Fact]
+    public void ABodyAlreadyInATileIsPushedAsIfItWereNotThere()
+    {
+        var map = TestTileMaps.Open();
+        for (var x = 0; x < 10; x++)
+        {
+            map.SetSolid(x, y: 2);
+        }
+
+        // Both boxes are 4 px into the ceiling, which ends at 48.
+        var left = new Player { BoxLeft = 60, BoxTop = 44 };
+        var right = new Player { BoxLeft = 68, BoxTop = 44 };
+        var leftBefore = new PixelRect(X: 58, Y: 44, left.Width, left.Height);
+        var rightBefore = new PixelRect(X: 70, Y: 44, right.Width, right.Height);
+
+        new SeparateBodies(new FindSolidTiles(map.TypeFinder())).Execute(
+            first: left,
+            firstBefore: leftBefore,
+            second: right,
+            secondBefore: rightBefore
+        );
+
+        Assert.Equal(expected: (58, 70), actual: (left.BoxLeft, right.BoxLeft));
+    }
 }

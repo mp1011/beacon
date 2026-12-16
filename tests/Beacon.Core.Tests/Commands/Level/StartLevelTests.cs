@@ -7,8 +7,7 @@ public class StartLevelTests
     {
         var map = new TileMap();
         var player = new Player();
-        var orc = new Orc();
-        var jawBat = new JawBat();
+        var roster = new EnemyRoster();
         var camera = new Camera();
         var light = new LightMap();
         var placeOnTile = new PlaceOnTile();
@@ -16,8 +15,8 @@ public class StartLevelTests
         player.BoxLeft = -1000;
 
         new StartLevel(
-            new ResetActors(player, new PlayerVitals(), playerSprite: new ActorSprite(), orc, jawBat),
-            new SpawnActors(tileMap: map, player, orc, jawBat, placeOnTile),
+            new ResetActors(player, new PlayerVitals(), playerSprite: new ActorSprite(), roster),
+            new SpawnActors(tileMap: map, player, roster, TestEnemyTypes.Templates(), placeOnTile),
             new CenterCameraOnPlayer(camera, player),
             new PlaceBeaconsOnTiles(tileMap: map, beaconSheets: new BeaconSheets()),
             new TraceBeaconLight(tileMap: map, lightMap: light, findTileType: map.TypeFinder())

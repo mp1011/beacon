@@ -1,16 +1,16 @@
 namespace Beacon.Core.Commands.Movement;
 
 /// <summary>
-/// Bounces a player who has come down on the orc: up, and away from its centre (backwards if dead centre), until they
+/// Bounces a player who has come down on an orc: up, and away from its centre (backwards if dead centre), until they
 /// land. Coming down on it again before then bounces them the other way, so a wall cannot keep them there. A stomp
 /// deducts <see cref="Player.StompDamage"/> and starts the hurt flash, but never puts the orc into its hurt state; a
 /// flashing orc takes nothing. A dead orc is not stomped.
 /// </summary>
-public sealed class StompEnemy(Player player, Orc orc)
+public sealed class StompEnemy(Player player)
 {
-    public void Execute()
+    public void Execute(Orc orc)
     {
-        if (orc.IsDead() || !IsOnTheOrc())
+        if (orc.IsDead() || !IsOnTheOrc(orc))
         {
             return;
         }
@@ -25,7 +25,7 @@ public sealed class StompEnemy(Player player, Orc orc)
     }
 
     // Separating the bodies leaves a player who came down on the orc resting exactly on its head.
-    private bool IsOnTheOrc() =>
+    private bool IsOnTheOrc(Orc orc) =>
         player.Velocity.Y >= 0 && player.BoxBottom == orc.BoxTop
         && player.BoxLeft < orc.BoxRight && orc.BoxLeft < player.BoxRight;
 }

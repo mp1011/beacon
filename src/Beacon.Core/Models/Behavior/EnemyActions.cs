@@ -4,6 +4,7 @@ namespace Beacon.Core.Models.Behavior;
 public static class EnemyActions
 {
     public const string Attack = "attack";
+    public const string Flap = "flap";
 
-    public static IReadOnlyList<string> All { get; } = [Attack];
+    public static IReadOnlyList<string> All { get; } = [Attack, Flap];
 }

@@ -128,17 +128,18 @@ public class MoveWithTileCollisionTests
     }
 
     [Theory]
-    [InlineData(600, 0, true, false)]
-    [InlineData(-600, 0, true, false)]
-    [InlineData(0, -600, false, true)]
-    [InlineData(0, 600, false, false)]
+    [InlineData(2550, 0, true, false)]
+    [InlineData(-2550, 0, true, false)]
+    [InlineData(0, -2550, false, true)]
+    [InlineData(0, 2550, false, false)]
     public void ReportsRunningIntoAWallOrACeiling(int velocityX, int velocityY, bool wall, bool ceiling)
     {
+        // Less than one step's move from a tile on every side.
         var player = new Player { BoxLeft = 50, BoxTop = 40, Velocity = { X = velocityX, Y = velocityY } };
-        Solid(x: (player.BoxRight + 1) / TileMap.TileSize, y: player.BoxTop / TileMap.TileSize);
-        Solid(x: (player.BoxLeft - 1) / TileMap.TileSize, y: player.BoxTop / TileMap.TileSize);
-        Solid(x: player.BoxLeft / TileMap.TileSize, y: (player.BoxTop - 1) / TileMap.TileSize);
-        Solid(x: player.BoxLeft / TileMap.TileSize, y: (player.BoxBottom + 1) / TileMap.TileSize);
+        Solid(x: 4, y: 2);
+        Solid(x: 2, y: 2);
+        Solid(x: 3, y: 1);
+        Solid(x: 3, y: 4);
 
         _command.Execute(player);
 
@@ -155,5 +156,19 @@ public class MoveWithTileCollisionTests
 
         Assert.False(player.Collision.HitWall);
         Assert.False(player.Collision.HitCeiling);
+    }
+
+    // The box's right side is 4 px inside the tile at (3, 3).
+    [Theory]
+    [InlineData(510, 40, true)]    // further in
+    [InlineData(-510, 38, false)]  // out
+    public void ABodyAlreadyInAWallMayLeaveItButNotGoFurtherIn(int velocityX, int expectedLeft, bool hitWall)
+    {
+        Solid(x: 3, y: 3);
+        var player = new Player { BoxLeft = 40, BoxTop = 44, Velocity = { X = velocityX } };
+
+        _command.Execute(player);
+
+        Assert.Equal(expected: (expectedLeft, hitWall), actual: (player.BoxLeft, player.Collision.HitWall));
     }
 }

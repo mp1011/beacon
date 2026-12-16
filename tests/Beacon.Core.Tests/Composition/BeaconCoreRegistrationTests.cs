@@ -9,7 +9,7 @@ public class BeaconCoreRegistrationTests
         provider.GetRequiredService<TileMap>().WithSheet();
         provider.GetRequiredService<PlaceTileRegions>().Execute(TestTileMaps.Open().Regions);
         provider.GetRequiredService<InputState>().RightHeld = true;
-        provider.GetRequiredService<Orc>().BoxLeft = 100; // actors cannot share a spot
+        provider.AddOrc().BoxLeft = 100; // actors cannot share a spot
 
         var due = provider.GetRequiredService<AccumulateFixedSteps>().Execute(1.0 / 30.0);
         for (var i = 0; i < due; i++)

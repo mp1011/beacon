@@ -3,35 +3,34 @@ namespace Beacon.Core.Commands.Animation;
 /// <summary>
 /// When the shown frame of the player's attack has a damage hitbox touching the orc's main or weakspot hitbox, the orc is
 /// hit. A swing hits once, however many steps it overlaps: the player remembers it (see
-/// <see cref="Player.AttackHitRegistered"/>). Bodies touching with no attack do nothing. A hit deducts
+/// <see cref="Player.EnemiesHitBySwing"/>). Bodies touching with no attack do nothing. A hit deducts
 /// <see cref="Player.DamageStrength"/> and starts the hurt flash. It also puts the orc into its hurt state, knocked back
 /// away from the player (see <see cref="KnockbackBehavior"/>), if it touches the weak spot, and otherwise with a chance
 /// of <see cref="Orc.PainChance"/>. An orc that is dead, or still flashing from an earlier hit, cannot be hit; a swing
 /// still out when the flash ends can.
 /// </summary>
-[ExceedsDependencyLimit("Both combatants, the player's sprite, the placing of hitboxes and the pain roll.")]
-public sealed class HitOrcWithPlayerAttack(Player player, ActorSprite playerSprite, Orc orc, PlaceFrameHitbox placeFrameHitbox, Random random)
+public sealed class HitOrcWithPlayerAttack(Player player, ActorSprite playerSprite, PlaceFrameHitbox placeFrameHitbox, Random random)
 {
-    public void Execute()
+    public void Execute(Orc orc)
     {
         if (orc.IsDead() || orc.Sprite.HurtFlashStepsLeft > 0)
         {
             return;
         }
 
-        if (player.AttackHitRegistered || placeFrameHitbox.PlayerAttack(player, playerSprite) is not { } attack)
+        if (player.EnemiesHitBySwing.Contains(orc) || placeFrameHitbox.PlayerAttack(player, playerSprite) is not { } attack)
         {
             return;
         }
 
-        var hitsWeakspot = HitsWeakspot(attack);
+        var hitsWeakspot = HitsWeakspot(orc, attack);
         var body = new PixelRect(X: orc.BoxLeft, Y: orc.BoxTop, orc.Width, orc.Height);
         if (!hitsWeakspot && !Overlaps(attack, target: body))
         {
             return;
         }
 
-        player.AttackHitRegistered = true;
+        player.EnemiesHitBySwing.Add(orc);
         orc.ChangeHealth(-player.DamageStrength);
         orc.Sprite.HurtFlashStepsLeft = ActorSprite.HurtFlashSteps;
         if (hitsWeakspot || random.NextDouble() < orc.PainChance)
@@ -40,7 +39,7 @@ public sealed class HitOrcWithPlayerAttack(Player player, ActorSprite playerSpri
         }
     }
 
-    private bool HitsWeakspot(PixelRect attack)
+    private bool HitsWeakspot(Orc orc, PixelRect attack)
     {
         var sprite = orc.Sprite;
         var frames = sprite.Frames;
