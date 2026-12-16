@@ -8,17 +8,14 @@ namespace Beacon.Web.Commands.Level;
 public sealed class LoadLevel(
     ParseLevelMap parseLevelMap,
     ParseBitmapLevelMap parseBitmapLevelMap,
-    ParseTileSheet parseTileSheet,
+    LoadTileSheet loadTileSheet,
     ParseTileLayers parseTileLayers,
     StartLevel startLevel,
     OpenEmbeddedResource openEmbeddedResource)
 {
     public void Execute(int number)
     {
-        using (var reader = new StreamReader(openEmbeddedResource.Execute("tiles.pixels.json")))
-        {
-            parseTileSheet.Execute(name: TileSheet.DefaultName, image: "tiles.pixels.png", json: reader.ReadToEnd());
-        }
+        loadTileSheet.Execute();
 
         switch (number)
         {

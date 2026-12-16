@@ -17,4 +17,22 @@ public class FormatWorldRegionsTests
             actual: json
         );
     }
+
+    [Fact]
+    public void ReadsBackWhatIsFormattedInOrder()
+    {
+        WorldRegion[] regions =
+        [
+            TestEditing.Region(name: "zeta", x: 5, y: -300, width: 16, height: 256),
+            TestEditing.Region(name: "alpha", x: 100, y: 40),
+        ];
+
+        var read = TestEditing.ParseRegions().Execute(new FormatWorldRegions().Execute(regions));
+
+        Assert.Equal(expected: regions, actual: read);
+    }
+
+    [Fact]
+    public void ReadsNoRegions() =>
+        Assert.Empty(TestEditing.ParseRegions().Execute(new FormatWorldRegions().Execute([])));
 }

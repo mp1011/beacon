@@ -20,7 +20,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `PlaceOnTile.cs` - places an `ICollidable` at rest on a tile
         - `SpawnActors.cs` - places the player, rebuilds the enemy roster with one orc per orc spawn tile, and resets jump timers
         - `ParseBitmapLevelMap.cs` - loads a 16 colour bitmap level into `TileMap`, one pixel per tile
-        - `StartLevel.cs` - runs after a level is parsed, or to restart it: resets and spawns the actors, centres the camera, then traces the Beacon's light
+        - `StartLevel.cs` - runs after a level is parsed, or to restart it: resets and spawns the actors, centres the camera, then lights the active Beacons
         - `FindTileType.cs` - the tile type at a Main Layer coordinate; outside every region is solid
         - `PlaceTileRegions.cs` - validates and sets the tile map's regions and rebuilds its cell index
         - `SplitIntoTileRegions.cs` - cuts a dense level grid into size-limited `TileRegion`s, padding short axes with solid
@@ -30,7 +30,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `ResetActors.cs` - restores full health, revives the orc and clears hits and animations before a level starts
         - `RestartLevelOnPlayerDeath.cs` - restarts the level when the player has no health left
         - `FindBeaconToLight.cs` - the unlit Beacon the player overlaps and has a Light Charge for, or none
-        - `LightBeacon.cs` - spends a Light Charge, activates a Beacon and retraces its light
+        - `LightBeacon.cs` - spends a Light Charge, activates a Beacon and lights the active Beacons again
         - `PlaceBeaconsOnTiles.cs` - gives each Beacon its sheets and centres its origin on its tile
         - `UpdateBeaconLighting.cs` - one step of holding the attack key to light a Beacon
         - `CheckLineOfSight.cs` - <!-- TODO: summarize -->
@@ -68,7 +68,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `SplitScreen.cs` - divides the screen's place in the window into the HUD panel and the world view
       - `Light\`
         - `MeasureTileBrightness.cs` - 0..1 brightness of a tile from its light distance (`MeasureLightDistance`)
-        - `TraceBeaconLight.cs` - casts reflecting rays from the Beacon (port of the light POC) and fills `LightMap` with shortest path lengths
+        - `TraceBeaconLight.cs` - traces every active Beacon of a level into `LightMap`
         - `MeasureLightDistance.cs` - a tile's light value in tiles: traced light path for empty tiles (+∞ unreached), straight-line distance for solid ones
       - `Animation\`
         - `ParseSpriteSheet.cs` - reads a sprite sheet's JSON (animations of frames with region, hitbox and origin) into `SpriteSheet`
@@ -150,7 +150,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `IEnemyTemplate.cs` - <!-- TODO: summarize -->
         - `JawBatTemplate.cs` - <!-- TODO: summarize -->
       - `Input\`
-        - `InputState.cs` - held walk, down and jump keys, pending jump and attack presses and the level warp request, written by the host
+        - `InputState.cs` - held walk, down and jump keys, pending jump and attack presses and the world or level warp request, written by the host
       - `Time\`
         - `FixedStepAccumulator.cs` - unsimulated real time, plus the step length and per-frame step cap
       - `Level\`
@@ -216,7 +216,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
     - `Commands\`
       - `Input\`
         - `ReadKeyboardInput.cs` - feeds raylib key state to the movement, level warp and hitbox view Commands
-        - `RequestLevelFromKeys.cs` - turns the 1, 2 and 3 keys into a level warp request
+        - `RequestLevelFromKeys.cs` - turns the 0 key into a request for the world and the 1, 2 and 3 keys into test level requests
         - `ToggleHitboxViewFromKeys.cs` - Alt + H toggles the hitbox view (the browser reports Right Alt as Left Alt)
         - `ReadMovementKeys.cs` - copies the walk, crouch, jump and attack keys into `InputState`
         - `AdjustVitalsFromKeys.cs` - Alt + minus / plus steps the HUD values
@@ -249,7 +249,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `DrawJawBatSprite.cs` - <!-- TODO: summarize -->
       - `Level\`
         - `LoadLevel.cs` - loads a numbered embedded level, then runs `StartLevel`
-        - `WarpToRequestedLevel.cs` - loads the requested level, if any, and consumes the request
+        - `WarpToRequestedLevel.cs` - loads the requested world or level, if any, and consumes the request
       - `Content\`
         - `LoadPlayerSprite.cs` - reads the embedded `hero` and `hero2` sheet JSON into the player's `ActorSprite`
         - `OpenEmbeddedResource.cs` - opens a file embedded in the web build (levels, sprite sheets)
@@ -259,7 +259,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `LoadPlayerStats.cs` - <!-- TODO: summarize -->
         - `LoadEnemyTypes.cs` - <!-- TODO: summarize -->
         - `LoadDarkLevelBands.cs` - reads the embedded `Config/dark_level_bands.json` into the Dark Level bands at startup
-    - `Program.cs` - host entry point: builds DI, loads the first level and the hero sprite, opens the window, exports `Frame` and `Resize` to JS
+    - `Program.cs` - host entry point: builds DI, loads the world and the hero sprite, opens the window, exports `Frame` and `Resize` to JS
     - `Properties\`
       - `AssemblyInfo.cs` - marks the web assembly as browser-only
     - `wwwroot\`
@@ -309,5 +309,11 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
       - `player.stats.json` - <!-- TODO: summarize -->
       - `enemies.json` - <!-- TODO: summarize -->
       - `dark_level_bands.json` - tunable enemy scaling per Dark Level, by distance from the Beacon, and the Beacon kill and push values
+      - `world_generation.json` - world map generation settings, read and saved by the World Map Editor
     - `hud_gem.pixels.png` - <!-- TODO: summarize -->
+    - `World\`
+      - `Regions\`
+        - `test_area.region` - tile map of the `test_area` region, written by the World Map Editor
+        - `test_area2.region` - tile map of the `test_area2` region, written by the World Map Editor
+      - `regions.json` - named rectangles of the world map, written by the World Map Editor
 <!-- END GENERATED FILE LISTING -->

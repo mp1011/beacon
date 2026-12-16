@@ -15,9 +15,18 @@ How the Main Layer stores tiles. Plan: `agent_docs/plans/december_2026/tile_regi
 
 ## Commands
 - `PlaceTileRegions`: the only writer. It validates sizes, the int range and overlap (`ArgumentException`, map unchanged), then replaces the regions and rebuilds the index. Overlaps are found through the index, since two overlapping regions share a cell.
-- `FindTileType`: the only reader. `FindSolidTiles`, `MeasureTileBrightness`, `TraceBeaconLight` and `DrawTiles` all go through it.
+- `FindTileType`: the reader of single tiles. `FindSolidTiles`, `MeasureTileBrightness` and `DrawTiles` all go through it. `BuildSolidWindow` (the light trace's window) copies whole regions instead.
 - `SplitIntoTileRegions`: a dense level grid becomes regions with origins from (0,0). An axis over 256 is cut into the fewest even pieces (1024 → 4×256, 257 → 128+129), so no piece is ever under 16. An axis under 16 is padded with `TileSheet.WallTile`.
+- `ParseWorld` reads the saved world's regions into `WorldStreaming` and places those near the spawn (see `world_map_editor.md` "Loading in the game" and "Streaming" below).
 - The parsers (`ParseLevelMap`, `ParseBitmapLevelMap`) build a dense grid, then split and place it. A text level's short rows end in Empty tiles, and a final line break does not add a row.
+
+## Streaming the world
+- `WorldStreaming` holds every decoded region of the world, the list streaming last placed (`Loaded`), and the two distances (L, one screen width; U, two).
+- `PlaceNearbyRegions` loads a region within L tiles of a tile and unloads it beyond U. The distance is Chebyshev, to the region's rectangle. It places only when the set changes.
+- It runs only while `TileMap.Regions` is the very list in `Loaded`. A level parse places a new list, which turns streaming off with no flag to reset.
+- `StreamWorldRegions` (each step, after the actors move) uses the player's centre tile. It only places regions and never traces light. `StartLevel` places the nearby regions too, since a restart can be far from where the player died.
+- `ParseWorld` places every region once before streaming, so a bad region fails at load rather than mid-walk.
+- Light ignores streaming: the light cache is traced against every region in `WorldStreaming.Regions`, loaded or not, so a Beacon's light does not depend on where the player stands. Everything else (collision, drawing, `FindTileType`) sees only the loaded regions.
 
 ## Gotchas
 - An actor is 24 px tall, and `PlaceOnTile` stands it on the bottom of its spawn tile, so it reaches into the tile above. A spawn on a level's top row is now inside the solid outside. Leave an empty row above spawns.

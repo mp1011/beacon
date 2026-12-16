@@ -1,11 +1,13 @@
 namespace Beacon.WorldMapEditor.Commands.Editing;
 
-/// <summary>Takes a new seed from the random source and regenerates the world.</summary>
+/// <summary>
+/// Takes a new seed from the random source and regenerates the world, asking first when there are drawn tiles to lose.
+/// </summary>
 public sealed class RollNewSeed(GenerateWorld generateWorld, Random random)
 {
-    public void Execute(EditorState state)
+    public void Execute(EditorState state, Func<bool> confirmErase)
     {
-        if (state.Settings is not { } settings)
+        if (state.Settings is not { } settings || (state.Painted.Count > 0 && !confirmErase()))
         {
             return;
         }

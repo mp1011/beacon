@@ -22,7 +22,7 @@ public class RegulateEnemyStaminaTests
     public RegulateEnemyStaminaTests()
     {
         _map.SetBeacon(x: 0, y: 0);
-        new TraceBeaconLight(tileMap: _map, lightMap: _light, findTileType: _map.TypeFinder()).Execute();
+        _map.Tracer(_light).Execute();
         _bands = new DarkLevelBands
         {
             Bands =

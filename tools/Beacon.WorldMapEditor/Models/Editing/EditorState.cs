@@ -24,7 +24,20 @@ public sealed class EditorState
 
     public RegionGhost? Ghost { get; set; }
 
-    /// <summary>True when the settings or the regions have changes not yet saved.</summary>
+    /// <summary>The tile of each Beacon, in file order; a later one is drawn on top.</summary>
+    public List<TileCoordinate> Beacons { get; } = [];
+
+    /// <summary>The file the Beacons were read from and are saved to.</summary>
+    public string BeaconsPath { get; set; } = "";
+
+    public BeaconDrag? BeaconDrag { get; set; }
+
+    public EditorMode Mode { get; set; } = EditorMode.Regions;
+
+    /// <summary>The tiles that differ from the generated world, each with the id that was generated there.</summary>
+    public Dictionary<TileCoordinate, int> Painted { get; } = [];
+
+    /// <summary>True when the settings, regions, tiles or Beacons have changes not yet saved.</summary>
     public bool Dirty { get; set; }
 
     /// <summary>Edits waiting to become valid, by setting name.</summary>

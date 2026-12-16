@@ -6,17 +6,17 @@ public sealed class OpenWorldTests : IDisposable
 
     public void Dispose() => Directory.Delete(path: _content, recursive: true);
 
-    private static OpenWorld Open(WorldImages images) => new(
-        parseSettings: new ParseWorldGenerationSettings(new ValidateWorldGenerationSettings()),
-        generateWorld: TestEditing.GenerateWorld(images),
-        images,
-        TestEditing.ParseRegions()
-    );
-
     /// <summary>Writes the files the editor opens, with no regions file unless given one.</summary>
-    private void WriteContent(string? regions)
+    private void WriteContent(string? regions, string? beacons = null)
     {
         var config = Directory.CreateDirectory(Path.Combine(_content, path2: "Config")).FullName;
+        File.WriteAllText(path: Path.Combine(config, "dark_level_bands.json"), contents: TestEditing.BandsJson());
+        if (beacons is not null)
+        {
+            var folder = Directory.CreateDirectory(Path.Combine(_content, path2: "World")).FullName;
+            File.WriteAllText(path: Path.Combine(folder, "beacons.json"), contents: beacons);
+        }
+
         File.WriteAllText(
             path: Path.Combine(config, "world_generation.json"),
             contents: new FormatWorldGenerationSettings().Execute(TestWorlds.Settings())
@@ -39,7 +39,7 @@ public sealed class OpenWorldTests : IDisposable
         var state = new EditorState();
         using var images = new WorldImages();
 
-        Open(images).Execute(state, contentDirectory: _content);
+        TestEditing.Open(images).Execute(state, contentDirectory: _content);
 
         Assert.Equal(expected: count, actual: state.Regions.Count);
         Assert.Equal(
@@ -56,10 +56,48 @@ public sealed class OpenWorldTests : IDisposable
         var state = new EditorState();
         using var images = new WorldImages();
 
-        var error = Assert.Throws<FormatException>(() => Open(images).Execute(state, contentDirectory: _content));
+        var error = Assert.Throws<FormatException>(
+            () => TestEditing.Open(images).Execute(state, contentDirectory: _content)
+        );
 
         Assert.Contains(expectedSubstring: "regions.json", actualString: error.Message);
         Assert.Empty(state.Regions);
+        Assert.Null(state.World);
+    }
+
+    [Theory]
+    [InlineData(null, 0)]
+    [InlineData("""{ "beacons": [ "3,-4", "10,5" ] }""", 2)]
+    public void LoadsTheBeaconsIfThereAreAnyAndTheDarkLevelBands(string? beacons, int count)
+    {
+        WriteContent(regions: null, beacons);
+        var state = new EditorState();
+        state.Beacons.Add(new TileCoordinate(X: 1, Y: 1));
+        var bands = new DarkLevelBands();
+        using var images = new WorldImages();
+
+        TestEditing.Open(images, bands).Execute(state, contentDirectory: _content);
+
+        Assert.Equal(expected: count, actual: state.Beacons.Count);
+        Assert.Equal(
+            expected: Path.Combine(_content, path2: "World", path3: "beacons.json"),
+            actual: state.BeaconsPath
+        );
+        Assert.Equal(expected: DarkLevelBands.BandCount, actual: bands.Bands.Count);
+    }
+
+    [Fact]
+    public void RefusesABrokenBeaconsFileNamingIt()
+    {
+        WriteContent(regions: null, beacons: """{ "beacons": [ "3" ] }""");
+        var state = new EditorState();
+        using var images = new WorldImages();
+
+        var error = Assert.Throws<FormatException>(
+            () => TestEditing.Open(images).Execute(state, contentDirectory: _content)
+        );
+
+        Assert.Contains(expectedSubstring: "beacons.json", actualString: error.Message);
         Assert.Null(state.World);
     }
 
@@ -74,6 +112,7 @@ public sealed class OpenWorldTests : IDisposable
                 options: new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase }
             )
         );
+        File.WriteAllText(path: Path.Combine(config, "dark_level_bands.json"), contents: TestEditing.BandsJson());
         var sheetPath = Path.Combine(_content, "tiles.pixels.png");
         using (var sheet = new Bitmap(width: 128, height: 32))
         {
@@ -82,17 +121,7 @@ public sealed class OpenWorldTests : IDisposable
 
         var state = new EditorState();
         using var images = new WorldImages();
-        var openWorld = new OpenWorld(
-            parseSettings: new ParseWorldGenerationSettings(new ValidateWorldGenerationSettings()),
-            generateWorld: new GenerateWorld(
-                generateSurface: new GenerateWorldSurface(new DrawMountains()),
-                generateTiles: new GenerateWorldTiles(),
-                renderOverview: new RenderWorldOverview(),
-                images
-            ),
-            images,
-            TestEditing.ParseRegions()
-        );
+        var openWorld = TestEditing.Open(images);
 
         openWorld.Execute(state, contentDirectory: _content);
 
@@ -102,5 +131,24 @@ public sealed class OpenWorldTests : IDisposable
         Assert.Equal(expected: new Size(width: 128, height: 32), actual: images.TileSheet!.Size);
         // The sheet must not stay locked, so that it can be redrawn while the editor is open.
         File.Delete(sheetPath);
+    }
+
+    [Fact]
+    public void ShowsTheTilesDrawnBeforeTheLastSave()
+    {
+        WriteContent("""{ "regions": { "a": "0,-100,20,20" } }""");
+        using var images = new WorldImages();
+        var state = new EditorState();
+        TestEditing.Open(images).Execute(state, contentDirectory: _content);
+        var tile = new TileCoordinate(X: 5, Y: -100);
+        TestEditing.SetTile(images).Execute(state, tile, id: WorldTiles.Ground);
+        TestEditing.Save().Execute(state);
+
+        var reopened = new EditorState();
+        TestEditing.Open(images).Execute(state: reopened, contentDirectory: _content);
+
+        Assert.Equal(expected: WorldTiles.Ground, actual: reopened.World!.At(x: 5, y: -100));
+        Assert.Equal(expected: [tile], actual: reopened.Painted.Keys);
+        Assert.False(reopened.Dirty);
     }
 }

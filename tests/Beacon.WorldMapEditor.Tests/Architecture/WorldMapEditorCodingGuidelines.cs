@@ -11,11 +11,12 @@ public class WorldMapEditorCodingGuidelines() : ToolCodingGuidelines(
         [typeof(SettingField)] = "a data record listed by SettingFields",
         [typeof(SettingFields)] = "the constant list of settings",
         [typeof(UnsavedChoice)] = "a value, not a Model",
+        [typeof(EditorMode)] = "a value, not a Model",
         [typeof(RejectedEdit)] = "a data record created by ApplySettingEdit",
         [typeof(WorldTiles)] = "a data record created by GenerateWorldTiles",
-        [typeof(WorldRegion)] = "a data record held by EditorState",
         [typeof(RegionDrag)] = "a data record created by BeginRegionDrag",
         [typeof(RegionDragHandle)] = "a value, not a Model",
+        [typeof(BeaconDrag)] = "a data record created by BeginBeaconDrag",
         [typeof(RegionGhost)] = "a data record created by ContinueRegionDrag",
     },
     unmirrored: new Dictionary<string, string>()

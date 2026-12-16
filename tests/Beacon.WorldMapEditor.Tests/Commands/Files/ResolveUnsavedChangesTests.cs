@@ -22,6 +22,7 @@ public sealed class ResolveUnsavedChangesTests : IDisposable
         {
             ConfigPath = path,
             RegionsPath = Path.Combine(_folder, path2: "regions.json"),
+            BeaconsPath = Path.Combine(_folder, path2: "beacons.json"),
             Settings = TestWorlds.Settings(),
             Dirty = true,
         };

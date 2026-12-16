@@ -18,6 +18,27 @@ public class RequestLevelFromKeysTests
     }
 
     [Fact]
+    public void KeyZeroRequestsTheWorld()
+    {
+        _input.RequestedLevel = 2;
+
+        Press(KeyboardKey.Zero);
+
+        Assert.True(_input.WorldRequested);
+        Assert.Null(_input.RequestedLevel);
+    }
+
+    [Fact]
+    public void ANumberKeyReplacesARequestForTheWorld()
+    {
+        _input.WorldRequested = true;
+
+        Press(KeyboardKey.One);
+
+        Assert.False(_input.WorldRequested);
+    }
+
+    [Fact]
     public void OtherKeysRequestNothingAndKeepAPendingRequest()
     {
         Press(KeyboardKey.Four);

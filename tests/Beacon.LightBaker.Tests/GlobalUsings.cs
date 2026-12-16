@@ -1,0 +1,10 @@
+global using System.Drawing;
+global using Beacon.Core.Commands.Light;
+global using Beacon.Core.Commands.World;
+global using Beacon.Core.Composition;
+global using Beacon.Core.Models.Level;
+global using Beacon.Core.Models.Light;
+global using Beacon.LightBaker.Commands;
+global using Beacon.LightBaker.Composition;
+global using Microsoft.Extensions.DependencyInjection;
+global using Xunit;

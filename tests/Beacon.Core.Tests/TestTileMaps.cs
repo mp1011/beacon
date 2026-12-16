@@ -60,6 +60,23 @@ internal static class TestTileMaps
 
     public static FindTileType TypeFinder(this TileMap map) => new(tileMap: map, new FindTileCell(map));
 
+    /// <summary>The light tracer over this map's regions.</summary>
+    public static TraceBeaconLight Tracer(this TileMap map, LightMap light) =>
+        new(tileMap: map, lightMap: light, new BuildSolidWindow(map), new TraceLightWindow());
+
+    /// <summary>The light commands' choice of cache or tracer, for a level unless given a streaming world.</summary>
+    public static LightActiveBeacons Lighter(
+        this TileMap map,
+        LightMap light,
+        WorldStreaming? world = null,
+        LightCache? cache = null) => new(
+            tileMap: map,
+            lightMap: light,
+            world: world ?? new WorldStreaming(),
+            lightCache: cache ?? new LightCache(),
+            traceBeaconLight: map.Tracer(light)
+        );
+
     /// <summary>Sets a tile inside one of the map's regions.</summary>
     public static void Set(this TileMap map, int x, int y, TileType type)
     {

@@ -12,6 +12,9 @@
     <WasmFingerprintAssets>false</WasmFingerprintAssets>
     <!-- Linking raylib.a (supplied by the Raylib-cs package) needs the wasm-tools workload. -->
     <WasmBuildNative>true</WasmBuildNative>
+    <!-- The world's light cache, which UpdateBeaconLightCache brings up to date, and the stamp of its last run. -->
+    <LightCacheFile>..\Content\World\beacons.light</LightCacheFile>
+    <LightCacheStamp>$(BaseIntermediateOutputPath)beacon-light.stamp</LightCacheStamp>
     <!-- Raylib-cs 8.1.0's prebuilt raylib.a embeds bulk-memory-opt/call-indirect-overlong target features
          from a newer LLVM; Emscripten 3.1.56's wasm-opt (run at -O2) rejects those flags. -O1 skips wasm-opt. -->
     <EmccLinkOptimizationFlag>-O1</EmccLinkOptimizationFlag>
@@ -27,6 +30,10 @@
     <EmbeddedResource Include="..\Content\Levels\level01.layers.json" LogicalName="level01.layers.json" />
     <EmbeddedResource Include="Levels\level02.bmp" LogicalName="level02.bmp" />
     <EmbeddedResource Include="Levels\level03.txt" LogicalName="level03.txt" />
+    <EmbeddedResource Include="..\Content\World\*.json" LogicalName="World/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\Content\World\Regions\*.region" LogicalName="World/Regions/%(Filename)%(Extension)" />
+    <!-- Named, not globbed: a wildcard is expanded before the build step can create the file. -->
+    <EmbeddedResource Include="$(LightCacheFile)" LogicalName="World/beacons.light" />
     <EmbeddedResource Include="..\Content\hero.pixels.json" LogicalName="hero.pixels.json" />
     <EmbeddedResource Include="..\Content\hero.pixels.png" LogicalName="hero.pixels.png" />
     <EmbeddedResource Include="..\Content\hero2.pixels.json" LogicalName="hero2.pixels.json" />
@@ -51,6 +58,37 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Beacon.Core\Beacon.Core.csproj" />
+    <!-- Built first so that UpdateBeaconLightCache can run it; the game does not reference it. -->
+    <ProjectReference Include="..\..\tools\Beacon.LightBaker\Beacon.LightBaker.csproj"
+                      OutputItemType="LightBakerAssembly"
+                      ReferenceOutputAssembly="false"
+                      Private="false"
+                      SetTargetFramework="TargetFramework=net10.0"
+                      SkipGetTargetFrameworkProperties="true"
+                      UndefineProperties="RuntimeIdentifier;SelfContained" />
   </ItemGroup>
+
+  <ItemGroup>
+    <LightCacheInput Include="..\Content\World\*.json;..\Content\World\Regions\*.region" />
+    <LightCacheInput Include="..\Content\tiles.pixels.json" />
+    <!-- Listed by name, so that a deleted file also reruns the tool. -->
+    <LightCacheInput Include="$(LightCacheFile)" />
+  </ItemGroup>
+
+  <!-- Brings beacons.light up to date before it is embedded. The tool traces only the Beacons whose map changed and
+       leaves an unchanged file alone, so the stamp, not the file, records that it has run. -->
+  <Target Name="UpdateBeaconLightCache"
+          DependsOnTargets="ResolveProjectReferences"
+          BeforeTargets="PrepareResources"
+          Condition="'$(DesignTimeBuild)' != 'true'"
+          Inputs="@(LightCacheInput);@(LightBakerAssembly);@(LightBakerAssembly->'%(RootDir)%(Directory)Beacon.Core.dll')"
+          Outputs="$(LightCacheStamp)">
+    <Exec Command="dotnet &quot;@(LightBakerAssembly->'%(FullPath)')&quot; &quot;$(MSBuildProjectDirectory)\..\Content&quot;"
+          StandardOutputImportance="high" />
+    <Touch Files="$(LightCacheStamp)" AlwaysCreate="true" />
+    <ItemGroup>
+      <FileWrites Include="$(LightCacheStamp)" />
+    </ItemGroup>
+  </Target>
 
 </Project>

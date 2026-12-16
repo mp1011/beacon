@@ -1,10 +1,10 @@
 namespace Beacon.Core.Commands.Level;
 
 /// <summary>
-/// Lights a Beacon: spends one Light Charge, makes the Beacon active, then traces the level's light again so it lights
-/// the tiles around it. Does nothing, and returns false, when the player has no Light Charge or the Beacon is already lit.
+/// Lights a Beacon: spends one Light Charge, makes the Beacon active, then lights the active Beacons again (see
+/// <see cref="LightActiveBeacons"/>) so it lights the tiles around it. Does nothing, and returns false, when the player has no Light Charge or the Beacon is already lit.
 /// </summary>
-public sealed class LightBeacon(PlayerVitals vitals, TraceBeaconLight traceBeaconLight)
+public sealed class LightBeacon(PlayerVitals vitals, LightActiveBeacons lightActiveBeacons)
 {
     public bool Execute(LevelBeacon beacon)
     {
@@ -14,7 +14,7 @@ public sealed class LightBeacon(PlayerVitals vitals, TraceBeaconLight traceBeaco
         }
 
         beacon.Active = true;
-        traceBeaconLight.Execute();
+        lightActiveBeacons.Execute();
         return true;
     }
 }

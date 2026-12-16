@@ -19,7 +19,7 @@ public static partial class Program
         provider.GetRequiredService<LoadDarkLevelBands>().Execute();
         provider.GetRequiredService<LoadKnockbackSettings>().Execute();
         provider.GetRequiredService<LoadHudSheet>().Execute();
-        provider.GetRequiredService<LoadLevel>().Execute(1);
+        provider.GetRequiredService<LoadWorld>().Execute();
 
         // main.js calls Resize with the real size before the first frame.
         Raylib.InitWindow(ScreenLayout.Width, ScreenLayout.Height, title: "Beacon");

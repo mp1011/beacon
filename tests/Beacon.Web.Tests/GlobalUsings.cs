@@ -16,6 +16,7 @@ global using Beacon.Core.Models.Level;
 global using Beacon.Core.Models.Light;
 global using Beacon.Core.Models.Spatial;
 global using Beacon.Core.Models.View;
+global using Beacon.Core.Models.World;
 global using Beacon.Core.Tests.Architecture;
 global using Beacon.Web.Commands.Content;
 global using Beacon.Web.Commands.Input;

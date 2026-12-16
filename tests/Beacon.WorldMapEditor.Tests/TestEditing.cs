@@ -32,6 +32,29 @@ internal static class TestEditing
         return state;
     }
 
+    /// <summary>A clean state holding two regions side by side, one of them selected.</summary>
+    public static EditorState TwoRegions(WorldImages images, int selected)
+    {
+        var state = Regions(images, Region(name: "a", x: 0, y: 0), Region(name: "b", x: 50, y: 0));
+        state.SelectedRegion = selected;
+        return state;
+    }
+
+    /// <summary>An unsaved state with one region, whose files belong in the folder.</summary>
+    public static EditorState Unsaved(string folder)
+    {
+        var state = new EditorState
+        {
+            ConfigPath = Path.Combine(folder, path2: "world_generation.json"),
+            RegionsPath = Path.Combine(folder, path2: "World", path3: "regions.json"),
+            BeaconsPath = Path.Combine(folder, path2: "World", path3: "beacons.json"),
+            Settings = TestWorlds.Settings(),
+            Dirty = true,
+        };
+        state.Regions.Add(Region(name: "a", x: 0, y: 0));
+        return state;
+    }
+
     public static BeginRegionDrag BeginDrag() => new(new FindRegionHandle(), new SelectWorldRegion());
 
     public static ContinueRegionDrag ContinueDrag() => new(new CheckWorldRegionPlacement());
@@ -49,11 +72,36 @@ internal static class TestEditing
 
     public static SaveWorld Save() => new(
         saveRegions: new SaveWorldRegions(new FormatWorldRegions()),
+        saveBeacons: new SaveWorldBeacons(new FormatWorldBeacons()),
         saveSettings: new SaveWorldGenerationSettings(new FormatWorldGenerationSettings()),
         export: Export()
     );
 
     public static ExportRegionTileMaps Export() => new(new WriteRegionTileMap());
+
+    public static SetWorldTile SetTile(WorldImages images) => new(images);
+
+    public static OpenWorld Open(WorldImages images, DarkLevelBands? bands = null) => new(
+        parseSettings: new ParseWorldGenerationSettings(new ValidateWorldGenerationSettings()),
+        generateWorld: GenerateWorld(images),
+        images,
+        ParseRegions(),
+        readTileMaps: new ReadRegionTileMaps(new ReadRegionTileMap()),
+        applyTileMaps: new ApplyRegionTileMaps(SetTile(images)),
+        parseBeacons: new ParseWorldBeacons(),
+        parseBands: new ParseDarkLevelBands(bands ?? new DarkLevelBands())
+    );
+
+    /// <summary>Dark Level bands of the tests' own choosing: the last one starts 30 tiles out.</summary>
+    public static string BandsJson()
+    {
+        var bounded = new[] { 2, 5, 10, 20, 30 }.Select(bound => $"\"upToDistance\": {bound}, ").Append("");
+        var bands = bounded.Select(bound =>
+            $"{{ {bound}\"staminaLimit\": 0, \"staminaRecoveryMultiplier\": 1, \"damageTakenMultiplier\": 1, "
+            + "\"speedMultiplier\": 1, \"sightMultiplier\": 1, \"respawnHpLimit\": 0 }");
+        var joined = string.Join(separator: ",", values: bands);
+        return $"{{ \"killDistance\": 1, \"pushSpeed\": 0, \"bands\": [{joined}] }}";
+    }
 
     public static SettingField Field(string name) => SettingFields.All.Single(field => field.Name == name);
 }

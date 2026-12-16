@@ -29,7 +29,7 @@ public class UpdateBeaconLightingTests
         }
 
         StandAtTheUnlitBeacon();
-        var lightBeacon = new LightBeacon(_vitals, traceBeaconLight: Trace());
+        var lightBeacon = new LightBeacon(_vitals, lightActiveBeacons: _map.Lighter(_light));
         _update = new UpdateBeaconLighting(
             new FindBeaconToLight(tileMap: _map, _player, _vitals),
             _input,
@@ -38,7 +38,7 @@ public class UpdateBeaconLightingTests
         );
     }
 
-    private TraceBeaconLight Trace() => new(tileMap: _map, lightMap: _light, findTileType: _map.TypeFinder());
+    private TraceBeaconLight Trace() => _map.Tracer(_light);
 
     private LevelBeacon Unlit => _map.Beacons[1];
 

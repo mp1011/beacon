@@ -6,18 +6,7 @@ public sealed class SaveWorldRegionsTests : IDisposable
 
     public void Dispose() => Directory.Delete(path: _folder, recursive: true);
 
-    private EditorState State()
-    {
-        var state = new EditorState
-        {
-            ConfigPath = Path.Combine(_folder, path2: "world_generation.json"),
-            RegionsPath = Path.Combine(_folder, path2: "World", path3: "regions.json"),
-            Settings = TestWorlds.Settings(),
-            Dirty = true,
-        };
-        state.Regions.Add(TestEditing.Region(name: "a", x: 0, y: 0));
-        return state;
-    }
+    private EditorState State() => TestEditing.Unsaved(_folder);
 
     [Theory]
     [InlineData("\n")]

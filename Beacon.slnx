@@ -7,6 +7,7 @@
     <Project Path="tests/Beacon.AnimationEditor.Tests/Beacon.AnimationEditor.Tests.csproj" />
     <Project Path="tests/Beacon.Analyzers.Tests/Beacon.Analyzers.Tests.csproj" />
     <Project Path="tests/Beacon.Core.Tests/Beacon.Core.Tests.csproj" />
+    <Project Path="tests/Beacon.LightBaker.Tests/Beacon.LightBaker.Tests.csproj" />
     <Project Path="tests/Beacon.PixelSnap.Tests/Beacon.PixelSnap.Tests.csproj" />
     <Project Path="tests/Beacon.RegionEditor.Tests/Beacon.RegionEditor.Tests.csproj" />
     <Project Path="tests/Beacon.Web.Tests/Beacon.Web.Tests.csproj" />
@@ -15,6 +16,7 @@
   <Folder Name="/tools/">
     <Project Path="tools/Beacon.Analyzers/Beacon.Analyzers.csproj" />
     <Project Path="tools/Beacon.AnimationEditor/Beacon.AnimationEditor.csproj" />
+    <Project Path="tools/Beacon.LightBaker/Beacon.LightBaker.csproj" />
     <Project Path="tools/Beacon.PixelSnap/Beacon.PixelSnap.csproj" />
     <Project Path="tools/Beacon.RegionEditor/Beacon.RegionEditor.csproj" />
     <Project Path="tools/Beacon.WorldMapEditor/Beacon.WorldMapEditor.csproj" />

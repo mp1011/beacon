@@ -10,7 +10,7 @@ public class TraceBeaconLightTests
     private void Trace(int beaconX, int beaconY)
     {
         _map.SetBeacon(x: beaconX, y: beaconY);
-        new TraceBeaconLight(tileMap: _map, lightMap: _light, findTileType: _map.TypeFinder()).Execute();
+        _map.Tracer(_light).Execute();
     }
 
     private float PathLength(int x, int y) => _light.PathLengthAt(new TileCoordinate(x, y));
@@ -98,7 +98,7 @@ public class TraceBeaconLightTests
     }
 
     private void TraceAll() =>
-        new TraceBeaconLight(tileMap: _map, lightMap: _light, findTileType: _map.TypeFinder()).Execute();
+        _map.Tracer(_light).Execute();
 
     [Fact]
     public void WithTwoActiveBeaconsATileTakesTheShorterPath()

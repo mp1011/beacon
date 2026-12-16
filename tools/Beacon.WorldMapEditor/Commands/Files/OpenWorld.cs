@@ -1,14 +1,20 @@
 namespace Beacon.WorldMapEditor.Commands.Files;
 
 /// <summary>
-/// Loads the tile sheet art and the regions of <c>World/regions.json</c>, if there are any, and generates the world from
-/// <c>Config/world_generation.json</c>.
+/// Loads the tile sheet art, the Dark Level bands, and the regions of <c>World/regions.json</c> and Beacons of
+/// <c>World/beacons.json</c>, if there are any, generates the world from <c>Config/world_generation.json</c> and lays the
+/// regions' saved tile maps over it.
 /// </summary>
+[ExceedsDependencyLimit("each file the editor opens is read by its own Command")]
 public sealed class OpenWorld(
     ParseWorldGenerationSettings parseSettings,
     GenerateWorld generateWorld,
     WorldImages images,
-    ParseWorldRegions parseRegions)
+    ParseWorldRegions parseRegions,
+    ReadRegionTileMaps readTileMaps,
+    ApplyRegionTileMaps applyTileMaps,
+    ParseWorldBeacons parseBeacons,
+    ParseDarkLevelBands parseBands)
 {
     public void Execute(EditorState state, string contentDirectory)
     {
@@ -16,7 +22,22 @@ public sealed class OpenWorld(
         var settings = parseSettings.Execute(File.ReadAllText(configPath));
 
         var regionsPath = Path.Combine(contentDirectory, path2: "World", path3: "regions.json");
-        var regions = ReadRegions(regionsPath);
+        var regions = File.Exists(regionsPath) ? Read(regionsPath, parse: parseRegions.Execute) : [];
+
+        var beaconsPath = Path.Combine(contentDirectory, path2: "World", path3: "beacons.json");
+        var beacons = File.Exists(beaconsPath) ? Read(beaconsPath, parse: parseBeacons.Execute) : [];
+
+        Read(
+            path: Path.Combine(contentDirectory, path2: "Config", path3: "dark_level_bands.json"),
+            parse: json =>
+            {
+                parseBands.Execute(json);
+                return true;
+            }
+        );
+
+        var tileMapsFolder = Path.Combine(contentDirectory, path2: "World", path3: "Regions");
+        var tileMaps = readTileMaps.Execute(regions, tileMapsFolder);
 
         // Copied, so that the file is not held open.
         using (var sheet = Image.FromFile(Path.Combine(contentDirectory, path2: "tiles.pixels.png")))
@@ -35,18 +56,19 @@ public sealed class OpenWorld(
         state.SelectedRegion = -1;
         state.Drag = null;
         state.Ghost = null;
+        state.BeaconsPath = beaconsPath;
+        state.Beacons.Clear();
+        state.Beacons.AddRange(beacons);
+        state.BeaconDrag = null;
+        applyTileMaps.Execute(state, tileMaps);
     }
 
-    private List<WorldRegion> ReadRegions(string path)
+    /// <summary>Parses a file, naming it in the error if it breaks a rule.</summary>
+    private static T Read<T>(string path, Func<string, T> parse)
     {
-        if (!File.Exists(path))
-        {
-            return [];
-        }
-
         try
         {
-            return parseRegions.Execute(File.ReadAllText(path));
+            return parse(File.ReadAllText(path));
         }
         catch (FormatException exception)
         {

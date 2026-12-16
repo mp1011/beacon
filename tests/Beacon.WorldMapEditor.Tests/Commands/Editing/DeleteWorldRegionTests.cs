@@ -6,16 +6,7 @@ public sealed class DeleteWorldRegionTests : IDisposable
 
     public void Dispose() => _images.Dispose();
 
-    private EditorState State(int selected = 0)
-    {
-        var state = TestEditing.Regions(
-            _images,
-            TestEditing.Region(name: "a", x: 0, y: 0),
-            TestEditing.Region(name: "b", x: 50, y: 0)
-        );
-        state.SelectedRegion = selected;
-        return state;
-    }
+    private EditorState State(int selected = 0) => TestEditing.TwoRegions(_images, selected);
 
     [Fact]
     public void RemovesTheSelectedRegionAndMarksDirty()

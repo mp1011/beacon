@@ -22,7 +22,7 @@ internal static class TestDarkLevels
         var map = TestTileMaps.Open();
         var light = new LightMap();
         map.SetBeacon(x: 0, y: 0);
-        new TraceBeaconLight(tileMap: map, lightMap: light, findTileType: map.TypeFinder()).Execute();
+        map.Tracer(light).Execute();
         return new FindDarkLevel(
             darkLevelBands: bands,
             new MeasureLightDistance(tileMap: map, lightMap: light, findTileType: map.TypeFinder())

@@ -26,4 +26,7 @@ public sealed class InputState
 
     /// <summary>Number of a level the player asked to warp to that has not been loaded yet.</summary>
     public int? RequestedLevel { get; set; }
+
+    /// <summary>Whether the player asked to return to the world, which has not been loaded yet.</summary>
+    public bool WorldRequested { get; set; }
 }

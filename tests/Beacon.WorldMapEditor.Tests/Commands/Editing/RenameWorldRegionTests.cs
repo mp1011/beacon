@@ -6,16 +6,7 @@ public sealed class RenameWorldRegionTests : IDisposable
 
     public void Dispose() => _images.Dispose();
 
-    private EditorState State(int selected = 0)
-    {
-        var state = TestEditing.Regions(
-            _images,
-            TestEditing.Region(name: "a", x: 0, y: 0),
-            TestEditing.Region(name: "b", x: 50, y: 0)
-        );
-        state.SelectedRegion = selected;
-        return state;
-    }
+    private EditorState State(int selected = 0) => TestEditing.TwoRegions(_images, selected);
 
     private static string? Rename(EditorState state, string name) =>
         new RenameWorldRegion(new CheckWorldRegionName()).Execute(state, name);

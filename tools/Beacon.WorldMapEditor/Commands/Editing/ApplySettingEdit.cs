@@ -3,24 +3,40 @@ namespace Beacon.WorldMapEditor.Commands.Editing;
 /// <summary>
 /// Applies what was typed into a setting and regenerates the world. An edit that is not a number or breaks a rule is
 /// kept in <see cref="EditorState.Rejected"/> and applied once other edits make it valid, so that a minimum can be
-/// raised past its maximum before the maximum is.
+/// raised past its maximum before the maximum is. When there are drawn tiles to lose it asks first, and a refusal
+/// drops the edit.
 /// </summary>
 public sealed class ApplySettingEdit(ValidateWorldGenerationSettings validate, GenerateWorld generateWorld)
 {
-    public void Execute(EditorState state, SettingField field, string text)
+    public void Execute(EditorState state, SettingField field, string text, Func<bool> confirmErase)
     {
         if (state.Settings is not { } current)
         {
             return;
         }
 
+        var waiting = new Dictionary<string, RejectedEdit>(state.Rejected);
         state.Rejected[field.Name] = new RejectedEdit(text, Error: "");
         var settings = ApplyRejected(state, settings: current);
-        if (settings != current)
+        if (settings == current)
         {
-            generateWorld.Execute(state, settings);
-            state.Dirty = true;
+            return;
         }
+
+        if (state.Painted.Count > 0 && !confirmErase())
+        {
+            waiting.Remove(field.Name);
+            state.Rejected.Clear();
+            foreach (var (name, edit) in waiting)
+            {
+                state.Rejected.Add(key: name, value: edit);
+            }
+
+            return;
+        }
+
+        generateWorld.Execute(state, settings);
+        state.Dirty = true;
     }
 
     /// <summary>

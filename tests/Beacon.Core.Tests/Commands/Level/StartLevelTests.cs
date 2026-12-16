@@ -18,8 +18,10 @@ public class StartLevelTests
             new ResetActors(player, new PlayerVitals(), playerSprite: new ActorSprite(), roster),
             new SpawnActors(tileMap: map, player, roster, TestEnemyTypes.Templates(), placeOnTile),
             new CenterCameraOnPlayer(camera, player),
+            new PlaceNearbyRegions(tileMap: map, new WorldStreaming(), new PlaceTileRegions(map)),
             new PlaceBeaconsOnTiles(tileMap: map, beaconSheets: new BeaconSheets()),
-            new TraceBeaconLight(tileMap: map, lightMap: light, findTileType: map.TypeFinder())
+            lightActiveBeacons: map.Lighter(light),
+            player
         )
             .Execute();
 

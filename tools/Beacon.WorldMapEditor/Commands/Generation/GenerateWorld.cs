@@ -16,5 +16,7 @@ public sealed class GenerateWorld(
         images.Overview = overview;
         state.Settings = settings;
         state.World = world;
+        // The drawn tiles were in the world just replaced.
+        state.Painted.Clear();
     }
 }

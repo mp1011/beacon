@@ -1,18 +1,20 @@
 namespace Beacon.WorldMapEditor.Commands.Files;
 
 /// <summary>
-/// Writes the regions, the generation settings and each region's tile map, and clears the unsaved-changes flag. Returns
+/// Writes the regions, the Beacons, the generation settings and each region's tile map, and clears the unsaved-changes flag. Returns
 /// how many tile map files were written and removed.
 /// </summary>
 public sealed class SaveWorld(
     SaveWorldRegions saveRegions,
+    SaveWorldBeacons saveBeacons,
     SaveWorldGenerationSettings saveSettings,
     ExportRegionTileMaps export)
 {
     public (int Written, int Removed) Execute(EditorState state)
     {
-        // The settings after the regions: saving them clears the flag, which must stay set if either cannot be written.
+        // The settings last: saving them clears the flag, which must stay set if any of these cannot be written.
         saveRegions.Execute(state);
+        saveBeacons.Execute(state);
         saveSettings.Execute(state);
         if (state.World is not { } world)
         {

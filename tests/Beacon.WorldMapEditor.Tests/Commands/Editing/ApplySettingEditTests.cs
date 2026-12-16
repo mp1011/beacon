@@ -17,7 +17,12 @@ public sealed class ApplySettingEditTests : IDisposable
 
     public void Dispose() => _images.Dispose();
 
-    private void Edit(string name, string text) => _apply.Execute(_state, field: TestEditing.Field(name), text);
+    private void Edit(string name, string text) => _apply.Execute(
+        _state,
+        field: TestEditing.Field(name),
+        text,
+        confirmErase: () => true
+    );
 
     [Fact]
     public void AValidEditChangesTheSettingsAndWorldAndMarksThemDirty()
@@ -99,5 +104,50 @@ public sealed class ApplySettingEditTests : IDisposable
         Assert.Equal(expected: 200, actual: _state.Settings.MountainWidthMin);
         Assert.Equal(expected: 300, actual: _state.Settings.MountainWidthMax);
         Assert.Equal(expected: ["width"], actual: _state.Rejected.Keys);
+    }
+
+    private void Paint() => TestEditing.SetTile(_images)
+        .Execute(_state, tile: new TileCoordinate(X: 5, Y: -100), id: WorldTiles.Ground);
+
+    [Fact]
+    public void DecliningToLoseDrawnTilesChangesNothing()
+    {
+        Paint();
+        var world = _state.World;
+
+        _apply.Execute(_state, field: TestEditing.Field("width"), text: "200", confirmErase: () => false);
+
+        Assert.Equal(expected: TestWorlds.Settings(), actual: _state.Settings);
+        Assert.Same(expected: world, actual: _state.World);
+        Assert.Single(_state.Painted);
+        Assert.Empty(_state.Rejected);
+    }
+
+    [Fact]
+    public void ConfirmingRebuildsTheWorldWithoutTheDrawnTiles()
+    {
+        Paint();
+
+        Edit(name: "width", text: "200");
+
+        Assert.Equal(expected: 200, actual: _state.World!.Width);
+        Assert.Empty(_state.Painted);
+    }
+
+    [Theory]
+    [InlineData(false, "200")]
+    [InlineData(true, "")]
+    public void DoesNotAskWithNothingDrawnOrNothingToChange(bool painted, string text)
+    {
+        if (painted)
+        {
+            Paint();
+        }
+
+        var asked = false;
+
+        _apply.Execute(_state, field: TestEditing.Field("width"), text, confirmErase: () => asked = true);
+
+        Assert.False(asked);
     }
 }

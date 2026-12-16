@@ -1,14 +1,24 @@
 # World Map Editor
 
-`tools/Beacon.WorldMapEditor` is a WinForms tool (Windows only, `net10.0-windows`) that generates the whole world from `src/Content/Config/world_generation.json`, shows it, and marks out named regions of it. Run it with `dotnet run --project tools/Beacon.WorldMapEditor`; it finds `src/Content` by walking up from the build output to `Beacon.slnx`. Plan: `agent_docs/plans/december_2026/initial_world_map/plan.md`. The game does not use the world yet.
+`tools/Beacon.WorldMapEditor` is a WinForms tool (Windows only, `net10.0-windows`) that generates the whole world from `src/Content/Config/world_generation.json`, shows it, marks out named regions of it, draws or erases its tiles and places Beacons. Run it with `dotnet run --project tools/Beacon.WorldMapEditor`; it finds `src/Content` by walking up from the build output to `Beacon.slnx`. Plan: `agent_docs/plans/december_2026/initial_world_map/plan.md`. The game starts in the saved world (see "Loading in the game").
 
 ## Using it
 - The world opens fitted to the window, and stays fitted on resize until you pan or zoom.
-- Drag with the middle or right button, or use the arrow keys, to pan.
+- Drag with the middle button (or, in Regions and Beacons modes, the right), or use the arrow keys, to pan.
 - The mouse wheel zooms about the cursor, from the whole-world fit to 64 px per tile. Zooming all the way out re-centres the world, which is the way back after panning it off screen.
 - The status line shows the tile under the cursor (x from 0, y down with sea level at 0) and the zoom.
 
+## Modes
+The **Mode** menu chooses what the left and right buttons edit: **Regions** (the default), **Tiles** or **Beacons**.
+
+## Tiles
+- Hold the left button to draw ground (AA), one tile wide, and the right button to erase. Erasing leaves water (CB) from sea level (y >= 0) down and nothing above.
+- Drawing is kept when the world is saved, in the region files. **Tiles outside every region are not saved**; the status line counts them until a region covers them.
+- Every setting and **New seed** rebuild the world, which erases what was drawn, so the editor asks first. Refusing keeps the old value.
+
 ## Regions
+These apply in Regions mode, apart from the list and its buttons, which always work.
+
 - A region is a named rectangle of tiles, drawn over the map as an outline with its name. The list on the left holds them all.
 - Left-drag from empty world to draw one; releasing asks for its name, and cancelling discards it.
 - Click a region, or its name in the list, to select it. Drag inside to move it, or a corner handle to resize it.
@@ -16,11 +26,19 @@
 - Each side is `TileRegion.MinSize` to `TileRegion.MaxSize` tiles (the Core constants), regions never overlap (touching is fine), and names are unique and use only lowercase letters, digits and `_`, as they become file names. Windows device names (`con`, `prn`, `aux`, `nul`, `com0`-`com9`, `lpt0`-`lpt9`) are refused for the same reason.
 - A rectangle that breaks the overlap rule shows in red. A new one is then not created; a moved or resized region stays at its last valid bounds.
 
+## Beacons
+- **Add Beacon**, in the menu bar in this mode only, puts one on the tile at the centre of the view.
+- Left-drag a Beacon to move it. The nearest one under the cursor is grabbed.
+- Each has a yellow circle of its reach: the bound where the last, unbounded Dark Level starts in `dark_level_bands.json` (read at launch). Tile shading has its own, separate `LightMap.FalloffRadius`.
+- Beacons and circles show only in this mode. Rebuilding the world keeps them.
+- There is no way to delete one in the editor; remove its line from the file.
+- They are saved to `src/Content/World/beacons.json`: `{ "beacons": [ "X,Y" ] }` in tiles, one a line, in the order they were added. A missing file means none; a broken one is refused at launch like a broken `regions.json`. The game places them all and starts the player at the first one, the only one lit; test levels 1-3 keep the Beacons of their level files.
+
 ## Tuning
 - The panel on the right has one box per setting, grouped as World bounds, Mountains, Roughness and Limits. Each keystroke regenerates the world (about 20 ms at the default size) and keeps the pan and zoom.
 - A value that is not a number or breaks a rule is shaded, marked, and explained under the boxes. It is not applied, so the last valid world stays. It is applied by itself once other edits make it valid: a minimum can be raised past its maximum before the maximum is.
 - **New seed** picks a random seed.
-- **Save** (Ctrl+S) writes the regions, the settings in use (never a rejected value) and each region's tile map, then says in the status line how many tile map files it wrote and removed. `*` in the title marks unsaved changes, and closing with them asks to save, discard or cancel.
+- **Save** (Ctrl+S) writes the regions, the Beacons, the settings in use (never a rejected value) and each region's tile map, then says in the status line how many tile map files it wrote and removed. `*` in the title marks unsaved changes, and closing with them asks to save, discard or cancel.
 - The arrow keys move the caret while a box has focus, and choose a region while the list has it. Move the mouse over the map to pan with them again.
 
 ## Generation
@@ -36,10 +54,12 @@
 - Regions are not tied to the world's bounds: a drag can reach past them, and tuning can shrink the world from under a region.
 
 ## Region tile maps
-`src/Content/World/Regions/<name>.region` holds one region's tiles, cut from the generated world. The game does not load these yet.
+`src/Content/World/Regions/<name>.region` holds one region's tiles, cut from the world as shown: generated, with what was drawn. The game loads them (see "Loading in the game").
+
+At launch the editor generates the world and lays each region's file over it, so drawn tiles come back. A broken file is refused like a broken `regions.json`. Tiles that differ from the generated ones count as drawn, including any left by editing `world_generation.json` outside the editor: the saved files win until a setting is changed in the editor.
 
 ### Folder rules
-- Every save rewrites a file for every region; the generator is the source of truth, so hand edits are lost.
+- Every save rewrites a file for every region from the world in the editor.
 - A `.region` file that matches no region (deleted or renamed) is removed. Anything else in the folder is left alone.
 - Each file is written under a temporary `.tmp` name and moved into place, so a failed save leaves no half-written `.region`.
 - A file that cannot be written or removed stops the save with an error naming it, and the document stays unsaved. Files handled before it keep their new content; saving again finishes the job.
@@ -61,10 +81,18 @@ Little-endian. `n` is the length of the sheet name, `w` and `h` the size in tile
 
 - With the `tiles` sheet the header is 24 bytes. Ids are 0 empty, 1 ground (AA) and 18 water (CB).
 - Tiles of a region that reach outside the generated world are empty.
-- `WriteRegionTileMap` and `ReadRegionTileMap` are the whole format and use no WinForms, so a Core reader can be ported from the latter. It returns Core's `TileRegion` (indexed `[x, y]`) and rejects another magic or version, and a file shorter or longer than its header says.
+- `WriteRegionTileMap` and `ReadRegionTileMap` are the whole format and are in `Beacon.Core/Commands/World/`. `ReadRegionTileMap` returns a `TileRegion` (indexed `[x, y]`) and rejects another magic or version, and a file shorter or longer than its header says.
+
+## Loading in the game
+- `Beacon.Web.csproj` embeds `src/Content/World/*.json` `Regions/*.region` and `beacons.light`, so a save shows up in the game after the game is rebuilt; the build first rebakes the light of the Beacons the edit changed (see "Light cache" in `beacon_light.md`).
+- `LoadWorld` (at launch, and on key 0) reads them; `ParseWorld` reads every region, places those near the spawn (see "Streaming" in `tile_regions.md`) and places every Beacon; `LoadLightCache` then takes each Beacon's light from `beacons.light` (see "Light cache" in `beacon_light.md`). The player spawns on the first Beacon's tile and falls to the ground below. There are no enemies or tile layers.
+- The load fails, naming the file, for a missing or broken file, a `beacons.json` with no Beacons, a `.region` file that does not cover its `regions.json` bounds, or a `beacons.light` that lacks a Beacon or is out of date for one (the editor does not rebake it; building the game does).
+- The editor does not check where the first Beacon is: outside every region, or inside ground, the player starts stuck in solid.
+- The readers and region rules (`ParseWorldRegions`, `ParseWorldBeacons`, `ReadRegionTileMap`, `WriteRegionTileMap`, `CheckWorldRegionName`, `CheckWorldRegionPlacement`) and `WorldRegion` live in Core, shared by the game and the editor.
 
 ## Design notes
-- `SaveWorld` writes the regions, then the settings, then the tile maps. The settings save clears the unsaved flag, so `SaveWorld` sets it again until the tile maps are written.
+- `EditorState.Painted` holds only the tiles that differ from the generated world. `SetWorldTile` is the one place that changes a tile: it keeps `Painted`, the overview bitmap and the unsaved flag in step.
+- `SaveWorld` writes the regions, then the Beacons, then the settings, then the tile maps. The settings save clears the unsaved flag, so `SaveWorld` sets it again until the tile maps are written.
 - A press that travels under `ContinueRegionDrag.ClickDistance` screen pixels is a click: zoomed out, one pixel is several tiles.
 - Corners are grabbed within `FindRegionHandle.GrabDistance` pixels, less from inside a small region so that it can still be moved.
 - The drag conventions are copied from the Region Editor; no code is shared.

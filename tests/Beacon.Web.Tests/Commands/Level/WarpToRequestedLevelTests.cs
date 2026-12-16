@@ -21,6 +21,17 @@ public class WarpToRequestedLevelTests
     }
 
     [Fact]
+    public void LoadsTheRequestedWorldOnce()
+    {
+        Get<InputState>().WorldRequested = true;
+
+        Get<WarpToRequestedLevel>().Execute();
+
+        Assert.NotEmpty(Get<TileMap>().Beacons);
+        Assert.False(Get<InputState>().WorldRequested);
+    }
+
+    [Fact]
     public void WithoutARequestLeavesTheGameAlone()
     {
         var player = Get<Player>();

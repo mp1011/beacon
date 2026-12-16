@@ -1,9 +1,10 @@
 namespace Beacon.WorldMapEditor.Views;
 
 /// <summary>
-/// Shows the world and its regions. Dragging with the left button draws, moves or resizes a region, with the middle or
-/// right button pans, and the wheel zooms about the cursor. The view stays fitted to the window until the first pan or
-/// zoom.
+/// Shows the world, its regions and, in Beacons mode, its Beacons. In Beacons mode the left button drags a Beacon and the
+/// right button pans. In Regions mode dragging with the left button draws, moves or resizes a region and
+/// with the right button pans; in Tiles mode the left button draws ground and the right erases. In both the middle
+/// button pans and the wheel zooms about the cursor. The view stays fitted to the window until the first pan or zoom.
 /// </summary>
 [ExceedsDependencyLimit("the canvas wires each action to its own Command; grouping them would be artificial")]
 public sealed class WorldCanvas : Panel
@@ -21,7 +22,17 @@ public sealed class WorldCanvas : Panel
     private readonly BeginRegionDrag _beginRegionDrag;
     private readonly ContinueRegionDrag _continueRegionDrag;
     private readonly EndRegionDrag _endRegionDrag;
+    private readonly PaintTiles _paintTiles;
+    private readonly DrawWorldBeacons _drawWorldBeacons;
+    private readonly AddWorldBeacon _addWorldBeacon;
+    private readonly FindWorldBeacon _findWorldBeacon;
+    private readonly BeginBeaconDrag _beginBeaconDrag;
+    private readonly ContinueBeaconDrag _continueBeaconDrag;
     private Point? _dragFrom;
+
+    /// <summary>The button drawing or erasing tiles, or <see cref="MouseButtons.None"/>.</summary>
+    private MouseButtons _stroke;
+    private TileCoordinate? _strokeTile;
 
     public WorldCanvas(
         EditorState state,
@@ -34,7 +45,13 @@ public sealed class WorldCanvas : Panel
         FindRegionHandle findRegionHandle,
         BeginRegionDrag beginRegionDrag,
         ContinueRegionDrag continueRegionDrag,
-        EndRegionDrag endRegionDrag)
+        EndRegionDrag endRegionDrag,
+        PaintTiles paintTiles,
+        DrawWorldBeacons drawWorldBeacons,
+        AddWorldBeacon addWorldBeacon,
+        FindWorldBeacon findWorldBeacon,
+        BeginBeaconDrag beginBeaconDrag,
+        ContinueBeaconDrag continueBeaconDrag)
     {
         _state = state;
         _view = view;
@@ -47,6 +64,12 @@ public sealed class WorldCanvas : Panel
         _beginRegionDrag = beginRegionDrag;
         _continueRegionDrag = continueRegionDrag;
         _endRegionDrag = endRegionDrag;
+        _paintTiles = paintTiles;
+        _drawWorldBeacons = drawWorldBeacons;
+        _addWorldBeacon = addWorldBeacon;
+        _findWorldBeacon = findWorldBeacon;
+        _beginBeaconDrag = beginBeaconDrag;
+        _continueBeaconDrag = continueBeaconDrag;
         DoubleBuffered = true;
         ResizeRedraw = true;
         Dock = DockStyle.Fill;
@@ -56,7 +79,7 @@ public sealed class WorldCanvas : Panel
     /// <summary>Raised when the cursor or the view under it moved.</summary>
     public event EventHandler? Moved;
 
-    /// <summary>Raised when a left drag changed the selection, a region or the ghost.</summary>
+    /// <summary>Raised when a drag changed the selection, a region, the ghost, a Beacon or the tiles.</summary>
     public event EventHandler? Edited;
 
     /// <summary>Raised when a new region has been drawn out and needs a name.</summary>
@@ -69,6 +92,13 @@ public sealed class WorldCanvas : Panel
     {
         _panView.Execute(_view, dx, dy);
         Changed();
+    }
+
+    /// <summary>Adds a Beacon at the centre of what is shown.</summary>
+    public void AddBeacon()
+    {
+        _addWorldBeacon.Execute(_state, _view, canvas: ClientSize);
+        MapEdited();
     }
 
     protected override void OnPaint(PaintEventArgs e)
@@ -85,6 +115,7 @@ public sealed class WorldCanvas : Panel
 
         _drawWorldView.Execute(e.Graphics, canvas: ClientSize, world, _view);
         _drawWorldRegions.Execute(e.Graphics, _state, _view);
+        _drawWorldBeacons.Execute(e.Graphics, _state, _view);
     }
 
     protected override void OnResize(EventArgs eventargs)
@@ -130,14 +161,28 @@ public sealed class WorldCanvas : Panel
     protected override void OnMouseDown(MouseEventArgs e)
     {
         base.OnMouseDown(e);
-        if (e.Button is MouseButtons.Middle or MouseButtons.Right)
+        var tiles = _state.Mode == EditorMode.Tiles;
+        if (tiles && e.Button is MouseButtons.Left or MouseButtons.Right)
+        {
+            _stroke = e.Button;
+            _strokeTile = null;
+            PaintAt(e.Location);
+        }
+        else if (e.Button is MouseButtons.Middle or MouseButtons.Right)
         {
             _dragFrom = e.Location;
             Cursor = Cursors.SizeAll;
         }
-        else if (e.Button == MouseButtons.Left && _beginRegionDrag.Execute(_state, _view, screen: e.Location))
+        else if (_state.Mode == EditorMode.Beacons)
         {
-            RegionsChanged();
+            if (e.Button == MouseButtons.Left && _beginBeaconDrag.Execute(_state, _view, screen: e.Location))
+            {
+                MapEdited();
+            }
+        }
+        else if (!tiles && e.Button == MouseButtons.Left && _beginRegionDrag.Execute(_state, _view, screen: e.Location))
+        {
+            MapEdited();
         }
     }
 
@@ -155,10 +200,34 @@ public sealed class WorldCanvas : Panel
             Moved?.Invoke(sender: this, e: EventArgs.Empty);
         }
 
-        if (_state.Drag is not null)
+        if (_stroke != MouseButtons.None)
+        {
+            PaintAt(e.Location);
+        }
+        else if (_state.Mode == EditorMode.Tiles)
+        {
+            if (_dragFrom is null)
+            {
+                Cursor = Cursors.Cross;
+            }
+        }
+        else if (_state.BeaconDrag is not null)
+        {
+            _continueBeaconDrag.Execute(_state, _view, screen: e.Location);
+            MapEdited();
+        }
+        else if (_state.Mode == EditorMode.Beacons)
+        {
+            if (_dragFrom is null)
+            {
+                var over = _findWorldBeacon.Execute(_state, _view, screen: e.Location) >= 0;
+                Cursor = over ? Cursors.SizeAll : Cursors.Default;
+            }
+        }
+        else if (_state.Drag is not null)
         {
             _continueRegionDrag.Execute(_state, _view, screen: e.Location);
-            RegionsChanged();
+            MapEdited();
         }
         else if (_dragFrom is null)
         {
@@ -169,15 +238,24 @@ public sealed class WorldCanvas : Panel
     protected override void OnMouseUp(MouseEventArgs e)
     {
         base.OnMouseUp(e);
-        if (e.Button is MouseButtons.Middle or MouseButtons.Right)
+        if (e.Button == _stroke)
+        {
+            _stroke = MouseButtons.None;
+        }
+        else if (e.Button == MouseButtons.Middle || (e.Button == MouseButtons.Right && _dragFrom is not null))
         {
             _dragFrom = null;
             Cursor = Cursors.Default;
         }
+        else if (e.Button == MouseButtons.Left && _state.BeaconDrag is not null)
+        {
+            _state.BeaconDrag = null;
+            MapEdited();
+        }
         else if (e.Button == MouseButtons.Left && _state.Drag is not null)
         {
             var drawn = _endRegionDrag.Execute(_state);
-            RegionsChanged();
+            MapEdited();
             if (drawn is { } bounds)
             {
                 RegionDrawn?.Invoke(bounds);
@@ -189,10 +267,20 @@ public sealed class WorldCanvas : Panel
     protected override void OnMouseCaptureChanged(EventArgs e)
     {
         base.OnMouseCaptureChanged(e);
+        if (!Capture && (MouseButtons & _stroke) == MouseButtons.None)
+        {
+            _stroke = MouseButtons.None;
+        }
+
+        if (!Capture && !MouseButtons.HasFlag(MouseButtons.Left))
+        {
+            _state.BeaconDrag = null;
+        }
+
         if (!Capture && _state.Drag is not null && !MouseButtons.HasFlag(MouseButtons.Left))
         {
             _endRegionDrag.Execute(_state);
-            RegionsChanged();
+            MapEdited();
         }
     }
 
@@ -221,7 +309,19 @@ public sealed class WorldCanvas : Panel
         _ => Cursors.Default,
     };
 
-    private void RegionsChanged()
+    private void PaintAt(Point screen)
+    {
+        _strokeTile = _paintTiles.Execute(
+            _state,
+            _view,
+            screen,
+            previous: _strokeTile,
+            erase: _stroke == MouseButtons.Right
+        );
+        MapEdited();
+    }
+
+    private void MapEdited()
     {
         Invalidate();
         Edited?.Invoke(sender: this, e: EventArgs.Empty);

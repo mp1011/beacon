@@ -1,0 +1,30 @@
+namespace Beacon.WorldMapEditor.Commands.Editing;
+
+/// <summary>
+/// Draws ground, or erases to water from sea level down and to empty above it, on every tile from the previous one to
+/// the one under a screen point. Returns the tile reached, to be passed as the previous one of the next call.
+/// </summary>
+public sealed class PaintTiles(SetWorldTile setTile)
+{
+    public TileCoordinate Execute(EditorState state, WorldView view, Point screen, TileCoordinate? previous, bool erase)
+    {
+        var reached = new TileCoordinate(
+            X: (int)Math.Floor(view.WorldX(screen.X)),
+            Y: (int)Math.Floor(view.WorldY(screen.Y))
+        );
+        var from = previous ?? reached;
+        var steps = Math.Max(Math.Abs(reached.X - from.X), Math.Abs(reached.Y - from.Y));
+        for (var step = 0; step <= steps; step++)
+        {
+            var along = steps == 0 ? 0 : step / (double)steps;
+            var tile = new TileCoordinate(
+                X: from.X + (int)Math.Round((reached.X - from.X) * along),
+                Y: from.Y + (int)Math.Round((reached.Y - from.Y) * along)
+            );
+            var erased = tile.Y >= 0 ? WorldTiles.Water : WorldTiles.Empty;
+            setTile.Execute(state, tile, id: erase ? erased : WorldTiles.Ground);
+        }
+
+        return reached;
+    }
+}

@@ -99,7 +99,7 @@ public sealed class SettingsPanel : TableLayoutPanel
         var button = new Button { Text = "&New seed", AutoSize = true, Anchor = AnchorStyles.Right };
         button.Click += (_, _) =>
         {
-            _rollNewSeed.Execute(_state);
+            _rollNewSeed.Execute(_state, ConfirmErase);
             Applied();
         };
         AddRow(button);
@@ -112,7 +112,7 @@ public sealed class SettingsPanel : TableLayoutPanel
         {
             if (!_showing)
             {
-                _applySettingEdit.Execute(_state, field, box.Text);
+                _applySettingEdit.Execute(_state, field, box.Text, ConfirmErase);
                 Applied();
             }
         };
@@ -127,6 +127,17 @@ public sealed class SettingsPanel : TableLayoutPanel
         Controls.Add(control);
         SetColumnSpan(control, value: 2);
     }
+
+    /// <summary>Asked before a new world replaces one with drawn tiles.</summary>
+    private bool ConfirmErase() =>
+        MessageBox.Show(
+            owner: this,
+            text: "Changing the seed options rebuilds the world and erases all the tiles you have drawn. Continue?",
+            caption: "Erase drawn tiles?",
+            MessageBoxButtons.YesNo,
+            MessageBoxIcon.Warning,
+            defaultButton: MessageBoxDefaultButton.Button2
+        ) == DialogResult.Yes;
 
     private void Applied()
     {

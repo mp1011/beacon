@@ -13,11 +13,7 @@ public class MeasureLightDistanceTests
         findTileType: _map.TypeFinder()
     ).Execute(new TileCoordinate(x, y));
 
-    private void Trace() => new TraceBeaconLight(
-        tileMap: _map,
-        lightMap: _light,
-        findTileType: _map.TypeFinder()
-    ).Execute();
+    private void Trace() => _map.Tracer(_light).Execute();
 
     [Fact]
     public void AnEmptyTileInSightIsItsLightPathAway()

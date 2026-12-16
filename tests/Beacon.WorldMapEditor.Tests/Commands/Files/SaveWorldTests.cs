@@ -6,18 +6,7 @@ public sealed class SaveWorldTests : IDisposable
 
     public void Dispose() => Directory.Delete(path: _folder, recursive: true);
 
-    private EditorState State()
-    {
-        var state = new EditorState
-        {
-            ConfigPath = Path.Combine(_folder, path2: "world_generation.json"),
-            RegionsPath = Path.Combine(_folder, path2: "World", path3: "regions.json"),
-            Settings = TestWorlds.Settings(),
-            Dirty = true,
-        };
-        state.Regions.Add(TestEditing.Region(name: "a", x: 0, y: 0));
-        return state;
-    }
+    private EditorState State() => TestEditing.Unsaved(_folder);
 
     [Fact]
     public void WritesBothFilesAndClearsDirty()
@@ -32,6 +21,32 @@ public sealed class SaveWorldTests : IDisposable
         );
         Assert.True(File.Exists(state.ConfigPath));
         Assert.False(state.Dirty);
+    }
+
+    [Fact]
+    public void WritesTheBeacons()
+    {
+        var state = State();
+        state.Beacons.Add(new TileCoordinate(X: 3, Y: -4));
+
+        TestEditing.Save().Execute(state);
+
+        Assert.Equal(
+            expected: state.Beacons,
+            actual: new ParseWorldBeacons().Execute(File.ReadAllText(state.BeaconsPath))
+        );
+    }
+
+    [Fact]
+    public void StaysDirtyWhenTheBeaconsCannotBeWritten()
+    {
+        var state = State();
+        // A folder where the file should be.
+        Directory.CreateDirectory(state.BeaconsPath);
+
+        Assert.ThrowsAny<Exception>(() => TestEditing.Save().Execute(state));
+
+        Assert.True(state.Dirty);
     }
 
     [Fact]

@@ -1,7 +1,7 @@
 namespace Beacon.WorldMapEditor.Views;
 
 /// <summary>
-/// The editor window: the menu bar, the region list, the world canvas, the settings panel and a status line. The arrow
+/// The editor window: the menu bar (Save, the Regions, Tiles or Beacons mode and, in Beacons mode, Add Beacon), the region list, the world canvas, the settings panel and a status line. The arrow
 /// keys pan unless a setting or the list has focus; F2 renames the selected region, Delete removes it, Escape deselects
 /// it and Ctrl+S saves,
 /// saying in the status line how many region files it wrote and removed.
@@ -25,7 +25,10 @@ public sealed class EditorForm : Form
     private readonly SelectWorldRegion _selectRegion;
     private readonly DescribeSave _describeSave;
     private readonly ToolStripStatusLabel _status = new();
+    private readonly ToolStripButton _addBeacon = new("&Add Beacon") { Visible = false };
     private readonly ToolStripStatusLabel _saved = new();
+    private readonly DescribeUnsavedTiles _describeUnsavedTiles;
+    private readonly ToolStripStatusLabel _unsavedTiles = new() { ForeColor = Color.Firebrick };
 
     public EditorForm(
         EditorState state,
@@ -40,7 +43,8 @@ public sealed class EditorForm : Form
         RenameWorldRegion renameRegion,
         DeleteWorldRegion deleteRegion,
         SelectWorldRegion selectRegion,
-        DescribeSave describeSave)
+        DescribeSave describeSave,
+        DescribeUnsavedTiles describeUnsavedTiles)
     {
         _state = state;
         _view = view;
@@ -55,15 +59,20 @@ public sealed class EditorForm : Form
         _deleteRegion = deleteRegion;
         _selectRegion = selectRegion;
         _describeSave = describeSave;
+        _describeUnsavedTiles = describeUnsavedTiles;
 
         ClientSize = new Size(width: 1280, height: 760);
         KeyPreview = true;
 
         var menu = new MenuStrip();
         menu.Items.Add(new ToolStripMenuItem(text: "&Save", image: null, onClick: (_, _) => Save()));
+        menu.Items.Add(ModeMenu());
+        _addBeacon.Click += (_, _) => _canvas.AddBeacon();
+        menu.Items.Add(_addBeacon);
         var statusBar = new StatusStrip();
         statusBar.Items.Add(_status);
         statusBar.Items.Add(_saved);
+        statusBar.Items.Add(_unsavedTiles);
         _canvas.Moved += (_, _) => ShowStatus();
 
         _settings.Edited += (_, _) =>
@@ -161,6 +170,29 @@ public sealed class EditorForm : Form
     {
         base.OnFormClosing(e);
         e.Cancel = !MayClose();
+    }
+
+    private ToolStripMenuItem ModeMenu()
+    {
+        var mode = new ToolStripMenuItem("&Mode");
+        foreach (var choice in Enum.GetValues<EditorMode>())
+        {
+            var item = new ToolStripMenuItem(choice.ToString()) { Checked = choice == _state.Mode };
+            item.Click += (_, _) =>
+            {
+                _state.Mode = choice;
+                foreach (ToolStripMenuItem other in mode.DropDownItems)
+                {
+                    other.Checked = other == item;
+                }
+
+                _addBeacon.Visible = choice == EditorMode.Beacons;
+                _canvas.Invalidate();
+            };
+            mode.DropDownItems.Add(item);
+        }
+
+        return mode;
     }
 
     /// <summary>False if the user cancels, or asks to save and the save fails.</summary>
@@ -282,6 +314,7 @@ public sealed class EditorForm : Form
 
         Text = $"Beacon World Map Editor{(_state.Dirty ? " *" : "")}";
         ShowStatus();
+        _unsavedTiles.Text = _describeUnsavedTiles.Execute(_state);
         _regions.ShowRegions();
         _canvas.Invalidate();
     }

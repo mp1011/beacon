@@ -1,0 +1,35 @@
+namespace Beacon.WorldMapEditor.Commands.Files;
+
+/// <summary>
+/// Reads the <c>&lt;name&gt;.region</c> file of each region that has one. A broken file throws
+/// <see cref="FormatException"/> naming it.
+/// </summary>
+public sealed class ReadRegionTileMaps(ReadRegionTileMap read)
+{
+    public List<TileRegion> Execute(IReadOnlyList<WorldRegion> regions, string folder)
+    {
+        var maps = new List<TileRegion>();
+        foreach (var region in regions)
+        {
+            var path = Path.Combine(folder, region.Name + ".region");
+            if (!File.Exists(path))
+            {
+                continue;
+            }
+
+            try
+            {
+                maps.Add(read.Execute(File.ReadAllBytes(path)));
+            }
+            catch (FormatException exception)
+            {
+                throw new FormatException(
+                    message: $"{path} cannot be loaded. {exception.Message}",
+                    innerException: exception
+                );
+            }
+        }
+
+        return maps;
+    }
+}

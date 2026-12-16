@@ -7,6 +7,14 @@ public sealed class RenderWorldOverview
     public static readonly Color WaterColor = Color.FromArgb(alpha: 255, red: 40, green: 90, blue: 170);
     public static readonly Color EmptyColor = Color.FromArgb(alpha: 255, red: 205, green: 225, blue: 245);
 
+    /// <summary>The flat color a tile id is drawn in.</summary>
+    public static Color ColorOf(int id) => id switch
+    {
+        WorldTiles.Ground => GroundColor,
+        WorldTiles.Water => WaterColor,
+        _ => EmptyColor,
+    };
+
     public Bitmap Execute(WorldTiles world)
     {
         var pixels = new int[world.Width * world.Height];
@@ -14,12 +22,7 @@ public sealed class RenderWorldOverview
         {
             for (var x = 0; x < world.Width; x++)
             {
-                pixels[row * world.Width + x] = world.Tiles[x, row] switch
-                {
-                    WorldTiles.Ground => GroundColor.ToArgb(),
-                    WorldTiles.Water => WaterColor.ToArgb(),
-                    _ => EmptyColor.ToArgb(),
-                };
+                pixels[row * world.Width + x] = ColorOf(world.Tiles[x, row]).ToArgb();
             }
         }
 

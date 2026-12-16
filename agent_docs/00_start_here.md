@@ -30,12 +30,13 @@ Start every session by reading **only**:
 - `src/Beacon.Web/`: browser-wasm host (input, main loop, rendering).
 - `tests/Beacon.Core.Tests/`: xUnit tests, mirroring Core's folder structure.
 - `tests/Beacon.Web.Tests/`: xUnit tests for the web host that need no browser (needs `wasm-tools`).
-- `tools/`: developer tools (`Beacon.PixelSnap`, see `deep_dives/pixel_snap.md`; `Beacon.AnimationEditor`, see `deep_dives/animation_editor.md`; `Beacon.RegionEditor`, see `deep_dives/region_editor.md`; `Beacon.WorldMapEditor`, see `deep_dives/world_map_editor.md`; `Beacon.Analyzers`, build-time coding rules, see `deep_dives/architecture_tests.md`).
+- `tools/`: developer tools (`Beacon.PixelSnap`, see `deep_dives/pixel_snap.md`; `Beacon.AnimationEditor`, see `deep_dives/animation_editor.md`; `Beacon.RegionEditor`, see `deep_dives/region_editor.md`; `Beacon.WorldMapEditor`, see `deep_dives/world_map_editor.md`; `Beacon.LightBaker`, which rebuilds the world's light cache, see `deep_dives/beacon_light.md`; `Beacon.Analyzers`, build-time coding rules, see `deep_dives/architecture_tests.md`).
 - `tests/Beacon.PixelSnap.Tests/`: xUnit tests for PixelSnap.
 - `tests/Beacon.Analyzers.Tests/`: xUnit tests for the analyzer.
 - `tests/Beacon.AnimationEditor.Tests/`: xUnit tests for the animation editor (Windows only).
 - `tests/Beacon.RegionEditor.Tests/`: xUnit tests for the region editor (Windows only).
 - `tests/Beacon.WorldMapEditor.Tests/`: xUnit tests for the world map editor (Windows only).
+- `tests/Beacon.LightBaker.Tests/`: xUnit tests for the light baker.
 - `agent_docs/`: documentation, design documents and plans.
 - `scripts/work_dot_bat/`: managed tooling for plan status and checks (do not edit).
 
