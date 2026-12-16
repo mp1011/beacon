@@ -1,0 +1,20 @@
+{
+  "seed": 1338861313,
+  "width": 2048,
+  "topY": -320,
+  "bottomY": 128,
+  "minSurfaceY": -300,
+  "maxSurfaceY": 96,
+  "seaFloorY": 60,
+  "mountainCount": 5,
+  "mountainMinSpacing": 120,
+  "mountainWidthMin": 80,
+  "mountainWidthMax": 500,
+  "mountainHeightMin": 40,
+  "mountainHeightMax": 320,
+  "peakSharpness": 1.0,
+  "roughnessAmplitude": 10,
+  "roughnessWavelength": 64,
+  "roughnessOctaves": 3,
+  "maxStep": 4
+}

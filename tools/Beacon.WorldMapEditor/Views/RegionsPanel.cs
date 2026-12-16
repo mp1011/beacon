@@ -1,0 +1,59 @@
+namespace Beacon.WorldMapEditor.Views;
+
+/// <summary>The regions by name, with buttons to rename and delete the selected one. A double-click renames it.</summary>
+public sealed class RegionsPanel : Panel
+{
+    private readonly EditorState _state;
+    private readonly ListBox _list = new() { Dock = DockStyle.Fill, IntegralHeight = false };
+    private readonly Button _rename = new() { Text = "&Rename...", AutoSize = true };
+    private readonly Button _delete = new() { Text = "&Delete", AutoSize = true };
+    private bool _showing;
+
+    public RegionsPanel(EditorState state)
+    {
+        _state = state;
+        Dock = DockStyle.Left;
+        Width = 180;
+
+        var buttons = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true };
+        buttons.Controls.AddRange([_rename, _delete]);
+        Controls.Add(_list);
+        Controls.Add(buttons);
+        Controls.Add(new Label { Text = "Regions", Dock = DockStyle.Top, AutoSize = true });
+
+        _list.SelectedIndexChanged += (_, _) =>
+        {
+            if (!_showing)
+            {
+                Picked?.Invoke(_list.SelectedIndex);
+            }
+        };
+        _list.DoubleClick += (_, _) => RenameAsked?.Invoke(sender: this, e: EventArgs.Empty);
+        _rename.Click += (_, _) => RenameAsked?.Invoke(sender: this, e: EventArgs.Empty);
+        _delete.Click += (_, _) => DeleteAsked?.Invoke(sender: this, e: EventArgs.Empty);
+        ShowRegions();
+    }
+
+    /// <summary>Raised with the index the user chose in the list.</summary>
+    public event Action<int>? Picked;
+
+    public event EventHandler? RenameAsked;
+
+    public event EventHandler? DeleteAsked;
+
+    public void ShowRegions()
+    {
+        // Setting the list raises SelectedIndexChanged, which must not be taken for the user's choice.
+        _showing = true;
+        var names = _state.Regions.Select(region => region.Name).ToArray();
+        if (!names.SequenceEqual(_list.Items.Cast<string>()))
+        {
+            _list.Items.Clear();
+            _list.Items.AddRange(names);
+        }
+
+        _list.SelectedIndex = _state.SelectedRegion;
+        _rename.Enabled = _delete.Enabled = _state.SelectedRegion >= 0;
+        _showing = false;
+    }
+}

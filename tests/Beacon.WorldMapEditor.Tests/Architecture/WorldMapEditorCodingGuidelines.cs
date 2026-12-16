@@ -1,0 +1,22 @@
+namespace Beacon.WorldMapEditor.Tests.Architecture;
+
+/// <summary>The tool coding guidelines, enforced on the world map editor.</summary>
+public class WorldMapEditorCodingGuidelines() : ToolCodingGuidelines(
+    tool: typeof(WorldMapEditorRegistration).Assembly,
+    services: new ServiceCollection().AddWorldMapEditor(),
+    unregistered: new Dictionary<Type, string>
+    {
+        [typeof(WorldGenerationSettings)] = "a data record created by ParseWorldGenerationSettings",
+        [typeof(Mountain)] = "a data record created by DrawMountains",
+        [typeof(SettingField)] = "a data record listed by SettingFields",
+        [typeof(SettingFields)] = "the constant list of settings",
+        [typeof(UnsavedChoice)] = "a value, not a Model",
+        [typeof(RejectedEdit)] = "a data record created by ApplySettingEdit",
+        [typeof(WorldTiles)] = "a data record created by GenerateWorldTiles",
+        [typeof(WorldRegion)] = "a data record held by EditorState",
+        [typeof(RegionDrag)] = "a data record created by BeginRegionDrag",
+        [typeof(RegionDragHandle)] = "a value, not a Model",
+        [typeof(RegionGhost)] = "a data record created by ContinueRegionDrag",
+    },
+    unmirrored: new Dictionary<string, string>()
+);
