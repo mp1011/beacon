@@ -17,7 +17,7 @@ internal static class TestOrcBehaviors
     }
 
     /// <summary>Gives the orc the machine, and returns the step of a roster holding only it.</summary>
-    public static RunEnemyBehavior Build(Orc orc, Player player, TileMap map, StaminaBands? bands = null, KnockbackSettings? knockback = null)
+    public static RunEnemyBehavior Build(Orc orc, Player player, TileMap map, DarkLevelBands? bands = null, KnockbackSettings? knockback = null)
     {
         orc.InitialState = Graph(player, knockback).Execute();
         return TestEnemyBehaviors.Run(TestRosters.Of(orc), map, bands);

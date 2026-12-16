@@ -5,7 +5,7 @@ namespace Beacon.Core.Commands.Movement;
 /// A JawBat passes through the player, so nothing comes to rest on it: a stomp is the falling player's feet crossing
 /// the top of its box during the step. A dead JawBat is not stomped.
 /// </summary>
-public sealed class StompJawBat(Player player)
+public sealed class StompJawBat(Player player, DamageEnemy damageEnemy)
 {
     public void Execute(JawBat jawBat)
     {
@@ -18,7 +18,7 @@ public sealed class StompJawBat(Player player)
 
         if (jawBat.Sprite.HurtFlashStepsLeft == 0)
         {
-            jawBat.ChangeHealth(-player.StompDamage);
+            damageEnemy.Execute(enemy: jawBat, baseDamage: player.StompDamage);
             jawBat.Sprite.HurtFlashStepsLeft = ActorSprite.HurtFlashSteps;
         }
     }

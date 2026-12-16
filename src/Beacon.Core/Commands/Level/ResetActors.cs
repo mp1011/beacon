@@ -11,14 +11,9 @@ public sealed class ResetActors(Player player, PlayerVitals vitals, ActorSprite 
     public void Execute()
     {
         ResetPlayer();
-        foreach (var orc in roster.Orcs)
+        foreach (var enemy in roster.All)
         {
-            ResetOrc(orc);
-        }
-
-        foreach (var jawBat in roster.JawBats)
-        {
-            ResetJawBat(jawBat);
+            enemy.Revive();
         }
     }
 
@@ -31,32 +26,6 @@ public sealed class ResetActors(Player player, PlayerVitals vitals, ActorSprite 
         player.EnemiesHitBySwing.Clear();
         player.StompBounceDirection = 0;
         Restart(playerSprite, animation: PlayerAnimations.Idle);
-    }
-
-    private static void ResetOrc(Orc orc)
-    {
-        orc.Health = orc.MaxHealth;
-        orc.CurrentState = null;
-        orc.FacingLeft = false;
-        orc.PendingKnockbackDirection = 0;
-        orc.KnockbackStepsLeft = 0;
-        orc.AttackCooldownStepsLeft = 0;
-        orc.AttackHitRegistered = false;
-        Restart(sprite: orc.Sprite, animation: EnemyAnimations.Idle);
-    }
-
-    private static void ResetJawBat(JawBat jawBat)
-    {
-        jawBat.Health = jawBat.MaxHealth;
-        jawBat.CurrentState = null;
-        jawBat.FacingLeft = false;
-        jawBat.HasFlapped = false;
-        jawBat.PendingKnockbackDirection = 0;
-        jawBat.AttackHitRegistered = false;
-        jawBat.Collision.IsGrounded = false;
-        jawBat.Collision.HitWall = false;
-        jawBat.Collision.HitCeiling = false;
-        Restart(sprite: jawBat.Sprite, animation: EnemyAnimations.Flying);
     }
 
     private static void Restart(ActorSprite sprite, string animation)

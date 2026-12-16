@@ -274,6 +274,35 @@ public sealed class HitOrcWithPlayerAttackTests : StepSimulationFixture
     }
 
     [Theory]
+    [InlineData(2f)]
+    [InlineData(0.5f)]
+    [InlineData(0f)]
+    public void ASwordHitsDamageIsScaledWhereTheOrcStands(float multiplier)
+    {
+        _provider.GetRequiredService<DarkLevelBands>().Bands = TestDamage.Everywhere(multiplier).Bands;
+
+        Swing();
+        Step(3);
+
+        Assert.Equal(expected: _orc.MaxHealth - (int)(_player.DamageStrength * multiplier), actual: _orc.Health);
+    }
+
+    [Fact]
+    public void AnAbsorbedHitCannotKillButStillFlashesAndKnocksBack()
+    {
+        _provider.GetRequiredService<DarkLevelBands>().Bands = TestDamage.Everywhere(0).Bands;
+        _orc.Health = 1;
+        var startX = _orc.Position.X;
+
+        Swing();
+        Step(3);
+
+        Assert.Equal(expected: 1, actual: _orc.Health);
+        Assert.InRange(actual: _orc.Sprite.HurtFlashStepsLeft, low: 1, high: ActorSprite.HurtFlashSteps);
+        Assert.True(_orc.Position.X > startX);
+    }
+
+    [Theory]
     [InlineData(0.29, true)]
     [InlineData(0.3, false)]
     public void AHitHurtsOnlyWhenTheRollIsBelowThePainChance(double roll, bool hurts)
@@ -284,7 +313,8 @@ public sealed class HitOrcWithPlayerAttackTests : StepSimulationFixture
             _player,
             _playerSprite,
             placeFrameHitbox: _provider.GetRequiredService<PlaceFrameHitbox>(),
-            random: new FixedRoll(roll)
+            random: new FixedRoll(roll),
+            damageEnemy: _provider.GetRequiredService<DamageEnemy>()
         );
 
         hit.Execute(_orc);

@@ -76,8 +76,8 @@ public sealed class JawBat : IEnemy<JawBat>, IFlyer
     int ITargetSeeker.IdleDriftRange => DriftRange;
     int ITargetSeeker.ChaseHeight => HeightAbovePlayer;
     int ITargetSeeker.ChaseReach => OffsetBesidePlayer;
-    int ITargetSeeker.ChaseSpeed => ChasingSpeed;
-    int IWalker.WalkSpeed => DriftSpeed;
+    int ITargetSeeker.ChaseSpeed => this.ScaleSpeed(ChasingSpeed);
+    int IWalker.WalkSpeed => this.ScaleSpeed(DriftSpeed);
     int IFlyer.FlapFrame => FlapFrame;
 
     /// <summary>Whether the current showing of <see cref="FlapFrame"/> has already lifted it.</summary>
@@ -92,6 +92,25 @@ public sealed class JawBat : IEnemy<JawBat>, IFlyer
         initial: InitialState ?? throw new InvalidOperationException("This JawBat has no state machine: its template gives it one.")
     );
 
+    public void Revive()
+    {
+        CurrentState = null;
+        HasFlapped = false;
+        this.ReviveAs(EnemyAnimations.Flying);
+    }
+
+    /// <summary>
+    /// It died lying on the ground, where it cannot hover: it takes off with a flap, and its home becomes the spot
+    /// <see cref="RecoverHeight"/> above.
+    /// </summary>
+    public void Respawn()
+    {
+        Revive();
+        HomePosition = new PixelPoint(X: Position.X, Y: Position.Y - RecoverHeight);
+        TargetPosition = HomePosition;
+        this.Velocity.Y = -FlapBoost;
+    }
+
     /// <summary>Set from <c>jawbat.stats.json</c> (<c>ParseJawBatStats</c>); the initial values only stand in until it is loaded.</summary>
     public int Health { get; set; } = 20;
     public int MaxHealth { get; set; } = 20;
@@ -99,6 +118,7 @@ public sealed class JawBat : IEnemy<JawBat>, IFlyer
     /// <summary>Hitpoints a bite deducts; set from <c>jawbat.stats.json</c>.</summary>
     public int BiteDamage { get; set; } = 4;
 
+    bool IEnemy.Flies => true;
     int IEnemy.SightRangeX => AggroRangeX;
     int IEnemy.SightRangeY => AggroRangeY;
 
@@ -110,6 +130,8 @@ public sealed class JawBat : IEnemy<JawBat>, IFlyer
     public int KnockbackStepsLeft { get; set; }
     public int AttackCooldownStepsLeft { get; set; }
     public bool AttackHitRegistered { get; set; }
+    public float SpeedMultiplier { get; set; } = 1;
+    public float SightMultiplier { get; set; } = 1;
     public int MaxStamina { get; set; }
     public int StaminaRecoveryPerSecond { get; set; }
     public Dictionary<string, int> StaminaCosts { get; } = [];

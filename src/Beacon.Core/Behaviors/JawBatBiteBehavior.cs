@@ -19,7 +19,7 @@ public sealed class JawBatBiteBehavior(SensePlayer sensePlayer) : IBehaviorState
     public void OnStateUpdate(JawBat enemy)
     {
         var offset = sensePlayer.Execute(enemy).Offset;
-        enemy.Velocity.X = Math.Sign(offset) * enemy.BitingSpeed;
+        enemy.Velocity.X = Math.Sign(offset) * enemy.ScaleSpeed(enemy.BitingSpeed);
         if (offset != 0)
         {
             enemy.FacingLeft = offset < 0;

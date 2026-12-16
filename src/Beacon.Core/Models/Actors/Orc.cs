@@ -42,7 +42,7 @@ public sealed class Orc : IEnemy<Orc>
     public int Height => Box.Height;
     public PixelPoint BoxOffset => new(X: Box.X, Y: Box.Y);
 
-    int IWalker.WalkSpeed => MoveSpeed;
+    int IWalker.WalkSpeed => this.ScaleSpeed(MoveSpeed);
 
     int IEnemy.SightRangeX => AggroRangeX;
     int IEnemy.SightRangeY => AggroRangeY;
@@ -57,6 +57,14 @@ public sealed class Orc : IEnemy<Orc>
         initial: InitialState ?? throw new InvalidOperationException("This orc has no state machine: its template gives it one.")
     );
 
+    public void Revive()
+    {
+        CurrentState = null;
+        this.ReviveAs(EnemyAnimations.Idle);
+    }
+
+    public void Respawn() => Revive();
+
     /// <summary>Stamina tuning is read from <c>orc.stats.json</c> (<c>ParseOrcStats</c>); until then it has none and every action is free.</summary>
     public int MaxStamina { get; set; }
     public int StaminaRecoveryPerSecond { get; set; }
@@ -69,6 +77,8 @@ public sealed class Orc : IEnemy<Orc>
     public int KnockbackStepsLeft { get; set; }
     public int AttackCooldownStepsLeft { get; set; }
     public bool AttackHitRegistered { get; set; }
+    public float SpeedMultiplier { get; set; } = 1;
+    public float SightMultiplier { get; set; } = 1;
     public bool FacingLeft { get; set; }
 
     public ActorSprite Sprite { get; } = new();

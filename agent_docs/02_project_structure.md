@@ -35,6 +35,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `UpdateBeaconLighting.cs` - one step of holding the attack key to light a Beacon
         - `CheckLineOfSight.cs` - <!-- TODO: summarize -->
         - `FindGroundBelow.cs` - <!-- TODO: summarize -->
+        - `RespawnDeadEnemies.cs` - brings back weak dead enemies once the camera is well away, by the Dark Level band they lie in
       - `Movement\`
         - `ApplyGravity.cs` - accelerates an `IMovable` downward, up to the maximum fall speed
         - `MoveWithTileCollision.cs` - moves an `ICollidable` X then Y, stopping flush on solid tiles (and when resting on a wall or floor) and setting grounded
@@ -81,12 +82,11 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `SelectBeaconAnimations.cs` - plays `glowing` on lit Beacons and `idle` on unlit ones
         - `HitJawBatWithPlayerAttack.cs` - <!-- TODO: summarize -->
         - `HurtPlayerWithJawBatBite.cs` - <!-- TODO: summarize -->
+        - `AdvanceEnemyAnimations.cs` - <!-- TODO: summarize -->
       - `Behavior\`
         - `BuildOrcBehavior.cs` - builds the orc's state machine (idle, chase, attack, hurt, cooling idle/chase) and returns its initial state
         - `RunBehavior.cs` - one step of an enemy's state machine: update the current state, then take the highest-priority open transition, spending the entered state's stamina cost
         - `SensePlayer.cs` - the player's horizontal offset from an enemy and whether they are in its sight range
-        - `FindStaminaLimit.cs` - a tile's Stamina Limit from the stepped stamina bands by its light distance
-        - `ParseStaminaBands.cs` - reads `Config/stamina_bands.json` into `StaminaBands`, checking the bounds ascend
         - `RegulateEnemyStamina.cs` - one step of an enemy's stamina: true limit from native max and tile, loss above it, flat recovery
         - `ParseEnemyStamina.cs` - reads an enemy's stamina JSON (max, recovery, per-action costs) onto it and fills it up
         - `BuildJawBatBehavior.cs` - <!-- TODO: summarize -->
@@ -98,8 +98,20 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `ParseOrcStats.cs` - <!-- TODO: summarize -->
         - `ParsePlayerStats.cs` - <!-- TODO: summarize -->
         - `StatsJson.cs` - <!-- TODO: summarize -->
+        - `CreateEnemyTemplate.cs` - <!-- TODO: summarize -->
+        - `ParseEnemyTypes.cs` - <!-- TODO: summarize -->
+        - `RunEnemyBehavior.cs` - <!-- TODO: summarize -->
+        - `ApplyDarkLevelToEnemy.cs` - what the light does to an enemy before its behavior: kill radius, speed and sight scaling, stamina
+        - `DamageEnemy.cs` - deducts a player attack's damage, scaled by the enemy's Dark Level band
+        - `FindDarkLevel.cs` - a tile's Dark Level (0-5) and band, from its light distance
+        - `FindEnemyDarkBand.cs` - the Dark Level band under an enemy's box centre
+        - `FindPlayerDarkLevel.cs` - the Dark Level of the tile under the player's origin, for the HUD
+        - `KillEnemyNearBeacon.cs` - kills an enemy within the kill distance of a lit Beacon
+        - `ParseDarkLevelBands.cs` - reads and validates `Config/dark_level_bands.json` into `DarkLevelBands`
+        - `RepelEnemyFromBeacon.cs` - pushes a Dark Level 0 enemy away from the light
+        - `ScaleEnemyToDarkBand.cs` - gives an enemy the speed and sight multipliers of its Dark Level band
       - `Hud\`
-        - `LayOutHud.cs` - the HUD panel's pieces in drawing order: background, border, hearts, light icon and count
+        - `LayOutHud.cs` - the HUD panel's pieces in drawing order: background, border, hearts, light icon and count, Dark Level gems
         - `ParseHudSheet.cs` - reads the HUD sheet's JSON regions into `HudSheet`
         - `AdjustPlayerHealth.cs` - steps the player's health within 0 and its maximum (Light Charges untouched)
     - `Composition\`
@@ -117,8 +129,11 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `IBehaviorState.cs` - a stateless behavior with enter, update and exit hooks
         - `IEnemy.cs` - an actor driven by a behavior state machine: current state, stamina (current, native max, true limit, recovery), sight, knockback and attack cooldown; plus animation helpers
         - `ITargetSeeker.cs` - <!-- TODO: summarize -->
+        - `IFlyer.cs` - <!-- TODO: summarize -->
       - `Combat\`
         - `IHitpoints.cs` - health and its maximum, with a clamped change and `IsDead`
+      - `Animation\`
+        - `IAnimated.cs` - <!-- TODO: summarize -->
     - `Models\`
       - `Actors\`
         - `Player.cs` - player state: position (sprite origin), box offset, velocity, grounded, hitbox size, move speed and jump height
@@ -128,6 +143,12 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `EnemyRoster.cs` - the enemies in the level now, rebuilt from the level's markers by SpawnActors
         - `PlayerVitals.cs` - health, max health and Light Charges (spend/gain, 0 to 9) shown on the HUD
         - `JawBat.cs` - JawBat state: position, hitbox, sprite, behavior node, flap timing, home and target
+        - `EnemyKinds.cs` - <!-- TODO: summarize -->
+        - `EnemyTemplates.cs` - <!-- TODO: summarize -->
+        - `EnemyTypeDefinition.cs` - <!-- TODO: summarize -->
+        - `EnemyTypeRegistry.cs` - <!-- TODO: summarize -->
+        - `IEnemyTemplate.cs` - <!-- TODO: summarize -->
+        - `JawBatTemplate.cs` - <!-- TODO: summarize -->
       - `Input\`
         - `InputState.cs` - held walk, down and jump keys, pending jump and attack presses and the level warp request, written by the host
       - `Time\`
@@ -144,6 +165,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `BeaconLighting.cs` - the Beacon being lit and how long the attack key has been held
         - `BeaconSheets.cs` - the sprite sheets every Beacon draws from
         - `LevelBeacon.cs` - a Beacon in the level: its tile, lit state, sprite and box
+        - `EnemySpawn.cs` - <!-- TODO: summarize -->
       - `View\`
         - `Camera.cs` - whole-pixel view position, and world view, deadzone and follow constants
         - `ViewPlacement.cs` - size and window offset of the scaled view
@@ -168,9 +190,9 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
       - `Behavior\`
         - `BehaviorTransition.cs` - a transition to a next state, with a condition and a priority
         - `EnemyBehaviorState.cs` - a state machine node: its behavior, the action whose stamina cost entering spends, and outgoing transitions
-        - `StaminaBands.cs` - stepped Stamina Limit bands by light distance (`StaminaBand`: bound, limit)
         - `EnemyActions.cs` - the names of enemy actions that can cost stamina
         - `KnockbackSettings.cs` - <!-- TODO: summarize -->
+        - `DarkLevelBands.cs` - the six Dark Level bands (`DarkLevelBand`: bound and scaling values), kill distance and push speed
       - `Hud\`
         - `HudPiece.cs` - one image piece of the HUD: source rectangle, position, vertical flip
         - `HudRegions.cs` - the names of the HUD sheet's regions
@@ -188,6 +210,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
       - `HoverBehavior.cs` - <!-- TODO: summarize -->
       - `JawBatBiteBehavior.cs` - <!-- TODO: summarize -->
       - `RecoverBehavior.cs` - <!-- TODO: summarize -->
+      - `RestBehavior.cs` - <!-- TODO: summarize -->
   - `Beacon.Web\`
     - `Beacon.Web.csproj` - browser-wasm host project: Raylib-cs and native link settings
     - `Commands\`
@@ -230,11 +253,12 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
       - `Content\`
         - `LoadPlayerSprite.cs` - reads the embedded `hero` and `hero2` sheet JSON into the player's `ActorSprite`
         - `OpenEmbeddedResource.cs` - opens a file embedded in the web build (levels, sprite sheets)
-        - `LoadStaminaBands.cs` - reads the embedded `Config/stamina_bands.json` into the stamina bands at startup
         - `LoadHudSheet.cs` - reads the embedded `hud.pixels.json` into the HUD sheet
         - `LoadBeaconSprite.cs` - reads the embedded Beacon sheet's JSON
         - `LoadKnockbackSettings.cs` - <!-- TODO: summarize -->
         - `LoadPlayerStats.cs` - <!-- TODO: summarize -->
+        - `LoadEnemyTypes.cs` - <!-- TODO: summarize -->
+        - `LoadDarkLevelBands.cs` - reads the embedded `Config/dark_level_bands.json` into the Dark Level bands at startup
     - `Program.cs` - host entry point: builds DI, loads the first level and the hero sprite, opens the window, exports `Frame` and `Resize` to JS
     - `Properties\`
       - `AssemblyInfo.cs` - marks the web assembly as browser-only
@@ -267,7 +291,6 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
     - `tiles.pixels.png` - Tile sheet image (8x8 cells of 16 px) the levels are drawn with.
     - `tiles.png` - Original (unsnapped) tile sheet source art.
     - `tiles.pixels.json` - tile types and tags for each cell of `tiles.pixels.png`, embedded by the web build
-    - `Config/stamina_bands.json` - tunable Stamina Limit bands by distance from the Beacon (limit grows with distance)
     - `Config/orc.stats.json` - the orc's tunable hitpoints, damage strength and stamina (native max, recovery per second, cost per action)
     - `Levels/level01.layers.json` - the first level's parallax layers, embedded by the web build
     - `hud.pixels.json` - named regions of `hud.pixels.png`, embedded by the web build
@@ -284,4 +307,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
       - `jawbat.stats.json` - <!-- TODO: summarize -->
       - `knockback.json` - <!-- TODO: summarize -->
       - `player.stats.json` - <!-- TODO: summarize -->
+      - `enemies.json` - <!-- TODO: summarize -->
+      - `dark_level_bands.json` - tunable enemy scaling per Dark Level, by distance from the Beacon, and the Beacon kill and push values
+    - `hud_gem.pixels.png` - <!-- TODO: summarize -->
 <!-- END GENERATED FILE LISTING -->

@@ -10,6 +10,18 @@ public interface IEnemy : IWalker, ICollidable, IHitpoints, IAnimated
     /// </summary>
     void StepBehavior(RunBehavior runBehavior);
 
+    /// <summary>
+    /// Clears everything it has gathered since it spawned: full health and stamina, its machine not yet started, standing
+    /// still on its starting animation. It is not moved.
+    /// </summary>
+    void Revive();
+
+    /// <summary><see cref="Revive"/>, for one coming back from the dead where it lies (see <see cref="RespawnDeadEnemies"/>).</summary>
+    void Respawn();
+
+    /// <summary>Whether it moves freely up and down, so that it can be pushed that way too.</summary>
+    bool Flies => false;
+
     /// <summary>Whether it faces left (its art is drawn facing right, mirrored when this is set).</summary>
     bool FacingLeft { get; set; }
 
@@ -28,7 +40,7 @@ public interface IEnemy : IWalker, ICollidable, IHitpoints, IAnimated
     /// <summary>Stamina each action (<see cref="EnemyActions"/>) costs; an action not listed is free.</summary>
     Dictionary<string, int> StaminaCosts { get; }
 
-    /// <summary>Recovery carried between fixed steps, in 1/<see cref="FixedStepAccumulator.StepsPerSecond"/> of a point.</summary>
+    /// <summary>Recovery carried between fixed steps, in the units of <see cref="RegulateEnemyStamina"/>.</summary>
     int StaminaRecoveryProgress { get; set; }
 
     /// <summary>How far to each side it notices the player, in pixels between the boxes' centres.</summary>
@@ -36,6 +48,12 @@ public interface IEnemy : IWalker, ICollidable, IHitpoints, IAnimated
 
     /// <summary>How far above or below it notices the player, in pixels between the boxes' bottoms.</summary>
     int SightRangeY { get; }
+
+    /// <summary>What its Dark Level scales its travel speeds by (see <see cref="ScaleEnemyToDarkBand"/>).</summary>
+    float SpeedMultiplier { get; set; }
+
+    /// <summary>What its Dark Level scales its sight ranges by (see <see cref="ScaleEnemyToDarkBand"/>).</summary>
+    float SightMultiplier { get; set; }
 
     /// <summary>The chance, from 0 to 1, that a hit which misses its weak spot puts it into its hurt state.</summary>
     double PainChance { get; set; }
@@ -72,6 +90,33 @@ public interface IEnemy<TSelf> : IEnemy
 
 public static class EnemyExtensions
 {
+    /// <summary>The part of <see cref="IEnemy.Revive"/> every kind shares, starting over on the given animation.</summary>
+    public static void ReviveAs(this IEnemy enemy, string animation)
+    {
+        enemy.ChangeHealth(enemy.MaxHealth - enemy.Health);
+        enemy.Stamina = enemy.MaxStamina;
+        enemy.StaminaRecoveryProgress = 0;
+        enemy.FacingLeft = false;
+        enemy.PendingKnockbackDirection = 0;
+        enemy.KnockbackStepsLeft = 0;
+        enemy.AttackCooldownStepsLeft = 0;
+        enemy.AttackHitRegistered = false;
+        enemy.Velocity.X = 0;
+        enemy.Velocity.Y = 0;
+        enemy.Subpixel.X = 0;
+        enemy.Subpixel.Y = 0;
+        enemy.Collision.IsGrounded = false;
+        enemy.Collision.HitWall = false;
+        enemy.Collision.HitCeiling = false;
+        enemy.Play(animation);
+        enemy.Sprite.MirrorOverride = null;
+        enemy.Sprite.HurtFlashStepsLeft = 0;
+    }
+
+    /// <summary>One of its travel speeds scaled by its <see cref="IEnemy.SpeedMultiplier"/>, to the nearest subpixel.</summary>
+    public static int ScaleSpeed(this IEnemy enemy, int speed) =>
+        (int)Math.Round(value: speed * (double)enemy.SpeedMultiplier, mode: MidpointRounding.AwayFromZero);
+
     /// <summary>The stamina entering a state costs this enemy: its cost for the state's action, or 0.</summary>
     public static int StaminaCostOf<TEnemy>(this IEnemy enemy, EnemyBehaviorState<TEnemy> state)
         where TEnemy : IEnemy =>

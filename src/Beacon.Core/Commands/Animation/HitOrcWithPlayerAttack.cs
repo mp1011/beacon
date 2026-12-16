@@ -4,12 +4,19 @@ namespace Beacon.Core.Commands.Animation;
 /// When the shown frame of the player's attack has a damage hitbox touching the orc's main or weakspot hitbox, the orc is
 /// hit. A swing hits once, however many steps it overlaps: the player remembers it (see
 /// <see cref="Player.EnemiesHitBySwing"/>). Bodies touching with no attack do nothing. A hit deducts
-/// <see cref="Player.DamageStrength"/> and starts the hurt flash. It also puts the orc into its hurt state, knocked back
+/// <see cref="Player.DamageStrength"/> (scaled, see <see cref="DamageEnemy"/>) and starts the hurt flash. It also puts the orc into its hurt state, knocked back
 /// away from the player (see <see cref="KnockbackBehavior"/>), if it touches the weak spot, and otherwise with a chance
 /// of <see cref="Orc.PainChance"/>. An orc that is dead, or still flashing from an earlier hit, cannot be hit; a swing
 /// still out when the flash ends can.
 /// </summary>
-public sealed class HitOrcWithPlayerAttack(Player player, ActorSprite playerSprite, PlaceFrameHitbox placeFrameHitbox, Random random)
+[ExceedsDependencyLimit("The player and its sprite, the hitbox placement, the pain roll and the damage dealt.")]
+public sealed class HitOrcWithPlayerAttack(
+    Player player,
+    ActorSprite playerSprite,
+    PlaceFrameHitbox placeFrameHitbox,
+    Random random,
+    DamageEnemy damageEnemy
+)
 {
     public void Execute(Orc orc)
     {
@@ -31,7 +38,7 @@ public sealed class HitOrcWithPlayerAttack(Player player, ActorSprite playerSpri
         }
 
         player.EnemiesHitBySwing.Add(orc);
-        orc.ChangeHealth(-player.DamageStrength);
+        damageEnemy.Execute(enemy: orc, baseDamage: player.DamageStrength);
         orc.Sprite.HurtFlashStepsLeft = ActorSprite.HurtFlashSteps;
         if (hitsWeakspot || random.NextDouble() < orc.PainChance)
         {

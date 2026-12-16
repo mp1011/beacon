@@ -6,7 +6,7 @@ namespace Beacon.Core.Commands.Movement;
 /// deducts <see cref="Player.StompDamage"/> and starts the hurt flash, but never puts the orc into its hurt state; a
 /// flashing orc takes nothing. A dead orc is not stomped.
 /// </summary>
-public sealed class StompEnemy(Player player)
+public sealed class StompEnemy(Player player, DamageEnemy damageEnemy)
 {
     public void Execute(Orc orc)
     {
@@ -19,7 +19,7 @@ public sealed class StompEnemy(Player player)
 
         if (orc.Sprite.HurtFlashStepsLeft == 0)
         {
-            orc.ChangeHealth(-player.StompDamage);
+            damageEnemy.Execute(enemy: orc, baseDamage: player.StompDamage);
             orc.Sprite.HurtFlashStepsLeft = ActorSprite.HurtFlashSteps;
         }
     }

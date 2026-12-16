@@ -17,7 +17,7 @@ public class BuildOrcBehaviorTests
         StaminaCosts = { [EnemyActions.Attack] = AttackCost },
     };
     private readonly TileMap _map = TestTileMaps.Open();
-    private readonly StaminaBands _bands = new();
+    private readonly DarkLevelBands _bands = new();
     private readonly RunEnemyBehavior _drive;
     private readonly MoveBody _moveBody;
 
@@ -179,7 +179,7 @@ public class BuildOrcBehaviorTests
     [Fact]
     public void NeverSwingsWhereItsStaminaLimitIsBelowTheAttackCost()
     {
-        _bands.Bands = [new StaminaBand(UpToDistance: null, Limit: AttackCost - 1)];
+        _bands.Bands = [new DarkLevelBand(UpToDistance: null, StaminaLimit: AttackCost - 1)];
         GiveAttackSheet();
 
         for (var i = 0; i < FixedStepAccumulator.StepsPerSecond * 5; i++)

@@ -25,8 +25,8 @@ public class MoveActorsTests
             new PushOutOfTiles(findSolidTiles),
             runEnemyBehavior: TestEnemyBehaviors.Run(roster, _map),
             moveBodies,
-            new StompEnemy(_player),
-            new StompJawBat(_player)
+            new StompEnemy(_player, damageEnemy: TestDamage.Unscaled()),
+            new StompJawBat(_player, damageEnemy: TestDamage.Unscaled())
         );
     }
 

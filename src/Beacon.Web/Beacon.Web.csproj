@@ -41,7 +41,7 @@
     <EmbeddedResource Include="..\Content\beacon.pixels.png" LogicalName="beacon.pixels.png" />
     <EmbeddedResource Include="..\Content\hud.pixels.json" LogicalName="hud.pixels.json" />
     <EmbeddedResource Include="..\Content\hud.pixels.png" LogicalName="hud.pixels.png" />
-    <EmbeddedResource Include="..\Content\Config\stamina_bands.json" LogicalName="stamina_bands.json" />
+    <EmbeddedResource Include="..\Content\Config\dark_level_bands.json" LogicalName="dark_level_bands.json" />
     <EmbeddedResource Include="..\Content\Config\knockback.json" LogicalName="knockback.json" />
     <EmbeddedResource Include="..\Content\Config\enemies.json" LogicalName="enemies.json" />
     <EmbeddedResource Include="..\Content\Config\orc.stats.json" LogicalName="orc.stats.json" />

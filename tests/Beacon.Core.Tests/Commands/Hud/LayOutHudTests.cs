@@ -13,8 +13,15 @@ public class LayOutHudTests
         LightCharges = 7,
     };
 
+    private readonly Player _player = new();
+    private readonly FindPlayerDarkLevel _findDarkLevel;
+
     public LayOutHudTests()
     {
+        _findDarkLevel = new FindPlayerDarkLevel(
+            _player,
+            findDarkLevel: TestDarkLevels.Finder(TestDarkLevels.Bands())
+        );
         Region(name: HudRegions.Background, width: 7, height: 7);
         Region(name: HudRegions.BorderTopLeft, CornerWidth, CornerHeight);
         Region(name: HudRegions.BorderTopRight, CornerWidth, CornerHeight);
@@ -23,6 +30,8 @@ public class LayOutHudTests
         Region(name: HudRegions.HeartFull, width: 8, height: 7);
         Region(name: HudRegions.HeartEmpty, width: 8, height: 7);
         Region(name: HudRegions.LightIcon, width: 12, height: 14);
+        Region(name: HudRegions.GemFull, width: 9, height: 15);
+        Region(name: HudRegions.GemEmpty, width: 9, height: 15);
         for (var digit = 0; digit <= PlayerVitals.MaxLightCharges; digit++)
         {
             Region(name: HudRegions.Digit(digit), width: 5, height: 6);
@@ -33,7 +42,9 @@ public class LayOutHudTests
     private void Region(string name, int width, int height) =>
         _sheet.Regions[name] = new PixelRect(X: 3, Y: _sheet.Regions.Count * 20, width, height);
 
-    private IReadOnlyList<HudPiece> LayOut() => new LayOutHud(_sheet, _vitals).Execute();
+    private LayOutHud Layout() => new(_sheet, _vitals, findPlayerDarkLevel: _findDarkLevel);
+
+    private IReadOnlyList<HudPiece> LayOut() => Layout().Execute();
 
     private List<HudPiece> Pieces(string region) => LayOut().Where(piece => piece.Region == region).ToList();
 
@@ -209,5 +220,58 @@ public class LayOutHudTests
             Assert.InRange(actual: piece.Position.X, low: 0, high: ScreenLayout.Width - piece.Source.Width);
             Assert.InRange(actual: piece.Position.Y, low: 0, high: ScreenLayout.HudHeight - piece.Source.Height);
         }
+    }
+
+    /// <summary>Stands the player in the middle of the Dark Level's band.</summary>
+    private void StandAtLevel(int level) =>
+        _player.Position.X = (level * TestDarkLevels.BandWidth + TestDarkLevels.BandWidth / 2) * TileMap.TileSize;
+
+    private List<HudPiece> Gems() => LayOut()
+        .Where(piece => piece.Region is HudRegions.GemFull or HudRegions.GemEmpty)
+        .OrderBy(piece => piece.Position.X)
+        .ToList();
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(3)]
+    [InlineData(DarkLevelBands.MaxLevel)]
+    public void TheRightmostGemsGoDarkOnePerDarkLevel(int level)
+    {
+        StandAtLevel(level);
+
+        Assert.Equal(
+            expected: Enumerable.Repeat(element: HudRegions.GemFull, count: DarkLevelBands.MaxLevel - level)
+                .Concat(Enumerable.Repeat(element: HudRegions.GemEmpty, count: level)),
+            actual: Gems().Select(piece => piece.Region)
+        );
+    }
+
+    [Fact]
+    public void TheGemsSitApartAtTheRightEndOfThePanelInsideTheBorder()
+    {
+        var gems = Gems();
+
+        var digit = LayOut().Single(piece => piece.Region.StartsWith("digit_"));
+        Assert.True(gems[0].Position.X > digit.Position.X + digit.Source.Width);
+        Assert.All(
+            collection: gems.Zip(gems.Skip(1)),
+            action: pair => Assert.True(pair.Second.Position.X >= pair.First.Position.X + pair.First.Source.Width)
+        );
+        var end = gems[^1].Position.X + gems[^1].Source.Width;
+        var side = _sheet.Regions[HudRegions.BorderVertical].Width;
+        Assert.InRange(actual: end, low: ScreenLayout.Width * 3 / 4, high: ScreenLayout.Width - side);
+    }
+
+    [Fact]
+    public void TheGemsFollowThePlayerFromOneFrameToTheNext()
+    {
+        var layOut = Layout();
+        StandAtLevel(0);
+        Assert.DoesNotContain(collection: layOut.Execute(), filter: piece => piece.Region == HudRegions.GemEmpty);
+
+        StandAtLevel(2);
+
+        Assert.Equal(expected: 2, actual: layOut.Execute().Count(piece => piece.Region == HudRegions.GemEmpty));
     }
 }

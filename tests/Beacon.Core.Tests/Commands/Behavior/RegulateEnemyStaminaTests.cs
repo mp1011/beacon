@@ -16,19 +16,26 @@ public class RegulateEnemyStaminaTests
         Stamina = MaxStamina,
         StaminaRecoveryPerSecond = RecoveryPerSecond,
     };
+    private readonly DarkLevelBands _bands;
     private readonly RegulateEnemyStamina _regulate;
 
     public RegulateEnemyStaminaTests()
     {
         _map.SetBeacon(x: 0, y: 0);
         new TraceBeaconLight(tileMap: _map, lightMap: _light, findTileType: _map.TypeFinder()).Execute();
-        var bands = new StaminaBands
+        _bands = new DarkLevelBands
         {
-            Bands = [new(UpToDistance: 10, Limit: NearLimit), new(UpToDistance: null, Limit: MaxStamina * 2)],
+            Bands =
+            [
+                new(UpToDistance: 10, StaminaLimit: NearLimit),
+                new(UpToDistance: null, StaminaLimit: MaxStamina * 2),
+            ],
         };
-        _regulate = new RegulateEnemyStamina(new FindStaminaLimit(
-            staminaBands: bands,
-            new MeasureLightDistance(tileMap: _map, lightMap: _light, findTileType: _map.TypeFinder())
+        _regulate = new RegulateEnemyStamina(new FindEnemyDarkBand(
+            new FindDarkLevel(
+                darkLevelBands: _bands,
+                new MeasureLightDistance(tileMap: _map, lightMap: _light, findTileType: _map.TypeFinder())
+            )
         ));
     }
 
@@ -76,6 +83,39 @@ public class RegulateEnemyStaminaTests
         Run(FixedStepAccumulator.StepsPerSecond);
 
         Assert.Equal(expected: RecoveryPerSecond, actual: _orc.Stamina);
+    }
+
+    private void RecoveryMultiplierFar(float multiplier) =>
+        _bands.Bands[^1] = _bands.Bands[^1] with { StaminaRecoveryMultiplier = multiplier };
+
+    [Theory]
+    [InlineData(1f, RecoveryPerSecond)]
+    [InlineData(2f, 2 * RecoveryPerSecond)]
+    [InlineData(0.5f, RecoveryPerSecond / 2)]
+    [InlineData(0f, 0)]
+    public void TheTilesRecoveryMultiplierScalesTheRate(float multiplier, int recovered)
+    {
+        RecoveryMultiplierFar(multiplier);
+        OrcOnTile(FarX);
+        _orc.Stamina = 0;
+
+        Run(FixedStepAccumulator.StepsPerSecond);
+
+        Assert.Equal(expected: recovered, actual: _orc.Stamina);
+    }
+
+    [Theory]
+    [InlineData(1000f)]
+    [InlineData(1e12f)]
+    public void AHugeRecoveryMultiplierFillsStaminaInOneStep(float multiplier)
+    {
+        RecoveryMultiplierFar(multiplier);
+        OrcOnTile(FarX);
+        _orc.Stamina = 0;
+
+        Run(1);
+
+        Assert.Equal(expected: MaxStamina, actual: _orc.Stamina);
     }
 
     [Fact]

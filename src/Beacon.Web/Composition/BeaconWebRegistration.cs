@@ -11,7 +11,7 @@ public static class BeaconWebRegistration
             .AddSingleton<LoadPlayerSprite>()
             .AddSingleton<LoadEnemyTypes>()
             .AddSingleton<LoadBeaconSprite>()
-            .AddSingleton<LoadStaminaBands>()
+            .AddSingleton<LoadDarkLevelBands>()
             .AddSingleton<LoadKnockbackSettings>()
             .AddSingleton<LoadPlayerStats>()
             .AddSingleton<LoadSpriteTextures>()

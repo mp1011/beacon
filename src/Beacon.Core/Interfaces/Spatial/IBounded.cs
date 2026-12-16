@@ -15,6 +15,8 @@ public interface IBounded : IPositioned
 
 public static class BoundedExtensions
 {
+    private static int TileAt(int pixel) => (int)Math.Floor(pixel / (double)TileMap.TileSize);
+
     extension(IBounded body)
     {
         /// <summary>The box's left edge in world pixels. Setting it moves the body.</summary>
@@ -39,6 +41,9 @@ public static class BoundedExtensions
 
         public int BoxCentreX => body.BoxLeft + body.Width / 2;
         public int BoxCentreY => body.BoxTop + body.Height / 2;
+
+        /// <summary>The tile under the box's centre.</summary>
+        public TileCoordinate CentreTile => new(X: TileAt(body.BoxCentreX), Y: TileAt(body.BoxCentreY));
 
         /// <summary>Whether the box shares at least a pixel with a rectangle in world pixels.</summary>
         public bool Overlaps(PixelRect area) =>

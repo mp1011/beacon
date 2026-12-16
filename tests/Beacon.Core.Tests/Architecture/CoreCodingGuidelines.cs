@@ -17,7 +17,7 @@ public class CoreCodingGuidelines
         [typeof(SpriteFrame)] = "Immutable data parsed from a sprite sheet, held by SpriteSheet.",
         [typeof(SpriteSheet)] = "Parsed at load time and held by ActorSprite.Sheets.",
         [typeof(BehaviorTransition<>)] = "Built into an enemy's state machine, owned by the EnemyBehaviorState it leaves.",
-        [typeof(StaminaBand)] = "Parsed from the stamina bands JSON and held by StaminaBands.",
+        [typeof(DarkLevelBand)] = "Parsed from the Dark Level bands JSON and held by DarkLevelBands.",
         [typeof(EnemyBehaviorState<>)] = "A state machine node, created by the Command that builds the machine.",
         [typeof(TileCoordinate)] = "Value type created wherever a tile is addressed.",
         [typeof(TileLayer)] = "Parsed from a level's layer file and held by TileMap.Layers.",

@@ -31,10 +31,15 @@ internal static class TestJawBatBehaviors
     }
 
     /// <summary>Gives the JawBat the machine, and returns the step of a roster holding only it.</summary>
-    public static RunEnemyBehavior Build(JawBat jawBat, Player? player = null, TileMap? map = null)
+    public static RunEnemyBehavior Build(
+        JawBat jawBat,
+        Player? player = null,
+        TileMap? map = null,
+        DarkLevelBands? bands = null
+    )
     {
         map ??= TestTileMaps.Open();
         jawBat.InitialState = Graph(player: player ?? FarAwayPlayer(), map).Execute();
-        return TestEnemyBehaviors.Run(TestRosters.OfJawBats(jawBat), map);
+        return TestEnemyBehaviors.Run(TestRosters.OfJawBats(jawBat), map, bands);
     }
 }

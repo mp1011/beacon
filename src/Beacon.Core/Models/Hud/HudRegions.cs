@@ -11,6 +11,8 @@ public static class HudRegions
     public const string HeartFull = "heart_full";
     public const string HeartEmpty = "heart_empty";
     public const string LightIcon = "lighthouse";
+    public const string GemFull = "gem_full";
+    public const string GemEmpty = "gem_empty";
 
     public static string Digit(int value) => $"digit_{value}";
 }

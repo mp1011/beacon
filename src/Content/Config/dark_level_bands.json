@@ -1,0 +1,59 @@
+{
+  "killDistance": 4,
+  "pushSpeed": 384,
+  "bands": [
+    {
+      "upToDistance": 10,
+      "staminaLimit": 0,
+      "staminaRecoveryMultiplier": 0.5,
+      "damageTakenMultiplier": 2,
+      "speedMultiplier": 0.5,
+      "sightMultiplier": 0.5,
+      "respawnHpLimit": 0
+    },
+    {
+      "upToDistance": 40,
+      "staminaLimit": 40,
+      "staminaRecoveryMultiplier": 0.5,
+      "damageTakenMultiplier": 1.5,
+      "speedMultiplier": 0.75,
+      "sightMultiplier": 0.5,
+      "respawnHpLimit": 0
+    },
+    {
+      "upToDistance": 80,
+      "staminaLimit": 80,
+      "staminaRecoveryMultiplier": 1,
+      "damageTakenMultiplier": 1,
+      "speedMultiplier": 1,
+      "sightMultiplier": 1,
+      "respawnHpLimit": 25
+    },
+    {
+      "upToDistance": 130,
+      "staminaLimit": 120,
+      "staminaRecoveryMultiplier": 1.5,
+      "damageTakenMultiplier": 0.75,
+      "speedMultiplier": 1,
+      "sightMultiplier": 1,
+      "respawnHpLimit": 51
+    },
+    {
+      "upToDistance": 200,
+      "staminaLimit": 200,
+      "staminaRecoveryMultiplier": 3,
+      "damageTakenMultiplier": 0.5,
+      "speedMultiplier": 1.25,
+      "sightMultiplier": 1.5,
+      "respawnHpLimit": 1000
+    },
+    {
+      "staminaLimit": 200,
+      "staminaRecoveryMultiplier": 1000,
+      "damageTakenMultiplier": 0,
+      "speedMultiplier": 1.25,
+      "sightMultiplier": 2,
+      "respawnHpLimit": 1000
+    }
+  ]
+}

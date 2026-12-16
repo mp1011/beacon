@@ -2,9 +2,10 @@ namespace Beacon.Core.Commands.Hud;
 
 /// <summary>
 /// The pieces of the HUD panel in drawing order: the tiled background, the light icon, the border over it, then a heart
-/// per <see cref="PlayerVitals.HitpointsPerHeart"/> of maximum health (filled ones first) and the light count.
+/// per <see cref="PlayerVitals.HitpointsPerHeart"/> of maximum health (filled ones first), the light count and, at the
+/// right end, a gem per Dark Level above 0, as many of the rightmost ones dark as the player's Dark Level.
 /// </summary>
-public sealed class LayOutHud(HudSheet sheet, PlayerVitals vitals)
+public sealed class LayOutHud(HudSheet sheet, PlayerVitals vitals, FindPlayerDarkLevel findPlayerDarkLevel)
 {
     // The border art's bars start this far in from the corner's top and left; the right bar is flush.
     private const int BorderInset = 1;
@@ -13,6 +14,8 @@ public sealed class LayOutHud(HudSheet sheet, PlayerVitals vitals)
     private const int IconGap = 12;
     private const int DigitGap = 3;
     private const int HeartDrop = 1;
+    private const int ContentRight = 12;
+    private const int GemGap = 2;
 
     public IReadOnlyList<HudPiece> Execute()
     {
@@ -115,7 +118,20 @@ public sealed class LayOutHud(HudSheet sheet, PlayerVitals vitals)
 
         x = AddCentred(pieces, region: HudRegions.LightIcon, x: x - HeartGap + IconGap);
         AddCentred(pieces, region: HudRegions.Digit(vitals.LightCharges), x: x + DigitGap);
+        AddGems(pieces);
         return pieces;
+    }
+
+    private void AddGems(List<HudPiece> pieces)
+    {
+        var lit = DarkLevelBands.MaxLevel - findPlayerDarkLevel.Execute();
+        var width = sheet.Regions[HudRegions.GemFull].Width;
+        var x = ScreenLayout.Width - ContentRight - DarkLevelBands.MaxLevel * (width + GemGap) + GemGap;
+        for (var i = 0; i < DarkLevelBands.MaxLevel; i++)
+        {
+            var gem = i < lit ? HudRegions.GemFull : HudRegions.GemEmpty;
+            x = AddCentred(pieces, region: gem, x) + GemGap;
+        }
     }
 
     /// <summary>

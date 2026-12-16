@@ -46,6 +46,30 @@ public sealed class HitJawBatWithPlayerAttackTests : StepSimulationFixture
         );
     }
 
+    [Theory]
+    [InlineData(2f)]
+    [InlineData(0.5f)]
+    [InlineData(0f)]
+    public void ASwordHitsDamageIsScaledWhereTheBatStands(float multiplier)
+    {
+        _provider.GetRequiredService<DarkLevelBands>().Bands = TestDamage.Everywhere(multiplier).Bands;
+
+        Hit();
+
+        Assert.Equal(expected: _jawBat.MaxHealth - (int)(_player.DamageStrength * multiplier), actual: _jawBat.Health);
+    }
+
+    [Fact]
+    public void AnAbsorbedHitCannotKillButStillFlashesAndHurts()
+    {
+        _provider.GetRequiredService<DarkLevelBands>().Bands = TestDamage.Everywhere(0).Bands;
+        _jawBat.Health = 1;
+
+        Hit();
+
+        Assert.Equal(expected: (1, ActorSprite.HurtFlashSteps, true), actual: Outcome());
+    }
+
     [Fact]
     public void OneSwingHitsOnceEvenAfterTheFlashEnds()
     {

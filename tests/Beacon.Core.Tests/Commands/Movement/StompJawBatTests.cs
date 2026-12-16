@@ -15,7 +15,7 @@ public class StompJawBatTests
         _player.Velocity.Y = 2 * IMovable.SubpixelsPerPixel;
     }
 
-    private void Stomp() => new StompJawBat(_player).Execute(_jawBat);
+    private void Stomp() => new StompJawBat(_player, damageEnemy: TestDamage.Unscaled()).Execute(_jawBat);
 
     private void AssertNotStomped(int health)
     {
