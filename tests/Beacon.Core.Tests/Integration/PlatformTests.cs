@@ -113,16 +113,7 @@ public class PlatformTests
 
         for (var step = 0; step < 20; step++)
         {
-            new ApplyPlayerInput(
-                new SetPlayerCrouch(player, input),
-                new SetPlayerHorizontalVelocity(player, input),
-                new TurnPlayer(player, input),
-                new ApplyPlayerJump(
-                    new DropThroughPlatform(player, input),
-                    new StartPlayerJump(player, input, new LaunchJump()),
-                    new CutPlayerJump(player, input)
-                )
-            ).Execute();
+            TestPlayerInput.Apply(player, input);
             move.Execute(player);
         }
 

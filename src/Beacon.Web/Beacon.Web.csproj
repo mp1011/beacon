@@ -63,7 +63,6 @@
                       OutputItemType="LightBakerAssembly"
                       ReferenceOutputAssembly="false"
                       Private="false"
-                      SetTargetFramework="TargetFramework=net10.0"
                       SkipGetTargetFrameworkProperties="true"
                       UndefineProperties="RuntimeIdentifier;SelfContained" />
   </ItemGroup>

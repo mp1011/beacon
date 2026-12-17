@@ -11,8 +11,6 @@
     <ProjectReference Include="$(MSBuildThisFileDirectory)tools\Beacon.Analyzers\Beacon.Analyzers.csproj"
                       OutputItemType="Analyzer"
                       ReferenceOutputAssembly="false"
-                      SetTargetFramework="TargetFramework=netstandard2.0"
-                      SkipGetTargetFrameworkProperties="true"
                       UndefineProperties="RuntimeIdentifier;SelfContained" />
   </ItemGroup>
 
