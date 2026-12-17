@@ -10,19 +10,33 @@ public class ParseWorldSecondaryRegionsTests
     private static Rectangle Box(int x = 0, int y = 0, int width = 4, int height = 4) =>
         new(x: x, y: y, width: width, height: height);
 
+    /// <summary>A file whose painted tiles are the cells of <paramref name="painted"/> from (x, y) in world tiles.</summary>
     private static KeyValuePair<string, byte[]> File(
         string name,
         Rectangle bounds,
         SecondaryLayer? layer = null,
-        string sheet = TileSheet.DefaultName) =>
-        KeyValuePair.Create(
+        string sheet = TileSheet.DefaultName,
+        int paintX = 2,
+        int paintY = 1,
+        int[,]? painted = null)
+    {
+        var cells = painted ?? new[,] { { Tile } };
+        return KeyValuePair.Create(
             key: name + ".secondary",
             value: new WriteSecondaryRegion().Execute(
                 new WorldRegion(Name: name, Bounds: bounds, Layer: layer ?? new SecondaryLayer()),
                 sheet,
-                tileAt: (x, y) => (x, y) == (bounds.X + 2, bounds.Y + 1) ? Tile : 0
+                tileAt: (x, y) =>
+                {
+                    var column = x - bounds.X - paintX;
+                    var row = y - bounds.Y - paintY;
+                    return column >= 0 && row >= 0 && column < cells.GetLength(0) && row < cells.GetLength(1)
+                        ? cells[column, row]
+                        : 0;
+                }
             )
         );
+    }
 
     private void Parse(params KeyValuePair<string, byte[]>[] files) =>
         new ParseWorldSecondaryRegions(tileMap: _map, new ReadSecondaryRegion()).Execute(files);
@@ -34,8 +48,23 @@ public class ParseWorldSecondaryRegionsTests
         return new PlaceLayerTiles(tileMap: _map, _camera).Execute(_map.Layers[0]);
     }
 
+    /// <summary>Every tile of a block of columns and rows, in world tiles.</summary>
+    private static HashSet<(int X, int Y)> Block(int x, int width, int y, int height) =>
+    [
+        .. from column in Enumerable.Range(start: x, count: width)
+            from row in Enumerable.Range(start: y, count: height)
+            select (column, row),
+    ];
+
+    /// <summary>The tiles (x, y in world tiles) a layer draws with the camera at the region's top-left, parallax 1.</summary>
+    private HashSet<(int X, int Y)> Drawn(Rectangle region)
+    {
+        var pieces = Place(cameraX: region.X * 16, cameraY: region.Y * 16);
+        return [.. pieces.Select(piece => (piece.Destination.X / 16, piece.Destination.Y / 16))];
+    }
+
     [Fact]
-    public void BuildsALayerAtTheRegionsTopLeftWithItsSettingsAndTiles()
+    public void BuildsALayerAnchoredAtTheRegionsTopLeftWithItsSettingsAndTheTileBounds()
     {
         var layer = new SecondaryLayer(Order: -3, ParallaxX: 0.25, ParallaxY: 0.5, RepeatX: false, RepeatY: false);
 
@@ -45,10 +74,10 @@ public class ParseWorldSecondaryRegionsTests
         Assert.Equal(expected: -3, actual: built.Order);
         Assert.Equal(expected: 0.25, actual: built.ParallaxX);
         Assert.Equal(expected: 0.5, actual: built.ParallaxY);
-        Assert.Equal(expected: new TileCoordinate(X: -5, Y: -12), actual: built.Origin);
-        Assert.Equal(expected: (10, 6), actual: (built.WorldWidth, built.WorldHeight));
-        Assert.Equal(expected: (10, 6), actual: (built.Width, built.Height));
-        Assert.Equal(expected: Tile, actual: built.Tiles[2, 1]);
+        Assert.Equal(expected: new TileCoordinate(X: -5, Y: -12), actual: built.Anchor);
+        Assert.Equal(expected: new TileCoordinate(X: -3, Y: -11), actual: built.Origin);
+        Assert.Equal(expected: (1, 1), actual: (built.WorldWidth, built.WorldHeight));
+        Assert.Equal(expected: Tile, actual: built.Tiles[0, 0]);
     }
 
     [Fact]
@@ -73,38 +102,98 @@ public class ParseWorldSecondaryRegionsTests
     }
 
     [Fact]
-    public void WithoutRepeatTheContentIsDrawnOnceInEachAxis()
+    public void ARegionWithNothingPaintedMakesNoLayer()
     {
-        Parse(File(name: "hills", bounds: Box(x: 0, y: 0, width: 4, height: 4), layer: new SecondaryLayer(Order: -1)));
+        Parse(File(name: "hills", bounds: Box(), painted: new[,] { { 0 } }));
 
-        Assert.Single(Place());
-        Assert.Empty(Place(cameraX: 8 * 16));
-        Assert.Empty(Place(cameraX: -8 * 16 - Camera.ViewWidth));
-        Assert.Empty(Place(cameraY: 8 * 16));
-        Assert.Empty(Place(cameraY: -8 * 16 - Camera.ViewHeight));
+        Assert.Empty(_map.Layers);
     }
 
     [Fact]
-    public void RepeatXRepeatsTheContentAcrossTheWorldInThatAxisOnly()
+    public void WithoutRepeatThePatternIsDrawnOnceWhereItWasPainted()
     {
-        var layer = new SecondaryLayer(Order: -1, RepeatX: true);
-        Parse(File(name: "hills", bounds: Box(x: 0, y: 0, width: 4, height: 4), layer: layer));
+        var region = Box(x: 0, y: 0, width: 8, height: 8);
+        Parse(File(name: "hills", bounds: region, layer: new SecondaryLayer(Order: -1)));
 
-        Assert.NotEmpty(Place(cameraX: 1000 * 16));
-        Assert.NotEmpty(Place(cameraX: -1000 * 16));
-        Assert.Empty(Place(cameraY: 8 * 16));
+        Assert.Equal(expected: [(2, 1)], actual: Drawn(region));
+        Assert.Empty(Place(cameraX: 20 * 16));
+        Assert.Empty(Place(cameraY: 20 * 16));
     }
 
     [Fact]
-    public void RepeatedTilesKeepTheirPhaseAtTheRegion()
+    public void RepeatingBothWaysFillsTheRegionWithThePatternAndNothingOutsideIt()
     {
+        var region = Box(x: 10, y: 20, width: 6, height: 4);
         var layer = new SecondaryLayer(Order: -1, RepeatX: true, RepeatY: true);
-        Parse(File(name: "hills", bounds: Box(x: 3, y: 5, width: 4, height: 4), layer: layer));
+        Parse(File(name: "hills", bounds: region, layer: layer, painted: new[,] { { 7, 8 }, { 8, 7 } }));
 
-        // The tile painted at (5, 6) shows there, and one region width away.
-        var destinations = Place().Select(piece => piece.Destination).ToList();
-        Assert.Contains(expected: new PixelRect(X: 5 * 16, Y: 6 * 16, Width: 16, Height: 16), collection: destinations);
-        Assert.Contains(expected: new PixelRect(X: 9 * 16, Y: 6 * 16, Width: 16, Height: 16), collection: destinations);
+        Assert.Equal(expected: Block(x: 10, width: 6, y: 20, height: 4), actual: Drawn(region));
+    }
+
+    [Fact]
+    public void RepeatXRepeatsTheRowsOfThePatternAcrossAndDrawsThemOnceDown()
+    {
+        var region = Box(x: 0, y: 0, width: 6, height: 6);
+        var layer = new SecondaryLayer(Order: -1, RepeatX: true);
+        Parse(File(name: "hills", bounds: region, layer: layer, painted: new[,] { { 7, 8 }, { 8, 7 } }));
+
+        Assert.Equal(expected: Block(x: 0, width: 6, y: 1, height: 2), actual: Drawn(region));
+    }
+
+    [Fact]
+    public void RepeatedTilesKeepTheirPhaseWhereThePatternWasPainted()
+    {
+        // The pattern 7, 8 was painted at columns 1 and 2 of a six wide region.
+        var region = Box(x: 3, y: 0, width: 6, height: 4);
+        var layer = new SecondaryLayer(Order: -1, RepeatX: true);
+        Parse(
+            File(name: "hills", bounds: region, layer: layer, paintX: 1, paintY: 0, painted: new[,] { { 7 }, { 8 } })
+        );
+
+        var built = Assert.Single(_map.Layers);
+        Assert.Equal(expected: new TileCoordinate(X: 3, Y: 0), actual: built.Origin);
+        Assert.Equal(expected: 6, actual: built.WorldWidth);
+        // Columns 0 and 1 read 8, 7, and the layer repeats them over its six.
+        Assert.Equal(expected: [8, 7], actual: new[] { built.Tiles[0, 0], built.Tiles[1, 0] });
+    }
+
+    [Fact]
+    public void ACopyThatDoesNotFitEndsAtTheRegionsEdge()
+    {
+        var region = Box(x: 0, y: 0, width: 5, height: 1);
+        var layer = new SecondaryLayer(Order: -1, RepeatX: true);
+        Parse(
+            File(name: "hills", bounds: region, layer: layer, paintX: 0, paintY: 0, painted: new[,] { { 7 }, { 8 } })
+        );
+
+        Assert.Equal(expected: Block(x: 0, width: 5, y: 0, height: 1), actual: Drawn(region));
+    }
+
+    [Fact]
+    public void TheLayerLinesUpWithTheMainLayerWhenTheCameraIsAtTheRegionWhateverItsParallax()
+    {
+        var region = Box(x: 500, y: -40, width: 8, height: 8);
+        var layer = new SecondaryLayer(Order: -1, ParallaxX: 0.5, ParallaxY: 0.25);
+        Parse(File(name: "hills", bounds: region, layer: layer));
+
+        var piece = Assert.Single(Place(cameraX: 500 * 16, cameraY: -40 * 16));
+
+        Assert.Equal(
+            expected: new PixelRect(X: 502 * 16, Y: -39 * 16, Width: 16, Height: 16),
+            actual: piece.Destination
+        );
+    }
+
+    [Fact]
+    public void FromTheRegionTheLayerFallsBehindTheCameraByItsParallax()
+    {
+        var region = Box(x: 500, y: -40, width: 8, height: 8);
+        Parse(File(name: "hills", bounds: region, layer: new SecondaryLayer(Order: -1, ParallaxX: 0.5)));
+
+        // The camera moved 16 pixels right, the layer 8, so it sits 8 further on than where it was.
+        var pieces = Place(cameraX: 500 * 16 + 16, cameraY: -40 * 16);
+
+        Assert.Equal(expected: 502 * 16 + 8, actual: pieces.Min(piece => piece.Destination.X));
     }
 
     [Fact]

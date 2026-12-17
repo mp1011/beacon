@@ -2,7 +2,8 @@ namespace Beacon.Core.Commands.View;
 
 /// <summary>
 /// The pieces of a layer's tiles that the camera sees, row by row. The layer scrolls by its parallax factor times the
-/// camera position, rounded down to a whole pixel, so it sits that much short of (or past) its place on the Main Layer.
+/// camera's distance from the layer's anchor tile (the world's origin unless it has one), rounded down to a whole pixel,
+/// so it sits that much short of (or past) its place on the Main Layer.
 /// Each tile is cut at the Main Layer's tile borders, because the light of the Main Layer tile behind a pixel shades it.
 /// </summary>
 public sealed class PlaceLayerTiles(TileMap tileMap, Camera camera)
@@ -16,6 +17,7 @@ public sealed class PlaceLayerTiles(TileMap tileMap, Camera camera)
             camera: camera.Position.X,
             parallax: layer.ParallaxX,
             origin: layer.Origin.X,
+            anchor: layer.Anchor.X,
             worldSize: layer.WorldWidth,
             viewSize: Camera.ViewWidth
         );
@@ -23,6 +25,7 @@ public sealed class PlaceLayerTiles(TileMap tileMap, Camera camera)
             camera: camera.Position.Y,
             parallax: layer.ParallaxY,
             origin: layer.Origin.Y,
+            anchor: layer.Anchor.Y,
             worldSize: layer.WorldHeight,
             viewSize: Camera.ViewHeight
         );
@@ -52,9 +55,10 @@ public sealed class PlaceLayerTiles(TileMap tileMap, Camera camera)
     /// One axis of a layer: how far it is shifted from its place on the Main Layer, and the first and last of its tiles
     /// (counted from the origin) in view. The last is before the first when the view misses the layer.
     /// </summary>
-    private static (int Shift, int First, int Last) Axis(int camera, double parallax, int origin, int worldSize, int viewSize)
+    private static (int Shift, int First, int Last) Axis(int camera, double parallax, int origin, int anchor, int worldSize, int viewSize)
     {
-        var scrolled = (int)Math.Floor(camera * parallax);
+        var anchorPixel = anchor * Size;
+        var scrolled = anchorPixel + (int)Math.Floor((camera - anchorPixel) * parallax);
         var viewStart = scrolled - origin * Size;
         return (
             Shift: camera - scrolled,

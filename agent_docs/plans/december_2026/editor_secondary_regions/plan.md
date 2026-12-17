@@ -1,5 +1,5 @@
 ---
-status: Ready for Review
+status: Done
 plan_order:
   - plans/december_2026/editor_secondary_regions/01_secondary_region_mode.md
   - plans/december_2026/editor_secondary_regions/02_secondary_region_tiles.md

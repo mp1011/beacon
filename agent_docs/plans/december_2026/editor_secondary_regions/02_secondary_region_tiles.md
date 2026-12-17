@@ -1,5 +1,5 @@
 ---
-status: Ready for Review
+status: Done
 subtask_of: plans/december_2026/editor_secondary_regions/plan.md
 ---
 

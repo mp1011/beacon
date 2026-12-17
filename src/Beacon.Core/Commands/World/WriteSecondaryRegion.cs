@@ -56,7 +56,7 @@ public sealed class WriteSecondaryRegion
     }
 
     /// <summary>The smallest rectangle holding every non-empty tile; zero-sized, at the bounds' corner, if none.</summary>
-    private static Rectangle Trim(Rectangle bounds, Func<int, int, int> tileAt)
+    public static Rectangle Trim(Rectangle bounds, Func<int, int, int> tileAt)
     {
         int left = int.MaxValue, top = int.MaxValue, right = int.MinValue, bottom = int.MinValue;
         for (var y = bounds.Top; y < bounds.Bottom; y++)
