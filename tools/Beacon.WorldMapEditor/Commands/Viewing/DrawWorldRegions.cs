@@ -1,7 +1,7 @@
 namespace Beacon.WorldMapEditor.Commands.Viewing;
 
 /// <summary>
-/// Draws each region's outline and name over the map, the selected one with corner handles, and the ghost of a drag.
+/// Draws each region's outline and name over the map (Secondary Regions dashed and light blue), the selected one with corner handles, and the ghost of a drag.
 /// </summary>
 public sealed class DrawWorldRegions
 {
@@ -9,6 +9,7 @@ public sealed class DrawWorldRegions
 
     public static readonly Color OutlineColor = Color.FromArgb(alpha: 255, red: 255, green: 255, blue: 255);
     public static readonly Color SelectedColor = Color.FromArgb(alpha: 255, red: 255, green: 200, blue: 0);
+    public static readonly Color SecondaryColor = Color.FromArgb(alpha: 255, red: 90, green: 200, blue: 255);
     public static readonly Color ValidColor = Color.FromArgb(alpha: 255, red: 0, green: 200, blue: 80);
     public static readonly Color InvalidColor = Color.FromArgb(alpha: 255, red: 230, green: 30, blue: 30);
 
@@ -16,9 +17,27 @@ public sealed class DrawWorldRegions
     {
         // The map is drawn offset by half a pixel, which would blur lines.
         graphics.PixelOffsetMode = PixelOffsetMode.Default;
+        var secondary = state.Mode == EditorMode.SecondaryRegions;
         for (var i = 0; i < state.Regions.Count; i++)
         {
-            DrawRegion(graphics, view, region: state.Regions[i], selected: i == state.SelectedRegion);
+            DrawRegion(
+                graphics,
+                view,
+                region: state.Regions[i],
+                selected: !secondary && i == state.SelectedRegion,
+                dashed: false
+            );
+        }
+
+        for (var i = 0; i < state.SecondaryRegions.Count; i++)
+        {
+            DrawRegion(
+                graphics,
+                view,
+                region: state.SecondaryRegions[i],
+                selected: secondary && i == state.SelectedSecondary,
+                dashed: true
+            );
         }
 
         if (state.Ghost is { } ghost)
@@ -32,11 +51,11 @@ public sealed class DrawWorldRegions
         }
     }
 
-    private static void DrawRegion(Graphics graphics, WorldView view, WorldRegion region, bool selected)
+    private static void DrawRegion(Graphics graphics, WorldView view, WorldRegion region, bool selected, bool dashed)
     {
-        var color = selected ? SelectedColor : OutlineColor;
+        var color = selected ? SelectedColor : dashed ? SecondaryColor : OutlineColor;
         var screen = ScreenRect(view, tiles: region.Bounds);
-        using var pen = new Pen(color, width: 2);
+        using var pen = new Pen(color, width: 2) { DashStyle = dashed ? DashStyle.Dash : DashStyle.Solid };
         graphics.DrawRectangle(pen, rect: screen);
 
         // Backed, to be readable over sky, ground and water alike.

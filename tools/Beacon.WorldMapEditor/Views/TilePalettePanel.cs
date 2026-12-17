@@ -6,7 +6,10 @@ public sealed class TilePalettePanel : Panel
     private readonly EditorState _state;
     private readonly DrawTilePalette _draw;
 
-    public TilePalettePanel(EditorState state, DrawTilePalette draw, PickPaletteTile pick)
+    /// <summary>Raised when the draw target or the layer visibility changes, so the map can redraw.</summary>
+    public event EventHandler? Edited;
+
+    public TilePalettePanel(EditorState state, DrawTilePalette draw, PickPaletteTile pick, LayerControls layers)
     {
         _state = state;
         _draw = draw;
@@ -15,7 +18,10 @@ public sealed class TilePalettePanel : Panel
         // As wide as the settings it replaces, so switching modes does not resize the map.
         Width = 310;
 
-        var grid = new Panel { Location = new Point(x: 6, y: 6) };
+        layers.Edited += (_, _) => Edited?.Invoke(sender: this, e: EventArgs.Empty);
+        Controls.Add(layers);
+
+        var grid = new Panel { Location = new Point(x: 6, y: 66) };
         if (state.TileSheet is { } sheet)
         {
             var rows = (sheet.Types.Keys.DefaultIfEmpty().Max() + sheet.Columns - 1) / sheet.Columns;

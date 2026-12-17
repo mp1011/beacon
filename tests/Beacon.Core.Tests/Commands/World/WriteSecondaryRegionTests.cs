@@ -1,0 +1,43 @@
+namespace Beacon.Core.Tests.Commands.World;
+
+public class WriteSecondaryRegionTests
+{
+    private static WorldRegion Region(Rectangle bounds) =>
+        new(Name: "hills", Bounds: bounds, Layer: new SecondaryLayer());
+
+    private static byte[] Write(WorldRegion region, Func<int, int, int> tileAt) =>
+        new WriteSecondaryRegion().Execute(region, sheet: "tiles", tileAt);
+
+    /// <summary>Magic, version, name, layer, bounds, sheet name and the stored rectangle.</summary>
+    private static int HeaderBytes(WorldRegion region) =>
+        4 + 2 + (1 + region.Name.Length) + 4 + 8 + 8 + 1 + 12 + (1 + 5) + 12;
+
+    [Fact]
+    public void StoresOnlyTheRectangleOfNonEmptyTiles()
+    {
+        var region = Region(new Rectangle(x: 0, y: 0, width: 10, height: 8));
+
+        var bytes = Write(region, tileAt: (x, y) => (x, y) is (3, 2) or (5, 4) ? 7 : 0);
+
+        // 3 x 3 stored tiles, not 10 x 8.
+        Assert.Equal(expected: 3 * 3 * 2, actual: bytes.Length - HeaderBytes(region));
+    }
+
+    [Fact]
+    public void AnAllEmptyRegionStoresNoTiles()
+    {
+        var region = Region(new Rectangle(x: 2, y: 2, width: 16, height: 16));
+
+        var bytes = Write(region, tileAt: (_, _) => 0);
+
+        Assert.Equal(expected: 0, actual: bytes.Length - HeaderBytes(region));
+    }
+
+    [Fact]
+    public void RefusesAMainRegion()
+    {
+        var main = new WorldRegion(Name: "a", Bounds: new Rectangle(x: 0, y: 0, width: 16, height: 16));
+
+        Assert.Throws<ArgumentException>(() => Write(region: main, tileAt: (_, _) => 0));
+    }
+}

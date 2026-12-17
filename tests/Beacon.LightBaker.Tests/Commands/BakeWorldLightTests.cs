@@ -10,6 +10,11 @@ public sealed class BakeWorldLightTests : IDisposable
     public BakeWorldLightTests()
     {
         Directory.CreateDirectory(Path.Combine(_content, path2: "World", path3: "Regions"));
+        Directory.CreateDirectory(Path.Combine(_content, path2: "Config"));
+        Write(
+            name: "Config/light_spread.json",
+            text: """{ "absorption": 0.01, "distanceScale": 10, "tolerance": 0.0001, "maxIterations": 200 }"""
+        );
         Write(name: "tiles.pixels.json", text: """{ "AH": { "type": "solid" } }""");
         Write(name: "World/regions.json", text: """{ "regions": { "home": "0,0,20,20" } }""");
         Write(name: "World/beacons.json", text: """{ "beacons": [ "5,5", "12,5" ] }""");

@@ -14,3 +14,8 @@ Decorative layers behind and in front of the Main Layer. Design: `documentation/
 - Order: layers behind, Main Layer, Beacon, actors, layers in front.
 - `DrawTiles` leaves empty tiles undrawn when a layer is behind (`TileMap.HasLayersBehind`); otherwise it fills them green.
 - Layers are decoration: no collision and no effect on light.
+
+## Secondary Regions in the world
+- `LoadWorld` embeds `World/Regions/*.secondary` and `ParseWorldSecondaryRegions` (Core) replaces `TileMap.Layers` with one layer per file, after `ParseWorld` (which clears them). A missing folder means no layers; a broken file fails the load naming it.
+- A layer's origin is the region's top-left in world tiles (same space as the Main Layer, sea level 0), its tiles are the region's full bounds, and Order and parallax are the file's.
+- Repeat is not a layer flag: an axis that does not repeat has `WorldWidth/Height` equal to the region size (drawn once); one that repeats gets an origin and size reaching `RepeatReach` (4096) tiles past the region both ways, in whole copies so the pattern keeps its phase.

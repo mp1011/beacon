@@ -62,7 +62,14 @@ internal static class TestTileMaps
 
     /// <summary>The light tracer over this map's regions.</summary>
     public static TraceBeaconLight Tracer(this TileMap map, LightMap light) =>
-        new(tileMap: map, lightMap: light, new BuildSolidWindow(map), new TraceLightWindow());
+        new(
+            tileMap: map,
+            lightMap: light,
+            new BuildSolidWindow(map),
+            new TraceLightWindow(),
+            // Off, so that tests of what the light does at a tile read the exact traced path lengths.
+            new SpreadLightWindow(new LightSpreadTuning { MaxIterations = 0 })
+        );
 
     /// <summary>The light commands' choice of cache or tracer, for a level unless given a streaming world.</summary>
     public static LightActiveBeacons Lighter(

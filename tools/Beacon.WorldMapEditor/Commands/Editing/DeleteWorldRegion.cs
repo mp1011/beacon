@@ -5,14 +5,24 @@ public sealed class DeleteWorldRegion
 {
     public void Execute(EditorState state)
     {
-        var index = state.SelectedRegion;
-        if (state.Drag is not null || index < 0 || index >= state.Regions.Count)
+        var index = state.ActiveSelected;
+        if (state.Drag is not null || index < 0 || index >= state.ActiveRegions.Count)
         {
             return;
         }
 
-        state.Regions.RemoveAt(index);
-        state.SelectedRegion = -1;
+        var name = state.ActiveRegions[index].Name;
+        if (state.Mode == EditorMode.SecondaryRegions)
+        {
+            state.SecondaryTiles.Remove(name);
+            if (state.DrawTarget == name)
+            {
+                state.DrawTarget = null;
+            }
+        }
+
+        state.ActiveRegions.RemoveAt(index);
+        state.ActiveSelected = -1;
         state.Dirty = true;
     }
 }

@@ -26,7 +26,7 @@ public class MeasureLightDistanceTests
     }
 
     [Fact]
-    public void AnEmptyTileInShadowIsInfinitelyFarButASolidTileUsesItsStraightLineDistance()
+    public void ASolidTileHiddenFromTheBeaconByRockIsInfinitelyFar()
     {
         for (var y = -10; y <= 10; y++)
         {
@@ -37,19 +37,44 @@ public class MeasureLightDistanceTests
         Trace();
 
         Assert.Equal(expected: float.PositiveInfinity, actual: Distance(x: 6, y: 0));
-        Assert.Equal(expected: 10f, actual: Distance(x: 8, y: 6), tolerance: 0.0001f);
+        Assert.Equal(expected: float.PositiveInfinity, actual: Distance(x: 8, y: 6));
     }
 
     [Fact]
-    public void ASolidTileUsesItsStraightLineDistanceToTheNearestActiveBeacon()
+    public void ASolidTileTakesTheNearestLitEmptyNeighbour()
+    {
+        _map.SetSolid(x: 5, y: 0);
+        Trace();
+
+        var expected = Math.Min(Distance(x: 4, y: 0), Math.Min(Distance(x: 4, y: 1), Distance(x: 6, y: -1)));
+        Assert.Equal(expected, actual: Distance(x: 5, y: 0), tolerance: 0.0001f);
+        Assert.True(float.IsFinite(Distance(x: 5, y: 0)));
+    }
+
+    [Fact]
+    public void ASharedWallTakesTheLitSidesValueAndASolidTileWithNoEmptyNeighbourIsDark()
+    {
+        for (var y = -10; y <= 10; y++)
+        {
+            _map.SetSolid(x: 6, y);
+            _map.SetSolid(x: 7, y);
+        }
+
+        Trace();
+
+        Assert.True(float.IsFinite(Distance(x: 6, y: 0)));
+        Assert.Equal(expected: float.PositiveInfinity, actual: Distance(x: 7, y: 0));
+    }
+
+    [Fact]
+    public void ASolidTileTakesTheMinimumOverSeveralActiveBeacons()
     {
         _map.SetBeacon(x: 0, y: 0);
         _map.AddBeacon(x: 20, y: 0);
-        _map.AddBeacon(x: 9, y: 0, active: false);
         _map.SetSolid(x: 18, y: 4);
         Trace();
 
-        Assert.Equal(expected: MathF.Sqrt(2 * 2 + 4 * 4), actual: Distance(x: 18, y: 4), tolerance: 0.0001f);
+        Assert.True(Distance(x: 18, y: 4) < 10f);
     }
 
     [Fact]

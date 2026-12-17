@@ -1,17 +1,20 @@
 namespace Beacon.WorldMapEditor.Commands.Editing;
 
-/// <summary>Adds a region at the end of the list and selects it. Returns why not, if it cannot be.</summary>
+/// <summary>Adds a region (in Secondary Regions mode, a Secondary Region, which may overlap) at the end of the list and selects it. Returns why not, if it cannot be.</summary>
 public sealed class AddWorldRegion(CheckWorldRegionName checkName, CheckWorldRegionPlacement checkPlacement)
 {
     public string? Execute(EditorState state, string name, Rectangle bounds)
     {
         var trimmed = name.Trim();
-        var error = checkName.Execute(state.Regions, name: trimmed, index: -1)
-            ?? checkPlacement.Execute(state.Regions, bounds, index: -1);
+        var secondary = state.Mode == EditorMode.SecondaryRegions;
+        var error = checkName.Execute(state.ActiveRegions, name: trimmed, index: -1)
+            ?? checkPlacement.Execute(state.ActiveRegions, bounds, index: -1, allowOverlap: secondary);
         if (error is null)
         {
-            state.Regions.Add(new WorldRegion(Name: trimmed, bounds));
-            state.SelectedRegion = state.Regions.Count - 1;
+            state.ActiveRegions.Add(
+                new WorldRegion(Name: trimmed, bounds, Layer: secondary ? new SecondaryLayer() : null)
+            );
+            state.ActiveSelected = state.ActiveRegions.Count - 1;
             state.Dirty = true;
         }
 

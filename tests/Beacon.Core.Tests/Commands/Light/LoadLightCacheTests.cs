@@ -22,8 +22,9 @@ public class LoadLightCacheTests
         new BakeLightCache(
             _world,
             new BuildSolidWindow(_map),
-            computeKey: new ComputeBeaconLightKey(),
+            computeKey: new ComputeBeaconLightKey(new LightSpreadTuning()),
             new TraceLightWindow(),
+            new SpreadLightWindow(new LightSpreadTuning()),
             new PlanLightBake()
         )
             .Execute(beacons, previous: []).Beacons
@@ -34,7 +35,7 @@ public class LoadLightCacheTests
         _world,
         new ReadLightCache(),
         new BuildSolidWindow(_map),
-        computeKey: new ComputeBeaconLightKey(),
+        computeKey: new ComputeBeaconLightKey(new LightSpreadTuning()),
         lightCache: _cache
     ).Execute(bytes);
 

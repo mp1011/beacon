@@ -10,7 +10,7 @@
 - The status line shows the tile under the cursor (x from 0, y down with sea level at 0) and the zoom.
 
 ## Modes
-The **Mode** menu chooses what the left and right buttons edit: **Regions** (the default), **Tiles** or **Beacons**.
+The **Mode** menu chooses what the left and right buttons edit: **Regions** (the default), **SecondaryRegions**, **Tiles** or **Beacons**.
 
 ## Tiles
 - A grid of every tile in `tiles.pixels.json`, laid out as in the sheet, replaces the settings panel in this mode. Click one to select it (ground, AA, at launch).
@@ -27,6 +27,44 @@ These apply in Regions mode, apart from the list and its buttons, which always w
 - **Rename** (F2, the button, or a double-click in the list) and **Delete** (the key or the button) act on the selected region. Escape deselects.
 - Each side is `TileRegion.MinSize` to `TileRegion.MaxSize` tiles (the Core constants), regions never overlap (touching is fine), and names are unique and use only lowercase letters, digits and `_`, as they become file names. Windows device names (`con`, `prn`, `aux`, `nul`, `com0`-`com9`, `lpt0`-`lpt9`) are refused for the same reason.
 - A rectangle that breaks the overlap rule shows in red. A new one is then not created; a moved or resized region stays at its last valid bounds.
+
+## Secondary Regions
+Plan: `agent_docs/plans/december_2026/editor_secondary_regions/plan.md`.
+
+- In Secondary Regions mode the rectangle gestures of Regions work on a second list, the Secondary Regions: draw, select, move, resize, rename (F2) and delete. They are drawn dashed and light blue, in every mode, and they **may overlap** each other and the main regions, never shown red. `TileRegion.MinSize`/`MaxSize` and the name rules still apply; names are unique within the list (a main region may share one, as the files differ).
+- The panel on the right (Regions and Secondary Regions modes) shows the selected region's name. For a Secondary Region it also holds Order (never 0, default -1: negative is behind the Main Layer), Parallax X and Y (default 1) and Repeat X and Y. A parallax that is not a number is marked and not applied. Edits apply at once and mark the document unsaved.
+- State: `EditorState.SecondaryRegions` / `SelectedSecondary`; `ActiveRegions` / `ActiveSelected` pick the list for the mode, so the region Commands serve both. A Secondary Region is a `WorldRegion` whose `Layer` (`SecondaryLayer`) is set. `SetRegionLayer` applies the panel's edits. `SecondaryTiles` keeps each region's tiles by world position, so that saving writes back what was read (drawing them is a later subtask).
+
+### Secondary region files
+`src/Content/World/Regions/<name>.secondary`, one per Secondary Region, beside the `.region` files and following the same folder rules (a `.secondary` file that matches no region is removed, others are left alone; temp file then move). A broken file is refused at launch with its path. Files are read in file-name order.
+
+Format (version 1), little-endian; `n` and `m` are the lengths of the name and the sheet name:
+
+| Content | Type |
+|---|---|
+| magic `BWSR` | 4 ASCII |
+| format version, `1` | u16 |
+| `n`, then the region name | u8, UTF-8 |
+| Order (never 0) | i32 |
+| Parallax X, Parallax Y | f64, f64 |
+| repeat flags: bit 0 X, bit 1 Y | u8 |
+| bounds: x, y | i32, i32 |
+| bounds: width, height | u16, u16 |
+| `m`, then the tile sheet name | u8, UTF-8 |
+| stored tiles' top-left x, y (world tiles) | i32, i32 |
+| stored tiles' width and height | u16, u16 |
+| the stored tile ids, row-major | u16 each |
+
+The stored tiles are the smallest rectangle holding the non-empty tiles of the bounds (0 x 0, at the bounds' corner, when all are empty), so a mostly empty region is small. `ReadSecondaryRegion` rebuilds a full-size map and rejects another magic or version, Order 0, stored tiles outside the bounds, and a short or overlong file. `WriteSecondaryRegion` and `ReadSecondaryRegion` are in `Beacon.Core/Commands/World/`, for the game to read.
+
+## Drawing into Secondary Regions
+- Tiles mode has a **Draw on** dropdown above the palette: **Main Layer** (default, `EditorState.DrawTarget` null) or a Secondary Region by name. The list is read (`ListDrawTargets`) whenever the panel is shown or opened; a target whose region is gone reverts to the Main Layer. Changing it never modifies the document.
+- With a Secondary Region as the target, `PaintTiles` sends left-drag (selected tile) and right-drag (erase to 0) to `SetSecondaryTile`, the single mutator of `EditorState.SecondaryTiles` while painting; tiles outside the region's bounds are ignored. `DrawSecondaryTiles` shows the Secondary Regions' tiles on the map (see Layer visibility).
+- Tiles are kept at world positions, so moving or resizing a region leaves them in place; `EndRegionDrag` drops those that no longer fit inside. Renaming a Secondary Region carries its tiles and target along. Saving trims them as in the file format above.
+
+## Layer visibility
+- Tiles mode has a **Show** dropdown under **Draw on** (`EditorState.LayerVisibility`, a view setting never saved and never marking the document unsaved, set by `SetLayerVisibility`): Show All Regions (default), Show Other Regions Faded, Show Active Region Only. The active layer is the Draw on choice; the Main Layer follows the same rule as the Secondary Regions (`ResolveLayerOpacity`: 1, `Faded` 0.3 or 0).
+- `DrawMainLayerFade` fades or hides the Main Layer by covering the drawn map with the background color at the matching alpha. `DrawSecondaryTiles` then draws every visible Secondary Region by ascending Order, with a color matrix (art) or alpha brush (flat colors), and only the tiles in view. Limitation: all Secondary Regions draw in front of the Main Layer, whatever their Order, as the Main Layer's bitmap is opaque.
 
 ## Beacons
 - **Add Beacon**, in the menu bar in this mode only, puts one on the tile at the centre of the view.
@@ -97,8 +135,8 @@ Little-endian. `n` is the length of the sheet name, `w` and `h` the size in tile
 - `WriteRegionTileMap` and `ReadRegionTileMap` are the whole format and are in `Beacon.Core/Commands/World/`. `ReadRegionTileMap` returns a `TileRegion` (indexed `[x, y]`) and rejects another magic or version, and a file shorter or longer than its header says.
 
 ## Loading in the game
-- `Beacon.Web.csproj` embeds `src/Content/World/*.json` `Regions/*.region` and `beacons.light`, so a save shows up in the game after the game is rebuilt; the build first rebakes the light of the Beacons the edit changed (see "Light cache" in `beacon_light.md`).
-- `LoadWorld` (at launch, and on key 0) reads them; `ParseWorld` reads every region, places those near the spawn (see "Streaming" in `tile_regions.md`) and places every Beacon; `LoadLightCache` then takes each Beacon's light from `beacons.light` (see "Light cache" in `beacon_light.md`). The player spawns on the first Beacon's tile and falls to the ground below. There are no enemies or tile layers.
+- `Beacon.Web.csproj` embeds `src/Content/World/*.json` `Regions/*.region` `Regions/*.secondary` and `beacons.light`, so a save shows up in the game after the game is rebuilt; the build first rebakes the light of the Beacons the edit changed (see "Light cache" in `beacon_light.md`).
+- `LoadWorld` (at launch, and on key 0) reads them; `ParseWorld` reads every region, places those near the spawn (see "Streaming" in `tile_regions.md`) and places every Beacon; `LoadLightCache` then takes each Beacon's light from `beacons.light` (see "Light cache" in `beacon_light.md`). The player spawns on the first Beacon's tile and falls to the ground below. `ParseWorldSecondaryRegions` then turns every embedded `.secondary` file into a tile layer (see "Secondary Regions" in `tile_layers.md`). There are no enemies.
 - The load fails, naming the file, for a missing or broken file, a `beacons.json` with no Beacons, a `.region` file that does not cover its `regions.json` bounds, or a `beacons.light` that lacks a Beacon or is out of date for one (the editor does not rebake it; building the game does).
 - The editor does not check where the first Beacon is: outside every region, or inside ground, the player starts stuck in solid.
 - The readers and region rules (`ParseWorldRegions`, `ParseWorldBeacons`, `ReadRegionTileMap`, `WriteRegionTileMap`, `CheckWorldRegionName`, `CheckWorldRegionPlacement`) and `WorldRegion` live in Core, shared by the game and the editor.

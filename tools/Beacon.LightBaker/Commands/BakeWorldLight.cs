@@ -9,6 +9,7 @@ namespace Beacon.LightBaker.Commands;
 /// </summary>
 [ExceedsDependencyLimit("Parses each of the world's files with its own Command, then bakes and writes the cache.")]
 public sealed class BakeWorldLight(
+    ParseLightSpreadTuning parseLightSpreadTuning,
     ParseTileSheet parseTileSheet,
     ParseWorldRegions parseWorldRegions,
     ParseWorldBeacons parseWorldBeacons,
@@ -19,6 +20,9 @@ public sealed class BakeWorldLight(
 {
     public (string File, int Reused, int Traced, int Dropped, bool Written, long Bytes) Execute(string contentFolder)
     {
+        parseLightSpreadTuning.Execute(
+            File.ReadAllText(Path.Combine(contentFolder, path2: "Config", path3: "light_spread.json"))
+        );
         parseTileSheet.Execute(
             name: TileSheet.DefaultName,
             image: "tiles.pixels.png",
@@ -36,7 +40,7 @@ public sealed class BakeWorldLight(
         );
         parseWorld.Execute(regions, regionFiles, beacons);
 
-                var file = Path.Combine(folder, path2: LoadLightCache.FileName);
+        var file = Path.Combine(folder, path2: LoadLightCache.FileName);
         var old = File.Exists(file) ? File.ReadAllBytes(file) : null;
         var (lights, reused, traced, dropped) = bakeLightCache.Execute(beacons, previous: Read(old));
         var bytes = writeLightCache.Execute(lights);

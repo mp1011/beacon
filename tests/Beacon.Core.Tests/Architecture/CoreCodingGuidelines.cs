@@ -14,6 +14,8 @@ public class CoreCodingGuidelines
         [typeof(JawBatTemplate)] = "Created by CreateEnemyTemplate for each JawBat-kind type and held by EnemyTemplates.",
         [typeof(EnemyTypeDefinition)] = "Parsed from enemies.json and held by EnemyTypeRegistry.",
         [typeof(EnemySpawn)] = "Built by the level parsers and held by TileMap.EnemySpawns.",
+        [typeof(SecondaryLayer)] = "Data of a Secondary Region, read from its file and held by WorldRegion.",
+        [typeof(SecondaryRegionTiles)] = "Built by ReadSecondaryRegion for the editor to take apart.",
         [typeof(SpriteFrame)] = "Immutable data parsed from a sprite sheet, held by SpriteSheet.",
         [typeof(SpriteSheet)] = "Parsed at load time and held by ActorSprite.Sheets.",
         [typeof(BehaviorTransition<>)] = "Built into an enemy's state machine, owned by the EnemyBehaviorState it leaves.",

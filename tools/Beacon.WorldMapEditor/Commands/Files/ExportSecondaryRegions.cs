@@ -1,0 +1,46 @@
+namespace Beacon.WorldMapEditor.Commands.Files;
+
+/// <summary>
+/// Makes a folder's <c>.secondary</c> files match the Secondary Regions: writes <c>&lt;name&gt;.secondary</c> for each, with
+/// the tiles kept for it, and removes those of no region. Other files are left alone. A file that cannot be written or
+/// removed throws <see cref="IOException"/> naming it.
+/// </summary>
+public sealed class ExportSecondaryRegions(WriteSecondaryRegion write)
+{
+    public const string Extension = ".secondary";
+
+    private static int TileId(Dictionary<TileCoordinate, int>? own, int x, int y) =>
+        own is not null && own.TryGetValue(key: new TileCoordinate(X: x, Y: y), value: out var id) ? id : 0;
+
+    public (int Written, int Removed) Execute(
+        IReadOnlyList<WorldRegion> regions,
+        IReadOnlyDictionary<string, Dictionary<TileCoordinate, int>> tiles,
+        string folder)
+    {
+        ExportRegionTileMaps.Naming(path: folder, action: () => Directory.CreateDirectory(folder));
+
+        var kept = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var region in regions)
+        {
+            var path = Path.Combine(folder, region.Name + Extension);
+            tiles.TryGetValue(key: region.Name, value: out var own);
+            var bytes = write.Execute(
+                region,
+                sheet: TileSheet.DefaultName,
+                tileAt: (x, y) => TileId(own, x, y)
+            );
+            ExportRegionTileMaps.Naming(path, action: () => ExportRegionTileMaps.Replace(path, bytes));
+            kept.Add(path);
+        }
+
+        var stale = Directory.GetFiles(folder)
+            .Where(path => Path.GetExtension(path).ToLowerInvariant() == Extension && !kept.Contains(path))
+            .ToList();
+        foreach (var path in stale)
+        {
+            ExportRegionTileMaps.Naming(path, action: () => File.Delete(path));
+        }
+
+        return (regions.Count, stale.Count);
+    }
+}

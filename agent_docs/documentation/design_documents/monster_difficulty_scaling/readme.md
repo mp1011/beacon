@@ -1,6 +1,6 @@
 # Monster Difficulty Scaling
 
-Each tile in the game world has a light value which is the length of the shortest light ray that would reach that tile from any lit Beacon. A monster's difficulty scales according to the tile their center currently occupies.
+Each tile in the game world has a light value which is the equivalent distance, in tiles, of the light that spreads through the empty tiles from any lit Beacon to that tile (see the tiles and light design). A monster's difficulty scales according to the tile their center currently occupies.
 
 ## Scaling Factors
 1. Defense Modifier

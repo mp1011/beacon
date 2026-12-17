@@ -12,10 +12,11 @@ public sealed class FindRegionHandle
 
     public (RegionDragHandle Handle, int Index) Execute(EditorState state, WorldView view, Point screen)
     {
-        var selected = state.SelectedRegion;
-        if (selected >= 0 && selected < state.Regions.Count)
+        var regions = state.ActiveRegions;
+        var selected = state.ActiveSelected;
+        if (selected >= 0 && selected < regions.Count)
         {
-            var corner = Corner(view, bounds: state.Regions[selected].Bounds, screen);
+            var corner = Corner(view, bounds: regions[selected].Bounds, screen);
             if (corner != RegionDragHandle.None)
             {
                 return (corner, selected);
@@ -24,7 +25,8 @@ public sealed class FindRegionHandle
 
         var x = view.WorldX(screen.X);
         var y = view.WorldY(screen.Y);
-        var under = state.Regions.FindIndex(region =>
+        // The last, drawn on top.
+        var under = regions.FindLastIndex(region =>
             x >= region.Bounds.Left && x < region.Bounds.Right && y >= region.Bounds.Top && y < region.Bounds.Bottom);
         if (under >= 0)
         {

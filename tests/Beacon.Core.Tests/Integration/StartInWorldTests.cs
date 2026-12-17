@@ -24,8 +24,9 @@ public class StartInWorldTests
             Windows = new BakeLightCache(
                 world,
                 new BuildSolidWindow(map),
-                computeKey: new ComputeBeaconLightKey(),
+                computeKey: new ComputeBeaconLightKey(new LightSpreadTuning()),
                 new TraceLightWindow(),
+                new SpreadLightWindow(new LightSpreadTuning()),
                 new PlanLightBake()
             )
                 .Execute(beacons: [beacon], previous: []).Beacons

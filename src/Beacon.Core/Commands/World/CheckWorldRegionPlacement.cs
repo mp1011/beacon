@@ -2,16 +2,22 @@ namespace Beacon.Core.Commands.World;
 
 /// <summary>
 /// Why the region at <c>index</c> (-1 for a new one) cannot take these bounds, or null if it can: each side is
-/// <see cref="TileRegion.MinSize"/> to <see cref="TileRegion.MaxSize"/> tiles and regions never overlap.
+/// <see cref="TileRegion.MinSize"/> to <see cref="TileRegion.MaxSize"/> tiles and regions never overlap, unless
+/// <c>allowOverlap</c> is set, as for Secondary Regions.
 /// </summary>
 public sealed class CheckWorldRegionPlacement
 {
-    public string? Execute(IReadOnlyList<WorldRegion> regions, Rectangle bounds, int index)
+    public string? Execute(IReadOnlyList<WorldRegion> regions, Rectangle bounds, int index, bool allowOverlap = false)
     {
         if (!Allowed(bounds.Width) || !Allowed(bounds.Height))
         {
             return $"A region is {TileRegion.MinSize} to {TileRegion.MaxSize} tiles on each side, "
                 + $"not {bounds.Width}x{bounds.Height}.";
+        }
+
+        if (allowOverlap)
+        {
+            return null;
         }
 
         // Touching edges do not intersect.

@@ -18,7 +18,7 @@ public sealed class BeginRegionDrag(FindRegionHandle findRegionHandle, SelectWor
         state.Ghost = null;
         state.Drag = new RegionDrag(
             handle,
-            Start: index >= 0 ? state.Regions[index].Bounds : Rectangle.Empty,
+            Start: index >= 0 ? state.ActiveRegions[index].Bounds : Rectangle.Empty,
             StartScreen: screen,
             StartX: view.WorldX(screen.X),
             StartY: view.WorldY(screen.Y)

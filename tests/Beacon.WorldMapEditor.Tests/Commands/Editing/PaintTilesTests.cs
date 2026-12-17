@@ -9,7 +9,7 @@ public sealed class PaintTilesTests : IDisposable
     public PaintTilesTests()
     {
         _state = TestEditing.State(_images);
-        _paint = new PaintTiles(TestEditing.SetTile(_images));
+        _paint = new PaintTiles(TestEditing.SetTile(_images), new SetSecondaryTile());
     }
 
     public void Dispose() => _images.Dispose();
@@ -64,5 +64,50 @@ public sealed class PaintTilesTests : IDisposable
         _paint.Execute(_state, View(), screen: new Point(x: 3, y: y + 100), previous: null, erase: true);
 
         Assert.Equal(expected, actual: _state.World!.At(x: 3, y));
+    }
+
+    private void SelectSky()
+    {
+        _state.SecondaryRegions.Add(
+            new WorldRegion(
+                Name: "sky",
+                Bounds: new Rectangle(x: 2, y: -100, width: 3, height: 5),
+                Layer: new SecondaryLayer()
+            )
+        );
+        _state.DrawTarget = "sky";
+    }
+
+    [Fact]
+    public void ASecondaryTargetTakesOnlyTheTilesInsideItAndLeavesTheWorldAlone()
+    {
+        SelectSky();
+        _state.SelectedTile = 7;
+
+        _paint.Execute(
+            _state,
+            View(),
+            screen: new Point(x: 6, y: 0),
+            previous: new TileCoordinate(X: 0, Y: -100),
+            erase: false
+        );
+
+        Assert.Equal(expected: [2, 3, 4], actual: _state.SecondaryTiles["sky"].Keys.Select(tile => tile.X).Order());
+        Assert.All(
+            collection: _state.SecondaryTiles["sky"].Values,
+            action: id => Assert.Equal(expected: 7, actual: id)
+        );
+        Assert.Empty(_state.Painted);
+    }
+
+    [Fact]
+    public void ErasingASecondaryTargetEmptiesOnlyInsideIt()
+    {
+        SelectSky();
+        _paint.Execute(_state, View(), screen: new Point(x: 3, y: 0), previous: null, erase: false);
+
+        _paint.Execute(_state, View(), screen: new Point(x: 3, y: 0), previous: null, erase: true);
+
+        Assert.Empty(_state.SecondaryTiles["sky"]);
     }
 }

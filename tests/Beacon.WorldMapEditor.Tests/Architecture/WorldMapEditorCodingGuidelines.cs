@@ -12,6 +12,7 @@ public class WorldMapEditorCodingGuidelines() : ToolCodingGuidelines(
         [typeof(SettingFields)] = "the constant list of settings",
         [typeof(UnsavedChoice)] = "a value, not a Model",
         [typeof(EditorMode)] = "a value, not a Model",
+        [typeof(LayerVisibility)] = "a value, not a Model",
         [typeof(RejectedEdit)] = "a data record created by ApplySettingEdit",
         [typeof(WorldTiles)] = "a data record created by GenerateWorldTiles",
         [typeof(RegionDrag)] = "a data record created by BeginRegionDrag",

@@ -23,6 +23,8 @@ public sealed class WorldCanvas : Panel
     private readonly ContinueRegionDrag _continueRegionDrag;
     private readonly EndRegionDrag _endRegionDrag;
     private readonly PaintTiles _paintTiles;
+    private readonly DrawSecondaryTiles _drawSecondaryTiles;
+    private readonly DrawMainLayerFade _drawMainLayerFade;
     private readonly DrawWorldBeacons _drawWorldBeacons;
     private readonly AddWorldBeacon _addWorldBeacon;
     private readonly FindWorldBeacon _findWorldBeacon;
@@ -49,6 +51,8 @@ public sealed class WorldCanvas : Panel
         ContinueRegionDrag continueRegionDrag,
         EndRegionDrag endRegionDrag,
         PaintTiles paintTiles,
+        DrawSecondaryTiles drawSecondaryTiles,
+        DrawMainLayerFade drawMainLayerFade,
         DrawWorldBeacons drawWorldBeacons,
         AddWorldBeacon addWorldBeacon,
         FindWorldBeacon findWorldBeacon,
@@ -69,6 +73,8 @@ public sealed class WorldCanvas : Panel
         _continueRegionDrag = continueRegionDrag;
         _endRegionDrag = endRegionDrag;
         _paintTiles = paintTiles;
+        _drawSecondaryTiles = drawSecondaryTiles;
+        _drawMainLayerFade = drawMainLayerFade;
         _drawWorldBeacons = drawWorldBeacons;
         _addWorldBeacon = addWorldBeacon;
         _findWorldBeacon = findWorldBeacon;
@@ -127,6 +133,8 @@ public sealed class WorldCanvas : Panel
         }
 
         _drawWorldView.Execute(e.Graphics, canvas: ClientSize, world, _view);
+        _drawMainLayerFade.Execute(e.Graphics, canvas: ClientSize, _state);
+        _drawSecondaryTiles.Execute(e.Graphics, canvas: ClientSize, _state, _view);
         _drawWorldRegions.Execute(e.Graphics, _state, _view);
         _drawWorldBeacons.Execute(e.Graphics, _state, _view);
         _drawScreenOutline.Execute(e.Graphics, canvas: ClientSize, _view);

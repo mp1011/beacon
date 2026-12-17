@@ -36,6 +36,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `CheckLineOfSight.cs` - <!-- TODO: summarize -->
         - `FindGroundBelow.cs` - <!-- TODO: summarize -->
         - `RespawnDeadEnemies.cs` - brings back weak dead enemies once the camera is well away, by the Dark Level band they lie in
+        - `FindPlatformTops.cs` - <!-- TODO: summarize -->
       - `Movement\`
         - `ApplyGravity.cs` - accelerates an `IMovable` downward, up to the maximum fall speed
         - `MoveWithTileCollision.cs` - moves an `ICollidable` X then Y, stopping flush on solid tiles (and when resting on a wall or floor) and setting grounded
@@ -57,6 +58,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `StompJawBat.cs` - <!-- TODO: summarize -->
         - `FlapWings.cs` - one step of a flier's wings, run by its flying states: the flap boost and the height-holding frame rate
         - `PushOutOfTiles.cs` - moves a body whose new frame reaches into solid tiles the smallest distance that clears them
+        - `DropThroughPlatform.cs` - <!-- TODO: summarize -->
       - `View\`
         - `CenterCameraOnPlayer.cs` - jumps the camera to centre the player (used after spawning)
         - `FitViewToWindow.cs` - centred rectangle that fills the window width or height at the view's aspect ratio
@@ -70,6 +72,15 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `MeasureTileBrightness.cs` - 0..1 brightness of a tile from its light distance (`MeasureLightDistance`)
         - `TraceBeaconLight.cs` - traces every active Beacon of a level into `LightMap`
         - `MeasureLightDistance.cs` - a tile's light value in tiles: traced light path for empty tiles (+∞ unreached), straight-line distance for solid ones
+        - `BakeLightCache.cs` - <!-- TODO: summarize -->
+        - `BuildSolidWindow.cs` - <!-- TODO: summarize -->
+        - `ComputeBeaconLightKey.cs` - <!-- TODO: summarize -->
+        - `LightActiveBeacons.cs` - <!-- TODO: summarize -->
+        - `LoadLightCache.cs` - <!-- TODO: summarize -->
+        - `PlanLightBake.cs` - <!-- TODO: summarize -->
+        - `ReadLightCache.cs` - <!-- TODO: summarize -->
+        - `TraceLightWindow.cs` - <!-- TODO: summarize -->
+        - `WriteLightCache.cs` - <!-- TODO: summarize -->
       - `Animation\`
         - `ParseSpriteSheet.cs` - reads a sprite sheet's JSON (animations of frames with region, hitbox and origin) into `SpriteSheet`
         - `PlaceSpriteFrame.cs` - where a frame is drawn in the world so its hitbox covers a body
@@ -114,6 +125,17 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `LayOutHud.cs` - the HUD panel's pieces in drawing order: background, border, hearts, light icon and count, Dark Level gems
         - `ParseHudSheet.cs` - reads the HUD sheet's JSON regions into `HudSheet`
         - `AdjustPlayerHealth.cs` - steps the player's health within 0 and its maximum (Light Charges untouched)
+      - `World\`
+        - `CheckWorldRegionName.cs` - <!-- TODO: summarize -->
+        - `CheckWorldRegionPlacement.cs` - <!-- TODO: summarize -->
+        - `ParseWorld.cs` - <!-- TODO: summarize -->
+        - `ParseWorldBeacons.cs` - <!-- TODO: summarize -->
+        - `ParseWorldRegions.cs` - <!-- TODO: summarize -->
+        - `PlaceNearbyRegions.cs` - <!-- TODO: summarize -->
+        - `ReadRegionTileMap.cs` - <!-- TODO: summarize -->
+        - `StreamWorldRegions.cs` - <!-- TODO: summarize -->
+        - `WorldJson.cs` - <!-- TODO: summarize -->
+        - `WriteRegionTileMap.cs` - <!-- TODO: summarize -->
     - `Composition\`
       - `BeaconCoreRegistration.cs` - `AddBeaconCore()` registers Core Models and Commands as DI singletons
       - `ExceedsDependencyLimitAttribute.cs` - allows a constructor over the four-dependency limit, with a reason
@@ -181,6 +203,8 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
       - `Light\`
         - `LightMap.cs` - dense window of light path lengths (tiles) around the Beacon, plus the falloff radius
         - `LightWindow.cs` - one Beacon's light over a square window of tiles
+        - `CachedBeaconLight.cs` - <!-- TODO: summarize -->
+        - `LightCache.cs` - <!-- TODO: summarize -->
       - `Animation\`
         - `SpriteFrame.cs` - one sprite sheet frame: region, hitbox and fixed origin, in sheet pixels
         - `SpriteSheet.cs` - a sheet's frames by animation name and variant
@@ -197,6 +221,9 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `HudPiece.cs` - one image piece of the HUD: source rectangle, position, vertical flip
         - `HudRegions.cs` - the names of the HUD sheet's regions
         - `HudSheet.cs` - the HUD image's named regions
+      - `World\`
+        - `WorldRegion.cs` - <!-- TODO: summarize -->
+        - `WorldStreaming.cs` - <!-- TODO: summarize -->
     - `GlobalUsings.cs` - every namespace import for the Core project, as global usings
     - `Behaviors\`
       - `ChaseBehavior.cs` - walks toward the player, facing them
@@ -250,6 +277,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
       - `Level\`
         - `LoadLevel.cs` - loads a numbered embedded level, then runs `StartLevel`
         - `WarpToRequestedLevel.cs` - loads the requested world or level, if any, and consumes the request
+        - `LoadWorld.cs` - <!-- TODO: summarize -->
       - `Content\`
         - `LoadPlayerSprite.cs` - reads the embedded `hero` and `hero2` sheet JSON into the player's `ActorSprite`
         - `OpenEmbeddedResource.cs` - opens a file embedded in the web build (levels, sprite sheets)
@@ -259,6 +287,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `LoadPlayerStats.cs` - <!-- TODO: summarize -->
         - `LoadEnemyTypes.cs` - <!-- TODO: summarize -->
         - `LoadDarkLevelBands.cs` - reads the embedded `Config/dark_level_bands.json` into the Dark Level bands at startup
+        - `LoadTileSheet.cs` - <!-- TODO: summarize -->
     - `Program.cs` - host entry point: builds DI, loads the world and the hero sprite, opens the window, exports `Frame` and `Resize` to JS
     - `Properties\`
       - `AssemblyInfo.cs` - marks the web assembly as browser-only
@@ -313,7 +342,8 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
     - `hud_gem.pixels.png` - <!-- TODO: summarize -->
     - `World\`
       - `Regions\`
-        - `test_area.region` - tile map of the `test_area` region, written by the World Map Editor
-        - `test_area2.region` - tile map of the `test_area2` region, written by the World Map Editor
+        - `start_island.region` - <!-- TODO: summarize -->
       - `regions.json` - named rectangles of the world map, written by the World Map Editor
+      - `beacons.json` - <!-- TODO: summarize -->
+      - `beacons.light` - <!-- TODO: summarize -->
 <!-- END GENERATED FILE LISTING -->

@@ -72,6 +72,33 @@ public sealed class OpenWorldTests : IDisposable
     }
 
     [Fact]
+    public void RestoresTheSecondaryRegionsWithTheirLayersAndRefusesABrokenFile()
+    {
+        WriteContent(regions: null);
+        var folder = Directory.CreateDirectory(Path.Combine(_content, path2: "World", path3: "Regions")).FullName;
+        var layer = new SecondaryLayer(Order: 4, ParallaxX: 0.5, ParallaxY: 2, RepeatX: false, RepeatY: true);
+        var bounds = new Rectangle(x: 3, y: -20, width: 30, height: 16);
+        var region = new WorldRegion(Name: "sky", Bounds: bounds, Layer: layer);
+        File.WriteAllBytes(
+            path: Path.Combine(folder, "sky.secondary"),
+            bytes: new WriteSecondaryRegion().Execute(region, sheet: "tiles", tileAt: (_, _) => 0)
+        );
+        var state = new EditorState();
+        using var images = new WorldImages();
+
+        TestEditing.Open(images).Execute(state, contentDirectory: _content);
+
+        Assert.Equal(expected: [region], actual: state.SecondaryRegions);
+        Assert.False(state.Dirty);
+
+        File.WriteAllBytes(path: Path.Combine(folder, "sky.secondary"), bytes: [1, 2]);
+        var error = Assert.Throws<FormatException>(
+            () => TestEditing.Open(images).Execute(new EditorState(), contentDirectory: _content)
+        );
+        Assert.Contains(expectedSubstring: "sky.secondary", actualString: error.Message);
+    }
+
+    [Fact]
     public void RefusesABrokenRegionsFileNamingItAndLoadsNothing()
     {
         WriteContent("""{ "regions": { "a": "0,0,20,20", "b": "0,0,20,20" } }""");
@@ -190,5 +217,38 @@ public sealed class OpenWorldTests : IDisposable
         Assert.Equal(expected: WorldTiles.Ground, actual: reopened.World!.At(x: 5, y: -100));
         Assert.Equal(expected: [tile], actual: reopened.Painted.Keys);
         Assert.False(reopened.Dirty);
+    }
+
+    [Fact]
+    public void SecondaryTilesSurviveSavingAndReopening()
+    {
+        WriteContent("""{ "regions": { "a": "0,-100,20,20" } }""");
+        using var images = new WorldImages();
+        var state = new EditorState();
+        TestEditing.Open(images).Execute(state, contentDirectory: _content);
+        state.SecondaryRegions.Add(
+            new WorldRegion(
+                Name: "sky",
+                Bounds: new Rectangle(x: 30, y: -90, width: 10, height: 10),
+                Layer: new SecondaryLayer()
+            )
+        );
+        state.SecondaryRegions.Add(
+            new WorldRegion(
+                Name: "empty",
+                Bounds: new Rectangle(x: 30, y: -90, width: 4, height: 4),
+                Layer: new SecondaryLayer()
+            )
+        );
+        var set = new SetSecondaryTile();
+        set.Execute(state, region: "sky", tile: new TileCoordinate(X: 33, Y: -85), id: 2);
+        set.Execute(state, region: "sky", tile: new TileCoordinate(X: 38, Y: -82), id: 1);
+        TestEditing.Save().Execute(state);
+
+        var reopened = new EditorState();
+        TestEditing.Open(images).Execute(state: reopened, contentDirectory: _content);
+
+        Assert.Equal(expected: state.SecondaryTiles["sky"], actual: reopened.SecondaryTiles["sky"]);
+        Assert.Empty(reopened.SecondaryTiles["empty"]);
     }
 }

@@ -5,17 +5,31 @@ public sealed class RenameWorldRegion(CheckWorldRegionName checkName)
 {
     public string? Execute(EditorState state, string name)
     {
-        var index = state.SelectedRegion;
-        if (index < 0 || index >= state.Regions.Count)
+        var regions = state.ActiveRegions;
+        var index = state.ActiveSelected;
+        if (index < 0 || index >= regions.Count)
         {
             return null;
         }
 
         var trimmed = name.Trim();
-        var error = checkName.Execute(state.Regions, name: trimmed, index);
-        if (error is null && trimmed != state.Regions[index].Name)
+        var error = checkName.Execute(regions, name: trimmed, index);
+        if (error is null && trimmed != regions[index].Name)
         {
-            state.Regions[index] = state.Regions[index] with { Name = trimmed };
+            if (state.Mode == EditorMode.SecondaryRegions)
+            {
+                if (state.DrawTarget == regions[index].Name)
+                {
+                    state.DrawTarget = trimmed;
+                }
+
+                if (state.SecondaryTiles.Remove(key: regions[index].Name, value: out var tiles))
+                {
+                    state.SecondaryTiles.Add(key: trimmed, value: tiles);
+                }
+            }
+
+            regions[index] = regions[index] with { Name = trimmed };
             state.Dirty = true;
         }
 

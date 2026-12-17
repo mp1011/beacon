@@ -17,6 +17,7 @@ public static partial class Program
         provider.GetRequiredService<LoadBeaconSprite>().Execute();
         provider.GetRequiredService<LoadPlayerStats>().Execute();
         provider.GetRequiredService<LoadDarkLevelBands>().Execute();
+        provider.GetRequiredService<LoadLightSpreadTuning>().Execute();
         provider.GetRequiredService<LoadKnockbackSettings>().Execute();
         provider.GetRequiredService<LoadHudSheet>().Execute();
         provider.GetRequiredService<LoadWorld>().Execute();

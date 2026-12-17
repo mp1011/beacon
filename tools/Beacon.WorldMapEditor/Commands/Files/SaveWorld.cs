@@ -1,14 +1,16 @@
 namespace Beacon.WorldMapEditor.Commands.Files;
 
 /// <summary>
-/// Writes the regions, the Beacons, the generation settings and each region's tile map, and clears the unsaved-changes flag. Returns
-/// how many tile map files were written and removed.
+/// Writes the regions, the Beacons, the generation settings and each region's tile map and Secondary Region file, and clears the unsaved-changes flag. Returns
+/// how many tile map and Secondary Region files were written and removed.
 /// </summary>
+[ExceedsDependencyLimit("each file the save writes has its own Command")]
 public sealed class SaveWorld(
     SaveWorldRegions saveRegions,
     SaveWorldBeacons saveBeacons,
     SaveWorldGenerationSettings saveSettings,
-    ExportRegionTileMaps export)
+    ExportRegionTileMaps export,
+    ExportSecondaryRegions exportSecondary)
 {
     public (int Written, int Removed) Execute(EditorState state)
     {
@@ -24,8 +26,13 @@ public sealed class SaveWorld(
         // Unsaved until the tile maps match too.
         state.Dirty = true;
         var folder = Path.Combine(Path.GetDirectoryName(state.RegionsPath)!, path2: "Regions");
-        var result = export.Execute(state.Regions, world, folder);
+        var (written, removed) = export.Execute(state.Regions, world, folder);
+        var (secondaryWritten, secondaryRemoved) = exportSecondary.Execute(
+            state.SecondaryRegions,
+            state.SecondaryTiles,
+            folder
+        );
         state.Dirty = false;
-        return result;
+        return (written + secondaryWritten, removed + secondaryRemoved);
     }
 }

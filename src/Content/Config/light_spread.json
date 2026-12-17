@@ -1,0 +1,6 @@
+{
+  "absorption": 0.002,
+  "distanceScale": 22,
+  "tolerance": 0.000001,
+  "maxIterations": 3000
+}

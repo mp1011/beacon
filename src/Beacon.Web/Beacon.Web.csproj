@@ -32,6 +32,7 @@
     <EmbeddedResource Include="Levels\level03.txt" LogicalName="level03.txt" />
     <EmbeddedResource Include="..\Content\World\*.json" LogicalName="World/%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\Content\World\Regions\*.region" LogicalName="World/Regions/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\Content\World\Regions\*.secondary" LogicalName="World/Regions/%(Filename)%(Extension)" />
     <!-- Named, not globbed: a wildcard is expanded before the build step can create the file. -->
     <EmbeddedResource Include="$(LightCacheFile)" LogicalName="World/beacons.light" />
     <EmbeddedResource Include="..\Content\hero.pixels.json" LogicalName="hero.pixels.json" />
@@ -49,6 +50,7 @@
     <EmbeddedResource Include="..\Content\hud.pixels.json" LogicalName="hud.pixels.json" />
     <EmbeddedResource Include="..\Content\hud.pixels.png" LogicalName="hud.pixels.png" />
     <EmbeddedResource Include="..\Content\Config\dark_level_bands.json" LogicalName="dark_level_bands.json" />
+    <EmbeddedResource Include="..\Content\Config\light_spread.json" LogicalName="light_spread.json" />
     <EmbeddedResource Include="..\Content\Config\knockback.json" LogicalName="knockback.json" />
     <EmbeddedResource Include="..\Content\Config\enemies.json" LogicalName="enemies.json" />
     <EmbeddedResource Include="..\Content\Config\orc.stats.json" LogicalName="orc.stats.json" />
@@ -70,6 +72,7 @@
   <ItemGroup>
     <LightCacheInput Include="..\Content\World\*.json;..\Content\World\Regions\*.region" />
     <LightCacheInput Include="..\Content\tiles.pixels.json" />
+    <LightCacheInput Include="..\Content\Config\light_spread.json" />
     <!-- Listed by name, so that a deleted file also reruns the tool. -->
     <LightCacheInput Include="$(LightCacheFile)" />
   </ItemGroup>

@@ -7,6 +7,7 @@ public sealed class RegionsPanel : Panel
     private readonly ListBox _list = new() { Dock = DockStyle.Fill, IntegralHeight = false };
     private readonly Button _rename = new() { Text = "&Rename...", AutoSize = true };
     private readonly Button _delete = new() { Text = "&Delete", AutoSize = true };
+    private readonly Label _title = new() { Text = "Regions", Dock = DockStyle.Top, AutoSize = true };
     private bool _showing;
 
     public RegionsPanel(EditorState state)
@@ -19,7 +20,7 @@ public sealed class RegionsPanel : Panel
         buttons.Controls.AddRange([_rename, _delete]);
         Controls.Add(_list);
         Controls.Add(buttons);
-        Controls.Add(new Label { Text = "Regions", Dock = DockStyle.Top, AutoSize = true });
+        Controls.Add(_title);
 
         _list.SelectedIndexChanged += (_, _) =>
         {
@@ -45,15 +46,16 @@ public sealed class RegionsPanel : Panel
     {
         // Setting the list raises SelectedIndexChanged, which must not be taken for the user's choice.
         _showing = true;
-        var names = _state.Regions.Select(region => region.Name).ToArray();
+        _title.Text = _state.Mode == EditorMode.SecondaryRegions ? "Secondary Regions" : "Regions";
+        var names = _state.ActiveRegions.Select(region => region.Name).ToArray();
         if (!names.SequenceEqual(_list.Items.Cast<string>()))
         {
             _list.Items.Clear();
             _list.Items.AddRange(names);
         }
 
-        _list.SelectedIndex = _state.SelectedRegion;
-        _rename.Enabled = _delete.Enabled = _state.SelectedRegion >= 0;
+        _list.SelectedIndex = _state.ActiveSelected;
+        _rename.Enabled = _delete.Enabled = _state.ActiveSelected >= 0;
         _showing = false;
     }
 }

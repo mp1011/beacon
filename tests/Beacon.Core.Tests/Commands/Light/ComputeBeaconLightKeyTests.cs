@@ -4,7 +4,7 @@ public class ComputeBeaconLightKeyTests
 {
     private static readonly TileCoordinate Tile = new(X: 3, Y: -2);
 
-    private readonly ComputeBeaconLightKey _compute = new();
+    private readonly ComputeBeaconLightKey _compute = new(new LightSpreadTuning());
 
     private byte[] Key(TileCoordinate tile, int version = 1, int? solidAt = null)
     {

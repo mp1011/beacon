@@ -20,6 +20,43 @@ public sealed class EditorState
     /// <summary>Index into <see cref="Regions"/>, or -1 for none.</summary>
     public int SelectedRegion { get; set; } = -1;
 
+    /// <summary>The Secondary Regions (each with a layer), which may overlap, in file-name order.</summary>
+    public List<WorldRegion> SecondaryRegions { get; } = [];
+
+    /// <summary>Index into <see cref="SecondaryRegions"/>, or -1 for none.</summary>
+    public int SelectedSecondary { get; set; } = -1;
+
+    /// <summary>
+    /// The tiles of each Secondary Region by its name, at world positions, kept so that saving writes back what was read.
+    /// </summary>
+    public Dictionary<string, Dictionary<TileCoordinate, int>> SecondaryTiles { get; } = [];
+
+    /// <summary>The name of the Secondary Region Tiles mode draws into, or null for the Main Layer.</summary>
+    public string? DrawTarget { get; set; }
+
+    /// <summary>Which layers Tiles mode shows; a view setting, not part of the document.</summary>
+    public LayerVisibility LayerVisibility { get; set; } = LayerVisibility.ShowAll;
+
+    /// <summary>The list the region gestures and the region list work on in the current mode.</summary>
+    public List<WorldRegion> ActiveRegions => Mode == EditorMode.SecondaryRegions ? SecondaryRegions : Regions;
+
+    /// <summary>The selected index of <see cref="ActiveRegions"/>, or -1 for none.</summary>
+    public int ActiveSelected
+    {
+        get => Mode == EditorMode.SecondaryRegions ? SelectedSecondary : SelectedRegion;
+        set
+        {
+            if (Mode == EditorMode.SecondaryRegions)
+            {
+                SelectedSecondary = value;
+            }
+            else
+            {
+                SelectedRegion = value;
+            }
+        }
+    }
+
     public RegionDrag? Drag { get; set; }
 
     public RegionGhost? Ghost { get; set; }

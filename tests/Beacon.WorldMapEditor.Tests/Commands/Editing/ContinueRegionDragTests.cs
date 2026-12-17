@@ -157,4 +157,20 @@ public sealed class ContinueRegionDragTests : IDisposable
 
         Assert.False(state.Ghost!.Valid);
     }
+
+    [Fact]
+    public void DraggingASecondaryRegionOverAnotherIsNotRefused()
+    {
+        var state = TestEditing.Secondary(_images);
+        TestEditing.Add().Execute(state, name: "a", bounds: new Rectangle(x: 0, y: 0, width: 20, height: 20));
+        TestEditing.Add().Execute(state, name: "b", bounds: new Rectangle(x: 50, y: 0, width: 20, height: 20));
+        var view = TestEditing.View();
+
+        Assert.True(TestEditing.BeginDrag().Execute(state, view, screen: new Point(x: 60, y: 10)));
+        TestEditing.ContinueDrag().Execute(state, view, screen: new Point(x: 20, y: 10));
+
+        var moved = new Rectangle(x: 10, y: 0, width: 20, height: 20);
+        Assert.Equal(expected: moved, actual: state.SecondaryRegions[1].Bounds);
+        Assert.Null(state.Ghost);
+    }
 }

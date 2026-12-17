@@ -4,6 +4,7 @@ namespace Beacon.WorldMapEditor.Models.Editing;
 public enum EditorMode
 {
     Regions,
+    SecondaryRegions,
     Tiles,
     Beacons,
 }

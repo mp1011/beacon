@@ -32,6 +32,14 @@ internal static class TestEditing
         return state;
     }
 
+    /// <summary>A clean state in Secondary Regions mode holding one main region, <c>main</c>.</summary>
+    public static EditorState Secondary(WorldImages images)
+    {
+        var state = Regions(images, Region(name: "main", x: 0, y: 0));
+        state.Mode = EditorMode.SecondaryRegions;
+        return state;
+    }
+
     /// <summary>A clean state holding two regions side by side, one of them selected.</summary>
     public static EditorState TwoRegions(WorldImages images, int selected)
     {
@@ -74,7 +82,8 @@ internal static class TestEditing
         saveRegions: new SaveWorldRegions(new FormatWorldRegions()),
         saveBeacons: new SaveWorldBeacons(new FormatWorldBeacons()),
         saveSettings: new SaveWorldGenerationSettings(new FormatWorldGenerationSettings()),
-        export: Export()
+        export: Export(),
+        exportSecondary: new ExportSecondaryRegions(new WriteSecondaryRegion())
     );
 
     public static ExportRegionTileMaps Export() => new(new WriteRegionTileMap());
@@ -91,7 +100,8 @@ internal static class TestEditing
         parseBeacons: new ParseWorldBeacons(),
         parseBands: new ParseDarkLevelBands(bands ?? new DarkLevelBands()),
         loadBeaconArt: new LoadBeaconArt(new ParseSpriteSheet(), images),
-        loadTileSheet: LoadTileSheet()
+        loadTileSheet: LoadTileSheet(),
+        readSecondary: new ReadSecondaryRegions(new ReadSecondaryRegion())
     );
 
     public static LoadTileSheet LoadTileSheet()

@@ -22,8 +22,9 @@ public class BakeLightCacheTests
     private BakeLightCache Baker() => new(
         _world,
         new BuildSolidWindow(_map),
-        computeKey: new ComputeBeaconLightKey(),
+        computeKey: new ComputeBeaconLightKey(new LightSpreadTuning()),
         new TraceLightWindow(),
+        new SpreadLightWindow(new LightSpreadTuning()),
         new PlanLightBake()
     );
 
@@ -35,10 +36,11 @@ public class BakeLightCacheTests
         var baked = Bake();
 
         Assert.Equal(expected: Beacon, actual: baked.Tile);
-        Assert.Equal(
-            expected: 5f,
+        Assert.Equal(expected: 0f, actual: baked.Window.PathLengthAt(Beacon));
+        Assert.InRange(
             actual: baked.Window.PathLengthAt(new TileCoordinate(X: 5, Y: 0)),
-            tolerance: 0.001f
+            low: 1f,
+            high: LightMap.FalloffRadius
         );
         Assert.True(float.IsPositiveInfinity(baked.Window.PathLengthAt(new TileCoordinate(X: 30, Y: 0))));
     }

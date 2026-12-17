@@ -32,4 +32,50 @@ public sealed class AddWorldRegionTests : IDisposable
         Assert.Single(state.Regions);
         Assert.False(state.Dirty);
     }
+
+    [Fact]
+    public void OverlappingSecondaryRegionsAreBothAcceptedWithADefaultLayer()
+    {
+        var state = TestEditing.Secondary(_images);
+        var first = new Rectangle(x: 0, y: 0, width: 20, height: 20);
+        var second = new Rectangle(x: 5, y: 5, width: 20, height: 20);
+
+        Assert.Null(TestEditing.Add().Execute(state, name: "far", bounds: first));
+        Assert.Null(TestEditing.Add().Execute(state, name: "near", bounds: second));
+
+        Assert.Equal(expected: ["far", "near"], actual: state.SecondaryRegions.Select(region => region.Name));
+        Assert.All(
+            collection: state.SecondaryRegions,
+            action: region => Assert.Equal(expected: new SecondaryLayer(), actual: region.Layer)
+        );
+        Assert.Equal(expected: 1, actual: state.SelectedSecondary);
+        Assert.Single(state.Regions);
+        Assert.True(state.Dirty);
+    }
+
+    [Fact]
+    public void ASecondaryRegionStillObeysTheSizeLimits()
+    {
+        var state = TestEditing.Secondary(_images);
+
+        var tiny = new Rectangle(x: 0, y: 0, width: 4, height: 4);
+
+        var error = TestEditing.Add().Execute(state, name: "tiny", bounds: tiny);
+
+        Assert.NotNull(error);
+        Assert.Empty(state.SecondaryRegions);
+    }
+
+    [Fact]
+    public void AMainRegionOverlappingIsStillRefusedInRegionsMode()
+    {
+        var state = TestEditing.Secondary(_images);
+        state.Mode = EditorMode.Regions;
+
+        var overlapping = new Rectangle(x: 5, y: 5, width: 20, height: 20);
+
+        var error = TestEditing.Add().Execute(state, name: "b", bounds: overlapping);
+
+        Assert.NotNull(error);
+    }
 }

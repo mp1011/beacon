@@ -40,7 +40,7 @@ public sealed class ExportRegionTileMaps(WriteRegionTileMap write)
     }
 
     /// <summary>Written aside and moved into place, so a failure never leaves half a file.</summary>
-    private static void Replace(string path, byte[] bytes)
+    internal static void Replace(string path, byte[] bytes)
     {
         var folder = Path.GetDirectoryName(path)!;
         var temporary = Path.Combine(path1: folder, path2: Path.GetRandomFileName() + ".tmp");
@@ -57,7 +57,7 @@ public sealed class ExportRegionTileMaps(WriteRegionTileMap write)
     }
 
     /// <summary>Some errors, such as a move onto a locked file, do not say which file.</summary>
-    private static void Naming(string path, Action action)
+    internal static void Naming(string path, Action action)
     {
         try
         {

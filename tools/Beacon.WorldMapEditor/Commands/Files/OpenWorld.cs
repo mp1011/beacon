@@ -16,7 +16,8 @@ public sealed class OpenWorld(
     ParseWorldBeacons parseBeacons,
     ParseDarkLevelBands parseBands,
     LoadBeaconArt loadBeaconArt,
-    LoadTileSheet loadTileSheet)
+    LoadTileSheet loadTileSheet,
+    ReadSecondaryRegions readSecondary)
 {
     public void Execute(EditorState state, string contentDirectory)
     {
@@ -40,6 +41,7 @@ public sealed class OpenWorld(
 
         var tileMapsFolder = Path.Combine(contentDirectory, path2: "World", path3: "Regions");
         var tileMaps = readTileMaps.Execute(regions, tileMapsFolder);
+        var secondary = readSecondary.Execute(tileMapsFolder);
 
         // Copied, so that the file is not held open.
         using (var sheet = Image.FromFile(Path.Combine(contentDirectory, path2: "tiles.pixels.png")))
@@ -66,7 +68,34 @@ public sealed class OpenWorld(
         state.Beacons.AddRange(beacons);
         state.SelectedBeacon = -1;
         state.BeaconDrag = null;
+        state.SecondaryRegions.Clear();
+        state.SecondaryTiles.Clear();
+        state.SelectedSecondary = -1;
+        foreach (var loaded in secondary)
+        {
+            state.SecondaryRegions.Add(loaded.Region);
+            state.SecondaryTiles[loaded.Region.Name] = SparseTiles(loaded);
+        }
+
         applyTileMaps.Execute(state, tileMaps);
+    }
+
+    private static Dictionary<TileCoordinate, int> SparseTiles(SecondaryRegionTiles loaded)
+    {
+        var tiles = new Dictionary<TileCoordinate, int>();
+        for (var x = 0; x < loaded.Tiles.GetLength(0); x++)
+        {
+            for (var y = 0; y < loaded.Tiles.GetLength(1); y++)
+            {
+                if (loaded.Tiles[x, y] != 0)
+                {
+                    var tile = new TileCoordinate(X: loaded.Region.Bounds.X + x, Y: loaded.Region.Bounds.Y + y);
+                    tiles[tile] = loaded.Tiles[x, y];
+                }
+            }
+        }
+
+        return tiles;
     }
 
     /// <summary>Parses a file, naming it in the error if it breaks a rule.</summary>

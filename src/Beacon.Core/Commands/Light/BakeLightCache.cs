@@ -11,6 +11,7 @@ public sealed class BakeLightCache(
     BuildSolidWindow buildSolidWindow,
     ComputeBeaconLightKey computeKey,
     TraceLightWindow traceLightWindow,
+    SpreadLightWindow spreadLightWindow,
     PlanLightBake planLightBake)
 {
     public (List<CachedBeaconLight> Beacons, int Reused, int Traced, int Dropped) Execute(
@@ -25,7 +26,7 @@ public sealed class BakeLightCache(
         var lights = reused.ToDictionary(keySelector: light => light.Tile);
         foreach (var (tile, key) in current.Where(beacon => trace.Contains(beacon.Tile)))
         {
-            var window = traceLightWindow.Execute(beacon: tile, solid[tile]);
+            var window = spreadLightWindow.Execute(traceLightWindow.Execute(beacon: tile, solid[tile]), solid[tile]);
             lights[tile] = new CachedBeaconLight(tile, key, window);
         }
 

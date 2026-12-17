@@ -1,7 +1,7 @@
 namespace Beacon.WorldMapEditor.Views;
 
 /// <summary>
-/// The editor window: the menu bar (Save, the Regions, Tiles or Beacons mode and, in Beacons mode, Add Beacon), the region
+/// The editor window: the menu bar (Save, the Regions, Secondary Regions, Tiles or Beacons mode and, in Beacons mode, Add Beacon), the region
 /// and Beacon lists, the world canvas, the settings panel (the tile palette in Tiles mode) and a status line. The arrow keys pan unless a setting or a list
 /// has focus; F2 renames the selected region, Delete removes it (or, from the Beacon list or in Beacons mode, the selected
 /// Beacon), Escape deselects both and Ctrl+S saves, saying in the status line how many region files it wrote and removed.
@@ -21,6 +21,7 @@ public sealed class EditorForm : Form
     private readonly ResolveUnsavedChanges _resolveUnsavedChanges;
     private readonly RegionsPanel _regions;
     private readonly BeaconsPanel _beacons;
+    private readonly RegionPropertiesPanel _properties;
     private readonly DeleteWorldBeacon _deleteBeacon;
     private readonly ToolStripMenuItem _modeMenu = new("&Mode");
     private readonly AddWorldRegion _addRegion;
@@ -51,7 +52,8 @@ public sealed class EditorForm : Form
         DescribeUnsavedTiles describeUnsavedTiles,
         BeaconsPanel beacons,
         DeleteWorldBeacon deleteBeacon,
-        TilePalettePanel palette)
+        TilePalettePanel palette,
+        RegionPropertiesPanel properties)
     {
         _state = state;
         _view = view;
@@ -70,6 +72,7 @@ public sealed class EditorForm : Form
         _beacons = beacons;
         _deleteBeacon = deleteBeacon;
         _palette = palette;
+        _properties = properties;
 
         ClientSize = new Size(width: 1280, height: 760);
         KeyPreview = true;
@@ -92,6 +95,8 @@ public sealed class EditorForm : Form
         };
 
         _canvas.Edited += (_, _) => ShowState();
+        _properties.Edited += (_, _) => ShowState();
+        _palette.Edited += (_, _) => _canvas.Invalidate();
         _canvas.RegionDrawn += Add;
         _regions.Picked += index =>
         {
@@ -118,8 +123,10 @@ public sealed class EditorForm : Form
 
         Controls.Add(_canvas);
         Controls.Add(lists);
+        Controls.Add(_properties);
         Controls.Add(_settings);
         _palette.Visible = _state.Mode == EditorMode.Tiles;
+        _properties.Visible = _state.Mode is EditorMode.Regions or EditorMode.SecondaryRegions;
         Controls.Add(_palette);
         Controls.Add(statusBar);
         Controls.Add(menu);
@@ -231,7 +238,8 @@ public sealed class EditorForm : Form
         _addBeacon.Visible = choice == EditorMode.Beacons;
         _palette.Visible = choice == EditorMode.Tiles;
         _settings.Visible = choice != EditorMode.Tiles;
-        _canvas.Invalidate();
+        _properties.Visible = choice is EditorMode.Regions or EditorMode.SecondaryRegions;
+        ShowState();
     }
 
     /// <summary>False if the user cancels, or asks to save and the save fails.</summary>
@@ -282,19 +290,25 @@ public sealed class EditorForm : Form
         // Kept outlined while the dialog asks for its name.
         _state.Ghost = new RegionGhost(bounds, Valid: true);
         ShowState();
-        AskName(title: "New region", name: "", apply: name => _addRegion.Execute(_state, name, bounds));
+        AskName(
+            title: _state.Mode == EditorMode.SecondaryRegions ? "New secondary region" : "New region",
+            name: "",
+            apply: name => _addRegion.Execute(_state, name, bounds)
+        );
         _state.Ghost = null;
         ShowState();
     }
 
     private void Rename()
     {
-        var index = _state.SelectedRegion;
-        if (_state.Drag is null && index >= 0 && index < _state.Regions.Count)
+        var index = _state.ActiveSelected;
+        if (_state.Drag is null
+            && index >= 0
+            && index < _state.ActiveRegions.Count)
         {
             AskName(
                 title: "Rename region",
-                name: _state.Regions[index].Name,
+                name: _state.ActiveRegions[index].Name,
                 apply: name => _renameRegion.Execute(_state, name)
             );
             ShowState();
@@ -361,6 +375,7 @@ public sealed class EditorForm : Form
         ShowStatus();
         _unsavedTiles.Text = _describeUnsavedTiles.Execute(_state);
         _regions.ShowRegions();
+        _properties.ShowProperties();
         _beacons.ShowBeacons();
         _canvas.Invalidate();
     }

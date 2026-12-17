@@ -2,9 +2,9 @@ namespace Beacon.WorldMapEditor.Commands.Editing;
 
 /// <summary>
 /// Draws the selected tile, or erases to water from sea level down and to empty above it, on every tile from the previous one to
-/// the one under a screen point. Returns the tile reached, to be passed as the previous one of the next call.
+/// the one under a screen point. With a Secondary Region as the draw target the tiles go into it alone and erasing leaves empty. Returns the tile reached, to be passed as the previous one of the next call.
 /// </summary>
-public sealed class PaintTiles(SetWorldTile setTile)
+public sealed class PaintTiles(SetWorldTile setTile, SetSecondaryTile setSecondaryTile)
 {
     public TileCoordinate Execute(EditorState state, WorldView view, Point screen, TileCoordinate? previous, bool erase)
     {
@@ -21,6 +21,12 @@ public sealed class PaintTiles(SetWorldTile setTile)
                 X: from.X + (int)Math.Round((reached.X - from.X) * along),
                 Y: from.Y + (int)Math.Round((reached.Y - from.Y) * along)
             );
+            if (state.DrawTarget is { } target)
+            {
+                setSecondaryTile.Execute(state, region: target, tile, id: erase ? 0 : state.SelectedTile);
+                continue;
+            }
+
             var erased = tile.Y >= 0 ? WorldTiles.Water : WorldTiles.Empty;
             setTile.Execute(state, tile, id: erase ? erased : state.SelectedTile);
         }

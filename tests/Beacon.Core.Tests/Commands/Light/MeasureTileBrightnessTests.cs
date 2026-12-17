@@ -29,7 +29,7 @@ public class MeasureTileBrightnessTests
     }
 
     [Fact]
-    public void AnEmptyTileInShadowIsDarkButASolidTileUsesItsStraightLineDistanceEvenWhenHidden()
+    public void AnEmptyTileInShadowIsDarkAndASolidTileHiddenFromTheBeaconIsDarkToo()
     {
         for (var y = -10; y <= 10; y++)
         {
@@ -40,12 +40,21 @@ public class MeasureTileBrightnessTests
         Trace();
 
         Assert.Equal(expected: 0f, actual: Brightness(x: 6, y: 0));
-        Assert.Equal(expected: 1 - 8 / Radius, actual: Brightness(x: 8, y: 0), tolerance: 0.0001f);
-        Assert.Equal(
-            expected: 1 - MathF.Sqrt(8 * 8 + 6 * 6) / Radius,
-            actual: Brightness(x: 8, y: 6),
-            tolerance: 0.0001f
-        );
+        Assert.Equal(expected: 0f, actual: Brightness(x: 8, y: 0));
+    }
+
+    [Fact]
+    public void AWallLiningTheBeaconsRoomIsBrighterThanOneLiningADarkRoom()
+    {
+        for (var y = -10; y <= 10; y++)
+        {
+            _map.SetSolid(x: 6, y);
+            _map.SetSolid(x: 12, y);
+        }
+
+        Trace();
+
+        Assert.True(Brightness(x: 6, y: 0) > Brightness(x: 12, y: 0));
     }
 
     [Fact]

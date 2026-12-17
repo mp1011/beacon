@@ -2,7 +2,7 @@ namespace Beacon.WorldMapEditor.Commands.Editing;
 
 /// <summary>
 /// Applies the drag in progress for the mouse's position, in whole tiles. A new or resized region's sides are kept
-/// within the size limits. A move or resize into an overlap leaves the region at its last valid bounds and shows the
+/// within the size limits. A move or resize into an overlap (not allowed for Secondary Regions) leaves the region at its last valid bounds and shows the
 /// refused ones as a ghost; a new region is only a ghost until it is named.
 /// </summary>
 public sealed class ContinueRegionDrag(CheckWorldRegionPlacement checkPlacement)
@@ -55,32 +55,41 @@ public sealed class ContinueRegionDrag(CheckWorldRegionPlacement checkPlacement)
             width: Math.Abs(endX - anchorX),
             height: Math.Abs(endY - anchorY)
         );
-        var valid = checkPlacement.Execute(state.Regions, bounds, index: -1) is null;
+        var valid = Placement(state, bounds, index: -1) is null;
         state.Ghost = new RegionGhost(bounds, valid);
     }
 
     private void Edit(EditorState state, RegionDrag drag, int dx, int dy)
     {
-        var index = state.SelectedRegion;
-        if (index < 0 || index >= state.Regions.Count)
+        var regions = state.ActiveRegions;
+        var index = state.ActiveSelected;
+        if (index < 0 || index >= regions.Count)
         {
             return;
         }
 
         var bounds = Dragged(drag, dx, dy);
-        if (checkPlacement.Execute(state.Regions, bounds, index) is not null)
+        if (Placement(state, bounds, index) is not null)
         {
             state.Ghost = new RegionGhost(bounds, Valid: false);
             return;
         }
 
         state.Ghost = null;
-        if (bounds != state.Regions[index].Bounds)
+        if (bounds != regions[index].Bounds)
         {
-            state.Regions[index] = state.Regions[index] with { Bounds = bounds };
+            regions[index] = regions[index] with { Bounds = bounds };
             state.Dirty = true;
         }
     }
+
+    private string? Placement(EditorState state, Rectangle bounds, int index) =>
+        checkPlacement.Execute(
+            state.ActiveRegions,
+            bounds,
+            index,
+            allowOverlap: state.Mode == EditorMode.SecondaryRegions
+        );
 
     /// <summary>Where the drag puts the region it began on. A corner is resized against the opposite one.</summary>
     private static Rectangle Dragged(RegionDrag drag, int dx, int dy)

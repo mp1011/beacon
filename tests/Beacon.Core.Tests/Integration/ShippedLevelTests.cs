@@ -121,7 +121,11 @@ public class ShippedLevelTests
 
         var halfway = new TileCoordinate(X: first.X + LightMap.FalloffRadius / 2, Y: map.Spawn.Y);
         Assert.InRange(actual: brightness.Execute(halfway), low: 0.25f, high: 0.75f);
-        Assert.Equal(expected: 0f, actual: brightness.Execute(new TileCoordinate(X: darkX, Y: map.Spawn.Y)));
+        Assert.InRange(
+            actual: brightness.Execute(new TileCoordinate(X: darkX, Y: map.Spawn.Y)),
+            low: 0f,
+            high: 0.1f
+        );
     }
 
     [Fact]

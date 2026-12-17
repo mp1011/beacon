@@ -9,10 +9,15 @@ public sealed class LoadWorld(
     ParseWorldRegions parseWorldRegions,
     ParseWorldBeacons parseWorldBeacons,
     ParseWorld parseWorld,
+    ParseWorldSecondaryRegions parseSecondaryRegions,
     LoadLightCache loadLightCache,
     StartLevel startLevel,
-    OpenEmbeddedResource openEmbeddedResource)
+    OpenEmbeddedResource openEmbeddedResource,
+    ListEmbeddedResources listEmbeddedResources)
 {
+    private const string RegionsFolder = "World/Regions/";
+    private const string SecondaryExtension = ".secondary";
+
     public void Execute()
     {
         loadTileSheet.Execute();
@@ -24,10 +29,19 @@ public sealed class LoadWorld(
             elementSelector: region => ReadBytes($"World/Regions/{region.Name}.region")
         );
         parseWorld.Execute(regions, regionFiles, beacons);
+        parseSecondaryRegions.Execute(ReadSecondaryFiles());
         loadLightCache.Execute(ReadLightCacheBytes());
 
         startLevel.Execute();
     }
+
+    /// <summary>The embedded Secondary Region files by file name; none when the world has none.</summary>
+    private List<KeyValuePair<string, byte[]>> ReadSecondaryFiles() =>
+    [
+        .. listEmbeddedResources.Execute(RegionsFolder)
+            .Where(name => name.EndsWith(value: SecondaryExtension, comparisonType: StringComparison.Ordinal))
+            .Select(name => KeyValuePair.Create(key: name[RegionsFolder.Length..], value: ReadBytes(name))),
+    ];
 
     /// <summary>Parses an embedded file, naming it in the error if it breaks a rule.</summary>
     private T Parse<T>(string name, Func<string, T> parse)
