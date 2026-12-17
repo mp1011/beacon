@@ -65,6 +65,33 @@ public class DrawWorldViewTests
         Assert.Equal(expected: DrawWorldView.BackgroundColor, actual: Middle(canvas, column: 3, row: 0, scale));
     }
 
+    [Fact]
+    public void DrawsTheArtOfAnyTile()
+    {
+        const int scale = DrawWorldView.ArtScale * 2;
+        var world = TestWorlds.Empty(width: 1, height: 1);
+        world.Tiles[0, 0] = 3;
+        using var sheet = new Bitmap(width: 256, height: 16);
+        using (var graphics = Graphics.FromImage(sheet))
+        {
+            using var art = new SolidBrush(GroundArt);
+            graphics.FillRectangle(brush: art, x: 32, y: 0, width: 16, height: 16);
+        }
+
+        using var images = new WorldImages { TileSheet = sheet };
+        using var canvas = new Bitmap(width: scale, height: scale);
+        using var target = Graphics.FromImage(canvas);
+
+        new DrawWorldView(images).Execute(
+            graphics: target,
+            canvas: canvas.Size,
+            world,
+            view: new WorldView { Scale = scale }
+        );
+
+        Assert.Equal(expected: GroundArt, actual: Middle(canvas, column: 0, row: 0, scale));
+    }
+
     [Theory]
     [InlineData(DrawWorldView.ArtScale - 1)]
     [InlineData(DrawWorldView.ArtScale * 2)]

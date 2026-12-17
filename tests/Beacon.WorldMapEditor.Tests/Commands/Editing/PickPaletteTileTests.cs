@@ -1,0 +1,32 @@
+namespace Beacon.WorldMapEditor.Tests.Commands.Editing;
+
+public class PickPaletteTileTests
+{
+    private const int Cell = DrawTilePalette.CellSize;
+
+    private readonly EditorState _state = new() { TileSheet = TestEditing.PaletteSheet(), SelectedTile = 1 };
+
+    [Theory]
+    [InlineData(0, 0, 1)]
+    [InlineData(Cell * 2 - 1, 0, 2)]
+    [InlineData(0, Cell, 4)]
+    [InlineData(Cell + 1, Cell + 1, 5)]
+    public void SelectsTheTileUnderThePoint(int x, int y, int expected)
+    {
+        Assert.True(new PickPaletteTile().Execute(_state, point: new Point(x, y)));
+
+        Assert.Equal(expected, actual: _state.SelectedTile);
+    }
+
+    [Theory]
+    [InlineData(-1, 0)]
+    [InlineData(Cell * 3, 0)]       // right of the last column
+    [InlineData(Cell * 2, Cell)]    // a cell the sheet does not describe
+    [InlineData(0, Cell * 2)]       // below the last row
+    public void IgnoresAPointOffEveryTile(int x, int y)
+    {
+        Assert.False(new PickPaletteTile().Execute(_state, point: new Point(x, y)));
+
+        Assert.Equal(expected: 1, actual: _state.SelectedTile);
+    }
+}

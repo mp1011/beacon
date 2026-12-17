@@ -2,7 +2,7 @@ namespace Beacon.WorldMapEditor.Tests.Commands.Editing;
 
 public sealed class BeginBeaconDragTests
 {
-    private static BeginBeaconDrag Begin() => new(new FindWorldBeacon());
+    private static BeginBeaconDrag Begin() => new(TestEditing.FindBeacon());
 
     private static EditorState State()
     {

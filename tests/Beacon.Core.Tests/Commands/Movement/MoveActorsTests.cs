@@ -10,8 +10,8 @@ public class MoveActorsTests
     private MoveActors Build()
     {
         var findSolidTiles = new FindSolidTiles(_map.TypeFinder());
-        var moveBody = new MoveBody(new ApplyGravity(), new MoveWithTileCollision(findSolidTiles));
-        var moveBodies = new MoveBodiesWithoutOverlap(moveBody, new SeparateBodies(findSolidTiles));
+        var moveBody = new MoveBody(new ApplyGravity(), moveWithTileCollision: _map.Collider());
+        var moveBodies = new MoveBodiesWithoutOverlap(moveBody, separateBodies: _map.Separator());
         _orc.InitialState = TestOrcBehaviors.Graph(_player).Execute();
         var farAway = TestJawBatBehaviors.FarAwayPlayer();
         _jawBat.InitialState = TestJawBatBehaviors.Graph(player: farAway, TestTileMaps.Open()).Execute();

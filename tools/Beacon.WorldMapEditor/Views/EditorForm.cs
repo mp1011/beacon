@@ -1,10 +1,10 @@
 namespace Beacon.WorldMapEditor.Views;
 
 /// <summary>
-/// The editor window: the menu bar (Save, the Regions, Tiles or Beacons mode and, in Beacons mode, Add Beacon), the region list, the world canvas, the settings panel and a status line. The arrow
-/// keys pan unless a setting or the list has focus; F2 renames the selected region, Delete removes it, Escape deselects
-/// it and Ctrl+S saves,
-/// saying in the status line how many region files it wrote and removed.
+/// The editor window: the menu bar (Save, the Regions, Tiles or Beacons mode and, in Beacons mode, Add Beacon), the region
+/// and Beacon lists, the world canvas, the settings panel (the tile palette in Tiles mode) and a status line. The arrow keys pan unless a setting or a list
+/// has focus; F2 renames the selected region, Delete removes it (or, from the Beacon list or in Beacons mode, the selected
+/// Beacon), Escape deselects both and Ctrl+S saves, saying in the status line how many region files it wrote and removed.
 /// </summary>
 [ExceedsDependencyLimit("the window wires each action to its own Command; grouping them would be artificial")]
 public sealed class EditorForm : Form
@@ -15,10 +15,14 @@ public sealed class EditorForm : Form
     private readonly WorldView _view;
     private readonly WorldCanvas _canvas;
     private readonly SettingsPanel _settings;
+    private readonly TilePalettePanel _palette;
     private readonly DescribeCursor _describeCursor;
     private readonly SaveWorld _save;
     private readonly ResolveUnsavedChanges _resolveUnsavedChanges;
     private readonly RegionsPanel _regions;
+    private readonly BeaconsPanel _beacons;
+    private readonly DeleteWorldBeacon _deleteBeacon;
+    private readonly ToolStripMenuItem _modeMenu = new("&Mode");
     private readonly AddWorldRegion _addRegion;
     private readonly RenameWorldRegion _renameRegion;
     private readonly DeleteWorldRegion _deleteRegion;
@@ -44,7 +48,10 @@ public sealed class EditorForm : Form
         DeleteWorldRegion deleteRegion,
         SelectWorldRegion selectRegion,
         DescribeSave describeSave,
-        DescribeUnsavedTiles describeUnsavedTiles)
+        DescribeUnsavedTiles describeUnsavedTiles,
+        BeaconsPanel beacons,
+        DeleteWorldBeacon deleteBeacon,
+        TilePalettePanel palette)
     {
         _state = state;
         _view = view;
@@ -60,6 +67,9 @@ public sealed class EditorForm : Form
         _selectRegion = selectRegion;
         _describeSave = describeSave;
         _describeUnsavedTiles = describeUnsavedTiles;
+        _beacons = beacons;
+        _deleteBeacon = deleteBeacon;
+        _palette = palette;
 
         ClientSize = new Size(width: 1280, height: 760);
         KeyPreview = true;
@@ -91,9 +101,26 @@ public sealed class EditorForm : Form
         _regions.RenameAsked += (_, _) => Rename();
         _regions.DeleteAsked += (_, _) => Delete();
 
+        _beacons.Picked += index =>
+        {
+            // Only their mode outlines the selected one.
+            SetMode(EditorMode.Beacons);
+            _canvas.SelectBeacon(index);
+            ShowState();
+        };
+        _beacons.DeleteAsked += (_, _) => DeleteBeacon();
+
+        // The two lists share the left side.
+        var lists = new Panel { Dock = DockStyle.Left, Width = 180 };
+        _regions.Dock = DockStyle.Fill;
+        lists.Controls.Add(_regions);
+        lists.Controls.Add(_beacons);
+
         Controls.Add(_canvas);
-        Controls.Add(_regions);
+        Controls.Add(lists);
         Controls.Add(_settings);
+        _palette.Visible = _state.Mode == EditorMode.Tiles;
+        Controls.Add(_palette);
         Controls.Add(statusBar);
         Controls.Add(menu);
         MainMenuStrip = menu;
@@ -129,19 +156,28 @@ public sealed class EditorForm : Form
 
         if (keyData == Keys.Delete)
         {
-            Delete();
+            if (_beacons.ContainsFocus || (_state.Mode == EditorMode.Beacons && !_regions.ContainsFocus))
+            {
+                DeleteBeacon();
+            }
+            else
+            {
+                Delete();
+            }
+
             return true;
         }
 
         if (keyData == Keys.Escape && _state.Drag is null)
         {
             _selectRegion.Execute(_state, index: -1);
+            _state.SelectedBeacon = -1;
             ShowState();
             return true;
         }
 
-        // In the list the arrows choose a region.
-        if (_regions.ContainsFocus)
+        // In a list the arrows choose from it.
+        if (_regions.ContainsFocus || _beacons.ContainsFocus)
         {
             return base.ProcessCmdKey(ref msg, keyData);
         }
@@ -174,25 +210,28 @@ public sealed class EditorForm : Form
 
     private ToolStripMenuItem ModeMenu()
     {
-        var mode = new ToolStripMenuItem("&Mode");
         foreach (var choice in Enum.GetValues<EditorMode>())
         {
-            var item = new ToolStripMenuItem(choice.ToString()) { Checked = choice == _state.Mode };
-            item.Click += (_, _) =>
-            {
-                _state.Mode = choice;
-                foreach (ToolStripMenuItem other in mode.DropDownItems)
-                {
-                    other.Checked = other == item;
-                }
-
-                _addBeacon.Visible = choice == EditorMode.Beacons;
-                _canvas.Invalidate();
-            };
-            mode.DropDownItems.Add(item);
+            var item = new ToolStripMenuItem(choice.ToString()) { Checked = choice == _state.Mode, Tag = choice };
+            item.Click += (_, _) => SetMode(choice);
+            _modeMenu.DropDownItems.Add(item);
         }
 
-        return mode;
+        return _modeMenu;
+    }
+
+    private void SetMode(EditorMode choice)
+    {
+        _state.Mode = choice;
+        foreach (ToolStripMenuItem item in _modeMenu.DropDownItems)
+        {
+            item.Checked = choice.Equals(item.Tag);
+        }
+
+        _addBeacon.Visible = choice == EditorMode.Beacons;
+        _palette.Visible = choice == EditorMode.Tiles;
+        _settings.Visible = choice != EditorMode.Tiles;
+        _canvas.Invalidate();
     }
 
     /// <summary>False if the user cancels, or asks to save and the save fails.</summary>
@@ -268,6 +307,12 @@ public sealed class EditorForm : Form
         ShowState();
     }
 
+    private void DeleteBeacon()
+    {
+        _deleteBeacon.Execute(_state);
+        ShowState();
+    }
+
     /// <summary>Asks until <paramref name="apply"/> accepts the name (returns no error) or the user cancels.</summary>
     private void AskName(string title, string name, Func<string, string?> apply)
     {
@@ -316,6 +361,7 @@ public sealed class EditorForm : Form
         ShowStatus();
         _unsavedTiles.Text = _describeUnsavedTiles.Execute(_state);
         _regions.ShowRegions();
+        _beacons.ShowBeacons();
         _canvas.Invalidate();
     }
 

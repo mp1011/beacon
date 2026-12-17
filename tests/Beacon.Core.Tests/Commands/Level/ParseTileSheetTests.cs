@@ -8,6 +8,14 @@ public class ParseTileSheetTests
         new ParseTileSheet(_map).Execute(name: "tiles", image: "tiles.pixels.png", json);
 
     [Fact]
+    public void ReadsAPlatform()
+    {
+        Parse("""{ "AA": {"tags": [], "type": "platform"} }""");
+
+        Assert.Equal(expected: TileType.Platform, actual: _map.Sheets["tiles"].Types[1]);
+    }
+
+    [Fact]
     public void NumbersCellsRowMajorFromOneAndReadsTheirTypes()
     {
         Parse("""

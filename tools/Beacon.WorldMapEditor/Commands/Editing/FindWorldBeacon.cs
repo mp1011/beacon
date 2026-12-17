@@ -2,9 +2,10 @@ namespace Beacon.WorldMapEditor.Commands.Editing;
 
 /// <summary>
 /// The index of the Beacon under a screen point, or -1. The nearest wins, and the one drawn on top of equally near ones.
-/// A Beacon is grabbed anywhere on its tile, and within <see cref="GrabDistance"/> pixels when the tile is smaller.
+/// A Beacon is grabbed anywhere on its sprite or tile, and within <see cref="GrabDistance"/> pixels when the tile is
+/// smaller. Nearness is to the tile's centre.
 /// </summary>
-public sealed class FindWorldBeacon
+public sealed class FindWorldBeacon(WorldImages images, LocateBeaconArt locateBeaconArt)
 {
     public const int GrabDistance = 8;
 
@@ -18,7 +19,9 @@ public sealed class FindWorldBeacon
             var x = Math.Abs(view.ScreenX(state.Beacons[i].X + 0.5) - screen.X);
             var y = Math.Abs(view.ScreenY(state.Beacons[i].Y + 0.5) - screen.Y);
             var distance = x * x + y * y;
-            if (x <= reach && y <= reach && distance <= nearest)
+            var onSprite = images.BeaconFrame is { } frame
+                && locateBeaconArt.Execute(view, beacon: state.Beacons[i], frame).Contains(screen);
+            if ((onSprite || (x <= reach && y <= reach)) && distance <= nearest)
             {
                 found = i;
                 nearest = distance;

@@ -7,6 +7,14 @@ public class FindGroundBelowTests
     private int GroundBelow(int x, int y) => new FindGroundBelow(_map.TypeFinder()).Execute(new PixelPoint(x, y));
 
     [Fact]
+    public void APlatformCountsAsGround()
+    {
+        _map.SetPlatform(x: 1, y: 3);
+
+        Assert.Equal(expected: 3 * TileMap.TileSize, actual: GroundBelow(x: 20, y: 0));
+    }
+
+    [Fact]
     public void IsTheTopOfTheFirstSolidTileUnderThePoint()
     {
         _map.SetSolid(x: 2, y: 5);

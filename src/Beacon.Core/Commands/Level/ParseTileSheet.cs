@@ -2,7 +2,7 @@ namespace Beacon.Core.Commands.Level;
 
 /// <summary>
 /// Reads a tile sheet's JSON (an object keyed by letter coordinates, <c>AA</c> top left, <c>AB</c> next right, <c>BA</c>
-/// first of row two, each with a <c>type</c> of <c>solid</c> or <c>empty</c>) and adds it to the tile map's sheets under
+/// first of row two, each with a <c>type</c> of <c>solid</c>, <c>empty</c> or <c>platform</c>) and adds it to the tile map's sheets under
 /// <paramref name="name"/>. Throws <see cref="FormatException"/> for a bad key or type.
 /// </summary>
 public sealed class ParseTileSheet(TileMap tileMap)
@@ -26,6 +26,7 @@ public sealed class ParseTileSheet(TileMap tileMap)
                 {
                     "solid" => TileType.Solid,
                     "empty" => TileType.Empty,
+                    "platform" => TileType.Platform,
                     _ => throw new FormatException($"Tile sheet cell '{cell.Name}' has the unknown type '{type}'."),
                 }
             ));

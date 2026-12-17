@@ -6,13 +6,15 @@
 - The world opens fitted to the window, and stays fitted on resize until you pan or zoom.
 - Drag with the middle button (or, in Regions and Beacons modes, the right), or use the arrow keys, to pan.
 - The mouse wheel zooms about the cursor, from the whole-world fit to 64 px per tile. Zooming all the way out re-centres the world, which is the way back after panning it off screen.
+- A dotted rectangle in the middle of the map marks what one gameplay screen holds (`Camera.ViewWidth` x `ViewHeight`, the view below the HUD), in every mode.
 - The status line shows the tile under the cursor (x from 0, y down with sea level at 0) and the zoom.
 
 ## Modes
 The **Mode** menu chooses what the left and right buttons edit: **Regions** (the default), **Tiles** or **Beacons**.
 
 ## Tiles
-- Hold the left button to draw ground (AA), one tile wide, and the right button to erase. Erasing leaves water (CB) from sea level (y >= 0) down and nothing above.
+- A grid of every tile in `tiles.pixels.json`, laid out as in the sheet, replaces the settings panel in this mode. Click one to select it (ground, AA, at launch).
+- Hold the left button to draw the selected tile, one tile wide, and the right button to erase. Erasing leaves water (CB) from sea level (y >= 0) down and nothing above.
 - Drawing is kept when the world is saved, in the region files. **Tiles outside every region are not saved**; the status line counts them until a region covers them.
 - Every setting and **New seed** rebuild the world, which erases what was drawn, so the editor asks first. Refusing keeps the old value.
 
@@ -28,10 +30,12 @@ These apply in Regions mode, apart from the list and its buttons, which always w
 
 ## Beacons
 - **Add Beacon**, in the menu bar in this mode only, puts one on the tile at the centre of the view.
-- Left-drag a Beacon to move it. The nearest one under the cursor is grabbed.
+- Each is drawn as the first idle frame of `beacon.pixels.json` (read at launch), at its size in the game against the tiles, its origin on the centre of its tile. Zoomed out too far to see that, a dot marks it.
+- Left-drag a Beacon by its sprite or tile to move it; this selects it. Where several are under the cursor, the one whose tile is nearest is grabbed.
+- The **Beacons** list below the regions shows them in file order, the first marked as the start, in every mode. Picking one switches to Beacons mode and centres the view on it.
+- **Remove** (the button, or the Delete key from the list or in Beacons mode) deletes the selected one; Escape deselects. Removing the first moves the start to the next. The game needs at least one.
 - Each has a yellow circle of its reach: the bound where the last, unbounded Dark Level starts in `dark_level_bands.json` (read at launch). Tile shading has its own, separate `LightMap.FalloffRadius`.
-- Beacons and circles show only in this mode. Rebuilding the world keeps them.
-- There is no way to delete one in the editor; remove its line from the file.
+- Beacons also show in Tiles mode, without circles or the selection outline; Regions mode hides them. In both modes the solid tiles (ground and water) are drawn in front of the sprite, as in the game. Rebuilding the world keeps them.
 - They are saved to `src/Content/World/beacons.json`: `{ "beacons": [ "X,Y" ] }` in tiles, one a line, in the order they were added. A missing file means none; a broken one is refused at launch like a broken `regions.json`. The game places them all and starts the player at the first one, the only one lit; test levels 1-3 keep the Beacons of their level files.
 
 ## Tuning
@@ -39,7 +43,7 @@ These apply in Regions mode, apart from the list and its buttons, which always w
 - A value that is not a number or breaks a rule is shaded, marked, and explained under the boxes. It is not applied, so the last valid world stays. It is applied by itself once other edits make it valid: a minimum can be raised past its maximum before the maximum is.
 - **New seed** picks a random seed.
 - **Save** (Ctrl+S) writes the regions, the Beacons, the settings in use (never a rejected value) and each region's tile map, then says in the status line how many tile map files it wrote and removed. `*` in the title marks unsaved changes, and closing with them asks to save, discard or cancel.
-- The arrow keys move the caret while a box has focus, and choose a region while the list has it. Move the mouse over the map to pan with them again.
+- The arrow keys move the caret while a box has focus, and choose a region or Beacon while its list has it. Move the mouse over the map to pan with them again.
 
 ## Generation
 - `ValidateWorldGenerationSettings` holds the rules for the file and the panel, including sizes too large to generate (its `Max*` constants), since a mistyped digit is applied at once. `ParseWorldGenerationSettings` also rejects fractions for whole-number fields.
@@ -109,5 +113,6 @@ Little-endian. `n` is the length of the sheet name, `w` and `h` the size in tile
 - Save writes the file's own layout (`peakSharpness` keeps its `.0`) and keeps its line endings, so saving unedited settings changes no byte.
 - The save and close conventions are copied from the Region Editor; no code is shared.
 - `GenerateWorld` (settings → world and overview) is the entry point for changing settings at runtime; `OpenWorld` only reads the files and calls it.
-- Below 8 px per tile `DrawWorldView` scales a one-pixel-per-tile overview bitmap. From 8 up it fills runs of each tile kind with a texture brush of the tile's art; drawing tile by tile would be too slow.
+- Zoomed out, every tile but water has the ground's flat color.
+- Below 8 px per tile `DrawWorldView` scales a one-pixel-per-tile overview bitmap. From 8 up it fills runs of each tile id with a texture brush of the tile's art; drawing tile by tile would be too slow.
 - `Views/` only wires input to Commands and is not unit tested.

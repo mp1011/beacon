@@ -42,6 +42,8 @@ public static class BeaconCoreRegistration
             .AddSingleton<StreamWorldRegions>()
             .AddSingleton<ParseWorld>()
             .AddSingleton<FindSolidTiles>()
+            .AddSingleton<FindPlatformTops>()
+            .AddSingleton<DropThroughPlatform>()
             .AddSingleton<PlaceOnTile>()
             .AddSingleton<SpawnActors>()
             .AddSingleton<ResetActors>()

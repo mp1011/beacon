@@ -6,11 +6,33 @@ public sealed class OpenWorldTests : IDisposable
 
     public void Dispose() => Directory.Delete(path: _content, recursive: true);
 
+    /// <summary>Writes a Beacon sheet whose idle frame is 10 by 12, unlike its glowing one.</summary>
+    private void WriteBeaconArt()
+    {
+        const string json = """
+            { "animations": {
+                "glowing": { "cells": [[ { "region": "0,0,1,1", "hitbox": "0,0,1,1", "origin": "0,0" } ]] },
+                "idle": { "cells": [[ { "region": "2,3,10,12", "hitbox": "0,0,10,12", "origin": "4,5" } ]] }
+            } }
+            """;
+        File.WriteAllText(path: Path.Combine(_content, path2: "beacon.pixels.json"), contents: json);
+        using var sheet = new Bitmap(width: 16, height: 16);
+        sheet.Save(filename: Path.Combine(_content, path2: "beacon.pixels.png"), format: ImageFormat.Png);
+    }
+
+    /// <summary>Writes a tile sheet description of one solid tile and one platform.</summary>
+    private void WriteTileSheet() => File.WriteAllText(
+        path: Path.Combine(_content, path2: "tiles.pixels.json"),
+        contents: """{ "AA": { "type": "solid" }, "AB": { "type": "platform" } }"""
+    );
+
     /// <summary>Writes the files the editor opens, with no regions file unless given one.</summary>
     private void WriteContent(string? regions, string? beacons = null)
     {
         var config = Directory.CreateDirectory(Path.Combine(_content, path2: "Config")).FullName;
         File.WriteAllText(path: Path.Combine(config, "dark_level_bands.json"), contents: TestEditing.BandsJson());
+        WriteBeaconArt();
+        WriteTileSheet();
         if (beacons is not null)
         {
             var folder = Directory.CreateDirectory(Path.Combine(_content, path2: "World")).FullName;
@@ -113,6 +135,8 @@ public sealed class OpenWorldTests : IDisposable
             )
         );
         File.WriteAllText(path: Path.Combine(config, "dark_level_bands.json"), contents: TestEditing.BandsJson());
+        WriteBeaconArt();
+        WriteTileSheet();
         var sheetPath = Path.Combine(_content, "tiles.pixels.png");
         using (var sheet = new Bitmap(width: 128, height: 32))
         {
@@ -129,8 +153,24 @@ public sealed class OpenWorldTests : IDisposable
         Assert.Equal(expected: Path.Combine(config, path2: "world_generation.json"), actual: state.ConfigPath);
         Assert.False(state.Dirty);
         Assert.Equal(expected: new Size(width: 128, height: 32), actual: images.TileSheet!.Size);
+        Assert.Equal(expected: TileType.Platform, actual: state.TileSheet!.Types[2]);
         // The sheet must not stay locked, so that it can be redrawn while the editor is open.
         File.Delete(sheetPath);
+    }
+
+    [Fact]
+    public void LoadsTheIdleBeaconArtAndSelectsNoBeacon()
+    {
+        WriteContent(regions: null);
+        var state = new EditorState { SelectedBeacon = 2 };
+        using var images = new WorldImages();
+
+        TestEditing.Open(images).Execute(state, contentDirectory: _content);
+
+        Assert.Equal(expected: new Size(width: 16, height: 16), actual: images.BeaconSheet!.Size);
+        Assert.Equal(expected: new PixelRect(X: 2, Y: 3, Width: 10, Height: 12), actual: images.BeaconFrame!.Region);
+        Assert.Equal(expected: -1, actual: state.SelectedBeacon);
+        File.Delete(Path.Combine(_content, path2: "beacon.pixels.png"));
     }
 
     [Fact]

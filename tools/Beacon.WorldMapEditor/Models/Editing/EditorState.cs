@@ -30,9 +30,18 @@ public sealed class EditorState
     /// <summary>The file the Beacons were read from and are saved to.</summary>
     public string BeaconsPath { get; set; } = "";
 
+    /// <summary>Index into <see cref="Beacons"/>, or -1 for none.</summary>
+    public int SelectedBeacon { get; set; } = -1;
+
     public BeaconDrag? BeaconDrag { get; set; }
 
     public EditorMode Mode { get; set; } = EditorMode.Regions;
+
+    /// <summary>The description of the <c>tiles</c> sheet, whose tiles are offered for drawing.</summary>
+    public TileSheet? TileSheet { get; set; }
+
+    /// <summary>The tile id Tiles mode draws.</summary>
+    public int SelectedTile { get; set; } = WorldTiles.Ground;
 
     /// <summary>The tiles that differ from the generated world, each with the id that was generated there.</summary>
     public Dictionary<TileCoordinate, int> Painted { get; } = [];

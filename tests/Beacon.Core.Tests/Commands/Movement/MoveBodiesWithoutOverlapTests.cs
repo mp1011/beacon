@@ -5,10 +5,10 @@ public class MoveBodiesWithoutOverlapTests
     [Fact]
     public void MovesBothBodiesAndKeepsThemApart()
     {
-        var findSolidTiles = new FindSolidTiles(TestTileMaps.Open().TypeFinder());
+        var map = TestTileMaps.Open();
         var move = new MoveBodiesWithoutOverlap(
-            new MoveBody(new ApplyGravity(), new MoveWithTileCollision(findSolidTiles)),
-            new SeparateBodies(findSolidTiles)
+            new MoveBody(new ApplyGravity(), moveWithTileCollision: map.Collider()),
+            separateBodies: map.Separator()
         );
         var player = new Player { };
         var orc = new Orc { BoxLeft = player.BoxRight };
@@ -27,10 +27,10 @@ public class MoveBodiesWithoutOverlapTests
     [Fact]
     public void ADeadOrcDoesNotStopThePlayer()
     {
-        var findSolidTiles = new FindSolidTiles(TestTileMaps.Open().TypeFinder());
+        var map = TestTileMaps.Open();
         var move = new MoveBodiesWithoutOverlap(
-            new MoveBody(new ApplyGravity(), new MoveWithTileCollision(findSolidTiles)),
-            new SeparateBodies(findSolidTiles)
+            new MoveBody(new ApplyGravity(), moveWithTileCollision: map.Collider()),
+            separateBodies: map.Separator()
         );
         var player = new Player();
         var orc = new Orc { BoxLeft = player.BoxRight, Health = 0 };

@@ -9,6 +9,7 @@ public class ApplyPlayerJumpTests
         var input = new InputState { JumpPressed = true };
 
         new ApplyPlayerJump(
+            new DropThroughPlatform(player, input),
             new StartPlayerJump(player, input, new LaunchJump()),
             new CutPlayerJump(player, input)
         ).Execute();

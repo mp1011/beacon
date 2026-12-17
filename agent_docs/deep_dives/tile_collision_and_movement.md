@@ -6,6 +6,11 @@
 - The box is computed from the sprite's current frame and mirrored while the actor faces left (`ActorSprite.BodyBox`; see `sprite_animation.md`). With no frame to show, and for the NPC, the box's bottom-centre is on the position (the JawBat's default is centred on it). `Program.Main` loads the sprite before the first level, so the spawn uses the right box.
 - Tiles are `TileMap.TileSize` (16) px. Tiles live in `TileRegion`s; read them with `FindTileType`, which is safe anywhere and returns Solid outside every region (see `tile_regions.md`).
 
+## Platforms
+- A tile sheet type of `platform` is a floor from above only. Everything that asks for `TileType.Solid` (side and ceiling collision, push-out, sight, light) passes through it; `FindGroundBelow` counts it as ground.
+- `FindPlatformTops` finds the platform tops in a span of pixel rows. `MoveWithTileCollision` lands or rests a body on one only when it is not rising and its box bottom was at or above the top; `SeparateBodies` will not push a body down through one. This holds for every actor.
+- `Collision.OnPlatform` means grounded with no solid tile underneath. A jump press while crouching there runs `DropThroughPlatform`, which moves the player 1 px down, past the top, so no timer is needed. Partly on solid ground, nothing happens.
+
 ## Actors
 - Movement is written against interfaces, not actor classes: `IMovable` (gravity), `ICollidable` (tile collision, `MoveBody`, `PlaceOnTile`), `IWalker` (`Walk`) and `IJumper` (`StartJump`).
 - State is grouped in `Models/Spatial/`: `Position` (`IntVector`), `Motion` (`Subpixel`, `Velocity`) and `Collision` (`IsGrounded`, `HitWall`, `HitCeiling`). All are get-only: assign components (`player.Position.X = npc.Position.X`), never the whole object. `SpatialOwnershipTests` enforces this.
@@ -46,7 +51,7 @@ A stomp takes `Player.StompDamage` and starts the hurt flash, never the hurt sta
     1. `SetPlayerCrouch` (Down held and `Collision.IsGrounded`; first, as walking and jumping respect it)
     2. `SetPlayerHorizontalVelocity` (see Player control; a crouching player stops at once)
     3. `TurnPlayer` (faces the held direction, not the velocity, crouched or not; see `sprite_animation.md`)
-    4. `ApplyPlayerJump`: `StartPlayerJump` (uses `Collision.IsGrounded` from the previous step; a press while crouching is dropped), then `CutPlayerJump` (after the launch, so a tap that is already released is cut on its first step)
+    4. `ApplyPlayerJump`: `DropThroughPlatform` (see Platforms), then `StartPlayerJump` (uses `Collision.IsGrounded` from the previous step; a press while crouching is dropped), then `CutPlayerJump` (after the launch, so a tap that is already released is cut on its first step)
 2. `DriveDummyTestNPC` (same `Collision.IsGrounded` rule; sees the player's position before this step's movement)
 3. `MoveActors`: `RunEnemyBehavior` for every enemy, then `PushOutOfTiles` for every actor (see Frame changes), then `MoveBodiesWithoutOverlap` for the player and orcs, then `MoveBody` for each JawBat
     1. `MoveBody` each: `ApplyGravity`, then `MoveWithTileCollision` (X, then Y)

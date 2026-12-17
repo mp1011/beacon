@@ -58,14 +58,8 @@ public sealed class DrawWorldView(WorldImages images)
         using var empty = new SolidBrush(RenderWorldOverview.EmptyColor);
         graphics.FillRectangle(brush: empty, rect: ScreenRect(view, tiles: visible));
 
-        foreach (var id in new[] { WorldTiles.Ground, WorldTiles.Water })
+        foreach (var (id, runs) in Runs(world, view, visible))
         {
-            var runs = Runs(world, view, visible, id);
-            if (runs.Count == 0)
-            {
-                continue;
-            }
-
             // One textured fill per kind of tile is far faster than drawing each tile's image.
             var sheet = images.TileSheet!;
             var columns = sheet.Width / TileMap.TileSize;
@@ -85,24 +79,34 @@ public sealed class DrawWorldView(WorldImages images)
         }
     }
 
-    /// <summary>The screen rectangles of the horizontal runs of one tile id in the visible part.</summary>
-    private static List<Rectangle> Runs(WorldTiles world, WorldView view, Rectangle visible, int id)
+    /// <summary>The screen rectangles of the horizontal runs of each tile id in the visible part.</summary>
+    private static Dictionary<int, List<Rectangle>> Runs(WorldTiles world, WorldView view, Rectangle visible)
     {
-        var runs = new List<Rectangle>();
+        var runs = new Dictionary<int, List<Rectangle>>();
         for (var y = visible.Top; y < visible.Bottom; y++)
         {
-            for (var x = visible.Left; x < visible.Right; x++)
+            var x = visible.Left;
+            while (x < visible.Right)
             {
                 var start = x;
+                var id = world.At(x, y);
                 while (x < visible.Right && world.At(x, y) == id)
                 {
                     x++;
                 }
 
-                if (x > start)
+                if (id == WorldTiles.Empty)
                 {
-                    runs.Add(ScreenRect(view, tiles: new Rectangle(x: start, y, width: x - start, height: 1)));
+                    continue;
                 }
+
+                if (!runs.TryGetValue(key: id, value: out var ofId))
+                {
+                    ofId = [];
+                    runs.Add(key: id, value: ofId);
+                }
+
+                ofId.Add(ScreenRect(view, tiles: new Rectangle(x: start, y, width: x - start, height: 1)));
             }
         }
 

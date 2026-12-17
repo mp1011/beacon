@@ -5,4 +5,7 @@ public enum TileType
 {
     Empty,
     Solid,
+
+    /// <summary>A floor from above only: passable from the sides and below.</summary>
+    Platform,
 }

@@ -8,8 +8,9 @@ namespace Beacon.Core.Commands.Movement;
 /// out of them and fall from them, and slide along a ceiling it pokes into, but not move further into them. Every other
 /// tile blocks as usual.
 /// </para>
+/// <para>A platform blocks only a box moving down or resting, whose bottom is at or above the platform's top.</para>
 /// </summary>
-public sealed class MoveWithTileCollision(FindSolidTiles findSolidTiles)
+public sealed class MoveWithTileCollision(FindSolidTiles findSolidTiles, FindPlatformTops findPlatformTops)
 {
     public void Execute(ICollidable body)
     {
@@ -80,9 +81,16 @@ public sealed class MoveWithTileCollision(FindSolidTiles findSolidTiles)
 
         body.Collision.IsGrounded = false;
         body.Collision.HitCeiling = false;
+        body.Collision.OnPlatform = false;
         var (y, subpixel) = (body.Position.Y, body.Subpixel.Y);
         body.AddSubpixels(amountX: 0, amountY: body.Velocity.Y);
         var hits = findSolidTiles.Execute(body.BoxLeft, body.BoxTop, body.Width, body.Height).Where(Blocks).ToList();
+        if (!rising)
+        {
+            // Sideways movement does not change the box's bottom, so the start of the step's still holds.
+            hits.AddRange(PlatformsCrossed(body, fromY: start.Y + start.Height));
+        }
+
         if (hits.Count > 0 && body.Velocity.Y != 0)
         {
             body.Collision.IsGrounded = body.Velocity.Y > 0;
@@ -103,17 +111,25 @@ public sealed class MoveWithTileCollision(FindSolidTiles findSolidTiles)
             body.Subpixel.Y = 0;
             body.Velocity.Y = 0;
         }
-        else if (body.Velocity.Y >= 0 && findSolidTiles.Execute(
-            body.BoxLeft,
-            top: body.BoxBottom,
-            body.Width,
-            height: 1
-        ).Any(Blocks))
+        else if (body.Velocity.Y >= 0 && (HasSolidBelow(body, Blocks) || HasPlatformBelow(body)))
         {
             // Gravity alone does not change the pixel every step, so resting on a floor is detected directly.
             body.Collision.IsGrounded = true;
             body.Subpixel.Y = 0;
             body.Velocity.Y = 0;
         }
+
+        body.Collision.OnPlatform =
+            body.Collision.IsGrounded && HasPlatformBelow(body) && !HasSolidBelow(body, Blocks);
     }
+
+    private bool HasSolidBelow(ICollidable body, Func<TileCoordinate, bool> blocks) =>
+        findSolidTiles.Execute(body.BoxLeft, top: body.BoxBottom, body.Width, height: 1).Any(blocks);
+
+    private bool HasPlatformBelow(ICollidable body) =>
+        findPlatformTops.Execute(body.BoxLeft, body.Width, fromY: body.BoxBottom, toY: body.BoxBottom + 1).Count > 0;
+
+    /// <summary>The platforms a box bottom has come down through since it was at <paramref name="fromY"/>.</summary>
+    private IReadOnlyList<TileCoordinate> PlatformsCrossed(ICollidable body, int fromY) =>
+        findPlatformTops.Execute(body.BoxLeft, body.Width, fromY, toY: body.BoxBottom);
 }

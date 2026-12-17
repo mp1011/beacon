@@ -1,6 +1,6 @@
 namespace Beacon.WorldMapEditor.Commands.Editing;
 
-/// <summary>Grabs the Beacon under the left button going down. Returns false, changing nothing, when there is none.</summary>
+/// <summary>Grabs and selects the Beacon under the left button going down. Returns false, changing nothing, when there is none.</summary>
 public sealed class BeginBeaconDrag(FindWorldBeacon findWorldBeacon)
 {
     public bool Execute(EditorState state, WorldView view, Point screen)
@@ -11,6 +11,7 @@ public sealed class BeginBeaconDrag(FindWorldBeacon findWorldBeacon)
             return false;
         }
 
+        state.SelectedBeacon = index;
         state.BeaconDrag = new BeaconDrag(
             index,
             Start: state.Beacons[index],

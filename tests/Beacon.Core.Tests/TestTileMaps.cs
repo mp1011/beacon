@@ -27,9 +27,9 @@ internal static class TestTileMaps
             Name: TileSheet.DefaultName,
             Image: "tiles.pixels.png",
             Columns: 8,
-            Types: Enumerable.Range(start: 1, count: 64).ToDictionary(
+            Types: Enumerable.Range(start: 1, count: 64).Append(PlatformTile).ToDictionary(
                 keySelector: id => id,
-                elementSelector: _ => TileType.Solid
+                elementSelector: id => id == PlatformTile ? TileType.Platform : TileType.Solid
             )
         );
         return map;
@@ -77,12 +77,30 @@ internal static class TestTileMaps
             traceBeaconLight: map.Tracer(light)
         );
 
+    /// <summary>The id of the stand-in sheet's one platform tile.</summary>
+    private const int PlatformTile = 200;
+
+    public static FindPlatformTops PlatformFinder(this TileMap map) => new(map.TypeFinder());
+
+    public static MoveWithTileCollision Collider(this TileMap map) =>
+        new(findSolidTiles: new FindSolidTiles(map.TypeFinder()), findPlatformTops: map.PlatformFinder());
+
+    public static SeparateBodies Separator(this TileMap map) =>
+        new(findSolidTiles: new FindSolidTiles(map.TypeFinder()), findPlatformTops: map.PlatformFinder());
+
+    public static void SetPlatform(this TileMap map, int x, int y) => map.Set(x, y, TileType.Platform);
+
     /// <summary>Sets a tile inside one of the map's regions.</summary>
     public static void Set(this TileMap map, int x, int y, TileType type)
     {
         var region = map.Regions.Single(r =>
             x >= r.Origin.X && y >= r.Origin.Y && x - r.Origin.X < r.Width && y - r.Origin.Y < r.Height);
-        region.Tiles[x - region.Origin.X, y - region.Origin.Y] = type == TileType.Solid ? TileSheet.WallTile : 0;
+        region.Tiles[x - region.Origin.X, y - region.Origin.Y] = type switch
+        {
+            TileType.Solid => TileSheet.WallTile,
+            TileType.Platform => PlatformTile,
+            _ => 0,
+        };
     }
 
     public static void SetSolid(this TileMap map, int x, int y) => map.Set(x, y, TileType.Solid);

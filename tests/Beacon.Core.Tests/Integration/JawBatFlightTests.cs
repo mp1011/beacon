@@ -41,7 +41,7 @@ public class JawBatFlightTests
         _behavior = TestJawBatBehaviors.Build(_jawBat, _player);
         _moveBody = new MoveBody(
             new ApplyGravity(),
-            new MoveWithTileCollision(new FindSolidTiles(_map.TypeFinder()))
+            moveWithTileCollision: _map.Collider()
         );
         _advance = new AdvanceActorAnimation(_jawBat.Sprite);
     }

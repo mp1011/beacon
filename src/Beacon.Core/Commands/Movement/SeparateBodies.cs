@@ -4,9 +4,9 @@ namespace Beacon.Core.Commands.Movement;
 /// Stops two bodies' boxes overlapping after both have moved. Their boxes before the move say which axis they met on
 /// and who was on which side. Sideways, each gives back the overlap in proportion to the other's width, so both move as
 /// one and the wider body wins; velocities are kept. Vertically, the upper body stands on a grounded one, and two
-/// airborne ones take their height-weighted velocity. A body is never pushed into a solid tile.
+/// airborne ones take their height-weighted velocity. A body is never pushed into a solid tile, nor down through a platform.
 /// </summary>
-public sealed class SeparateBodies(FindSolidTiles findSolidTiles)
+public sealed class SeparateBodies(FindSolidTiles findSolidTiles, FindPlatformTops findPlatformTops)
 {
     public void Execute(ICollidable first, PixelRect firstBefore, ICollidable second, PixelRect secondBefore)
     {
@@ -96,7 +96,7 @@ public sealed class SeparateBodies(FindSolidTiles findSolidTiles)
         lower.Velocity.Y = shared;
     }
 
-    /// <summary>Moves a body along one axis by less than a tile, stopping it flush against any solid tile.</summary>
+    /// <summary>Moves a body along one axis by less than a tile, stopping it flush against any solid tile, or on a platform.</summary>
     private void Push(ICollidable body, int x, int y)
     {
         var start = new PixelRect(X: body.BoxLeft, Y: body.BoxTop, body.Width, body.Height);
@@ -107,6 +107,16 @@ public sealed class SeparateBodies(FindSolidTiles findSolidTiles)
         var hits = findSolidTiles.Execute(body.BoxLeft, body.BoxTop, body.Width, body.Height)
             .Where(t => !overlapped.Contains(t) && !overlapped.IsCeiling(tile: t, start))
             .ToList();
+        if (y > 0)
+        {
+            hits.AddRange(findPlatformTops.Execute(
+                body.BoxLeft,
+                body.Width,
+                fromY: start.Y + start.Height,
+                toY: body.BoxBottom
+            ));
+        }
+
         if (hits.Count == 0)
         {
             return;

@@ -89,8 +89,16 @@ internal static class TestEditing
         readTileMaps: new ReadRegionTileMaps(new ReadRegionTileMap()),
         applyTileMaps: new ApplyRegionTileMaps(SetTile(images)),
         parseBeacons: new ParseWorldBeacons(),
-        parseBands: new ParseDarkLevelBands(bands ?? new DarkLevelBands())
+        parseBands: new ParseDarkLevelBands(bands ?? new DarkLevelBands()),
+        loadBeaconArt: new LoadBeaconArt(new ParseSpriteSheet(), images),
+        loadTileSheet: LoadTileSheet()
     );
+
+    public static LoadTileSheet LoadTileSheet()
+    {
+        var tileMap = new TileMap();
+        return new LoadTileSheet(tileMap, new ParseTileSheet(tileMap));
+    }
 
     /// <summary>Dark Level bands of the tests' own choosing: the last one starts 30 tiles out.</summary>
     public static string BandsJson()
@@ -102,6 +110,40 @@ internal static class TestEditing
         var joined = string.Join(separator: ",", values: bands);
         return $"{{ \"killDistance\": 1, \"pushSpeed\": 0, \"bands\": [{joined}] }}";
     }
+
+    public static FindWorldBeacon FindBeacon(WorldImages? images = null) =>
+        new(images: images ?? new WorldImages(), new LocateBeaconArt());
+
+    /// <summary>
+    /// A red sprite of the tests' own choosing, 4 tiles wide and 6 high, its origin 2 tiles right of and 1 tile below
+    /// its top-left corner.
+    /// </summary>
+    public static WorldImages BeaconImages()
+    {
+        var sheet = new Bitmap(width: 64, height: 96);
+        using var graphics = Graphics.FromImage(sheet);
+        graphics.Clear(Color.Red);
+        return new WorldImages
+        {
+            BeaconSheet = sheet,
+            BeaconFrame = new SpriteFrame(
+                Region: new PixelRect(X: 0, Y: 0, Width: 64, Height: 96),
+                Hitbox: new PixelRect(X: 0, Y: 0, Width: 64, Height: 96),
+                Origin: new PixelPoint(X: 32, Y: 16)
+            ),
+        };
+    }
+
+    /// <summary>A 3 column sheet of the tests' own choosing, describing ids 1 to 5.</summary>
+    public static TileSheet PaletteSheet() => new(
+        Name: TileSheet.DefaultName,
+        Image: "tiles.pixels.png",
+        Columns: 3,
+        Types: Enumerable.Range(start: 1, count: 5).ToDictionary(
+            keySelector: id => id,
+            elementSelector: _ => TileType.Solid
+        )
+    );
 
     public static SettingField Field(string name) => SettingFields.All.Single(field => field.Name == name);
 }

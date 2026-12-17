@@ -43,6 +43,16 @@ public sealed class PaintTilesTests : IDisposable
         Assert.Equal(expected: [0, 1, 2, 3, 4], actual: columns);
     }
 
+    [Fact]
+    public void DrawsTheSelectedTile()
+    {
+        _state.SelectedTile = 7;
+
+        _paint.Execute(_state, View(), screen: new Point(x: 3, y: 2), previous: null, erase: false);
+
+        Assert.Equal(expected: 7, actual: _state.World!.At(x: 3, y: -98));
+    }
+
     [Theory]
     [InlineData(-90, WorldTiles.Empty)]
     [InlineData(0, WorldTiles.Water)]

@@ -1,9 +1,9 @@
 namespace Beacon.WorldMapEditor.Views;
 
 /// <summary>
-/// Shows the world, its regions and, in Beacons mode, its Beacons. In Beacons mode the left button drags a Beacon and the
+/// Shows the world, its regions and, in Beacons and Tiles modes, its Beacons. In Beacons mode the left button drags a Beacon and the
 /// right button pans. In Regions mode dragging with the left button draws, moves or resizes a region and
-/// with the right button pans; in Tiles mode the left button draws ground and the right erases. In both the middle
+/// with the right button pans; in Tiles mode the left button draws the selected tile and the right erases. In both the middle
 /// button pans and the wheel zooms about the cursor. The view stays fitted to the window until the first pan or zoom.
 /// </summary>
 [ExceedsDependencyLimit("the canvas wires each action to its own Command; grouping them would be artificial")]
@@ -28,6 +28,8 @@ public sealed class WorldCanvas : Panel
     private readonly FindWorldBeacon _findWorldBeacon;
     private readonly BeginBeaconDrag _beginBeaconDrag;
     private readonly ContinueBeaconDrag _continueBeaconDrag;
+    private readonly DrawScreenOutline _drawScreenOutline;
+    private readonly SelectWorldBeacon _selectWorldBeacon;
     private Point? _dragFrom;
 
     /// <summary>The button drawing or erasing tiles, or <see cref="MouseButtons.None"/>.</summary>
@@ -51,7 +53,9 @@ public sealed class WorldCanvas : Panel
         AddWorldBeacon addWorldBeacon,
         FindWorldBeacon findWorldBeacon,
         BeginBeaconDrag beginBeaconDrag,
-        ContinueBeaconDrag continueBeaconDrag)
+        ContinueBeaconDrag continueBeaconDrag,
+        DrawScreenOutline drawScreenOutline,
+        SelectWorldBeacon selectWorldBeacon)
     {
         _state = state;
         _view = view;
@@ -70,6 +74,8 @@ public sealed class WorldCanvas : Panel
         _findWorldBeacon = findWorldBeacon;
         _beginBeaconDrag = beginBeaconDrag;
         _continueBeaconDrag = continueBeaconDrag;
+        _drawScreenOutline = drawScreenOutline;
+        _selectWorldBeacon = selectWorldBeacon;
         DoubleBuffered = true;
         ResizeRedraw = true;
         Dock = DockStyle.Fill;
@@ -101,6 +107,13 @@ public sealed class WorldCanvas : Panel
         MapEdited();
     }
 
+    /// <summary>Selects a Beacon and looks at it.</summary>
+    public void SelectBeacon(int index)
+    {
+        _selectWorldBeacon.Execute(_state, _view, canvas: ClientSize, index);
+        Changed();
+    }
+
     protected override void OnPaint(PaintEventArgs e)
     {
         if (_state.World is not { } world)
@@ -116,6 +129,7 @@ public sealed class WorldCanvas : Panel
         _drawWorldView.Execute(e.Graphics, canvas: ClientSize, world, _view);
         _drawWorldRegions.Execute(e.Graphics, _state, _view);
         _drawWorldBeacons.Execute(e.Graphics, _state, _view);
+        _drawScreenOutline.Execute(e.Graphics, canvas: ClientSize, _view);
     }
 
     protected override void OnResize(EventArgs eventargs)

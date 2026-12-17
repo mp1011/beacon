@@ -1,7 +1,7 @@
 namespace Beacon.WorldMapEditor.Commands.Editing;
 
 /// <summary>
-/// Draws ground, or erases to water from sea level down and to empty above it, on every tile from the previous one to
+/// Draws the selected tile, or erases to water from sea level down and to empty above it, on every tile from the previous one to
 /// the one under a screen point. Returns the tile reached, to be passed as the previous one of the next call.
 /// </summary>
 public sealed class PaintTiles(SetWorldTile setTile)
@@ -22,7 +22,7 @@ public sealed class PaintTiles(SetWorldTile setTile)
                 Y: from.Y + (int)Math.Round((reached.Y - from.Y) * along)
             );
             var erased = tile.Y >= 0 ? WorldTiles.Water : WorldTiles.Empty;
-            setTile.Execute(state, tile, id: erase ? erased : WorldTiles.Ground);
+            setTile.Execute(state, tile, id: erase ? erased : state.SelectedTile);
         }
 
         return reached;

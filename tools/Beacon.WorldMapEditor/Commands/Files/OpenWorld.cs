@@ -1,7 +1,7 @@
 namespace Beacon.WorldMapEditor.Commands.Files;
 
 /// <summary>
-/// Loads the tile sheet art, the Dark Level bands, and the regions of <c>World/regions.json</c> and Beacons of
+/// Loads the tile sheet and Beacon art, the Dark Level bands, and the regions of <c>World/regions.json</c> and Beacons of
 /// <c>World/beacons.json</c>, if there are any, generates the world from <c>Config/world_generation.json</c> and lays the
 /// regions' saved tile maps over it.
 /// </summary>
@@ -14,7 +14,9 @@ public sealed class OpenWorld(
     ReadRegionTileMaps readTileMaps,
     ApplyRegionTileMaps applyTileMaps,
     ParseWorldBeacons parseBeacons,
-    ParseDarkLevelBands parseBands)
+    ParseDarkLevelBands parseBands,
+    LoadBeaconArt loadBeaconArt,
+    LoadTileSheet loadTileSheet)
 {
     public void Execute(EditorState state, string contentDirectory)
     {
@@ -46,6 +48,9 @@ public sealed class OpenWorld(
             images.TileSheet = new Bitmap(sheet);
         }
 
+        loadBeaconArt.Execute(contentDirectory);
+        state.TileSheet = loadTileSheet.Execute(contentDirectory);
+
         generateWorld.Execute(state, settings);
         state.ConfigPath = configPath;
         state.Dirty = false;
@@ -59,6 +64,7 @@ public sealed class OpenWorld(
         state.BeaconsPath = beaconsPath;
         state.Beacons.Clear();
         state.Beacons.AddRange(beacons);
+        state.SelectedBeacon = -1;
         state.BeaconDrag = null;
         applyTileMaps.Execute(state, tileMaps);
     }
