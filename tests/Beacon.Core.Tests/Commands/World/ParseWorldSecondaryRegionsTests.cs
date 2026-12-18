@@ -18,7 +18,8 @@ public class ParseWorldSecondaryRegionsTests
         string sheet = TileSheet.DefaultName,
         int paintX = 2,
         int paintY = 1,
-        int[,]? painted = null)
+        int[,]? painted = null,
+        Func<int, int, bool>? maskAt = null)
     {
         var cells = painted ?? new[,] { { Tile } };
         return KeyValuePair.Create(
@@ -33,7 +34,8 @@ public class ParseWorldSecondaryRegionsTests
                     return column >= 0 && row >= 0 && column < cells.GetLength(0) && row < cells.GetLength(1)
                         ? cells[column, row]
                         : 0;
-                }
+                },
+                maskAt
             )
         );
     }
@@ -78,6 +80,45 @@ public class ParseWorldSecondaryRegionsTests
         Assert.Equal(expected: new TileCoordinate(X: -3, Y: -11), actual: built.Origin);
         Assert.Equal(expected: (1, 1), actual: (built.WorldWidth, built.WorldHeight));
         Assert.Equal(expected: Tile, actual: built.Tiles[0, 0]);
+    }
+
+    [Fact]
+    public void TilesOnMaskedMainLayerTilesAreNotDrawnAndOthersAre()
+    {
+        var region = Box(x: 4, y: 4, width: 4, height: 4);
+        var layer = new SecondaryLayer(Order: -1, RepeatX: true, RepeatY: true);
+        Parse(File(name: "house", bounds: region, layer: layer, maskAt: (x, _) => x < 6));
+
+        Assert.Equal(expected: Block(x: 6, width: 2, y: 4, height: 4), actual: Drawn(region));
+    }
+
+    [Fact]
+    public void TheMaskStaysOnTheMainLayerWhileParallaxMovesTheTiles()
+    {
+        var region = Box(x: 0, y: 0, width: 8, height: 8);
+        var layer = new SecondaryLayer(Order: -1, ParallaxX: 0.5, RepeatX: true, RepeatY: true);
+        Parse(File(name: "house", bounds: region, layer: layer, maskAt: (x, _) => x == 3));
+
+        var drawn = Place(cameraX: 4 * 16);
+
+        Assert.DoesNotContain(collection: drawn, filter: piece => piece.LightTile.X == 3);
+        Assert.Contains(collection: drawn, filter: piece => piece.LightTile.X == 4);
+    }
+
+    [Fact]
+    public void TilesOutsideTheRegionAreAlwaysMaskedEvenWithoutAStoredMask()
+    {
+        var region = Box(x: 4, y: 4, width: 4, height: 4);
+        var layer = new SecondaryLayer(Order: -1, ParallaxX: 0.5, ParallaxY: 0.5, RepeatX: true, RepeatY: true);
+        Parse(File(name: "house", bounds: region, layer: layer));
+
+        var drawn = Place(cameraX: 0, cameraY: 0);
+
+        Assert.NotEmpty(drawn);
+        Assert.All(
+            collection: drawn,
+            action: piece => Assert.True(region.Contains(x: piece.LightTile.X, y: piece.LightTile.Y))
+        );
     }
 
     [Fact]

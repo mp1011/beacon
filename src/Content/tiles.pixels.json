@@ -93,11 +93,11 @@
   },
   "CH": {
     "tags": [],
-    "type": "solid"
+    "type": "window"
   },
   "DA": {
     "tags": [],
-    "type": "solid"
+    "type": "background"
   },
   "DB": {
     "tags": [],

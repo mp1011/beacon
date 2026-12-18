@@ -18,6 +18,27 @@ public class PickPaletteTileTests
         Assert.Equal(expected, actual: _state.SelectedTile);
     }
 
+    [Fact]
+    public void TheSelectedTileLabelNamesItsType()
+    {
+        _state.TileSheet = _state.TileSheet! with
+        {
+            Types = new Dictionary<int, TileType> { [1] = TileType.Solid, [2] = TileType.Window },
+        };
+
+        new PickPaletteTile().Execute(_state, point: new Point(x: Cell, y: 0));
+
+        Assert.Equal(expected: "Type: Window", actual: _state.SelectedTileLabel);
+    }
+
+    [Fact]
+    public void TheSelectedTileLabelSaysNoneOffTheSheet()
+    {
+        _state.SelectedTile = 99;
+
+        Assert.Equal(expected: "Type: none", actual: _state.SelectedTileLabel);
+    }
+
     [Theory]
     [InlineData(-1, 0)]
     [InlineData(Cell * 3, 0)]       // right of the last column

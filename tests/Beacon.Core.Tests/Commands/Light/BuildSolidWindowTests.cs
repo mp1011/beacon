@@ -41,6 +41,21 @@ public class BuildSolidWindowTests
     }
 
     [Fact]
+    public void AWindowDoesNotBlockLight()
+    {
+        var region = Region(x: 0, y: 0);
+        region.Tiles[0, 0] = TestTileMaps.WindowTile;
+
+        var solid = new BuildSolidWindow(_map).Execute(
+            regions: [region],
+            origin: new TileCoordinate(X: 0, Y: 0),
+            size: 1
+        );
+
+        Assert.Equal(expected: [false], actual: solid);
+    }
+
+    [Fact]
     public void ReadsTheRegionsItIsGivenWhetherOrNotTheyArePlaced()
     {
         var solid = new BuildSolidWindow(_map).Execute(

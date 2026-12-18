@@ -40,6 +40,7 @@ public sealed class PlaceLayerTiles(TileMap tileMap, Camera camera)
                 {
                     Cut(
                         pieces,
+                        layer,
                         source: sheet.SourceRegion(id),
                         left: (layer.Origin.X + column) * Size + shiftX,
                         top: (layer.Origin.Y + row) * Size + shiftY
@@ -68,7 +69,7 @@ public sealed class PlaceLayerTiles(TileMap tileMap, Camera camera)
     }
 
     /// <summary>Adds the parts of one layer tile, at (left, top) in the world, that lie on each Main Layer tile.</summary>
-    private static void Cut(List<LayerPiece> pieces, PixelRect source, int left, int top)
+    private static void Cut(List<LayerPiece> pieces, TileLayer layer, PixelRect source, int left, int top)
     {
         for (var y = TileAt(top); y <= TileAt(top + Size - 1); y++)
         {
@@ -79,6 +80,11 @@ public sealed class PlaceLayerTiles(TileMap tileMap, Camera camera)
             {
                 var pieceLeft = Math.Max(left, x * Size);
                 var width = Math.Min(left + Size, (x + 1) * Size) - pieceLeft;
+                if (IsMasked(layer, x: x, y: y))
+                {
+                    continue;
+                }
+
                 pieces.Add(new LayerPiece(
                     Source: new PixelRect(X: source.X + pieceLeft - left, Y: source.Y + pieceTop - top, width, height),
                     Destination: new PixelRect(X: pieceLeft, Y: pieceTop, width, height),
@@ -86,6 +92,24 @@ public sealed class PlaceLayerTiles(TileMap tileMap, Camera camera)
                 ));
             }
         }
+    }
+
+    /// <summary>
+    /// Whether the layer's mask hides the tiles over a Main Layer tile. A layer with a mask hides every tile outside the
+    /// mask's extent too; one without a mask hides nothing.
+    /// </summary>
+    private static bool IsMasked(TileLayer layer, int x, int y)
+    {
+        if (layer.Mask is not { } mask)
+        {
+            return false;
+        }
+
+        var column = x - layer.Anchor.X;
+        var row = y - layer.Anchor.Y;
+        return column < 0 || column >= mask.GetLength(0)
+            || row < 0 || row >= mask.GetLength(1)
+            || mask[column, row];
     }
 
     /// <summary>The tile holding a pixel, rounding down for negative pixels too.</summary>

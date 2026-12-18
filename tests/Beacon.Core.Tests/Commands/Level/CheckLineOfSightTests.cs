@@ -30,6 +30,14 @@ public class CheckLineOfSightTests
         Assert.False(Look(tilesRight, tilesDown));
     }
 
+    [Fact]
+    public void AWindowDoesNotBlockTheLine()
+    {
+        _map.Set(x: 2, y: 0, TileType.Window);
+
+        Assert.True(Look(tilesRight: 4, tilesDown: 0));
+    }
+
     [Theory]
     [InlineData(2, 1)]
     [InlineData(2, -1)]

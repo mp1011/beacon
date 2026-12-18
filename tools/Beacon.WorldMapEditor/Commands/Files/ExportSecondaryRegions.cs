@@ -2,7 +2,7 @@ namespace Beacon.WorldMapEditor.Commands.Files;
 
 /// <summary>
 /// Makes a folder's <c>.secondary</c> files match the Secondary Regions: writes <c>&lt;name&gt;.secondary</c> for each, with
-/// the tiles kept for it, and removes those of no region. Other files are left alone. A file that cannot be written or
+/// the tiles and mask kept for it, and removes those of no region. Other files are left alone. A file that cannot be written or
 /// removed throws <see cref="IOException"/> naming it.
 /// </summary>
 public sealed class ExportSecondaryRegions(WriteSecondaryRegion write)
@@ -15,7 +15,8 @@ public sealed class ExportSecondaryRegions(WriteSecondaryRegion write)
     public (int Written, int Removed) Execute(
         IReadOnlyList<WorldRegion> regions,
         IReadOnlyDictionary<string, Dictionary<TileCoordinate, int>> tiles,
-        string folder)
+        string folder,
+        IReadOnlyDictionary<string, HashSet<TileCoordinate>>? masks = null)
     {
         ExportRegionTileMaps.Naming(path: folder, action: () => Directory.CreateDirectory(folder));
 
@@ -24,10 +25,13 @@ public sealed class ExportSecondaryRegions(WriteSecondaryRegion write)
         {
             var path = Path.Combine(folder, region.Name + Extension);
             tiles.TryGetValue(key: region.Name, value: out var own);
+            HashSet<TileCoordinate>? masked = null;
+            masks?.TryGetValue(key: region.Name, value: out masked);
             var bytes = write.Execute(
                 region,
                 sheet: TileSheet.DefaultName,
-                tileAt: (x, y) => TileId(own, x, y)
+                tileAt: (x, y) => TileId(own, x, y),
+                maskAt: masked is null ? null : (x, y) => masked.Contains(new TileCoordinate(X: x, Y: y))
             );
             ExportRegionTileMaps.Naming(path, action: () => ExportRegionTileMaps.Replace(path, bytes));
             kept.Add(path);

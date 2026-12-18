@@ -31,6 +31,19 @@ public class FindSolidTilesTests
         Assert.Empty(_command.Execute(left, top, width: 12, height: 12));
 
     [Fact]
+    public void AWindowCollidesButBackgroundAndWaterDoNot()
+    {
+        _map.Set(x: 3, y: 3, TileType.Window);
+        _map.Set(x: 4, y: 3, TileType.Background);
+        _map.Set(x: 5, y: 3, TileType.Water);
+
+        Assert.Equal(
+            expected: [new TileCoordinate(X: 3, Y: 3)],
+            actual: _command.Execute(left: 48, top: 48, width: 48, height: 16)
+        );
+    }
+
+    [Fact]
     public void NegativeCoordinatesAreSupported() =>
         Assert.Equal(
             expected: [new TileCoordinate(X: -1, Y: -1)],

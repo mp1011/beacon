@@ -76,7 +76,9 @@ public sealed class ParseWorldSecondaryRegions(TileMap tileMap, ReadSecondaryReg
                 WorldHeight: y.Size,
                 Tiles: tiles,
                 Sheet: secondary.Sheet,
-                Anchor: new TileCoordinate(X: bounds.X, Y: bounds.Y)
+                Anchor: new TileCoordinate(X: bounds.X, Y: bounds.Y),
+                // A region without a stored mask still hides everything outside its bounds.
+                Mask: secondary.Mask ?? new bool[bounds.Width, bounds.Height]
             );
         }
         catch (FormatException exception)

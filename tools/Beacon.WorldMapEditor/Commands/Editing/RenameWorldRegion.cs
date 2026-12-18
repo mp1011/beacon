@@ -27,6 +27,11 @@ public sealed class RenameWorldRegion(CheckWorldRegionName checkName)
                 {
                     state.SecondaryTiles.Add(key: trimmed, value: tiles);
                 }
+
+                if (state.SecondaryMasks.Remove(key: regions[index].Name, value: out var mask))
+                {
+                    state.SecondaryMasks.Add(key: trimmed, value: mask);
+                }
             }
 
             regions[index] = regions[index] with { Name = trimmed };

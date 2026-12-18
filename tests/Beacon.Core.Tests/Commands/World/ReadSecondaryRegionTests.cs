@@ -35,6 +35,56 @@ public class ReadSecondaryRegionTests
     }
 
     [Fact]
+    public void ReadsBackAMaskOverTheFullBounds()
+    {
+        var bounds = new Rectangle(x: -3, y: 2, width: 9, height: 5);
+        var bytes = new WriteSecondaryRegion().Execute(
+            new WorldRegion(Name: "hills", Bounds: bounds, Layer: new SecondaryLayer()),
+            sheet: "tiles",
+            tileAt: Sparse,
+            maskAt: (x, y) => (x + y) % 3 == 0
+        );
+
+        var read = Read(bytes);
+
+        Assert.NotNull(read.Mask);
+        for (var x = 0; x < bounds.Width; x++)
+        {
+            for (var y = 0; y < bounds.Height; y++)
+            {
+                Assert.Equal(expected: (x + bounds.X + y + bounds.Y) % 3 == 0, actual: read.Mask[x, y]);
+            }
+        }
+    }
+
+    [Fact]
+    public void AMaskOfNothingIsNotSavedAndReadsBackAsNone()
+    {
+        var withNone = new WriteSecondaryRegion().Execute(
+            new WorldRegion(Name: "hills", Bounds: Square, Layer: new SecondaryLayer()),
+            sheet: "tiles",
+            tileAt: Sparse,
+            maskAt: (_, _) => false
+        );
+
+        Assert.Equal(expected: Write(Square), actual: withNone);
+        Assert.Null(Read(withNone).Mask);
+    }
+
+    [Fact]
+    public void RefusesAMaskCutShort()
+    {
+        var bytes = new WriteSecondaryRegion().Execute(
+            new WorldRegion(Name: "hills", Bounds: Square, Layer: new SecondaryLayer()),
+            sheet: "tiles",
+            tileAt: Sparse,
+            maskAt: (_, _) => true
+        );
+
+        Assert.Throws<FormatException>(() => Read(bytes[..^1]));
+    }
+
+    [Fact]
     public void RebuildsTheFullMapWithTilesWhereTheyWere()
     {
         var read = Read(Write(new Rectangle(x: 0, y: 0, width: 10, height: 8)));

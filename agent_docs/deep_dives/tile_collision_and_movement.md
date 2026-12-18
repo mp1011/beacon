@@ -6,6 +6,9 @@
 - The box is computed from the sprite's current frame and mirrored while the actor faces left (`ActorSprite.BodyBox`; see `sprite_animation.md`). With no frame to show, and for the NPC, the box's bottom-centre is on the position (the JawBat's default is centred on it). `Program.Main` loads the sprite before the first level, so the spawn uses the right box.
 - Tiles are `TileMap.TileSize` (16) px. Tiles live in `TileRegion`s; read them with `FindTileType`, which is safe anywhere and returns Solid outside every region (see `tile_regions.md`).
 
+## Tile types
+- Sheet types: `solid`, `empty`, `platform`, `background`, `window`, `water`. `background` never collides. `window` collides like `solid` (`TileType.CollidesSolidly`, used by `FindSolidTiles`; `FindGroundBelow` counts it as ground) but does not block light or sight, which test `TileType.Solid` only. `water` is a placeholder that behaves like `background` until water is implemented.
+
 ## Platforms
 - A tile sheet type of `platform` is a floor from above only. Everything that asks for `TileType.Solid` (side and ceiling collision, push-out, sight, light) passes through it; `FindGroundBelow` counts it as ground.
 - `FindPlatformTops` finds the platform tops in a span of pixel rows. `MoveWithTileCollision` lands or rests a body on one only when it is not rising and its box bottom was at or above the top; `SeparateBodies` will not push a body down through one. This holds for every actor.

@@ -30,7 +30,8 @@ public sealed class SaveWorld(
         var (secondaryWritten, secondaryRemoved) = exportSecondary.Execute(
             state.SecondaryRegions,
             state.SecondaryTiles,
-            folder
+            folder,
+            masks: state.SecondaryMasks
         );
         state.Dirty = false;
         return (written + secondaryWritten, removed + secondaryRemoved);

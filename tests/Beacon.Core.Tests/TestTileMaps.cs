@@ -27,9 +27,9 @@ internal static class TestTileMaps
             Name: TileSheet.DefaultName,
             Image: "tiles.pixels.png",
             Columns: 8,
-            Types: Enumerable.Range(start: 1, count: 64).Append(PlatformTile).ToDictionary(
+            Types: Enumerable.Range(start: 1, count: 64).Concat(ExtraTiles.Keys).ToDictionary(
                 keySelector: id => id,
-                elementSelector: id => id == PlatformTile ? TileType.Platform : TileType.Solid
+                elementSelector: id => ExtraTiles.GetValueOrDefault(key: id, defaultValue: TileType.Solid)
             )
         );
         return map;
@@ -86,6 +86,17 @@ internal static class TestTileMaps
 
     /// <summary>The id of the stand-in sheet's one platform tile.</summary>
     private const int PlatformTile = 200;
+    internal const int WindowTile = 201;
+    private const int BackgroundTile = 202;
+    private const int WaterTile = 203;
+
+    private static readonly Dictionary<int, TileType> ExtraTiles = new()
+    {
+        [PlatformTile] = TileType.Platform,
+        [WindowTile] = TileType.Window,
+        [BackgroundTile] = TileType.Background,
+        [WaterTile] = TileType.Water,
+    };
 
     public static FindPlatformTops PlatformFinder(this TileMap map) => new(map.TypeFinder());
 
@@ -106,6 +117,9 @@ internal static class TestTileMaps
         {
             TileType.Solid => TileSheet.WallTile,
             TileType.Platform => PlatformTile,
+            TileType.Window => WindowTile,
+            TileType.Background => BackgroundTile,
+            TileType.Water => WaterTile,
             _ => 0,
         };
     }

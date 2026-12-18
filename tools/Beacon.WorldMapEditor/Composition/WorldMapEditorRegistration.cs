@@ -12,6 +12,8 @@ public static class WorldMapEditorRegistration
             .AddSingleton<OpenWorld>()
             .AddSingleton<SetWorldTile>()
             .AddSingleton<SetSecondaryTile>()
+            .AddSingleton<SetSecondaryMask>()
+            .AddSingleton<DrawSecondaryMask>()
             .AddSingleton<ListDrawTargets>()
             .AddSingleton<DrawSecondaryTiles>()
             .AddSingleton<ResolveLayerOpacity>()

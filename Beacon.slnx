@@ -11,6 +11,7 @@
     <Project Path="tests/Beacon.PixelSnap.Tests/Beacon.PixelSnap.Tests.csproj" />
     <Project Path="tests/Beacon.RegionEditor.Tests/Beacon.RegionEditor.Tests.csproj" />
     <Project Path="tests/Beacon.Web.Tests/Beacon.Web.Tests.csproj" />
+    <Project Path="tests/Beacon.TileMaker.Tests/Beacon.TileMaker.Tests.csproj" />
     <Project Path="tests/Beacon.WorldMapEditor.Tests/Beacon.WorldMapEditor.Tests.csproj" />
   </Folder>
   <Folder Name="/tools/">
@@ -19,6 +20,7 @@
     <Project Path="tools/Beacon.LightBaker/Beacon.LightBaker.csproj" />
     <Project Path="tools/Beacon.PixelSnap/Beacon.PixelSnap.csproj" />
     <Project Path="tools/Beacon.RegionEditor/Beacon.RegionEditor.csproj" />
+    <Project Path="tools/Beacon.TileMaker/Beacon.TileMaker.csproj" />
     <Project Path="tools/Beacon.WorldMapEditor/Beacon.WorldMapEditor.csproj" />
   </Folder>
 </Solution>

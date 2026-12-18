@@ -15,6 +15,7 @@ public sealed class DeleteWorldRegion
         if (state.Mode == EditorMode.SecondaryRegions)
         {
             state.SecondaryTiles.Remove(name);
+            state.SecondaryMasks.Remove(name);
             if (state.DrawTarget == name)
             {
                 state.DrawTarget = null;

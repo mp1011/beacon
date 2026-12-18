@@ -31,6 +31,20 @@ public sealed class EditorState
     /// </summary>
     public Dictionary<string, Dictionary<TileCoordinate, int>> SecondaryTiles { get; } = [];
 
+    /// <summary>
+    /// The masked tiles of each Secondary Region by its name, at world positions. A region with none has no entry.
+    /// </summary>
+    public Dictionary<string, HashSet<TileCoordinate>> SecondaryMasks { get; } = [];
+
+    /// <summary>Whether Secondary Regions mode edits the selected region's mask instead of moving regions.</summary>
+    public bool EditingMask { get; set; }
+
+    /// <summary>The Secondary Region whose mask is being edited, or null.</summary>
+    public WorldRegion? MaskRegion =>
+        Mode == EditorMode.SecondaryRegions && EditingMask && SelectedSecondary >= 0 && SelectedSecondary < SecondaryRegions.Count
+            ? SecondaryRegions[SelectedSecondary]
+            : null;
+
     /// <summary>The name of the Secondary Region Tiles mode draws into, or null for the Main Layer.</summary>
     public string? DrawTarget { get; set; }
 
@@ -79,6 +93,12 @@ public sealed class EditorState
 
     /// <summary>The tile id Tiles mode draws.</summary>
     public int SelectedTile { get; set; } = WorldTiles.Ground;
+
+    /// <summary>The palette label for the selected tile: its type, such as "Type: Window".</summary>
+    public string SelectedTileLabel =>
+        TileSheet is { } sheet && sheet.Types.TryGetValue(key: SelectedTile, value: out var type)
+            ? $"Type: {type}"
+            : "Type: none";
 
     /// <summary>The tiles that differ from the generated world, each with the id that was generated there.</summary>
     public Dictionary<TileCoordinate, int> Painted { get; } = [];

@@ -3,7 +3,7 @@ namespace Beacon.WorldMapEditor.Views;
 /// <summary>
 /// Shows the world, its regions and, in Beacons and Tiles modes, its Beacons. In Beacons mode the left button drags a Beacon and the
 /// right button pans. In Regions mode dragging with the left button draws, moves or resizes a region and
-/// with the right button pans; in Tiles mode the left button draws the selected tile and the right erases. In both the middle
+/// with the right button pans; in Tiles mode the left button draws the selected tile and the right erases; while a Secondary Region's mask is edited the left button masks tiles and the right unmasks them. In all the middle
 /// button pans and the wheel zooms about the cursor. The view stays fitted to the window until the first pan or zoom.
 /// </summary>
 [ExceedsDependencyLimit("the canvas wires each action to its own Command; grouping them would be artificial")]
@@ -24,6 +24,7 @@ public sealed class WorldCanvas : Panel
     private readonly EndRegionDrag _endRegionDrag;
     private readonly PaintTiles _paintTiles;
     private readonly DrawSecondaryTiles _drawSecondaryTiles;
+    private readonly DrawSecondaryMask _drawSecondaryMask;
     private readonly DrawMainLayerFade _drawMainLayerFade;
     private readonly DrawWorldBeacons _drawWorldBeacons;
     private readonly AddWorldBeacon _addWorldBeacon;
@@ -52,6 +53,7 @@ public sealed class WorldCanvas : Panel
         EndRegionDrag endRegionDrag,
         PaintTiles paintTiles,
         DrawSecondaryTiles drawSecondaryTiles,
+        DrawSecondaryMask drawSecondaryMask,
         DrawMainLayerFade drawMainLayerFade,
         DrawWorldBeacons drawWorldBeacons,
         AddWorldBeacon addWorldBeacon,
@@ -74,6 +76,7 @@ public sealed class WorldCanvas : Panel
         _endRegionDrag = endRegionDrag;
         _paintTiles = paintTiles;
         _drawSecondaryTiles = drawSecondaryTiles;
+        _drawSecondaryMask = drawSecondaryMask;
         _drawMainLayerFade = drawMainLayerFade;
         _drawWorldBeacons = drawWorldBeacons;
         _addWorldBeacon = addWorldBeacon;
@@ -135,6 +138,7 @@ public sealed class WorldCanvas : Panel
         _drawWorldView.Execute(e.Graphics, canvas: ClientSize, world, _view);
         _drawMainLayerFade.Execute(e.Graphics, canvas: ClientSize, _state);
         _drawSecondaryTiles.Execute(e.Graphics, canvas: ClientSize, _state, _view);
+        _drawSecondaryMask.Execute(e.Graphics, canvas: ClientSize, _state, _view);
         _drawWorldRegions.Execute(e.Graphics, _state, _view);
         _drawWorldBeacons.Execute(e.Graphics, _state, _view);
         _drawScreenOutline.Execute(e.Graphics, canvas: ClientSize, _view);
@@ -183,7 +187,7 @@ public sealed class WorldCanvas : Panel
     protected override void OnMouseDown(MouseEventArgs e)
     {
         base.OnMouseDown(e);
-        var tiles = _state.Mode == EditorMode.Tiles;
+        var tiles = _state.Mode == EditorMode.Tiles || _state.MaskRegion is not null;
         if (tiles && e.Button is MouseButtons.Left or MouseButtons.Right)
         {
             _stroke = e.Button;
@@ -226,7 +230,7 @@ public sealed class WorldCanvas : Panel
         {
             PaintAt(e.Location);
         }
-        else if (_state.Mode == EditorMode.Tiles)
+        else if (_state.Mode == EditorMode.Tiles || _state.MaskRegion is not null)
         {
             if (_dragFrom is null)
             {

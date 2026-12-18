@@ -70,11 +70,17 @@ public sealed class OpenWorld(
         state.BeaconDrag = null;
         state.SecondaryRegions.Clear();
         state.SecondaryTiles.Clear();
+        state.SecondaryMasks.Clear();
+        state.EditingMask = false;
         state.SelectedSecondary = -1;
         foreach (var loaded in secondary)
         {
             state.SecondaryRegions.Add(loaded.Region);
             state.SecondaryTiles[loaded.Region.Name] = SparseTiles(loaded);
+            if (SparseMask(loaded) is { } mask)
+            {
+                state.SecondaryMasks[loaded.Region.Name] = mask;
+            }
         }
 
         applyTileMaps.Execute(state, tileMaps);
@@ -96,6 +102,28 @@ public sealed class OpenWorld(
         }
 
         return tiles;
+    }
+
+    private static HashSet<TileCoordinate>? SparseMask(SecondaryRegionTiles loaded)
+    {
+        if (loaded.Mask is not { } mask)
+        {
+            return null;
+        }
+
+        var tiles = new HashSet<TileCoordinate>();
+        for (var x = 0; x < mask.GetLength(0); x++)
+        {
+            for (var y = 0; y < mask.GetLength(1); y++)
+            {
+                if (mask[x, y])
+                {
+                    tiles.Add(new TileCoordinate(X: loaded.Region.Bounds.X + x, Y: loaded.Region.Bounds.Y + y));
+                }
+            }
+        }
+
+        return tiles.Count == 0 ? null : tiles;
     }
 
     /// <summary>Parses a file, naming it in the error if it breaks a rule.</summary>

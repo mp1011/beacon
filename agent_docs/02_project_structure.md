@@ -81,6 +81,8 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `ReadLightCache.cs` - <!-- TODO: summarize -->
         - `TraceLightWindow.cs` - <!-- TODO: summarize -->
         - `WriteLightCache.cs` - <!-- TODO: summarize -->
+        - `ParseLightSpreadTuning.cs` - <!-- TODO: summarize -->
+        - `SpreadLightWindow.cs` - <!-- TODO: summarize -->
       - `Animation\`
         - `ParseSpriteSheet.cs` - reads a sprite sheet's JSON (animations of frames with region, hitbox and origin) into `SpriteSheet`
         - `PlaceSpriteFrame.cs` - where a frame is drawn in the world so its hitbox covers a body
@@ -136,6 +138,9 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `StreamWorldRegions.cs` - <!-- TODO: summarize -->
         - `WorldJson.cs` - <!-- TODO: summarize -->
         - `WriteRegionTileMap.cs` - <!-- TODO: summarize -->
+        - `ParseWorldSecondaryRegions.cs` - <!-- TODO: summarize -->
+        - `ReadSecondaryRegion.cs` - <!-- TODO: summarize -->
+        - `WriteSecondaryRegion.cs` - <!-- TODO: summarize -->
     - `Composition\`
       - `BeaconCoreRegistration.cs` - `AddBeaconCore()` registers Core Models and Commands as DI singletons
       - `ExceedsDependencyLimitAttribute.cs` - allows a constructor over the four-dependency limit, with a reason
@@ -205,6 +210,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `LightWindow.cs` - one Beacon's light over a square window of tiles
         - `CachedBeaconLight.cs` - <!-- TODO: summarize -->
         - `LightCache.cs` - <!-- TODO: summarize -->
+        - `LightSpreadTuning.cs` - <!-- TODO: summarize -->
       - `Animation\`
         - `SpriteFrame.cs` - one sprite sheet frame: region, hitbox and fixed origin, in sheet pixels
         - `SpriteSheet.cs` - a sheet's frames by animation name and variant
@@ -224,6 +230,8 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
       - `World\`
         - `WorldRegion.cs` - <!-- TODO: summarize -->
         - `WorldStreaming.cs` - <!-- TODO: summarize -->
+        - `SecondaryLayer.cs` - <!-- TODO: summarize -->
+        - `SecondaryRegionTiles.cs` - <!-- TODO: summarize -->
     - `GlobalUsings.cs` - every namespace import for the Core project, as global usings
     - `Behaviors\`
       - `ChaseBehavior.cs` - walks toward the player, facing them
@@ -288,6 +296,8 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `LoadEnemyTypes.cs` - <!-- TODO: summarize -->
         - `LoadDarkLevelBands.cs` - reads the embedded `Config/dark_level_bands.json` into the Dark Level bands at startup
         - `LoadTileSheet.cs` - <!-- TODO: summarize -->
+        - `ListEmbeddedResources.cs` - <!-- TODO: summarize -->
+        - `LoadLightSpreadTuning.cs` - <!-- TODO: summarize -->
     - `Program.cs` - host entry point: builds DI, loads the world and the hero sprite, opens the window, exports `Frame` and `Resize` to JS
     - `Properties\`
       - `AssemblyInfo.cs` - marks the web assembly as browser-only
@@ -339,10 +349,12 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
       - `enemies.json` - <!-- TODO: summarize -->
       - `dark_level_bands.json` - tunable enemy scaling per Dark Level, by distance from the Beacon, and the Beacon kill and push values
       - `world_generation.json` - world map generation settings, read and saved by the World Map Editor
+      - `light_spread.json` - <!-- TODO: summarize -->
     - `hud_gem.pixels.png` - <!-- TODO: summarize -->
     - `World\`
       - `Regions\`
         - `start_island.region` - <!-- TODO: summarize -->
+        - `first_area_bg.secondary` - <!-- TODO: summarize -->
       - `regions.json` - named rectangles of the world map, written by the World Map Editor
       - `beacons.json` - <!-- TODO: summarize -->
       - `beacons.light` - <!-- TODO: summarize -->

@@ -9,7 +9,12 @@ public sealed class TilePalettePanel : Panel
     /// <summary>Raised when the draw target or the layer visibility changes, so the map can redraw.</summary>
     public event EventHandler? Edited;
 
-    public TilePalettePanel(EditorState state, DrawTilePalette draw, PickPaletteTile pick, LayerControls layers)
+    public TilePalettePanel(
+        EditorState state,
+         DrawTilePalette draw,
+        PickPaletteTile pick,
+        LayerControls layers
+    )
     {
         _state = state;
         _draw = draw;
@@ -31,15 +36,24 @@ public sealed class TilePalettePanel : Panel
             );
         }
 
+        var typeLabel = new Label
+        {
+            AutoSize = true,
+            Location = new Point(x: grid.Left, y: grid.Bottom + 6),
+            Text = state.SelectedTileLabel,
+        };
+
         grid.Paint += (_, e) => _draw.Execute(e.Graphics, _state);
         grid.MouseDown += (_, e) =>
         {
             if (e.Button == MouseButtons.Left && pick.Execute(_state, point: e.Location))
             {
                 grid.Invalidate();
+                typeLabel.Text = _state.SelectedTileLabel;
             }
         };
         AutoScroll = true;
         Controls.Add(grid);
+        Controls.Add(typeLabel);
     }
 }

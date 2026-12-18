@@ -34,6 +34,25 @@ public sealed class ExportSecondaryRegionsTests : IDisposable
     }
 
     [Fact]
+    public void AMaskSurvivesSavingAndARegionWithoutOneStoresNone()
+    {
+        var state = TestEditing.Unsaved(_folder);
+        state.World = TestWorlds.Empty(width: 40, height: 40);
+        state.SecondaryRegions.Add(Region(name: "house", x: 0, layer: new SecondaryLayer()));
+        state.SecondaryRegions.Add(Region(name: "yard", x: 0, layer: new SecondaryLayer()));
+        state.SecondaryMasks["house"] = [new TileCoordinate(X: 3, Y: 0), new TileCoordinate(X: 19, Y: 14)];
+
+        TestEditing.Save().Execute(state);
+
+        var read = Read().Execute(RegionsFolder);
+        var house = read.Single(file => file.Region.Name == "house");
+        Assert.True(house.Mask![3, 5]);
+        Assert.True(house.Mask[19, 19]);
+        Assert.False(house.Mask[4, 5]);
+        Assert.Null(read.Single(file => file.Region.Name == "yard").Mask);
+    }
+
+    [Fact]
     public void FilesOfDeletedOrRenamedRegionsAreRemoved()
     {
         var regions = new[] { Region(name: "old", x: 0, layer: new SecondaryLayer()) };

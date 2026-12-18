@@ -9,7 +9,7 @@ public sealed class PaintTilesTests : IDisposable
     public PaintTilesTests()
     {
         _state = TestEditing.State(_images);
-        _paint = new PaintTiles(TestEditing.SetTile(_images), new SetSecondaryTile());
+        _paint = new PaintTiles(TestEditing.SetTile(_images), new SetSecondaryTile(), new SetSecondaryMask());
     }
 
     public void Dispose() => _images.Dispose();
@@ -41,6 +41,31 @@ public sealed class PaintTilesTests : IDisposable
 
         var columns = _state.Painted.Keys.Select(tile => tile.X).Order();
         Assert.Equal(expected: [0, 1, 2, 3, 4], actual: columns);
+    }
+
+    [Fact]
+    public void WhileEditingAMaskTheLeftButtonMasksAndTheRightUnmasksWithoutDrawing()
+    {
+        _state.SecondaryRegions.Add(
+            new WorldRegion(
+                Name: "house",
+                Bounds: new Rectangle(x: 0, y: -100, width: 10, height: 10),
+                Layer: new SecondaryLayer()
+            )
+        );
+        _state.SelectedSecondary = 0;
+        _state.Mode = EditorMode.SecondaryRegions;
+        _state.EditingMask = true;
+        var screen = new Point(x: 3, y: 2);
+
+        _paint.Execute(_state, View(), screen, previous: null, erase: false);
+
+        Assert.Contains(expected: new TileCoordinate(X: 3, Y: -98), collection: _state.SecondaryMasks["house"]);
+        Assert.Empty(_state.Painted);
+
+        _paint.Execute(_state, View(), screen, previous: null, erase: true);
+
+        Assert.Empty(_state.SecondaryMasks);
     }
 
     [Fact]

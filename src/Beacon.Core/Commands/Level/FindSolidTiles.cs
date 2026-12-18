@@ -16,7 +16,7 @@ public sealed class FindSolidTiles(FindTileType findTileType)
             for (var x = firstX; x <= lastX; x++)
             {
                 var coordinate = new TileCoordinate(x, y);
-                if (findTileType.Execute(coordinate) == TileType.Solid)
+                if (findTileType.Execute(coordinate).CollidesSolidly)
                 {
                     found.Add(coordinate);
                 }

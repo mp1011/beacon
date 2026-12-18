@@ -15,6 +15,16 @@ public class FindGroundBelowTests
     }
 
     [Fact]
+    public void AWindowCountsAsGroundButBackgroundAndWaterDoNot()
+    {
+        _map.Set(x: 1, y: 2, TileType.Background);
+        _map.Set(x: 1, y: 3, TileType.Water);
+        _map.Set(x: 1, y: 4, TileType.Window);
+
+        Assert.Equal(expected: 4 * TileMap.TileSize, actual: GroundBelow(x: 20, y: 0));
+    }
+
+    [Fact]
     public void IsTheTopOfTheFirstSolidTileUnderThePoint()
     {
         _map.SetSolid(x: 2, y: 5);

@@ -1,0 +1,9 @@
+global using System.Diagnostics;
+global using System.Drawing.Drawing2D;
+global using Beacon.PixelSnap.Commands.Images;
+global using Beacon.PixelSnap.Commands.Sampling;
+global using Beacon.PixelSnap.Commands.Palette;
+global using Beacon.PixelSnap.Composition;
+global using Beacon.PixelSnap.Models.Grid;
+global using Beacon.PixelSnap.Models.Options;
+global using Microsoft.Extensions.DependencyInjection;

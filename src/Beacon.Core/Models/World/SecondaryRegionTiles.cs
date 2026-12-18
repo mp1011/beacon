@@ -2,6 +2,7 @@ namespace Beacon.Core.Models.World;
 
 /// <summary>
 /// A Secondary Region read from its file: the region, and its tiles over its full bounds, indexed <c>[x, y]</c> from the
-/// bounds' top-left corner.
+/// bounds' top-left corner. <see cref="Mask"/>, if the region has one, is over the same bounds: true hides the tiles under
+/// that world tile. Every tile outside the bounds is always masked, so it is never stored.
 /// </summary>
-public sealed record SecondaryRegionTiles(WorldRegion Region, string Sheet, int[,] Tiles);
+public sealed record SecondaryRegionTiles(WorldRegion Region, string Sheet, int[,] Tiles, bool[,]? Mask = null);

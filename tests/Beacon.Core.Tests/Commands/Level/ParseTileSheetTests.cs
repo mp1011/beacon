@@ -15,6 +15,17 @@ public class ParseTileSheetTests
         Assert.Equal(expected: TileType.Platform, actual: _map.Sheets["tiles"].Types[1]);
     }
 
+    [Theory]
+    [InlineData("background", TileType.Background)]
+    [InlineData("window", TileType.Window)]
+    [InlineData("water", TileType.Water)]
+    public void ReadsTheNewTileTypes(string name, TileType expected)
+    {
+        Parse($$"""{ "AA": {"type": "{{name}}"} }""");
+
+        Assert.Equal(expected, actual: _map.Sheets["tiles"].Types[1]);
+    }
+
     [Fact]
     public void NumbersCellsRowMajorFromOneAndReadsTheirTypes()
     {

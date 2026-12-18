@@ -2,17 +2,26 @@ namespace Beacon.Core.Commands.World;
 
 /// <summary>
 /// The bytes of a <c>.secondary</c> file: a Secondary Region's name, layer settings and bounds, and its tiles trimmed to
-/// the smallest rectangle holding the non-empty ones, little-endian. The layout is documented in
+/// the smallest rectangle holding the non-empty ones, little-endian, and, only when any tile is masked, its mask. The layout is documented in
 /// <c>agent_docs/deep_dives/world_map_editor.md</c>; <see cref="ReadSecondaryRegion"/> reads it back.
 /// </summary>
 public sealed class WriteSecondaryRegion
 {
     public const string Magic = "BWSR";
+
+    /// <summary>The version of a file without a mask; <see cref="MaskVersion"/> adds the mask after the tiles.</summary>
     public const ushort Version = 1;
+
+    public const ushort MaskVersion = 2;
 
     /// <param name="region">A region with a <see cref="WorldRegion.Layer"/>.</param>
     /// <param name="tileAt">The tile id at a world x and y inside the region's bounds.</param>
-    public byte[] Execute(WorldRegion region, string sheet, Func<int, int, int> tileAt)
+    /// <param name="maskAt">Whether the tile at a world x and y is masked; null for no mask.</param>
+    public byte[] Execute(
+        WorldRegion region,
+        string sheet,
+        Func<int, int, int> tileAt,
+        Func<int, int, bool>? maskAt = null)
     {
         var layer = region.Layer ?? throw new ArgumentException(
             message: "A Secondary Region needs a layer.",
@@ -20,6 +29,7 @@ public sealed class WriteSecondaryRegion
         );
         var bounds = region.Bounds;
         var stored = Trim(bounds, tileAt);
+        var mask = maskAt is null ? null : PackMask(bounds, maskAt);
 
         using var stream = new MemoryStream();
         using var writer = new BinaryWriter(stream);
@@ -27,7 +37,7 @@ public sealed class WriteSecondaryRegion
         var sheetName = Encoding.UTF8.GetBytes(sheet);
 
         writer.Write(Encoding.ASCII.GetBytes(Magic));
-        writer.Write(Version);
+        writer.Write(mask is null ? Version : MaskVersion);
         writer.Write(checked((byte)name.Length));
         writer.Write(name);
         writer.Write(layer.Order);
@@ -52,7 +62,33 @@ public sealed class WriteSecondaryRegion
             }
         }
 
+        if (mask is not null)
+        {
+            writer.Write(mask);
+        }
+
         return stream.ToArray();
+    }
+
+    /// <summary>The mask over the bounds, one bit per tile, row by row, low bit first; null if no tile is masked.</summary>
+    private static byte[]? PackMask(Rectangle bounds, Func<int, int, bool> maskAt)
+    {
+        var packed = new byte[(bounds.Width * bounds.Height + 7) / 8];
+        var any = false;
+        for (var y = 0; y < bounds.Height; y++)
+        {
+            for (var x = 0; x < bounds.Width; x++)
+            {
+                if (maskAt(arg1: bounds.X + x, arg2: bounds.Y + y))
+                {
+                    var bit = y * bounds.Width + x;
+                    packed[bit / 8] |= (byte)(1 << (bit % 8));
+                    any = true;
+                }
+            }
+        }
+
+        return any ? packed : null;
     }
 
     /// <summary>The smallest rectangle holding every non-empty tile; zero-sized, at the bounds' corner, if none.</summary>

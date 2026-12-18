@@ -230,6 +230,7 @@ public sealed class EditorForm : Form
     private void SetMode(EditorMode choice)
     {
         _state.Mode = choice;
+        _state.EditingMask = false;
         foreach (ToolStripMenuItem item in _modeMenu.DropDownItems)
         {
             item.Checked = choice.Equals(item.Tag);

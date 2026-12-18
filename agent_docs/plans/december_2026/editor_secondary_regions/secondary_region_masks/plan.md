@@ -1,5 +1,5 @@
 ---
-status: Not Started
+status: Done
 ---
 
 # GOAL
@@ -10,4 +10,4 @@ Add an optional binary mask layer to a secondary region to control where tiles a
 2. In "Secondary Region" mode, a button appears on the right: Edit Mask
 3. When clicked, the mask shows in the editor - masked tiles show in purple.
 4. the user can left click to mask tiles and right click to unmask
-5. In the game, secondary tiles under a mask are not drawn. The mask itself does honor parallax and scrolls with the main layer.
+5. In the game, secondary tiles under a mask are not drawn. The mask itself does NOT honor parallax and scrolls with the main layer.

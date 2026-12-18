@@ -21,7 +21,7 @@ public sealed class ReadSecondaryRegion
             }
 
             var version = reader.ReadUInt16();
-            if (version != WriteSecondaryRegion.Version)
+            if (version is not (WriteSecondaryRegion.Version or WriteSecondaryRegion.MaskVersion))
             {
                 throw new FormatException($"Secondary region version {version} is not supported.");
             }
@@ -59,7 +59,8 @@ public sealed class ReadSecondaryRegion
             }
 
             // Checked before the tiles are allocated, as a damaged header can ask for billions.
-            if (stream.Length - stream.Position != 2L * stored.Width * stored.Height)
+            var maskBytes = version == WriteSecondaryRegion.MaskVersion ? (bounds.Width * bounds.Height + 7) / 8 : 0;
+            if (stream.Length - stream.Position != 2L * stored.Width * stored.Height + maskBytes)
             {
                 throw new FormatException($"The file does not hold exactly {stored.Width} x {stored.Height} tiles.");
             }
@@ -73,6 +74,21 @@ public sealed class ReadSecondaryRegion
                 }
             }
 
+            bool[,]? mask = null;
+            if (maskBytes > 0)
+            {
+                var packed = reader.ReadBytes(maskBytes);
+                mask = new bool[bounds.Width, bounds.Height];
+                for (var y = 0; y < bounds.Height; y++)
+                {
+                    for (var x = 0; x < bounds.Width; x++)
+                    {
+                        var bit = y * bounds.Width + x;
+                        mask[x, y] = (packed[bit / 8] & (1 << (bit % 8))) != 0;
+                    }
+                }
+            }
+
             var layer = new SecondaryLayer(
                 Order: order,
                 ParallaxX: parallaxX,
@@ -80,7 +96,7 @@ public sealed class ReadSecondaryRegion
                 RepeatX: (repeat & 1) != 0,
                 RepeatY: (repeat & 2) != 0
             );
-            return new SecondaryRegionTiles(new WorldRegion(name, bounds, layer), sheet, tiles);
+            return new SecondaryRegionTiles(new WorldRegion(name, bounds, layer), sheet, tiles, mask);
         }
         catch (EndOfStreamException exception)
         {

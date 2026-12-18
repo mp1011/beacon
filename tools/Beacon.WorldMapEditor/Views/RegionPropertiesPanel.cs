@@ -6,6 +6,8 @@ namespace Beacon.WorldMapEditor.Views;
 /// </summary>
 public sealed class RegionPropertiesPanel : TableLayoutPanel
 {
+    private const string EditMaskText = "Edit Mask";
+    private const string DoneMaskText = "Done Editing Mask";
     private static readonly Color RejectedColor = Color.MistyRose;
 
     private readonly EditorState _state;
@@ -16,6 +18,7 @@ public sealed class RegionPropertiesPanel : TableLayoutPanel
     private readonly TextBox _parallaxY = new() { Width = 80 };
     private readonly CheckBox _repeatX = new() { AutoSize = true };
     private readonly CheckBox _repeatY = new() { AutoSize = true };
+    private readonly Button _editMask = new() { AutoSize = true, Text = EditMaskText };
     private readonly List<Control> _layerControls = [];
     private bool _showing;
 
@@ -38,6 +41,15 @@ public sealed class RegionPropertiesPanel : TableLayoutPanel
         AddRow(text: "Parallax Y", control: _parallaxY, layer: true);
         AddRow(text: "Repeat X", control: _repeatX, layer: true);
         AddRow(text: "Repeat Y", control: _repeatY, layer: true);
+        Controls.Add(_editMask);
+        SetColumnSpan(control: _editMask, value: 2);
+        _layerControls.Add(_editMask);
+        _editMask.Click += (_, _) =>
+        {
+            _state.EditingMask = !_state.EditingMask;
+            ShowProperties();
+            Edited?.Invoke(sender: this, e: EventArgs.Empty);
+        };
 
         _order.ValueChanged += (_, _) => OrderChanged();
         _parallaxX.TextChanged += (_, _) => Apply();
@@ -77,6 +89,7 @@ public sealed class RegionPropertiesPanel : TableLayoutPanel
             control.Enabled = secondary && region is not null;
         }
 
+        _editMask.Text = _state.MaskRegion is null ? EditMaskText : DoneMaskText;
         _showing = false;
     }
 
