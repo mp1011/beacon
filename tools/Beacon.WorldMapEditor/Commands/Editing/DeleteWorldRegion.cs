@@ -12,14 +12,10 @@ public sealed class DeleteWorldRegion
         }
 
         var name = state.ActiveRegions[index].Name;
-        if (state.Mode == EditorMode.SecondaryRegions)
+        if (state.ActiveIsSecondary)
         {
             state.SecondaryTiles.Remove(name);
             state.SecondaryMasks.Remove(name);
-            if (state.DrawTarget == name)
-            {
-                state.DrawTarget = null;
-            }
         }
 
         state.ActiveRegions.RemoveAt(index);

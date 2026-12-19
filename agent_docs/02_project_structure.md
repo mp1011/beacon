@@ -184,7 +184,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `TileCoordinate.cs` - integer address of a tile
         - `TileMap.cs` - the Main Layer as non-overlapping `TileRegion`s plus their 256-tile cell index, tile size, spawn tiles and the Beacon tile
         - `TileType.cs` - empty or solid (enum, so slopes can be added)
-        - `TileRegion.cs` - a dense rectangle of tiles at an origin, with its size limits
+        - `TileRegion.cs` - a dense rectangle of tiles at an origin, with its size limits and the list of tile sheets its tile numbers pick from
         - `LayerPiece.cs` - part of a layer tile to draw, and the Main Layer tile that shades it
         - `TileLayer.cs` - a decorative parallax layer: repeating tiles, order and scroll factors
         - `TileSheet.cs` - what each cell of a tile sheet is, and the image rectangle that draws a tile id
@@ -355,7 +355,16 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
       - `Regions\`
         - `start_island.region` - <!-- TODO: summarize -->
         - `first_area_bg.secondary` - <!-- TODO: summarize -->
+        - `sky_1.secondary` - <!-- TODO: summarize -->
       - `regions.json` - named rectangles of the world map, written by the World Map Editor
       - `beacons.json` - <!-- TODO: summarize -->
       - `beacons.light` - <!-- TODO: summarize -->
+    - `mountain_sky_and_clouds.pixels.json` - <!-- TODO: summarize -->
+    - `mountain_sky_and_clouds.pixels.png` - <!-- TODO: summarize -->
+    - `rock.pixels.json` - <!-- TODO: summarize -->
+    - `rock.pixels.png` - <!-- TODO: summarize -->
+    - `rock_and_grass.pixels.json` - <!-- TODO: summarize -->
+    - `rock_and_grass.pixels.png` - <!-- TODO: summarize -->
+    - `temple.pixels.json` - <!-- TODO: summarize -->
+    - `temple.pixels.png` - <!-- TODO: summarize -->
 <!-- END GENERATED FILE LISTING -->

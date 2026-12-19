@@ -28,6 +28,8 @@ public sealed class EditorForm : Form
     private readonly RenameWorldRegion _renameRegion;
     private readonly DeleteWorldRegion _deleteRegion;
     private readonly SelectWorldRegion _selectRegion;
+    private readonly PickRegionEntry _pickRegion;
+    private readonly NarrowSelectionToOne _narrowSelection;
     private readonly DescribeSave _describeSave;
     private readonly ToolStripStatusLabel _status = new();
     private readonly ToolStripButton _addBeacon = new("&Add Beacon") { Visible = false };
@@ -48,6 +50,8 @@ public sealed class EditorForm : Form
         RenameWorldRegion renameRegion,
         DeleteWorldRegion deleteRegion,
         SelectWorldRegion selectRegion,
+        PickRegionEntry pickRegion,
+        NarrowSelectionToOne narrowSelection,
         DescribeSave describeSave,
         DescribeUnsavedTiles describeUnsavedTiles,
         BeaconsPanel beacons,
@@ -67,6 +71,8 @@ public sealed class EditorForm : Form
         _renameRegion = renameRegion;
         _deleteRegion = deleteRegion;
         _selectRegion = selectRegion;
+        _pickRegion = pickRegion;
+        _narrowSelection = narrowSelection;
         _describeSave = describeSave;
         _describeUnsavedTiles = describeUnsavedTiles;
         _beacons = beacons;
@@ -98,9 +104,9 @@ public sealed class EditorForm : Form
         _properties.Edited += (_, _) => ShowState();
         _palette.Edited += (_, _) => _canvas.Invalidate();
         _canvas.RegionDrawn += Add;
-        _regions.Picked += index =>
+        _regions.Picked += row =>
         {
-            _selectRegion.Execute(_state, index);
+            _pickRegion.Execute(_state, row);
             ShowState();
         };
         _regions.RenameAsked += (_, _) => Rename();
@@ -229,6 +235,11 @@ public sealed class EditorForm : Form
 
     private void SetMode(EditorMode choice)
     {
+        if (choice == EditorMode.Tiles && _state.Mode != EditorMode.Tiles)
+        {
+            _narrowSelection.Execute(_state);
+        }
+
         _state.Mode = choice;
         _state.EditingMask = false;
         foreach (ToolStripMenuItem item in _modeMenu.DropDownItems)
@@ -376,6 +387,7 @@ public sealed class EditorForm : Form
         ShowStatus();
         _unsavedTiles.Text = _describeUnsavedTiles.Execute(_state);
         _regions.ShowRegions();
+        _palette.ShowSelection();
         _properties.ShowProperties();
         _beacons.ShowBeacons();
         _canvas.Invalidate();

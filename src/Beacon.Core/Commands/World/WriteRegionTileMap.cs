@@ -6,17 +6,19 @@ namespace Beacon.Core.Commands.World;
 /// </summary>
 public sealed class WriteRegionTileMap
 {
-    /// <param name="tileAt">The tile id at a world x and y.</param>
-    public byte[] Execute(Rectangle bounds, string sheet, Func<int, int, int> tileAt)
+    /// <summary>The version this writes: a list of tile sheet names where version 1 had one.</summary>
+    public const ushort Version = 2;
+
+    /// <param name="sheets">The tile sheets the slots of the tile numbers pick, in order; at least one.</param>
+    /// <param name="tileAt">The tile number (see <see cref="TileId"/>) at a world x and y.</param>
+    public byte[] Execute(Rectangle bounds, IReadOnlyList<string> sheets, Func<int, int, int> tileAt)
     {
         using var stream = new MemoryStream();
         using var writer = new BinaryWriter(stream);
-        var sheetName = Encoding.UTF8.GetBytes(sheet);
 
         writer.Write("BWRG"u8);
-        writer.Write((ushort)1);
-        writer.Write(checked((byte)sheetName.Length));
-        writer.Write(sheetName);
+        writer.Write(Version);
+        WriteSheets(writer, sheets);
         writer.Write(bounds.X);
         writer.Write(bounds.Y);
         writer.Write(checked((ushort)bounds.Width));
@@ -30,5 +32,46 @@ public sealed class WriteRegionTileMap
         }
 
         return stream.ToArray();
+    }
+
+    /// <summary>A u8 count, then each name as a u8 length and UTF-8 bytes. Shared with <see cref="WriteSecondaryRegion"/>.</summary>
+    internal static void WriteSheets(BinaryWriter writer, IReadOnlyList<string> sheets)
+    {
+        writer.Write(checked((byte)sheets.Count));
+        foreach (var sheet in sheets)
+        {
+            var name = Encoding.UTF8.GetBytes(sheet);
+            writer.Write(checked((byte)name.Length));
+            writer.Write(name);
+        }
+    }
+
+    /// <summary>
+    /// Reads the names <see cref="WriteSheets"/> wrote; throws <see cref="FormatException"/> for none or a repeated one.
+    /// </summary>
+    internal static List<string> ReadSheets(BinaryReader reader)
+    {
+        var count = reader.ReadByte();
+        var sheets = new List<string>();
+        for (var i = 0; i < count; i++)
+        {
+            sheets.Add(Encoding.UTF8.GetString(reader.ReadBytes(reader.ReadByte())));
+        }
+
+        if (count is 0 or > TileId.MaxSlots || sheets.Distinct().Count() != count)
+        {
+            throw new FormatException($"The list of tile sheets must hold 1 to {TileId.MaxSlots} different names.");
+        }
+
+        return sheets;
+    }
+
+    /// <summary>Throws <see cref="FormatException"/> for a tile number whose slot is not in the list or that is empty in a later slot.</summary>
+    internal static void CheckTile(int number, int sheetCount)
+    {
+        if (number != 0 && (TileId.Slot(number) >= sheetCount || (TileId.Slot(number) > 0 && TileId.Cell(number) == 0)))
+        {
+            throw new FormatException($"Tile number {number} does not belong to the file's {sheetCount} tile sheets.");
+        }
     }
 }

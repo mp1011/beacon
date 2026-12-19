@@ -1,7 +1,7 @@
 namespace Beacon.Web.Commands.Level;
 
 /// <summary>
-/// Loads the tile sheet and the whole world embedded in the web build (<c>World/</c>) with its precomputed light, then starts it at the first Beacon.
+/// Loads the tile sheets the regions use and the whole world embedded in the web build (<c>World/</c>) with its precomputed light, then starts it at the first Beacon.
 /// </summary>
 [ExceedsDependencyLimit("Reads each of the world's files with its own Command, then starts the world.")]
 public sealed class LoadWorld(
@@ -10,6 +10,7 @@ public sealed class LoadWorld(
     ParseWorldBeacons parseWorldBeacons,
     ParseWorld parseWorld,
     ParseWorldSecondaryRegions parseSecondaryRegions,
+    ListWorldTileSets listWorldTileSets,
     LoadLightCache loadLightCache,
     StartLevel startLevel,
     OpenEmbeddedResource openEmbeddedResource,
@@ -20,16 +21,20 @@ public sealed class LoadWorld(
 
     public void Execute()
     {
-        loadTileSheet.Execute();
-
         var regions = Parse(name: "World/regions.json", parse: parseWorldRegions.Execute);
         var beacons = Parse(name: "World/beacons.json", parse: parseWorldBeacons.Execute);
         var regionFiles = regions.ToDictionary(
             keySelector: region => region.Name,
             elementSelector: region => ReadBytes($"World/Regions/{region.Name}.region")
         );
+        var secondaryFiles = ReadSecondaryFiles();
+
+        // The sheets the regions use, before they are placed.
+        loadTileSheet.Execute(
+            listWorldTileSets.Execute(regionFiles.Values, secondaryFiles.Select(file => file.Value))
+        );
         parseWorld.Execute(regions, regionFiles, beacons);
-        parseSecondaryRegions.Execute(ReadSecondaryFiles());
+        parseSecondaryRegions.Execute(secondaryFiles);
         loadLightCache.Execute(ReadLightCacheBytes());
 
         startLevel.Execute();

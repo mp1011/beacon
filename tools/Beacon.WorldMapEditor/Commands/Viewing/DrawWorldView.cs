@@ -4,13 +4,14 @@ namespace Beacon.WorldMapEditor.Commands.Viewing;
 /// Draws the visible part of the world: below <see cref="ArtScale"/> the overview bitmap scaled, from there up the tile
 /// art over the empty color.
 /// </summary>
-public sealed class DrawWorldView(WorldImages images)
+public sealed class DrawWorldView(WorldImages images, LocateTileArt locateArt)
 {
     public const int ArtScale = 8;
     public static readonly Color BackgroundColor = Color.FromArgb(alpha: 255, red: 32, green: 32, blue: 36);
 
-    public void Execute(Graphics graphics, Size canvas, WorldTiles world, WorldView view)
+    public void Execute(Graphics graphics, Size canvas, EditorState state, WorldView view)
     {
+        var world = state.World!;
         graphics.Clear(BackgroundColor);
         var left = Math.Max(0, (int)Math.Floor(view.WorldX(0)));
         var top = Math.Max(world.TopY, (int)Math.Floor(view.WorldY(0)));
@@ -30,7 +31,7 @@ public sealed class DrawWorldView(WorldImages images)
         }
         else
         {
-            DrawArt(graphics, world, view, visible);
+            DrawArt(graphics, state, view, visible);
         }
     }
 
@@ -53,64 +54,28 @@ public sealed class DrawWorldView(WorldImages images)
         );
     }
 
-    private void DrawArt(Graphics graphics, WorldTiles world, WorldView view, Rectangle visible)
+    private void DrawArt(Graphics graphics, EditorState state, WorldView view, Rectangle visible)
     {
+        var world = state.World!;
         using var empty = new SolidBrush(RenderWorldOverview.EmptyColor);
         graphics.FillRectangle(brush: empty, rect: ScreenRect(view, tiles: visible));
 
-        foreach (var (id, runs) in Runs(world, view, visible))
-        {
-            // One textured fill per kind of tile is far faster than drawing each tile's image.
-            var sheet = images.TileSheet!;
-            var columns = sheet.Width / TileMap.TileSize;
-            using var brush = new TextureBrush(
-                image: sheet,
-                dstRect: new Rectangle(
-                    x: (id - 1) % columns * TileMap.TileSize,
-                    y: (id - 1) / columns * TileMap.TileSize,
-                    width: TileMap.TileSize,
-                    height: TileMap.TileSize
-                )
-            );
-            var zoom = (float)(view.Scale / TileMap.TileSize);
-            brush.TranslateTransform(dx: (float)view.ScreenX(0), dy: (float)view.ScreenY(world.TopY));
-            brush.ScaleTransform(sx: zoom, sy: zoom);
-            graphics.FillRectangles(brush, rects: runs.ToArray());
-        }
-    }
-
-    /// <summary>The screen rectangles of the horizontal runs of each tile id in the visible part.</summary>
-    private static Dictionary<int, List<Rectangle>> Runs(WorldTiles world, WorldView view, Rectangle visible)
-    {
-        var runs = new Dictionary<int, List<Rectangle>>();
+        // Drawn one by one: a scaled TextureBrush ignores the interpolation mode and blurs the art.
         for (var y = visible.Top; y < visible.Bottom; y++)
         {
-            var x = visible.Left;
-            while (x < visible.Right)
+            for (var x = visible.Left; x < visible.Right; x++)
             {
-                var start = x;
-                var id = world.At(x, y);
-                while (x < visible.Right && world.At(x, y) == id)
+                if (locateArt.Execute(state, number: world.At(x, y)) is { } art)
                 {
-                    x++;
+                    graphics.DrawImage(
+                        image: art.Image,
+                        destRect: ScreenRect(view, tiles: new Rectangle(x, y, width: 1, height: 1)),
+                        srcRect: art.Source,
+                        srcUnit: GraphicsUnit.Pixel
+                    );
                 }
-
-                if (id == WorldTiles.Empty)
-                {
-                    continue;
-                }
-
-                if (!runs.TryGetValue(key: id, value: out var ofId))
-                {
-                    ofId = [];
-                    runs.Add(key: id, value: ofId);
-                }
-
-                ofId.Add(ScreenRect(view, tiles: new Rectangle(x: start, y, width: x - start, height: 1)));
             }
         }
-
-        return runs;
     }
 
     /// <summary>Edges are rounded on their own, so that neighbouring rectangles meet without seams.</summary>

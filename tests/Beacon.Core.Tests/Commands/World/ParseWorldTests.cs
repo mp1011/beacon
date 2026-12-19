@@ -54,7 +54,7 @@ public class ParseWorldTests
     {
         _world.LoadDistance = 4;
         var files = Files();
-        files[East.Name] = new WriteRegionTileMap().Execute(East.Bounds, sheet: "missing", tileAt: (_, _) => 0);
+        files[East.Name] = new WriteRegionTileMap().Execute(East.Bounds, sheets: ["missing"], tileAt: (_, _) => 1);
 
         Assert.Throws<ArgumentException>(() => Parse(files, First));
     }

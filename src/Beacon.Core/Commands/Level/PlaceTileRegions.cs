@@ -36,20 +36,38 @@ public sealed class PlaceTileRegions(TileMap tileMap)
                 );
             }
 
-            if (!tileMap.Sheets.TryGetValue(key: region.Sheet, value: out var sheet))
+            // A sheet is needed only when a tile uses it, so a region may list one that is not loaded.
+            var sheets = new TileSheet?[region.Sheets.Count];
+            foreach (var number in region.Tiles)
             {
-                throw new ArgumentException(
-                    message: $"The region at {region.Origin} uses the unknown tile sheet '{region.Sheet}'.",
-                    paramName: nameof(regions)
-                );
-            }
+                if (number == 0)
+                {
+                    continue;
+                }
 
-            foreach (var id in region.Tiles)
-            {
-                if (id != 0 && !sheet.Types.ContainsKey(id))
+                var slot = TileId.Slot(number);
+                var id = TileId.Cell(number);
+                if (slot >= region.Sheets.Count || (slot > 0 && id == 0))
                 {
                     throw new ArgumentException(
-                        message: $"The region at {region.Origin} uses tile id {id}, which sheet '{region.Sheet}' does not describe.",
+                        message: $"The region at {region.Origin} uses tile number {number}, which its {region.Sheets.Count} tile sheets do not hold.",
+                        paramName: nameof(regions)
+                    );
+                }
+
+                var sheetName = region.Sheets[slot];
+                if (sheets[slot] is null && !tileMap.Sheets.TryGetValue(key: sheetName, value: out sheets[slot]))
+                {
+                    throw new ArgumentException(
+                        message: $"The region at {region.Origin} uses the unknown tile sheet '{sheetName}'.",
+                        paramName: nameof(regions)
+                    );
+                }
+
+                if (id != 0 && !sheets[slot]!.Types.ContainsKey(id))
+                {
+                    throw new ArgumentException(
+                        message: $"The region at {region.Origin} uses tile id {id}, which sheet '{sheetName}' does not describe.",
                         paramName: nameof(regions)
                     );
                 }

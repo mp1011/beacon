@@ -1,7 +1,7 @@
 namespace Beacon.WorldMapEditor.Commands.Editing;
 
-/// <summary>Finishes the drag in progress, returning the bounds of a new region drawn where one is allowed.</summary>
-public sealed class EndRegionDrag
+/// <summary>Finishes the drag in progress, listing any tile set the moved or resized region now covers, returning the bounds of a new region drawn where one is allowed.</summary>
+public sealed class EndRegionDrag(AddUsedTileSets addUsedTileSets)
 {
     public Rectangle? Execute(EditorState state)
     {
@@ -11,6 +11,7 @@ public sealed class EndRegionDrag
         if (state.Drag is not null)
         {
             DropTilesOutsideRegions(state);
+            addUsedTileSets.Execute(state);
         }
 
         state.Drag = null;

@@ -2,14 +2,14 @@ namespace Beacon.Core.Tests.Commands.World;
 
 public class WriteRegionTileMapTests
 {
-    // Magic, version, sheet name with its length, origin and size.
-    private const int HeaderBytes = 4 + 2 + (1 + 5) + 8 + 4;
+    // Magic, version, sheet count, sheet name with its length, origin and size.
+    private const int HeaderBytes = 4 + 2 + 1 + (1 + 5) + 8 + 4;
 
     /// <summary>A different id for every tile near the origin.</summary>
-    private static int TileAt(int x, int y) => (ushort)(y * 100 + x);
+    private static int TileAt(int x, int y) => (y * 100 + x) & 0x3FF;
 
     private static byte[] Write(Rectangle bounds) =>
-        new WriteRegionTileMap().Execute(bounds, sheet: "tiles", tileAt: TileAt);
+        new WriteRegionTileMap().Execute(bounds, sheets: ["tiles"], tileAt: TileAt);
 
     [Fact]
     public void WritesTheHeaderThenTwoBytesATile()
@@ -19,7 +19,8 @@ public class WriteRegionTileMapTests
         byte[] header =
         [
             (byte)'B', (byte)'W', (byte)'R', (byte)'G',
-            1, 0,
+            2, 0,
+            1,
             5, (byte)'t', (byte)'i', (byte)'l', (byte)'e', (byte)'s',
             3, 0, 0, 0,
             5, 0, 0, 0,
@@ -38,7 +39,7 @@ public class WriteRegionTileMapTests
         var region = new ReadRegionTileMap().Execute(Write(new Rectangle(originX, originY, width: 16, height: 20)));
 
         Assert.Equal(expected: new TileCoordinate(originX, originY), actual: region.Origin);
-        Assert.Equal(expected: "tiles", actual: region.Sheet);
+        Assert.Equal(expected: "tiles", actual: region.Sheets[0]);
         Assert.Equal(expected: (16, 20), actual: (region.Width, region.Height));
         for (var x = 0; x < region.Width; x++)
         {

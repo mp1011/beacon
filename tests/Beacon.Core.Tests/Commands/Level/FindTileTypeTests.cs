@@ -51,4 +51,29 @@ public class FindTileTypeTests
             expected: TileType.Solid,
             actual: new TileMap().TypeFinder().Execute(new TileCoordinate(X: 0, Y: 0))
         );
+
+    /// <summary>A second sheet that gives cell 5 the type background, where <c>tiles</c> makes it solid.</summary>
+    private static TileSheet BackgroundSheet() => new(
+        Name: "back",
+        Image: "back.pixels.png",
+        Columns: 8,
+        Types: new Dictionary<int, TileType> { [5] = TileType.Background }
+    );
+
+    [Fact]
+    public void ReadsEachTileInTheTypeOfItsOwnSet()
+    {
+        var map = new TileMap().WithSheet();
+        map.Sheets["back"] = BackgroundSheet();
+        var tiles = new int[16, 16];
+        tiles[1, 1] = 5;
+        tiles[2, 1] = TileId.Pack(slot: 1, cell: 5);
+        new PlaceTileRegions(map).Execute([
+            new TileRegion(origin: new TileCoordinate(X: 0, Y: 0), tiles, sheets: ["tiles", "back"]),
+        ]);
+        var finder = map.TypeFinder();
+
+        Assert.Equal(expected: TileType.Solid, actual: finder.Execute(new TileCoordinate(X: 1, Y: 1)));
+        Assert.Equal(expected: TileType.Background, actual: finder.Execute(new TileCoordinate(X: 2, Y: 1)));
+    }
 }

@@ -41,4 +41,17 @@ public sealed class DeleteWorldRegionTests : IDisposable
 
         Assert.Equal(expected: 2, actual: state.Regions.Count);
     }
+
+    [Fact]
+    public void DeletingASecondaryRegionRemovesItWithItsTilesAndMask()
+    {
+        var state = TestEditing.TilesWithSameName();
+
+        new DeleteWorldRegion().Execute(state);
+
+        Assert.Empty(state.SecondaryRegions);
+        Assert.Empty(state.SecondaryTiles);
+        Assert.Empty(state.SecondaryMasks);
+        Assert.Single(state.Regions);
+    }
 }

@@ -9,3 +9,7 @@ PixelSnap samples the entire source on a grid of 16 × Tiles X by 16 × Tiles Y 
 Edit Reference Images accepts up to five absolute image paths with per-image directions and previews. After generating a tile, Use Existing Image as Context can fill the first unused slot with the current snapped tile. The generator receives PNG snapshots and their directions in slot order. Each request cleans up its snapshots along with source.png.
 
 File → New prompts for a name and Tiles X/Y (1–64) and starts an in-memory `TilesetSheet`: a transparent bitmap of 16 px cells plus the selected cell. The right-hand `TilesetPanel` draws it at an integer scale with a grid; clicking a cell outlines it. The Tiles X/Y boxes above it resize the sheet, keeping cells in the overlapping area and clearing a selection that falls outside. Cancelling New keeps the current sheet.
+
+Below the type and tags, **Auto Group** and **Auto Left / Top / Right / Bottom** set the selected tile's auto tile rules (see "Auto tiles" in `world_map_editor.md`). Each side takes comma-separated cell names of the same sheet (`AB, BA`), saved in capitals. A blank field is left out of the JSON. They need a type first, as the game rejects a cell without one. A list naming a cell the sheet lacks is shaded; it is saved, and skipped when the sheet is read.
+
+Opening a tileset turns magenta (255,0,255) into real transparency, so the next save writes a transparent PNG.

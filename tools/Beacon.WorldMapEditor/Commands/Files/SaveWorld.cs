@@ -26,12 +26,13 @@ public sealed class SaveWorld(
         // Unsaved until the tile maps match too.
         state.Dirty = true;
         var folder = Path.Combine(Path.GetDirectoryName(state.RegionsPath)!, path2: "Regions");
-        var (written, removed) = export.Execute(state.Regions, world, folder);
+        var (written, removed) = export.Execute(state.Regions, world, folder, catalog: state.TileSetNames);
         var (secondaryWritten, secondaryRemoved) = exportSecondary.Execute(
             state.SecondaryRegions,
             state.SecondaryTiles,
             folder,
-            masks: state.SecondaryMasks
+            masks: state.SecondaryMasks,
+            catalog: state.TileSetNames
         );
         state.Dirty = false;
         return (written + secondaryWritten, removed + secondaryRemoved);

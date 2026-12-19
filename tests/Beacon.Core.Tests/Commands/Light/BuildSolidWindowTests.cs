@@ -66,4 +66,53 @@ public class BuildSolidWindowTests
 
         Assert.Equal(expected: [false, true, false, false], actual: solid);
     }
+
+    [Fact]
+    public void ASheetThatIsListedButNotLoadedIsFineWhileNoTileUsesIt()
+    {
+        var tiles = new int[20, 20];
+        tiles[2, 2] = TileSheet.WallTile;
+        tiles[3, 2] = TileId.Pack(slot: 0, cell: 0);
+        var region = new TileRegion(
+            origin: new TileCoordinate(X: 0, Y: 0),
+            tiles,
+            sheets: ["tiles", "unloaded"]
+        );
+
+        var solid = new BuildSolidWindow(_map).Execute(
+            regions: [region],
+            origin: new TileCoordinate(X: 0, Y: 0),
+            size: 20
+        );
+
+        Assert.True(solid[2 * 20 + 2]);
+        Assert.False(solid[2 * 20 + 3]);
+    }
+
+    /// <summary>A second sheet that gives cell 5 the type background, where <c>tiles</c> makes it solid.</summary>
+    private static TileSheet BackgroundSheet() => new(
+        Name: "back",
+        Image: "back.pixels.png",
+        Columns: 8,
+        Types: new Dictionary<int, TileType> { [5] = TileType.Background }
+    );
+
+    [Fact]
+    public void BlocksLightAtTheSolidTileOfASetOnly()
+    {
+        _map.Sheets["back"] = BackgroundSheet();
+        var tiles = new int[20, 20];
+        tiles[1, 1] = 5;
+        tiles[2, 1] = TileId.Pack(slot: 1, cell: 5);
+        var region = new TileRegion(origin: new TileCoordinate(X: 0, Y: 0), tiles, sheets: ["tiles", "back"]);
+
+        var solid = new BuildSolidWindow(_map).Execute(
+            regions: [region],
+            origin: new TileCoordinate(X: 0, Y: 0),
+            size: 20
+        );
+
+        Assert.True(solid[1 * 20 + 1]);
+        Assert.False(solid[1 * 20 + 2]);
+    }
 }

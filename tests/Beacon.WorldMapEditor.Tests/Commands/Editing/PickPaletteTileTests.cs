@@ -50,4 +50,24 @@ public class PickPaletteTileTests
 
         Assert.Equal(expected: 1, actual: _state.SelectedTile);
     }
+
+    [Fact]
+    public void SelectsATileOfAnotherSetByItsSlotInTheCatalog()
+    {
+        _state.TileSetNames.Add("rock");
+        _state.TileSets["rock"] = TestEditing.PaletteSheet() with { Name = "rock" };
+
+        Assert.True(new PickPaletteTile().Execute(_state, point: new Point(x: Cell, y: 0), set: "rock"));
+
+        Assert.Equal(expected: TileId.Pack(slot: 1, cell: 2), actual: _state.SelectedTile);
+    }
+
+    [Fact]
+    public void SelectsNothingInASetOutsideTheCatalogOrInABlankCell()
+    {
+        Assert.False(new PickPaletteTile().Execute(_state, point: new Point(x: 0, y: 0), set: "ghost"));
+        Assert.False(new PickPaletteTile().Execute(_state, point: new Point(x: Cell * 2, y: Cell)));
+
+        Assert.Equal(expected: 1, actual: _state.SelectedTile);
+    }
 }

@@ -17,7 +17,7 @@ public sealed class DrawWorldRegions
     {
         // The map is drawn offset by half a pixel, which would blur lines.
         graphics.PixelOffsetMode = PixelOffsetMode.Default;
-        var secondary = state.Mode == EditorMode.SecondaryRegions;
+        var secondary = state.ActiveIsSecondary;
         for (var i = 0; i < state.Regions.Count; i++)
         {
             DrawRegion(

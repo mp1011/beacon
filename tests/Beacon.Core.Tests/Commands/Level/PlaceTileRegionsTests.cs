@@ -20,9 +20,35 @@ public class PlaceTileRegionsTests
     }
 
     [Fact]
-    public void RejectsARegionWhoseSheetIsNotLoaded() => Assert.Throws<ArgumentException>(() => Place(
-        new TileRegion(origin: new TileCoordinate(X: 0, Y: 0), tiles: new int[16, 16], sheet: "missing")
-    ));
+    public void RejectsATileOfASheetThatIsNotLoaded()
+    {
+        var tiles = new int[16, 16];
+        tiles[1, 1] = 1;
+
+        Assert.Throws<ArgumentException>(() => Place(
+            new TileRegion(origin: new TileCoordinate(X: 0, Y: 0), tiles, sheet: "missing")
+        ));
+    }
+
+    [Fact]
+    public void AcceptsAListedSheetThatNoTileUsesEvenWhenItIsNotLoaded()
+    {
+        var tiles = new int[16, 16];
+        tiles[1, 1] = TileSheet.WallTile;
+
+        Place(new TileRegion(origin: new TileCoordinate(X: 0, Y: 0), tiles, sheets: ["tiles", "unused"]));
+
+        Assert.Single(_map.Regions);
+    }
+
+    [Fact]
+    public void RejectsATileWhoseSlotIsPastTheList()
+    {
+        var tiles = new int[16, 16];
+        tiles[1, 1] = TileId.Pack(slot: 1, cell: 1);
+
+        Assert.Throws<ArgumentException>(() => Place(new TileRegion(origin: new TileCoordinate(X: 0, Y: 0), tiles)));
+    }
 
     [Theory]
     [InlineData(15, 16)]

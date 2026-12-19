@@ -17,6 +17,8 @@ public sealed class OpenWorld(
     ParseDarkLevelBands parseBands,
     LoadBeaconArt loadBeaconArt,
     LoadTileSheet loadTileSheet,
+    LoadTileImage loadTileImage,
+    LoadTileSetCatalog loadCatalog,
     ReadSecondaryRegions readSecondary)
 {
     public void Execute(EditorState state, string contentDirectory)
@@ -39,19 +41,19 @@ public sealed class OpenWorld(
             }
         );
 
-        var tileMapsFolder = Path.Combine(contentDirectory, path2: "World", path3: "Regions");
-        var tileMaps = readTileMaps.Execute(regions, tileMapsFolder);
-        var secondary = readSecondary.Execute(tileMapsFolder);
-
-        // Copied, so that the file is not held open.
-        using (var sheet = Image.FromFile(Path.Combine(contentDirectory, path2: "tiles.pixels.png")))
-        {
-            images.TileSheet?.Dispose();
-            images.TileSheet = new Bitmap(sheet);
-        }
+        var tileImage = loadTileImage.Execute(Path.Combine(contentDirectory, path2: "tiles.pixels.png"));
+        images.TileSheet?.Dispose();
+        images.TileSheet = tileImage;
 
         loadBeaconArt.Execute(contentDirectory);
         state.TileSheet = loadTileSheet.Execute(contentDirectory);
+        loadCatalog.Execute(state, contentDirectory);
+
+        // A region file listing a set that is not in the catalog stops the load.
+        var tileMapsFolder = Path.Combine(contentDirectory, path2: "World", path3: "Regions");
+        var tileMaps = readTileMaps.Execute(regions, tileMapsFolder, catalog: state.TileSetNames);
+        var secondary = readSecondary.Execute(tileMapsFolder, catalog: state.TileSetNames);
+        regions = WithListedSets(regions, tileMaps);
 
         generateWorld.Execute(state, settings);
         state.ConfigPath = configPath;
@@ -76,7 +78,7 @@ public sealed class OpenWorld(
         foreach (var loaded in secondary)
         {
             state.SecondaryRegions.Add(loaded.Region);
-            state.SecondaryTiles[loaded.Region.Name] = SparseTiles(loaded);
+            state.SecondaryTiles[loaded.Region.Name] = SparseTiles(loaded, catalog: state.TileSetNames);
             if (SparseMask(loaded) is { } mask)
             {
                 state.SecondaryMasks[loaded.Region.Name] = mask;
@@ -86,7 +88,7 @@ public sealed class OpenWorld(
         applyTileMaps.Execute(state, tileMaps);
     }
 
-    private static Dictionary<TileCoordinate, int> SparseTiles(SecondaryRegionTiles loaded)
+    private static Dictionary<TileCoordinate, int> SparseTiles(SecondaryRegionTiles loaded, List<string> catalog)
     {
         var tiles = new Dictionary<TileCoordinate, int>();
         for (var x = 0; x < loaded.Tiles.GetLength(0); x++)
@@ -96,13 +98,28 @@ public sealed class OpenWorld(
                 if (loaded.Tiles[x, y] != 0)
                 {
                     var tile = new TileCoordinate(X: loaded.Region.Bounds.X + x, Y: loaded.Region.Bounds.Y + y);
-                    tiles[tile] = loaded.Tiles[x, y];
+                    tiles[tile] = TileSlots.ToCatalog(
+                        catalog: catalog,
+                        fileSheets: loaded.Sheets,
+                        number: loaded.Tiles[x, y]
+                    );
                 }
             }
         }
 
         return tiles;
     }
+
+    /// <summary>The regions, each carrying the tile sets its file lists; one without a file lists just <c>tiles</c>.</summary>
+    private static List<WorldRegion> WithListedSets(List<WorldRegion> regions, List<TileRegion> maps) =>
+    [
+        .. regions.Select(region =>
+        {
+            var map = maps.Find(map => map.Origin.X == region.Bounds.X && map.Origin.Y == region.Bounds.Y
+                && map.Width == region.Bounds.Width && map.Height == region.Bounds.Height);
+            return map is null ? region : region with { TileSets = map.Sheets };
+        }),
+    ];
 
     private static HashSet<TileCoordinate>? SparseMask(SecondaryRegionTiles loaded)
     {

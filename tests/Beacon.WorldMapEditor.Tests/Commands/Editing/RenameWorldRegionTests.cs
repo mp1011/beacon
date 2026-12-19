@@ -51,4 +51,18 @@ public sealed class RenameWorldRegionTests : IDisposable
         Assert.Empty(state.SecondaryRegions);
         Assert.Single(state.Regions);
     }
+
+    [Fact]
+    public void RenamingASecondaryRegionLeavesTheMainRegionOfTheSameNameAlone()
+    {
+        var state = TestEditing.TilesWithSameName();
+
+        var error = new RenameWorldRegion(new CheckWorldRegionName()).Execute(state, name: "other");
+
+        Assert.Null(error);
+        Assert.Equal(expected: "other", actual: state.SecondaryRegions[0].Name);
+        Assert.Equal(expected: "same", actual: state.Regions[0].Name);
+        Assert.Equal(expected: 7, actual: state.SecondaryTiles["other"].Values.Single());
+        Assert.False(state.SecondaryTiles.ContainsKey("same"));
+    }
 }

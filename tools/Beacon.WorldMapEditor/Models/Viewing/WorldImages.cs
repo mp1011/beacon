@@ -9,6 +9,13 @@ public sealed class WorldImages : IDisposable
     /// <summary>The <c>tiles</c> sheet, whose art is drawn once zoomed in far enough.</summary>
     public Image? TileSheet { get; set; }
 
+    /// <summary>The pictures of the other tile sets, by name.</summary>
+    public Dictionary<string, Image> TileSetImages { get; } = [];
+
+    /// <summary>The picture of a tile set by name, or null if it is not loaded.</summary>
+    public Image? TileSetImage(string name) =>
+        name == Beacon.Core.Models.Level.TileSheet.DefaultName ? TileSheet : TileSetImages.GetValueOrDefault(name);
+
     /// <summary>The <c>beacon</c> sheet.</summary>
     public Image? BeaconSheet { get; set; }
 
@@ -19,6 +26,11 @@ public sealed class WorldImages : IDisposable
     {
         Overview?.Dispose();
         TileSheet?.Dispose();
+        foreach (var image in TileSetImages.Values)
+        {
+            image.Dispose();
+        }
+
         BeaconSheet?.Dispose();
     }
 }

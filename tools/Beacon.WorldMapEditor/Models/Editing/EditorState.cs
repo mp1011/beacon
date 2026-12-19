@@ -45,22 +45,35 @@ public sealed class EditorState
             ? SecondaryRegions[SelectedSecondary]
             : null;
 
-    /// <summary>The name of the Secondary Region Tiles mode draws into, or null for the Main Layer.</summary>
-    public string? DrawTarget { get; set; }
+    /// <summary>
+    /// The name of the selected Secondary Region in Tiles mode, whose layer is the one drawn into; null for the Main Layer.
+    /// </summary>
+    public string? DrawTarget =>
+        Mode == EditorMode.Tiles && SelectedSecondary >= 0 && SelectedSecondary < SecondaryRegions.Count
+            ? SecondaryRegions[SelectedSecondary].Name
+            : null;
 
     /// <summary>Which layers Tiles mode shows; a view setting, not part of the document.</summary>
     public LayerVisibility LayerVisibility { get; set; } = LayerVisibility.ShowAll;
 
-    /// <summary>The list the region gestures and the region list work on in the current mode.</summary>
-    public List<WorldRegion> ActiveRegions => Mode == EditorMode.SecondaryRegions ? SecondaryRegions : Regions;
+    /// <summary>
+    /// True when the selection works on <see cref="SecondaryRegions"/>: always in Secondary Regions mode, and in Tiles mode
+    /// (whose list holds both kinds) while a Secondary Region is the selected one.
+    /// </summary>
+    public bool ActiveIsSecondary =>
+        Mode == EditorMode.SecondaryRegions
+        || (Mode == EditorMode.Tiles && SelectedSecondary >= 0 && SelectedSecondary < SecondaryRegions.Count);
+
+    /// <summary>The list the region gestures and the selection work on in the current mode.</summary>
+    public List<WorldRegion> ActiveRegions => ActiveIsSecondary ? SecondaryRegions : Regions;
 
     /// <summary>The selected index of <see cref="ActiveRegions"/>, or -1 for none.</summary>
     public int ActiveSelected
     {
-        get => Mode == EditorMode.SecondaryRegions ? SelectedSecondary : SelectedRegion;
+        get => ActiveIsSecondary ? SelectedSecondary : SelectedRegion;
         set
         {
-            if (Mode == EditorMode.SecondaryRegions)
+            if (ActiveIsSecondary)
             {
                 SelectedSecondary = value;
             }
@@ -91,12 +104,34 @@ public sealed class EditorState
     /// <summary>The description of the <c>tiles</c> sheet, whose tiles are offered for drawing.</summary>
     public TileSheet? TileSheet { get; set; }
 
-    /// <summary>The tile id Tiles mode draws.</summary>
+    /// <summary>
+    /// The names of every tile set in the content folder, <c>tiles</c> first; a tile number of the world and of
+    /// <see cref="SecondaryTiles"/> picks its set by its slot in this list (see <see cref="TileId"/>), whatever a region lists.
+    /// </summary>
+    public List<string> TileSetNames { get; } = [TileSheet.DefaultName];
+
+    /// <summary>The description of each set of <see cref="TileSetNames"/> that is loaded, by name.</summary>
+    public Dictionary<string, TileSheet> TileSets { get; } = [];
+
+    /// <summary>The description of a tile set by name, or null if it is not loaded.</summary>
+    public TileSheet? TileSheetOf(string name) =>
+        name == Beacon.Core.Models.Level.TileSheet.DefaultName ? TileSheet : TileSets.GetValueOrDefault(name);
+
+    /// <summary>The region the selection works on, or null for none.</summary>
+    public WorldRegion? ActiveRegion =>
+        ActiveSelected >= 0 && ActiveSelected < ActiveRegions.Count ? ActiveRegions[ActiveSelected] : null;
+
+    /// <summary>The tile number Tiles mode draws: a slot of <see cref="TileSetNames"/> and a cell (see <see cref="TileId"/>).</summary>
     public int SelectedTile { get; set; } = WorldTiles.Ground;
+
+    /// <summary>Whether drawing picks tiles by the rules of the selected tile's auto group; not part of the document.</summary>
+    public bool AutoTiles { get; set; }
 
     /// <summary>The palette label for the selected tile: its type, such as "Type: Window".</summary>
     public string SelectedTileLabel =>
-        TileSheet is { } sheet && sheet.Types.TryGetValue(key: SelectedTile, value: out var type)
+        SelectedTile >= 0 && TileId.Slot(SelectedTile) < TileSetNames.Count
+        && TileSheetOf(TileSetNames[TileId.Slot(SelectedTile)]) is { } sheet
+        && sheet.Types.TryGetValue(key: TileId.Cell(SelectedTile), value: out var type)
             ? $"Type: {type}"
             : "Type: none";
 

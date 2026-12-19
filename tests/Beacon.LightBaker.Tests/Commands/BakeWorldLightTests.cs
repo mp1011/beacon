@@ -26,7 +26,7 @@ public sealed class BakeWorldLightTests : IDisposable
         path: Path.Combine(_content, path2: "World", path3: $"Regions/{name}.region"),
         bytes: new WriteRegionTileMap().Execute(
             bounds: new Rectangle(x: x, y: 0, width: 20, height: 20),
-            sheet: TileSheet.DefaultName,
+            sheets: [TileSheet.DefaultName],
             tileAt: (tileX, tileY) => solid.Contains(new Point(tileX, tileY)) ? TileSheet.WallTile : 0
         )
     );
@@ -120,6 +120,51 @@ public sealed class BakeWorldLightTests : IDisposable
         Assert.Equal(
             expected: ["beacons.json", "beacons.light", "regions.json"],
             actual: Directory.GetFiles(Path.Combine(_content, path2: "World")).Select(Path.GetFileName).Order()
+        );
+    }
+
+    /// <summary>The home region with a wall of cell AH of the "rock" set at (8, 5), the set at slot 1.</summary>
+    private void WriteRockRegion() => File.WriteAllBytes(
+        path: Path.Combine(_content, path2: "World", path3: "Regions/home.region"),
+        bytes: new WriteRegionTileMap().Execute(
+            bounds: new Rectangle(x: 0, y: 0, width: 20, height: 20),
+            sheets: [TileSheet.DefaultName, "rock"],
+            tileAt: (x, y) => x == 8 && y == 5 ? TileId.Pack(slot: 1, cell: TileSheet.WallTile) : 0
+        )
+    );
+
+    private byte[] BakedHome() => Get<BakeWorldLight>().Execute(_content) is var result
+        ? File.ReadAllBytes(result.File)
+        : [];
+
+    [Fact]
+    public void ASolidTileOfASecondSetChangesTheLightAndItsTypeChangeTracesAgain()
+    {
+        var plain = BakedHome();
+        Write(name: "rock.pixels.json", text: """{ "AH": { "type": "solid" } }""");
+        WriteRockRegion();
+
+        var withRock = BakedHome();
+        Write(name: "rock.pixels.json", text: """{ "AH": { "type": "background" } }""");
+        var result = Get<BakeWorldLight>().Execute(_content);
+
+        Assert.NotEqual(expected: plain, actual: withRock);
+        Assert.True(result.Traced > 0);
+        Assert.Equal(expected: plain, actual: File.ReadAllBytes(result.File));
+    }
+
+    [Fact]
+    public void ASetThatIsUsedButMissingFailsNamingItAndKeepsTheOldCache()
+    {
+        var old = BakedHome();
+        WriteRockRegion();
+
+        var exception = Assert.Throws<FormatException>(() => Get<BakeWorldLight>().Execute(_content));
+
+        Assert.Contains(expectedSubstring: "'rock'", actualString: exception.Message);
+        Assert.Equal(
+            expected: old,
+            actual: File.ReadAllBytes(Path.Combine(_content, path2: "World", path3: "beacons.light"))
         );
     }
 }

@@ -23,11 +23,26 @@ internal sealed class TileMakerForm : Form
     private readonly TextBox tileTags = new() { Width = 200, PlaceholderText = "comma-separated tags" };
     private readonly Label tileLabel = new() { Text = "No tile selected", AutoSize = true };
     private readonly FlowLayoutPanel tileMetadata = new() { Dock = DockStyle.Fill, AutoSize = true, Enabled = false };
+    private readonly TextBox autoGroup = new() { Width = 100 };
+    private readonly Dictionary<AutoSide, TextBox> autoTiles =
+        Enum.GetValues<AutoSide>().ToDictionary(keySelector: side => side, elementSelector: _ => AutoTileNames());
+    private readonly FlowLayoutPanel autoFields = new() { Dock = DockStyle.Fill, AutoSize = true, Enabled = false };
     private bool updatingSheetControls;
     private readonly List<string> contextFiles = [];
     private bool busy;
 
     private static NumericUpDown TileCount() => new() { Minimum = 1, Maximum = TilesetSheet.MaxTiles, Value = 1, Width = 60 };
+
+    private static TextBox AutoTileNames() => new() { Width = 100, PlaceholderText = "AA, AB" };
+
+    /// <summary>A label and its field, kept together when the row wraps.</summary>
+    private static FlowLayoutPanel Labelled(string label, Control field)
+    {
+        var pair = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = Padding.Empty };
+        var title = new Label { Text = label, AutoSize = true, MinimumSize = new Size(width: 75, height: 0) };
+        pair.Controls.AddRange([title, field]);
+        return pair;
+    }
 
     public TileMakerForm(SnapMegatile snap)
     {
@@ -52,7 +67,7 @@ internal sealed class TileMakerForm : Form
         layout.Controls.Add(prompt);
         layout.Controls.Add(actions);
         layout.Controls.Add(status);
-        var tileset = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4, Padding = new Padding(8) };
+        var tileset = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 5, Padding = new Padding(8) };
         tileset.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         tileset.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         tileset.RowStyles.Add(new RowStyle(SizeType.Percent, height: 100));
@@ -65,6 +80,14 @@ internal sealed class TileMakerForm : Form
         tileMetadata.Controls.AddRange([tileLabel, new Label { Text = "Type", AutoSize = true }, tileType,
             new Label { Text = "Tags", AutoSize = true }, tileTags]);
         tileset.Controls.Add(tileMetadata);
+        autoFields.Controls.Add(Labelled(label: "Auto Group", field: autoGroup));
+        foreach (var (side, names) in autoTiles)
+        {
+            autoFields.Controls.Add(Labelled(label: $"Auto {side}", field: names));
+            names.TextChanged += (_, _) => CommitAutoTiles();
+        }
+        autoGroup.TextChanged += (_, _) => CommitAutoTiles();
+        tileset.Controls.Add(autoFields);
         tilesetPanel.SelectionChanged += (_, _) => { ShowTileMetadata(); UpdateInsert(); };
         tileType.TextChanged += (_, _) => CommitTileMetadata();
         tileTags.TextChanged += (_, _) => CommitTileMetadata();
@@ -189,6 +212,9 @@ internal sealed class TileMakerForm : Form
             tileLabel.Text = TilesetSheet.TileKey(cell.X, cell.Y);
             tileType.Text = sheet.TypeAt(cell.X, cell.Y) ?? "";
             tileTags.Text = string.Join(separator: ", ", values: sheet.TagsAt(cell.X, cell.Y));
+            autoGroup.Text = sheet.AutoGroupAt(cell.X, cell.Y) ?? "";
+            foreach (var (side, names) in autoTiles)
+                names.Text = string.Join(separator: ", ", values: sheet.AutoTilesAt(cell.X, cell.Y, side));
             tileMetadata.Enabled = true;
         }
         else
@@ -196,8 +222,11 @@ internal sealed class TileMakerForm : Form
             tileLabel.Text = "No tile selected";
             tileType.Text = "";
             tileTags.Text = "";
+            autoGroup.Text = "";
+            foreach (var names in autoTiles.Values) names.Text = "";
             tileMetadata.Enabled = false;
         }
+        ShowAutoFieldState();
         updatingSheetControls = false;
     }
 
@@ -207,6 +236,29 @@ internal sealed class TileMakerForm : Form
         if (updatingSheetControls || tilesetPanel.Sheet is not { Selected: { } cell } sheet) return;
         if (string.IsNullOrWhiteSpace(tileType.Text)) return;
         sheet.SetMetadata(cell.X, cell.Y, type: tileType.Text, tags: tileTags.Text.Split(','));
+        ShowAutoFieldState();
+    }
+
+    private void CommitAutoTiles()
+    {
+        if (updatingSheetControls || tilesetPanel.Sheet is not { Selected: { } cell } sheet) return;
+        if (sheet.MetadataAt(cell.X, cell.Y) == null) return;
+        sheet.SetAutoGroup(cell.X, cell.Y, group: autoGroup.Text);
+        foreach (var (side, names) in autoTiles) sheet.SetAutoTiles(cell.X, cell.Y, side, names: names.Text.Split(','));
+        ShowAutoFieldState();
+    }
+
+    /// <summary>Allows the auto fields only on a tile with a type, and shades a list that names a cell the sheet lacks.</summary>
+    private void ShowAutoFieldState()
+    {
+        var sheet = tilesetPanel.Sheet;
+        autoFields.Enabled = sheet is { Selected: { } cell } && sheet.MetadataAt(cell.X, cell.Y) != null;
+        foreach (var names in autoTiles.Values)
+        {
+            var cells = names.Text.Split(',').Select(name => name.Trim().ToUpperInvariant()).Where(name => name.Length > 0);
+            var known = sheet == null || cells.All(sheet.HasCell);
+            names.BackColor = known ? SystemColors.Window : Color.MistyRose;
+        }
     }
 
     private void ResizeSheet()

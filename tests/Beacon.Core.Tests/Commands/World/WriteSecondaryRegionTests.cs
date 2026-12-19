@@ -6,11 +6,11 @@ public class WriteSecondaryRegionTests
         new(Name: "hills", Bounds: bounds, Layer: new SecondaryLayer());
 
     private static byte[] Write(WorldRegion region, Func<int, int, int> tileAt) =>
-        new WriteSecondaryRegion().Execute(region, sheet: "tiles", tileAt);
+        new WriteSecondaryRegion().Execute(region, sheets: ["tiles"], tileAt);
 
-    /// <summary>Magic, version, name, layer, bounds, sheet name and the stored rectangle.</summary>
+    /// <summary>Magic, version, name, layer, bounds, sheet count and names, mask flag and the stored rectangle.</summary>
     private static int HeaderBytes(WorldRegion region) =>
-        4 + 2 + (1 + region.Name.Length) + 4 + 8 + 8 + 1 + 12 + (1 + 5) + 12;
+        4 + 2 + (1 + region.Name.Length) + 4 + 8 + 8 + 1 + 12 + 1 + (1 + 5) + 1 + 12;
 
     [Fact]
     public void StoresOnlyTheRectangleOfNonEmptyTiles()

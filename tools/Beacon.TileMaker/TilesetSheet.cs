@@ -149,7 +149,57 @@ public sealed class TilesetSheet : IDisposable
         metadata[key] = entry;
     }
 
-    /// <summary>Opens a PNG (plus optional sibling .json) fully validated; throws before anything is returned if invalid.</summary>
+    public string? AutoGroupAt(int x, int y) => MetadataAt(x, y)?["auto_group"]?.GetValue<string>();
+
+    /// <summary>The names of the cells auto tiling may place on a side of this one.</summary>
+    public IReadOnlyList<string> AutoTilesAt(int x, int y, AutoSide side) =>
+        MetadataAt(x, y)?[AutoKey(side)] is JsonArray names
+            ? [.. names.Select(name => name?.GetValue<string>()).OfType<string>()]
+            : [];
+
+    /// <summary>Sets a cell's auto group; a blank one removes the field. The cell needs a type first.</summary>
+    public void SetAutoGroup(int x, int y, string group)
+    {
+        var name = group.Trim();
+        SetOrRemove(x, y, key: "auto_group", value: name.Length > 0 ? JsonValue.Create(name) : null);
+    }
+
+    /// <summary>
+    /// Sets the cells auto tiling may place on a side of this one, in capitals and without blanks or repeats; with none left
+    /// the field is removed. The cell needs a type first.
+    /// </summary>
+    public void SetAutoTiles(int x, int y, AutoSide side, IEnumerable<string> names)
+    {
+        var list = new JsonArray();
+        var cells = names.Select(name => name.Trim().ToUpperInvariant()).Where(name => name.Length > 0);
+        foreach (var name in cells.Distinct()) list.Add(name);
+        SetOrRemove(x, y, key: AutoKey(side), value: list.Count > 0 ? list : null);
+    }
+
+    /// <summary>Whether a name such as AB is a cell of this sheet.</summary>
+    public bool HasCell(string name) =>
+        name.Length == 2 && name[0] >= 'A' && name[0] - 'A' < TilesY && name[1] >= 'A' && name[1] - 'A' < TilesX;
+
+    private static string AutoKey(AutoSide side) => $"auto_{side.ToString().ToLowerInvariant()}";
+
+    private void SetOrRemove(int x, int y, string key, JsonNode? value)
+    {
+        if (MetadataAt(x, y) is not { } entry) throw new InvalidOperationException("The tile needs a type first");
+        if (value == null) entry.Remove(key);
+        else entry[key] = value;
+    }
+
+    /// <summary>The colour treated as transparent in tile pictures, as in the game.</summary>
+    private static readonly int TransparentArgb = Color.FromArgb(alpha: 255, red: 255, green: 0, blue: 255).ToArgb();
+
+    private static void ClearTransparentColor(Bitmap image)
+    {
+        for (var y = 0; y < image.Height; y++)
+            for (var x = 0; x < image.Width; x++)
+                if (image.GetPixel(x, y).ToArgb() == TransparentArgb) image.SetPixel(x, y, color: Color.Transparent);
+    }
+
+    /// <summary>Opens a PNG (plus optional sibling .json), turning magenta transparent, fully validated; throws before anything is returned if invalid.</summary>
     public static TilesetSheet Load(string pngPath)
     {
         var entries = new Dictionary<string, JsonObject>();
@@ -175,6 +225,7 @@ public sealed class TilesetSheet : IDisposable
             using var g = Graphics.FromImage(image);
             g.CompositingMode = CompositingMode.SourceCopy;
             g.DrawImage(image: decoded, x: 0, y: 0, width: decoded.Width, height: decoded.Height);
+            ClearTransparentColor(image);
         }
         var sheet = new TilesetSheet(
             name: Path.GetFileNameWithoutExtension(pngPath),

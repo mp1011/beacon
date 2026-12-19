@@ -26,7 +26,7 @@ public class ParseWorldSecondaryRegionsTests
             key: name + ".secondary",
             value: new WriteSecondaryRegion().Execute(
                 new WorldRegion(Name: name, Bounds: bounds, Layer: layer ?? new SecondaryLayer()),
-                sheet,
+                sheets: [sheet],
                 tileAt: (x, y) =>
                 {
                     var column = x - bounds.X - paintX;

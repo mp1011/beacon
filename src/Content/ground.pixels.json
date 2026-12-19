@@ -1,0 +1,134 @@
+{
+  "AA": {
+    "type": "solid",
+    "tags": [],
+    "auto_right": [
+      "AB"
+    ],
+    "auto_left": [
+      "AB"
+    ],
+    "auto_top": [
+      "BA"
+    ],
+    "auto_bottom": [
+      "BA"
+    ],
+    "auto_group": "ROCK"
+  },
+  "AB": {
+    "type": "solid",
+    "tags": [],
+    "auto_left": [
+      "AA"
+    ],
+    "auto_right": [
+      "AA"
+    ],
+    "auto_top": [
+      "BB"
+    ],
+    "auto_bottom": [
+      "BB"
+    ],
+    "auto_group": "ROCK"
+  },
+  "BA": {
+    "type": "solid",
+    "tags": [],
+    "auto_group": "ROCK",
+    "auto_top": [
+      "AA"
+    ],
+    "auto_bottom": [
+      "AA"
+    ]
+  },
+  "BB": {
+    "type": "solid",
+    "tags": [],
+    "auto_group": "ROCK",
+    "auto_top": [
+      "AB"
+    ],
+    "auto_bottom": [
+      "AB"
+    ],
+    "auto_left": [
+      "BA"
+    ],
+    "auto_right": [
+      "BA"
+    ]
+  },
+  "AC": {
+    "type": "solid",
+    "tags": [],
+    "auto_right": [
+      "AD"
+    ],
+    "auto_group": "GRASS"
+  },
+  "AD": {
+    "type": "solid",
+    "tags": [],
+    "auto_right": [
+      "AC"
+    ],
+    "auto_group": "GRASS"
+  },
+  "BC": {
+    "type": "solid",
+    "tags": [],
+    "auto_group": "GRASS"
+  },
+  "BD": {
+    "type": "solid",
+    "tags": [],
+    "auto_group": "GRASS"
+  },
+  "CA": {
+    "type": "solid",
+    "tags": [],
+    "auto_bottom": [
+      "DA"
+    ],
+    "auto_top": [
+      "DA"
+    ],
+    "auto_group": "ROCK LEFT"
+  },
+  "CB": {
+    "type": "solid",
+    "tags": [],
+    "auto_top": [
+      "DB"
+    ],
+    "auto_bottom": [
+      "DB"
+    ],
+    "auto_group": "ROCK RIGHT"
+  },
+  "DA": {
+    "type": "solid",
+    "tags": [],
+    "auto_bottom": [
+      "CA"
+    ],
+    "auto_top": [
+      "CA"
+    ],
+    "auto_group": "ROCK LEFT"
+  },
+  "DB": {
+    "type": "solid",
+    "tags": [],
+    "auto_top": [
+      "CB"
+    ],
+    "auto_bottom": [
+      "CB"
+    ],
+    "auto_group": "ROCK RIGHT"
+  }
+}

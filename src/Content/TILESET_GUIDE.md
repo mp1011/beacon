@@ -1,8 +1,10 @@
 # Additional tilesets
 
 Each sheet uses 16 × 16 pixel cells. Matching `.pixels.json` files describe the
-tile types using row and column letters. These are standalone sheets; they are
-not yet wired into the game or editor's existing tile-sheet selection.
+tile types using row and column letters. The editor
+lists them as tile sets, and the game and the light baker load every set a region's
+tiles use (any `<name>.pixels.json` here is embedded by pattern, so a new set needs no
+project edit). Magenta (255,0,255) pixels of a tile picture are shown as transparent.
 
 - `rock`: rows A–B are rock variants. Rows C–D repeat the existing water
   tiles from `tiles.pixels.png`; water is currently a non-colliding placeholder.

@@ -12,7 +12,7 @@ public sealed class PlaceLayerTiles(TileMap tileMap, Camera camera)
 
     public IReadOnlyList<LayerPiece> Execute(TileLayer layer)
     {
-        var sheet = tileMap.Sheets[layer.Sheet];
+        var sheetNames = layer.SheetNames;
         var (shiftX, firstColumn, lastColumn) = Axis(
             camera: camera.Position.X,
             parallax: layer.ParallaxX,
@@ -35,13 +35,15 @@ public sealed class PlaceLayerTiles(TileMap tileMap, Camera camera)
         {
             for (var column = firstColumn; column <= lastColumn; column++)
             {
-                var id = layer.Tiles[column % layer.Width, row % layer.Height];
-                if (id != 0)
+                var number = layer.Tiles[column % layer.Width, row % layer.Height];
+                if (number != 0)
                 {
+                    var sheetName = sheetNames[TileId.Slot(number)];
                     Cut(
                         pieces,
                         layer,
-                        source: sheet.SourceRegion(id),
+                        sheetName,
+                        source: tileMap.Sheets[sheetName].SourceRegion(TileId.Cell(number)),
                         left: (layer.Origin.X + column) * Size + shiftX,
                         top: (layer.Origin.Y + row) * Size + shiftY
                     );
@@ -69,7 +71,7 @@ public sealed class PlaceLayerTiles(TileMap tileMap, Camera camera)
     }
 
     /// <summary>Adds the parts of one layer tile, at (left, top) in the world, that lie on each Main Layer tile.</summary>
-    private static void Cut(List<LayerPiece> pieces, TileLayer layer, PixelRect source, int left, int top)
+    private static void Cut(List<LayerPiece> pieces, TileLayer layer, string sheetName, PixelRect source, int left, int top)
     {
         for (var y = TileAt(top); y <= TileAt(top + Size - 1); y++)
         {
@@ -88,7 +90,8 @@ public sealed class PlaceLayerTiles(TileMap tileMap, Camera camera)
                 pieces.Add(new LayerPiece(
                     Source: new PixelRect(X: source.X + pieceLeft - left, Y: source.Y + pieceTop - top, width, height),
                     Destination: new PixelRect(X: pieceLeft, Y: pieceTop, width, height),
-                    LightTile: new TileCoordinate(x, y)
+                    LightTile: new TileCoordinate(x, y),
+                    Sheet: sheetName
                 ));
             }
         }

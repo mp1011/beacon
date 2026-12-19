@@ -18,7 +18,7 @@ public sealed class SelectWorldRegionTests : IDisposable
             TestEditing.Region(name: "b", x: 50, y: 0)
         );
 
-        new SelectWorldRegion().Execute(state, index);
+        new SelectWorldRegion(new KeepSelectedTileListed()).Execute(state, index);
 
         Assert.Equal(expected: selected, actual: state.SelectedRegion);
         Assert.False(state.Dirty);

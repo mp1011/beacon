@@ -30,6 +30,7 @@ public class CoreCodingGuidelines
         [typeof(TileRegion)] = "Built from level data and held by TileMap.",
         [typeof(TileSheet)] = "Parsed from the sheet JSON at load time and held by TileMap.Sheets.",
         [typeof(WorldRegion)] = "Parsed from regions.json and passed to ParseWorld.",
+        [typeof(AutoTileRule)] = "Parsed from the sheet JSON at load time and held by TileSheet.AutoTiles.",
         [typeof(TileType)] = "Enum.",
         [typeof(Collision)] = "Part of an actor Model, which owns it.",
         [typeof(IntVector)] = "Part of an actor or camera Model, which owns it.",

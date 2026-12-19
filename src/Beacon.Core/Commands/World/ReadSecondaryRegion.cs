@@ -21,7 +21,7 @@ public sealed class ReadSecondaryRegion
             }
 
             var version = reader.ReadUInt16();
-            if (version is not (WriteSecondaryRegion.Version or WriteSecondaryRegion.MaskVersion))
+            if (version is not (WriteSecondaryRegion.Version or WriteSecondaryRegion.MaskVersion or WriteSecondaryRegion.SheetsVersion))
             {
                 throw new FormatException($"Secondary region version {version} is not supported.");
             }
@@ -37,7 +37,22 @@ public sealed class ReadSecondaryRegion
                 width: reader.ReadUInt16(),
                 height: reader.ReadUInt16()
             );
-            var sheet = Encoding.UTF8.GetString(reader.ReadBytes(reader.ReadByte()));
+            List<string> sheets = version == WriteSecondaryRegion.SheetsVersion
+                ? WriteRegionTileMap.ReadSheets(reader)
+                : [Encoding.UTF8.GetString(reader.ReadBytes(reader.ReadByte()))];
+
+            // Versions 1 and 2 tell by the version whether a mask follows; version 3 says so.
+            var hasMask = version switch
+            {
+                WriteSecondaryRegion.Version => false,
+                WriteSecondaryRegion.MaskVersion => true,
+                _ => reader.ReadByte() switch
+                {
+                    0 => false,
+                    1 => true,
+                    _ => throw new FormatException("The mask flag is not valid."),
+                },
+            };
             var stored = new Rectangle(
                 x: reader.ReadInt32(),
                 y: reader.ReadInt32(),
@@ -59,7 +74,7 @@ public sealed class ReadSecondaryRegion
             }
 
             // Checked before the tiles are allocated, as a damaged header can ask for billions.
-            var maskBytes = version == WriteSecondaryRegion.MaskVersion ? (bounds.Width * bounds.Height + 7) / 8 : 0;
+            var maskBytes = hasMask ? (bounds.Width * bounds.Height + 7) / 8 : 0;
             if (stream.Length - stream.Position != 2L * stored.Width * stored.Height + maskBytes)
             {
                 throw new FormatException($"The file does not hold exactly {stored.Width} x {stored.Height} tiles.");
@@ -70,7 +85,9 @@ public sealed class ReadSecondaryRegion
             {
                 for (var x = 0; x < stored.Width; x++)
                 {
-                    tiles[stored.X - bounds.X + x, stored.Y - bounds.Y + y] = reader.ReadUInt16();
+                    var number = (int)reader.ReadUInt16();
+                    WriteRegionTileMap.CheckTile(number, sheetCount: sheets.Count);
+                    tiles[stored.X - bounds.X + x, stored.Y - bounds.Y + y] = number;
                 }
             }
 
@@ -96,7 +113,12 @@ public sealed class ReadSecondaryRegion
                 RepeatX: (repeat & 1) != 0,
                 RepeatY: (repeat & 2) != 0
             );
-            return new SecondaryRegionTiles(new WorldRegion(name, bounds, layer), sheet, tiles, mask);
+            return new SecondaryRegionTiles(
+                Region: new WorldRegion(name, bounds, layer, TileSets: sheets),
+                Sheets: sheets,
+                Tiles: tiles,
+                Mask: mask
+            );
         }
         catch (EndOfStreamException exception)
         {

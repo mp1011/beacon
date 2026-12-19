@@ -5,7 +5,7 @@ namespace Beacon.WorldMapEditor.Commands.Viewing;
 /// <see cref="LayerVisibility"/> gives it: the tile art from <see cref="DrawWorldView.ArtScale"/> up, flat colors below it.
 /// Only tiles in view are drawn.
 /// </summary>
-public sealed class DrawSecondaryTiles(WorldImages images, ResolveLayerOpacity resolveOpacity)
+public sealed class DrawSecondaryTiles(LocateTileArt locateArt, ResolveLayerOpacity resolveOpacity)
 {
     public void Execute(Graphics graphics, Size canvas, EditorState state, WorldView view)
     {
@@ -45,13 +45,14 @@ public sealed class DrawSecondaryTiles(WorldImages images, ResolveLayerOpacity r
                     continue;
                 }
 
-                DrawTile(graphics, view, tile, id, opacity, attributes);
+                DrawTile(graphics, state, view, tile, id, opacity, attributes);
             }
         }
     }
 
     private void DrawTile(
         Graphics graphics,
+        EditorState state,
         WorldView view,
         TileCoordinate tile,
         int id,
@@ -65,17 +66,15 @@ public sealed class DrawSecondaryTiles(WorldImages images, ResolveLayerOpacity r
             right: (int)Math.Round(view.ScreenX(tile.X + 1)),
             bottom: (int)Math.Round(view.ScreenY(tile.Y + 1))
         );
-        var sheet = images.TileSheet;
-        if (view.Scale >= DrawWorldView.ArtScale && sheet is not null)
+        if (view.Scale >= DrawWorldView.ArtScale && locateArt.Execute(state, number: id) is { } art)
         {
-            var columns = sheet.Width / TileMap.TileSize;
             graphics.DrawImage(
-                image: sheet,
+                image: art.Image,
                 destRect: area,
-                srcX: (id - 1) % columns * TileMap.TileSize,
-                srcY: (id - 1) / columns * TileMap.TileSize,
-                srcWidth: TileMap.TileSize,
-                srcHeight: TileMap.TileSize,
+                srcX: art.Source.X,
+                srcY: art.Source.Y,
+                srcWidth: art.Source.Width,
+                srcHeight: art.Source.Height,
                 srcUnit: GraphicsUnit.Pixel,
                 imageAttrs: attributes
             );

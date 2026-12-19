@@ -35,20 +35,9 @@
     <EmbeddedResource Include="..\Content\World\Regions\*.secondary" LogicalName="World/Regions/%(Filename)%(Extension)" />
     <!-- Named, not globbed: a wildcard is expanded before the build step can create the file. -->
     <EmbeddedResource Include="$(LightCacheFile)" LogicalName="World/beacons.light" />
-    <EmbeddedResource Include="..\Content\hero.pixels.json" LogicalName="hero.pixels.json" />
-    <EmbeddedResource Include="..\Content\hero.pixels.png" LogicalName="hero.pixels.png" />
-    <EmbeddedResource Include="..\Content\hero2.pixels.json" LogicalName="hero2.pixels.json" />
-    <EmbeddedResource Include="..\Content\hero2.pixels.png" LogicalName="hero2.pixels.png" />
-    <EmbeddedResource Include="..\Content\tiles.pixels.json" LogicalName="tiles.pixels.json" />
-    <EmbeddedResource Include="..\Content\tiles.pixels.png" LogicalName="tiles.pixels.png" />
-    <EmbeddedResource Include="..\Content\orc.pixels.json" LogicalName="orc.pixels.json" />
-    <EmbeddedResource Include="..\Content\orc.pixels.png" LogicalName="orc.pixels.png" />
-    <EmbeddedResource Include="..\Content\jaw_bat.pixels.json" LogicalName="jaw_bat.pixels.json" />
-    <EmbeddedResource Include="..\Content\jaw_bat.pixels.png" LogicalName="jaw_bat.pixels.png" />
-    <EmbeddedResource Include="..\Content\beacon.pixels.json" LogicalName="beacon.pixels.json" />
-    <EmbeddedResource Include="..\Content\beacon.pixels.png" LogicalName="beacon.pixels.png" />
-    <EmbeddedResource Include="..\Content\hud.pixels.json" LogicalName="hud.pixels.json" />
-    <EmbeddedResource Include="..\Content\hud.pixels.png" LogicalName="hud.pixels.png" />
+    <!-- Every sprite sheet and tile set, by pattern, so that a tile set made in Tile Maker needs no project edit. -->
+    <EmbeddedResource Include="..\Content\*.pixels.json" LogicalName="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\Content\*.pixels.png" LogicalName="%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\Content\Config\dark_level_bands.json" LogicalName="dark_level_bands.json" />
     <EmbeddedResource Include="..\Content\Config\light_spread.json" LogicalName="light_spread.json" />
     <EmbeddedResource Include="..\Content\Config\knockback.json" LogicalName="knockback.json" />
@@ -71,7 +60,7 @@
 
   <ItemGroup>
     <LightCacheInput Include="..\Content\World\*.json;..\Content\World\Regions\*.region" />
-    <LightCacheInput Include="..\Content\tiles.pixels.json" />
+    <LightCacheInput Include="..\Content\*.pixels.json" />
     <LightCacheInput Include="..\Content\Config\light_spread.json" />
     <!-- Listed by name, so that a deleted file also reruns the tool. -->
     <LightCacheInput Include="$(LightCacheFile)" />

@@ -11,7 +11,8 @@ public class GenerateWorldTests
             generateSurface: new GenerateWorldSurface(new DrawMountains()),
             generateTiles: new GenerateWorldTiles(),
             renderOverview: new RenderWorldOverview(),
-            images
+            images,
+            addUsedTileSets: new AddUsedTileSets()
         );
         var settings = TestWorlds.Settings();
 

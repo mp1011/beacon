@@ -16,13 +16,8 @@ public sealed class RenameWorldRegion(CheckWorldRegionName checkName)
         var error = checkName.Execute(regions, name: trimmed, index);
         if (error is null && trimmed != regions[index].Name)
         {
-            if (state.Mode == EditorMode.SecondaryRegions)
+            if (state.ActiveIsSecondary)
             {
-                if (state.DrawTarget == regions[index].Name)
-                {
-                    state.DrawTarget = trimmed;
-                }
-
                 if (state.SecondaryTiles.Remove(key: regions[index].Name, value: out var tiles))
                 {
                     state.SecondaryTiles.Add(key: trimmed, value: tiles);

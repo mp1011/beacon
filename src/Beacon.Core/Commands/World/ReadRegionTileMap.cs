@@ -18,12 +18,15 @@ public sealed class ReadRegionTileMap
             }
 
             var version = reader.ReadUInt16();
-            if (version != 1)
+            if (version is not (1 or WriteRegionTileMap.Version))
             {
                 throw new FormatException($"Region tile map version {version} is not supported.");
             }
 
-            var sheet = Encoding.UTF8.GetString(reader.ReadBytes(reader.ReadByte()));
+            // Version 1 names one sheet; version 2 lists them.
+            List<string> sheets = version == 1
+                ? [Encoding.UTF8.GetString(reader.ReadBytes(reader.ReadByte()))]
+                : WriteRegionTileMap.ReadSheets(reader);
             var origin = new TileCoordinate(X: reader.ReadInt32(), Y: reader.ReadInt32());
             var width = reader.ReadUInt16();
             var height = reader.ReadUInt16();
@@ -40,10 +43,11 @@ public sealed class ReadRegionTileMap
                 for (var x = 0; x < width; x++)
                 {
                     tiles[x, y] = reader.ReadUInt16();
+                    WriteRegionTileMap.CheckTile(number: tiles[x, y], sheetCount: sheets.Count);
                 }
             }
 
-            return new TileRegion(origin, tiles, sheet);
+            return new TileRegion(origin, tiles, sheets);
         }
         catch (EndOfStreamException exception)
         {

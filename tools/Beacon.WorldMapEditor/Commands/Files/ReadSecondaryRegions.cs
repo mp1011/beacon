@@ -6,7 +6,7 @@ namespace Beacon.WorldMapEditor.Commands.Files;
 /// </summary>
 public sealed class ReadSecondaryRegions(ReadSecondaryRegion read)
 {
-    public List<SecondaryRegionTiles> Execute(string folder)
+    public List<SecondaryRegionTiles> Execute(string folder, IReadOnlyCollection<string>? catalog = null)
     {
         var regions = new List<SecondaryRegionTiles>();
         if (!Directory.Exists(folder))
@@ -21,7 +21,9 @@ public sealed class ReadSecondaryRegions(ReadSecondaryRegion read)
         {
             try
             {
-                regions.Add(read.Execute(File.ReadAllBytes(path)));
+                var region = read.Execute(File.ReadAllBytes(path));
+                TileSlots.CheckListed(sheets: region.Sheets, catalog);
+                regions.Add(region);
             }
             catch (FormatException exception)
             {

@@ -9,17 +9,21 @@ public sealed class WriteSecondaryRegion
 {
     public const string Magic = "BWSR";
 
-    /// <summary>The version of a file without a mask; <see cref="MaskVersion"/> adds the mask after the tiles.</summary>
+    /// <summary>The version of an old file without a mask; <see cref="MaskVersion"/> adds the mask after the tiles. Both name one sheet.</summary>
     public const ushort Version = 1;
 
     public const ushort MaskVersion = 2;
 
+    /// <summary>The version this writes: a list of sheet names, then a byte saying whether a mask follows the tiles.</summary>
+    public const ushort SheetsVersion = 3;
+
     /// <param name="region">A region with a <see cref="WorldRegion.Layer"/>.</param>
-    /// <param name="tileAt">The tile id at a world x and y inside the region's bounds.</param>
+    /// <param name="sheets">The tile sheets the slots of the tile numbers pick, in order; at least one.</param>
+    /// <param name="tileAt">The tile number (see <see cref="TileId"/>) at a world x and y inside the region's bounds.</param>
     /// <param name="maskAt">Whether the tile at a world x and y is masked; null for no mask.</param>
     public byte[] Execute(
         WorldRegion region,
-        string sheet,
+        IReadOnlyList<string> sheets,
         Func<int, int, int> tileAt,
         Func<int, int, bool>? maskAt = null)
     {
@@ -34,10 +38,9 @@ public sealed class WriteSecondaryRegion
         using var stream = new MemoryStream();
         using var writer = new BinaryWriter(stream);
         var name = Encoding.UTF8.GetBytes(region.Name);
-        var sheetName = Encoding.UTF8.GetBytes(sheet);
 
         writer.Write(Encoding.ASCII.GetBytes(Magic));
-        writer.Write(mask is null ? Version : MaskVersion);
+        writer.Write(SheetsVersion);
         writer.Write(checked((byte)name.Length));
         writer.Write(name);
         writer.Write(layer.Order);
@@ -48,8 +51,8 @@ public sealed class WriteSecondaryRegion
         writer.Write(bounds.Y);
         writer.Write(checked((ushort)bounds.Width));
         writer.Write(checked((ushort)bounds.Height));
-        writer.Write(checked((byte)sheetName.Length));
-        writer.Write(sheetName);
+        WriteRegionTileMap.WriteSheets(writer, sheets);
+        writer.Write((byte)(mask is null ? 0 : 1));
         writer.Write(stored.X);
         writer.Write(stored.Y);
         writer.Write(checked((ushort)stored.Width));

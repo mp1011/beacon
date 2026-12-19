@@ -16,12 +16,10 @@ public sealed class DrawTileLayers(
     {
         foreach (var layer in tileMap.Layers.Where(layer => layer.Order > 0 == inFront))
         {
-            var texture = textures.ByImage[tileMap.Sheets[layer.Sheet].Image];
-
-            foreach (var (source, destination, lightTile) in placeLayerTiles.Execute(layer))
+            foreach (var (source, destination, lightTile, sheet) in placeLayerTiles.Execute(layer))
             {
                 Raylib.DrawTexturePro(
-                    texture,
+                    textures.ByImage[tileMap.Sheets[sheet].Image],
                     source: new Rectangle(source.X, source.Y, source.Width, source.Height),
                     dest: new Rectangle(destination.X, destination.Y, destination.Width, destination.Height),
                     origin: Vector2.Zero,

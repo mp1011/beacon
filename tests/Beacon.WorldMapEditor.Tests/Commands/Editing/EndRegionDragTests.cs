@@ -16,7 +16,7 @@ public sealed class EndRegionDragTests : IDisposable
         TestEditing.BeginDrag().Execute(state, TestEditing.View(), screen: new Point(x: 1, y: 2));
         state.Ghost = new RegionGhost(Bounds: bounds, valid);
 
-        var drawn = new EndRegionDrag().Execute(state);
+        var drawn = new EndRegionDrag(new AddUsedTileSets()).Execute(state);
 
         Assert.Equal(expected: valid ? bounds : (Rectangle?)null, actual: drawn);
         Assert.Null(state.Drag);
@@ -30,7 +30,7 @@ public sealed class EndRegionDragTests : IDisposable
         TestEditing.BeginDrag().Execute(state, TestEditing.View(), screen: new Point(x: 20, y: 20));
         state.Ghost = new RegionGhost(Bounds: new Rectangle(x: 0, y: 0, width: 20, height: 20), Valid: true);
 
-        Assert.Null(new EndRegionDrag().Execute(state));
+        Assert.Null(new EndRegionDrag(new AddUsedTileSets()).Execute(state));
     }
 
     [Fact]
@@ -58,7 +58,7 @@ public sealed class EndRegionDragTests : IDisposable
         var shrunk = new Rectangle(x: 0, y: 0, width: 5, height: 5);
         state.SecondaryRegions[0] = state.SecondaryRegions[0] with { Bounds = shrunk };
 
-        new EndRegionDrag().Execute(state);
+        new EndRegionDrag(new AddUsedTileSets()).Execute(state);
 
         Assert.Equal(expected: [kept], actual: state.SecondaryTiles["sky"].Keys);
     }

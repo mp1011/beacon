@@ -13,10 +13,23 @@
 The **Mode** menu chooses what the left and right buttons edit: **Regions** (the default), **SecondaryRegions**, **Tiles** or **Beacons**.
 
 ## Tiles
-- A grid of every tile in `tiles.pixels.json`, laid out as in the sheet, replaces the settings panel in this mode. Click one to select it (ground, AA, at launch).
+- **Invariant:** a region lists every set its tiles use. `AddUsedTileSets` appends the missing sets (marking the document unsaved) when a region drag ends, a region is added, the world is rebuilt (`GenerateWorld`) and a paint stroke ends (so erasing to water in a region without `tiles` adds `tiles`).
+- The right panel shows **each tile set of the selected region, stacked** and scrolling: the set's name, a **Remove** button and a grid of all its tiles laid out as in its sheet. Clicking a tile of any set selects it (`PickPaletteTile`): one tile across all sets, outlined in its own grid, `SelectedTile` being a catalog-slot number. Selecting a region that does not list the selected tile's set selects the first tile of its first set (`KeepSelectedTileListed`, also run when a set is removed). `LocateTileArt` resolves a tile number to its set's picture and cell (through `TileSheet.SourceRegion`), for `DrawWorldView` and `DrawSecondaryTiles`; zoomed out, `RenderWorldOverview.ColorOf` keeps water and paints everything else as ground. **Add Tile Set** lists the sets of `src/Content` the region does not list (disabled when none). Both mark the document unsaved and work on main and secondary regions alike (`AddTileSet`, `RemoveTileSet`, `ListAddableTileSets`).
+- **Remove** is refused, with a message giving the number of tiles using the set, while any tile inside the region's bounds uses it (`CountTileSetUse`: for a main region every non-empty tile of the world there, so `tiles` stays while generated ground or water does; tiles outside the bounds do not count). The last set of a region cannot be removed.
+- **The catalog** (`LoadTileSetCatalog`, `EditorState.TileSetNames` / `TileSets`, `WorldImages.TileSetImages`): a tile set is a `<name>.pixels.json` directly in `src/Content` whose cells are all two capital letters (at least one) with its `<name>.pixels.png`; sprite and HUD sheets, a JSON without its picture and broken files are not offered. `tiles` is always slot 0. The editor's tile numbers (the world, `SecondaryTiles`, `SelectedTile`) use slots of this catalog; `TileSlots` translates to and from each file's own list on save and open, so removing a set never renumbers drawn tiles. `WorldRegion.TileSets` carries a region's list (null means just `tiles`), read from its `.region`/`.secondary` file; `regions.json` does not hold it.
+- A region file that lists a set that is not in the catalog stops the launch with the file's path and the set's name.
 - Hold the left button to draw the selected tile, one tile wide, and the right button to erase. Erasing leaves water (CB) from sea level (y >= 0) down and nothing above.
 - Drawing is kept when the world is saved, in the region files. **Tiles outside every region are not saved**; the status line counts them until a region covers them.
 - Every setting and **New seed** rebuild the world, which erases what was drawn, so the editor asks first. Refusing keeps the old value.
+
+### Auto tiles
+Plan: `agent_docs/plans/december_2026/auto_tile/plan.md`.
+
+- **Enable Auto Tiles** in the palette panel (`EditorState.AutoTiles`, off at launch, never saved) lets `ChooseAutoTile` pick each tile drawn, in main and secondary regions. Erasing is unaffected.
+- The rules are optional fields of a cell in the set's JSON, edited in Tile Maker: `auto_group` (a name) and `auto_left`, `auto_top`, `auto_right`, `auto_bottom` (cells of the same sheet that may go on that side). `ParseTileSheet` reads them into `TileSheet.AutoTiles`, skipping names that are not cells. The game ignores them.
+- Each of the four neighbors of the same set and group allows what its list facing the drawn tile names; a blank list allows anything. One of the tiles allowed by the **most** neighbors is picked at random, so neighbors that disagree still give a tile. Only the neighbor's list counts, not the candidate's own.
+- The selected tile is drawn as it is when it has no group, or no neighbor has a list to follow. Neighbors are never changed.
+- Pressing on a tile that is already one of the choices swaps it for another. A drag keeps such tiles: `PaintTiles` repaints the previous tile on every mouse move, so it rerolls only the first tile of a stroke.
 
 ## Regions
 These apply in Regions mode, apart from the list and its buttons, which always work.
@@ -38,38 +51,40 @@ Plan: `agent_docs/plans/december_2026/editor_secondary_regions/plan.md`.
 ### Secondary region files
 `src/Content/World/Regions/<name>.secondary`, one per Secondary Region, beside the `.region` files and following the same folder rules (a `.secondary` file that matches no region is removed, others are left alone; temp file then move). A broken file is refused at launch with its path. Files are read in file-name order.
 
-Format (version 1), little-endian; `n` and `m` are the lengths of the name and the sheet name:
+Format (version 3), little-endian; `n` is the length of the name. **Versions 1 and 2** (still read) have one sheet name (u8 length, UTF-8) where version 3 has the list and no mask flag: the version tells whether a mask follows (2) or not (1). Writers write only version 3:
 
 | Content | Type |
 |---|---|
 | magic `BWSR` | 4 ASCII |
-| format version, `1` | u16 |
+| format version, `3` | u16 |
 | `n`, then the region name | u8, UTF-8 |
 | Order (never 0) | i32 |
 | Parallax X, Parallax Y | f64, f64 |
 | repeat flags: bit 0 X, bit 1 Y | u8 |
 | bounds: x, y | i32, i32 |
 | bounds: width, height | u16, u16 |
-| `m`, then the tile sheet name | u8, UTF-8 |
+| `c`, then `c` tile sheet names, different, in slot order (see the `.region` format for the tile number) | u8, then u8 length + UTF-8 each |
+| 1 if a mask follows the tiles, else 0 | u8 |
 | stored tiles' top-left x, y (world tiles) | i32, i32 |
 | stored tiles' width and height | u16, u16 |
-| the stored tile ids, row-major | u16 each |
+| the stored tile numbers, row-major | u16 each |
 
 The stored tiles are the smallest rectangle holding the non-empty tiles of the bounds (0 x 0, at the bounds' corner, when all are empty), so a mostly empty region is small. `ReadSecondaryRegion` rebuilds a full-size map and rejects another magic or version, Order 0, stored tiles outside the bounds, and a short or overlong file. `WriteSecondaryRegion` and `ReadSecondaryRegion` are in `Beacon.Core/Commands/World/`, for the game to read.
 
-**Mask (version 2).** A region may have a binary mask over its full bounds, to keep its tiles from showing "outside" (an interior). A file without a mask stays version 1; one with at least one masked tile is version 2 and appends, after the stored tiles, `ceil(width * height / 8)` bytes: one bit per tile of the bounds, row-major, low bit first, set = masked. Nothing is saved for a region with no masked tile. **Every tile outside the region's bounds is always masked**; that is implied, never stored.
+**Mask.** A region may have a binary mask over its full bounds, to keep its tiles from showing "outside" (an interior). A file whose mask flag is 1 (a region with at least one masked tile) appends, after the stored tiles, `ceil(width * height / 8)` bytes: one bit per tile of the bounds, row-major, low bit first, set = masked. Nothing is saved for a region with no masked tile. **Every tile outside the region's bounds is always masked**; that is implied, never stored.
 
 **In the game** `ParseWorldSecondaryRegions` passes the mask to `TileLayer.Mask` (anchored at the bounds' corner; a region with no stored mask gets an all-clear one, so its outside is still hidden). `PlaceLayerTiles` already cuts a layer's tiles at the Main Layer's tile borders, so it drops the pieces whose Main Layer tile (`LightTile`) is masked or outside the mask's extent: the mask scrolls with the Main Layer while the tiles scroll with their parallax.
 
 **In the editor**, Secondary Regions mode has an **Edit Mask** button in the properties panel (it toggles `EditorState.EditingMask`; leaving the mode ends it). While editing, masked tiles of the selected region, and everything outside its bounds, show purple (`DrawSecondaryMask`), left-drag masks and right-drag unmasks (`PaintTiles` -> `SetSecondaryMask`, the single mutator of `EditorState.SecondaryMasks`); middle-drag pans. Renaming and deleting a region carry its mask along.
 
 ## Drawing into Secondary Regions
-- Tiles mode has a **Draw on** dropdown above the palette: **Main Layer** (default, `EditorState.DrawTarget` null) or a Secondary Region by name. The list is read (`ListDrawTargets`) whenever the panel is shown or opened; a target whose region is gone reverts to the Main Layer. Changing it never modifies the document.
+- In Tiles mode the region list holds the main regions, then the Secondary Regions (labelled "(secondary)", so equal names differ), from `ListRegionEntries`; `PickRegionEntry` applies a pick and keeps at most one selected. The selected region is the one drawn in: `EditorState.DrawTarget` is derived from it (the selected Secondary Region's name, else null for the Main Layer), so there is no Draw on dropdown. Entering Tiles mode runs `NarrowSelectionToOne`, keeping the selection of the mode just left. Selecting never modifies the document.
+- `PaintTiles` changes only tiles inside the selected region's bounds (main or secondary); with nothing selected it does nothing and the palette panel says to select a region. `ActiveIsSecondary` / `ActiveRegions` / `ActiveSelected` follow the selected kind in Tiles mode, so Rename, Delete and Escape work on either kind.
 - With a Secondary Region as the target, `PaintTiles` sends left-drag (selected tile) and right-drag (erase to 0) to `SetSecondaryTile`, the single mutator of `EditorState.SecondaryTiles` while painting; tiles outside the region's bounds are ignored. `DrawSecondaryTiles` shows the Secondary Regions' tiles on the map (see Layer visibility).
 - Tiles are kept at world positions, so moving or resizing a region leaves them in place; `EndRegionDrag` drops those that no longer fit inside. Renaming a Secondary Region carries its tiles and target along. Saving trims them as in the file format above.
 
 ## Layer visibility
-- Tiles mode has a **Show** dropdown under **Draw on** (`EditorState.LayerVisibility`, a view setting never saved and never marking the document unsaved, set by `SetLayerVisibility`): Show All Regions (default), Show Other Regions Faded, Show Active Region Only. The active layer is the Draw on choice; the Main Layer follows the same rule as the Secondary Regions (`ResolveLayerOpacity`: 1, `Faded` 0.3 or 0).
+- Tiles mode has a **Show** dropdown in the palette panel (`EditorState.LayerVisibility`, a view setting never saved and never marking the document unsaved, set by `SetLayerVisibility`): Show All Regions (default), Show Other Regions Faded, Show Active Region Only. The active layer is the selected region's (the Main Layer when a main region or none is selected); the Main Layer follows the same rule as the Secondary Regions (`ResolveLayerOpacity`: 1, `Faded` 0.3 or 0).
 - `DrawMainLayerFade` fades or hides the Main Layer by covering the drawn map with the background color at the matching alpha. `DrawSecondaryTiles` then draws every visible Secondary Region by ascending Order, with a color matrix (art) or alpha brush (flat colors), and only the tiles in view. Limitation: all Secondary Regions draw in front of the Main Layer, whatever their Order, as the Main Layer's bitmap is opaque.
 
 ## Beacons
@@ -121,26 +136,27 @@ At launch the editor generates the world and lays each region's file over it, so
 - Each file is written under a temporary `.tmp` name and moved into place, so a failed save leaves no half-written `.region`.
 - A file that cannot be written or removed stops the save with an error naming it, and the document stays unsaved. Files handled before it keep their new content; saving again finishes the job.
 
-### Format (version 1)
-Little-endian. `n` is the length of the sheet name, `w` and `h` the size in tiles.
+### Format (version 2)
+Little-endian. `c` is the number of tile sheets, `n` the total size of their names with their length bytes, `w` and `h` the size in tiles. **Version 1** (still read; one sheet name, a u8 length then UTF-8, where version 2 has the list) was written before a region could list several sets; writers write only version 2.
 
 | Offset | Bytes | Type | Content |
 |---|---|---|---|
 | 0 | 4 | ASCII | magic `BWRG` |
-| 4 | 2 | u16 | format version, `1` |
-| 6 | 1 | u8 | `n` |
-| 7 | `n` | UTF-8 | tile sheet name, `tiles` |
+| 4 | 2 | u16 | format version, `2` |
+| 6 | 1 | u8 | `c`, 1 to 64 |
+| 7 | `n` | u8 length + UTF-8, `c` times | tile sheet names, different, in slot order |
 | 7 + `n` | 4 | i32 | origin x, in tiles |
 | 11 + `n` | 4 | i32 | origin y, in tiles (down is positive, sea level 0) |
 | 15 + `n` | 2 | u16 | `w` |
 | 17 + `n` | 2 | u16 | `h` |
-| 19 + `n` | `w` x `h` x 2 | u16 each | tile ids, row-major: the tile `x` right and `y` down of the origin is number `y * w + x` |
+| 19 + `n` | `w` x `h` x 2 | u16 each | tile numbers, row-major: the tile `x` right and `y` down of the origin is number `y * w + x` |
 
-- With the `tiles` sheet the header is 24 bytes. Ids are 0 empty, 1 ground (AA) and 18 water (CB).
+- A **tile number** is `slot * 1024 + cell` (`TileId`, the only place that does the arithmetic): the cell is the id in the sheet (1 to 676; 0 is empty) and the slot indexes the file's own list of sheets. Slot 0 keeps the old ids, 1 is ground (AA) and 18 water (CB) of `tiles`. A sheet may be listed without any tile using it; `ReadRegionTileMap` rejects a tile whose slot is past the list and an empty cell in a slot above 0.
 - Tiles of a region that reach outside the generated world are empty.
 - `WriteRegionTileMap` and `ReadRegionTileMap` are the whole format and are in `Beacon.Core/Commands/World/`. `ReadRegionTileMap` returns a `TileRegion` (indexed `[x, y]`) and rejects another magic or version, and a file shorter or longer than its header says.
 
 ## Loading in the game
+- The game loads `tiles` and every other tile set a region file's tiles use (`ListWorldTileSets` in Core collects the names from the `.region` and `.secondary` files; `LoadTileSheet` in the web host and `BakeWorldLight` in the baker load them). `Beacon.Web.csproj` embeds every `src/Content/*.pixels.json` and `*.pixels.png` by pattern, so a set made in Tile Maker works after a rebuild with no project edit. A set that is used but missing or broken fails the load (and the bake), naming it.
 - `Beacon.Web.csproj` embeds `src/Content/World/*.json` `Regions/*.region` `Regions/*.secondary` and `beacons.light`, so a save shows up in the game after the game is rebuilt; the build first rebakes the light of the Beacons the edit changed (see "Light cache" in `beacon_light.md`).
 - `LoadWorld` (at launch, and on key 0) reads them; `ParseWorld` reads every region, places those near the spawn (see "Streaming" in `tile_regions.md`) and places every Beacon; `LoadLightCache` then takes each Beacon's light from `beacons.light` (see "Light cache" in `beacon_light.md`). The player spawns on the first Beacon's tile and falls to the ground below. `ParseWorldSecondaryRegions` then turns every embedded `.secondary` file into a tile layer (see "Secondary Regions" in `tile_layers.md`). There are no enemies.
 - The load fails, naming the file, for a missing or broken file, a `beacons.json` with no Beacons, a `.region` file that does not cover its `regions.json` bounds, or a `beacons.light` that lacks a Beacon or is out of date for one (the editor does not rebake it; building the game does).
@@ -158,5 +174,6 @@ Little-endian. `n` is the length of the sheet name, `w` and `h` the size in tile
 - The save and close conventions are copied from the Region Editor; no code is shared.
 - `GenerateWorld` (settings → world and overview) is the entry point for changing settings at runtime; `OpenWorld` only reads the files and calls it.
 - Zoomed out, every tile but water has the ground's flat color.
-- Below 8 px per tile `DrawWorldView` scales a one-pixel-per-tile overview bitmap. From 8 up it fills runs of each tile id with a texture brush of the tile's art; drawing tile by tile would be too slow.
+- Below 8 px per tile `DrawWorldView` scales a one-pixel-per-tile overview bitmap. From 8 up it draws each tile with `DrawImage` and nearest-neighbor scaling. Do not go back to a scaled `TextureBrush`: it ignores `InterpolationMode` and blurs the art. `LoadTileImage` makes the sheets premultiplied, which roughly halves the time (about 65 ms for a full 1920x1080 at 8 px, 6 ms at 16).
+- Magenta (`TileSheet.TransparentColor`) in a tile picture is transparent: `LoadTileImage` clears it here, `HideTransparentColor` in the game.
 - `Views/` only wires input to Commands and is not unit tested.

@@ -1,12 +1,12 @@
 namespace Beacon.WorldMapEditor.Commands.Files;
 
 /// <summary>
-/// Reads the <c>&lt;name&gt;.region</c> file of each region that has one. A broken file throws
-/// <see cref="FormatException"/> naming it.
+/// Reads the <c>&lt;name&gt;.region</c> file of each region that has one. A broken file, or one that lists a tile set that
+/// is not in <c>catalog</c> (when given), throws <see cref="FormatException"/> naming it.
 /// </summary>
 public sealed class ReadRegionTileMaps(ReadRegionTileMap read)
 {
-    public List<TileRegion> Execute(IReadOnlyList<WorldRegion> regions, string folder)
+    public List<TileRegion> Execute(IReadOnlyList<WorldRegion> regions, string folder, IReadOnlyCollection<string>? catalog = null)
     {
         var maps = new List<TileRegion>();
         foreach (var region in regions)
@@ -19,7 +19,9 @@ public sealed class ReadRegionTileMaps(ReadRegionTileMap read)
 
             try
             {
-                maps.Add(read.Execute(File.ReadAllBytes(path)));
+                var map = read.Execute(File.ReadAllBytes(path));
+                TileSlots.CheckListed(sheets: map.Sheets, catalog);
+                maps.Add(map);
             }
             catch (FormatException exception)
             {

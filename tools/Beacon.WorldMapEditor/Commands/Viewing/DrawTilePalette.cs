@@ -1,6 +1,8 @@
 namespace Beacon.WorldMapEditor.Commands.Viewing;
 
-/// <summary>Draws every tile of the sheet, laid out as in the sheet, and outlines the selected one.</summary>
+/// <summary>
+/// Draws every tile of a tile set, laid out as in its sheet, and outlines the selected tile if it is of this set.
+/// </summary>
 public sealed class DrawTilePalette(WorldImages images)
 {
     /// <summary>A tile's width and height in the palette, in screen pixels.</summary>
@@ -8,9 +10,9 @@ public sealed class DrawTilePalette(WorldImages images)
 
     public static readonly Color SelectionColor = Color.FromArgb(alpha: 255, red: 255, green: 200, blue: 0);
 
-    public void Execute(Graphics graphics, EditorState state)
+    public void Execute(Graphics graphics, EditorState state, string set = TileSheet.DefaultName)
     {
-        if (state.TileSheet is not { } sheet || images.TileSheet is not { } art)
+        if (state.TileSheetOf(set) is not { } sheet || images.TileSetImage(set) is not { } art)
         {
             return;
         }
@@ -28,10 +30,11 @@ public sealed class DrawTilePalette(WorldImages images)
             );
         }
 
-        if (sheet.Types.ContainsKey(state.SelectedTile))
+        if (state.TileSetNames.IndexOf(set) == TileId.Slot(state.SelectedTile)
+            && sheet.Types.ContainsKey(TileId.Cell(state.SelectedTile)))
         {
             // Inside the cell, so that the grid's own edge cannot clip it.
-            var outline = Cell(sheet, id: state.SelectedTile);
+            var outline = Cell(sheet, id: TileId.Cell(state.SelectedTile));
             outline.Inflate(width: -2, height: -2);
             graphics.PixelOffsetMode = PixelOffsetMode.Default;
             using var pen = new Pen(SelectionColor, width: 4);

@@ -18,6 +18,8 @@ public class WorldMapEditorCodingGuidelines() : ToolCodingGuidelines(
         [typeof(RegionDrag)] = "a data record created by BeginRegionDrag",
         [typeof(RegionDragHandle)] = "a value, not a Model",
         [typeof(BeaconDrag)] = "a data record created by BeginBeaconDrag",
+        [typeof(RegionEntry)] = "a data record created by ListRegionEntries",
+        [typeof(RegionList)] = "a data record created by ListRegionEntries",
         [typeof(RegionGhost)] = "a data record created by ContinueRegionDrag",
     },
     unmirrored: new Dictionary<string, string>()

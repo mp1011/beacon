@@ -23,6 +23,7 @@ public sealed class WorldCanvas : Panel
     private readonly ContinueRegionDrag _continueRegionDrag;
     private readonly EndRegionDrag _endRegionDrag;
     private readonly PaintTiles _paintTiles;
+    private readonly AddUsedTileSets _addUsedTileSets;
     private readonly DrawSecondaryTiles _drawSecondaryTiles;
     private readonly DrawSecondaryMask _drawSecondaryMask;
     private readonly DrawMainLayerFade _drawMainLayerFade;
@@ -52,6 +53,7 @@ public sealed class WorldCanvas : Panel
         ContinueRegionDrag continueRegionDrag,
         EndRegionDrag endRegionDrag,
         PaintTiles paintTiles,
+        AddUsedTileSets addUsedTileSets,
         DrawSecondaryTiles drawSecondaryTiles,
         DrawSecondaryMask drawSecondaryMask,
         DrawMainLayerFade drawMainLayerFade,
@@ -75,6 +77,7 @@ public sealed class WorldCanvas : Panel
         _continueRegionDrag = continueRegionDrag;
         _endRegionDrag = endRegionDrag;
         _paintTiles = paintTiles;
+        _addUsedTileSets = addUsedTileSets;
         _drawSecondaryTiles = drawSecondaryTiles;
         _drawSecondaryMask = drawSecondaryMask;
         _drawMainLayerFade = drawMainLayerFade;
@@ -135,7 +138,7 @@ public sealed class WorldCanvas : Panel
             _fitWorldView.Execute(_view, canvas: ClientSize, world);
         }
 
-        _drawWorldView.Execute(e.Graphics, canvas: ClientSize, world, _view);
+        _drawWorldView.Execute(e.Graphics, canvas: ClientSize, _state, _view);
         _drawMainLayerFade.Execute(e.Graphics, canvas: ClientSize, _state);
         _drawSecondaryTiles.Execute(e.Graphics, canvas: ClientSize, _state, _view);
         _drawSecondaryMask.Execute(e.Graphics, canvas: ClientSize, _state, _view);
@@ -267,6 +270,9 @@ public sealed class WorldCanvas : Panel
         if (e.Button == _stroke)
         {
             _stroke = MouseButtons.None;
+            // Erasing to water in a region that does not list tiles brings tiles in.
+            _addUsedTileSets.Execute(_state);
+            MapEdited();
         }
         else if (e.Button == MouseButtons.Middle || (e.Button == MouseButtons.Right && _dragFrom is not null))
         {

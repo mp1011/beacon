@@ -1,5 +1,5 @@
 ---
-status: Ready for Review
+status: Done
 subtask_of: plans/december_2026/tile_maker/tileset_builder/plan.md
 ---
 

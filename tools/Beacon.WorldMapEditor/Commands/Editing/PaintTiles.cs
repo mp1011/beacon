@@ -2,9 +2,13 @@ namespace Beacon.WorldMapEditor.Commands.Editing;
 
 /// <summary>
 /// Draws the selected tile, or erases to water from sea level down and to empty above it, on every tile from the previous one to
-/// the one under a screen point. In Secondary Regions mode while a mask is being edited, it masks the tiles (erasing unmasks them) and draws nothing. With a Secondary Region as the draw target the tiles go into it alone and erasing leaves empty. Returns the tile reached, to be passed as the previous one of the next call.
+/// the one under a screen point. In Secondary Regions mode while a mask is being edited, it masks the tiles (erasing unmasks them) and draws nothing. Only tiles inside the selected region (of either kind) change, and with none selected nothing does. In a Secondary Region the tiles go into it alone and erasing leaves empty. With <see cref="EditorState.AutoTiles"/> on, <see cref="ChooseAutoTile"/> picks each drawn tile, rerolling only the first of a stroke (no previous tile). Returns the tile reached, to be passed as the previous one of the next call.
 /// </summary>
-public sealed class PaintTiles(SetWorldTile setTile, SetSecondaryTile setSecondaryTile, SetSecondaryMask setSecondaryMask)
+public sealed class PaintTiles(
+    SetWorldTile setTile,
+    SetSecondaryTile setSecondaryTile,
+    SetSecondaryMask setSecondaryMask,
+    ChooseAutoTile chooseAutoTile)
 {
     public TileCoordinate Execute(EditorState state, WorldView view, Point screen, TileCoordinate? previous, bool erase)
     {
@@ -29,14 +33,23 @@ public sealed class PaintTiles(SetWorldTile setTile, SetSecondaryTile setSeconda
 
             if (state.DrawTarget is { } target)
             {
-                setSecondaryTile.Execute(state, region: target, tile, id: erase ? 0 : state.SelectedTile);
+                setSecondaryTile.Execute(state, region: target, tile, id: erase ? 0 : Drawn(state, tile, previous));
+                continue;
+            }
+
+            if (state.ActiveSelected < 0 || state.ActiveSelected >= state.ActiveRegions.Count
+                || !state.ActiveRegions[state.ActiveSelected].Bounds.Contains(x: tile.X, y: tile.Y))
+            {
                 continue;
             }
 
             var erased = tile.Y >= 0 ? WorldTiles.Water : WorldTiles.Empty;
-            setTile.Execute(state, tile, id: erase ? erased : state.SelectedTile);
+            setTile.Execute(state, tile, id: erase ? erased : Drawn(state, tile, previous));
         }
 
         return reached;
     }
+
+    private int Drawn(EditorState state, TileCoordinate tile, TileCoordinate? previous) =>
+        state.AutoTiles ? chooseAutoTile.Execute(state, tile, reroll: previous is null) : state.SelectedTile;
 }

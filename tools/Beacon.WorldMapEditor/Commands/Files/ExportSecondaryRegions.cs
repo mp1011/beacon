@@ -9,15 +9,17 @@ public sealed class ExportSecondaryRegions(WriteSecondaryRegion write)
 {
     public const string Extension = ".secondary";
 
-    private static int TileId(Dictionary<TileCoordinate, int>? own, int x, int y) =>
+    private static int TileAt(Dictionary<TileCoordinate, int>? own, int x, int y) =>
         own is not null && own.TryGetValue(key: new TileCoordinate(X: x, Y: y), value: out var id) ? id : 0;
 
     public (int Written, int Removed) Execute(
         IReadOnlyList<WorldRegion> regions,
         IReadOnlyDictionary<string, Dictionary<TileCoordinate, int>> tiles,
         string folder,
-        IReadOnlyDictionary<string, HashSet<TileCoordinate>>? masks = null)
+        IReadOnlyDictionary<string, HashSet<TileCoordinate>>? masks = null,
+        IReadOnlyList<string>? catalog = null)
     {
+        catalog ??= [TileSheet.DefaultName];
         ExportRegionTileMaps.Naming(path: folder, action: () => Directory.CreateDirectory(folder));
 
         var kept = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -27,10 +29,15 @@ public sealed class ExportSecondaryRegions(WriteSecondaryRegion write)
             tiles.TryGetValue(key: region.Name, value: out var own);
             HashSet<TileCoordinate>? masked = null;
             masks?.TryGetValue(key: region.Name, value: out masked);
+            var (sheets, toFile) = TileSlots.ForFile(
+                regionSets: region.Sets,
+                catalog,
+                numbers: own?.Values ?? Enumerable.Empty<int>()
+            );
             var bytes = write.Execute(
                 region,
-                sheet: TileSheet.DefaultName,
-                tileAt: (x, y) => TileId(own, x, y),
+                sheets,
+                tileAt: (x, y) => toFile(TileAt(own, x, y)),
                 maskAt: masked is null ? null : (x, y) => masked.Contains(new TileCoordinate(X: x, Y: y))
             );
             ExportRegionTileMaps.Naming(path, action: () => ExportRegionTileMaps.Replace(path, bytes));

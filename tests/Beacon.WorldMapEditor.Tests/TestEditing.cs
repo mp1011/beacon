@@ -7,7 +7,8 @@ internal static class TestEditing
         generateSurface: new GenerateWorldSurface(new DrawMountains()),
         generateTiles: new GenerateWorldTiles(),
         renderOverview: new RenderWorldOverview(),
-        images
+        images,
+        addUsedTileSets: new AddUsedTileSets()
     );
 
     /// <summary>A clean state showing the test settings' world.</summary>
@@ -67,6 +68,24 @@ internal static class TestEditing
         return state;
     }
 
+    /// <summary>A Tiles-mode state with a main and a secondary region both named <c>same</c>, the secondary one selected, with a tile and a mask.</summary>
+    public static EditorState TilesWithSameName()
+    {
+        var state = new EditorState { Mode = EditorMode.Tiles };
+        state.Regions.Add(TestEditing.Region(name: "same", x: 50, y: 0));
+        state.SecondaryRegions.Add(
+            new WorldRegion(
+                Name: "same",
+                Bounds: new Rectangle(x: 0, y: 0, width: 5, height: 5),
+                Layer: new SecondaryLayer()
+            )
+        );
+        state.SecondaryTiles["same"] = new Dictionary<TileCoordinate, int> { [new TileCoordinate(X: 1, Y: 1)] = 7 };
+        state.SecondaryMasks["same"] = [new TileCoordinate(X: 1, Y: 1)];
+        new PickRegionEntry(new ListRegionEntries(), keepTile: new KeepSelectedTileListed()).Execute(state, row: 1);
+        return state;
+    }
+
     /// <summary>An unsaved state with one region, whose files belong in the folder.</summary>
     public static EditorState Unsaved(string folder)
     {
@@ -82,13 +101,14 @@ internal static class TestEditing
         return state;
     }
 
-    public static BeginRegionDrag BeginDrag() => new(new FindRegionHandle(), new SelectWorldRegion());
+    public static BeginRegionDrag BeginDrag() => new(new FindRegionHandle(), new SelectWorldRegion(new KeepSelectedTileListed()));
 
     public static ContinueRegionDrag ContinueDrag() => new(new CheckWorldRegionPlacement());
 
     public static AddWorldRegion Add() => new(
         checkName: new CheckWorldRegionName(),
-        checkPlacement: new CheckWorldRegionPlacement()
+        checkPlacement: new CheckWorldRegionPlacement(),
+        addUsedTileSets: new AddUsedTileSets()
     );
 
     public static ParseWorldRegions ParseRegions() =>
@@ -109,7 +129,9 @@ internal static class TestEditing
 
     public static SetWorldTile SetTile(WorldImages images) => new(images);
 
-    public static OpenWorld Open(WorldImages images, DarkLevelBands? bands = null) => new(
+    public static OpenWorld Open(WorldImages images, DarkLevelBands? bands = null) => Open(images, new TileMap(), bands);
+
+    public static OpenWorld Open(WorldImages images, TileMap tileMap, DarkLevelBands? bands = null) => new(
         parseSettings: new ParseWorldGenerationSettings(new ValidateWorldGenerationSettings()),
         generateWorld: GenerateWorld(images),
         images,
@@ -119,7 +141,14 @@ internal static class TestEditing
         parseBeacons: new ParseWorldBeacons(),
         parseBands: new ParseDarkLevelBands(bands ?? new DarkLevelBands()),
         loadBeaconArt: new LoadBeaconArt(new ParseSpriteSheet(), images),
-        loadTileSheet: LoadTileSheet(),
+        loadTileSheet: new LoadTileSheet(tileMap, new ParseTileSheet(tileMap)),
+        loadTileImage: new LoadTileImage(),
+        loadCatalog: new LoadTileSetCatalog(
+            tileMap,
+            new ParseTileSheet(tileMap),
+            images,
+            loadImage: new LoadTileImage()
+        ),
         readSecondary: new ReadSecondaryRegions(new ReadSecondaryRegion())
     );
 
@@ -173,6 +202,21 @@ internal static class TestEditing
             elementSelector: _ => TileType.Solid
         )
     );
+
+    /// <summary>An auto tile rule of the group <c>g</c>, unless another is named.</summary>
+    public static AutoTileRule AutoRule(
+        int[]? left = null,
+        int[]? top = null,
+        int[]? right = null,
+        int[]? bottom = null,
+        string group = "g"
+    ) => new(group)
+    {
+        Left = left ?? [],
+        Top = top ?? [],
+        Right = right ?? [],
+        Bottom = bottom ?? [],
+    };
 
     public static SettingField Field(string name) => SettingFields.All.Single(field => field.Name == name);
 }

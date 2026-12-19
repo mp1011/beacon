@@ -81,7 +81,7 @@ public sealed class OpenWorldTests : IDisposable
         var region = new WorldRegion(Name: "sky", Bounds: bounds, Layer: layer);
         File.WriteAllBytes(
             path: Path.Combine(folder, "sky.secondary"),
-            bytes: new WriteSecondaryRegion().Execute(region, sheet: "tiles", tileAt: (_, _) => 0)
+            bytes: new WriteSecondaryRegion().Execute(region, sheets: ["tiles"], tileAt: (_, _) => 0)
         );
         var state = new EditorState();
         using var images = new WorldImages();
@@ -250,5 +250,136 @@ public sealed class OpenWorldTests : IDisposable
 
         Assert.Equal(expected: state.SecondaryTiles["sky"], actual: reopened.SecondaryTiles["sky"]);
         Assert.Empty(reopened.SecondaryTiles["empty"]);
+    }
+
+    /// <summary>Writes a tile set of its own beside the tiles, as Tile Maker does.</summary>
+    private void WriteTileSet(string name)
+    {
+        File.WriteAllText(
+            path: Path.Combine(_content, name + ".pixels.json"),
+            contents: """{ "AA": { "type": "solid" }, "AB": { "type": "background" } }"""
+        );
+        using var sheet = new Bitmap(width: 32, height: 16);
+        sheet.Save(filename: Path.Combine(_content, name + ".pixels.png"), format: ImageFormat.Png);
+    }
+
+    [Fact]
+    public void RestoresTheListedTileSetsOfMainAndSecondaryRegionsAfterTheyAreSaved()
+    {
+        WriteContent("""{ "regions": { "a": "0,0,20,20" } }""");
+        WriteTileSet("rock");
+        WriteTileSet("temple");
+        var folder = Path.Combine(_content, path2: "World", path3: "Regions");
+        string[] catalog = ["tiles", "rock", "temple"];
+        var main = new WorldRegion(
+            Name: "a",
+            Bounds: new Rectangle(x: 0, y: 0, width: 20, height: 20),
+            TileSets: ["temple", "tiles", "rock"]
+        );
+        var sky = new WorldRegion(
+            Name: "sky",
+            Bounds: new Rectangle(x: 3, y: -20, width: 30, height: 16),
+            Layer: new SecondaryLayer(),
+            TileSets: ["tiles", "temple"]
+        );
+        var rockTile = TileId.Pack(slot: 1, cell: 2);
+        var world = new WorldTiles(TopY: -30, Tiles: new int[40, 60]);
+        world.Tiles[5, 30] = rockTile;
+        var skyTiles = new Dictionary<string, Dictionary<TileCoordinate, int>>
+        {
+            ["sky"] = new() { [new TileCoordinate(X: 4, Y: -19)] = TileId.Pack(slot: 2, cell: 1) },
+        };
+        TestEditing.Export().Execute(regions: [main], world, folder, catalog);
+        new ExportSecondaryRegions(new WriteSecondaryRegion()).Execute(
+            regions: [sky],
+            tiles: skyTiles,
+            folder,
+            catalog: catalog
+        );
+        var state = new EditorState();
+        using var images = new WorldImages();
+
+        TestEditing.Open(images).Execute(state, contentDirectory: _content);
+
+        Assert.Equal(expected: catalog, actual: state.TileSetNames);
+        Assert.Equal(expected: ["temple", "tiles", "rock"], actual: state.Regions[0].Sets);
+        Assert.Equal(expected: ["tiles", "temple"], actual: state.SecondaryRegions[0].Sets);
+        Assert.Equal(expected: rockTile, actual: state.World!.At(x: 5, y: 0));
+        Assert.Equal(expected: TileId.Pack(slot: 2, cell: 1), actual: state.SecondaryTiles["sky"].Values.Single());
+        Assert.False(state.Dirty);
+    }
+
+    private static WorldRegion Listing(string name, int x, string[] sets) => new(
+        Name: name,
+        Bounds: new Rectangle(x, y: 0, width: 20, height: 20),
+        TileSets: sets
+    );
+
+    [Fact]
+    public void RestoresEveryTileWhateverTheOrderOfSetsInEachRegionAndAfterAnUnusedSetIsRemoved()
+    {
+        WriteContent("""{ "regions": { "a": "0,0,20,20", "b": "25,0,20,20" } }""");
+        WriteTileSet("rock");
+        WriteTileSet("temple");
+        var folder = Path.Combine(_content, path2: "World", path3: "Regions");
+        string[] catalog = ["tiles", "rock", "temple"];
+        var a = Listing(name: "a", x: 0, sets: ["tiles", "rock", "temple"]);
+        var b = Listing(name: "b", x: 25, sets: ["temple", "rock", "tiles"]);
+        var rock = TileId.Pack(slot: 1, cell: 2);
+        var temple = TileId.Pack(slot: 2, cell: 1);
+        var world = new WorldTiles(TopY: -30, Tiles: new int[50, 60]);
+        world.Tiles[5, 30] = rock;
+        world.Tiles[6, 30] = temple;
+        world.Tiles[30, 30] = rock;
+        world.Tiles[31, 30] = temple;
+        // The unused set listed before a used one is gone from a, so the file's slots no longer match the editor's.
+        a = a with { TileSets = ["tiles", "temple"] };
+        world.Tiles[5, 30] = temple;
+        TestEditing.Export().Execute(regions: [a, b], world, folder, catalog);
+        var state = new EditorState();
+        using var images = new WorldImages();
+
+        TestEditing.Open(images).Execute(state, contentDirectory: _content);
+
+        Assert.Equal(expected: temple, actual: state.World!.At(x: 5, y: 0));
+        Assert.Equal(expected: temple, actual: state.World.At(x: 6, y: 0));
+        Assert.Equal(expected: rock, actual: state.World.At(x: 30, y: 0));
+        Assert.Equal(expected: temple, actual: state.World.At(x: 31, y: 0));
+        Assert.Equal(expected: ["tiles", "temple"], actual: state.Regions[0].Sets);
+        Assert.Equal(expected: ["temple", "rock", "tiles"], actual: state.Regions[1].Sets);
+    }
+
+    [Theory]
+    [InlineData("a.region")]
+    [InlineData("sky.secondary")]
+    public void RefusesARegionFileThatListsAMissingTileSetNamingBoth(string file)
+    {
+        WriteContent("""{ "regions": { "a": "0,0,20,20" } }""");
+        var folder = Directory.CreateDirectory(Path.Combine(_content, path2: "World", path3: "Regions")).FullName;
+        var bounds = new Rectangle(x: 0, y: 0, width: 20, height: 20);
+        File.WriteAllBytes(
+            path: Path.Combine(folder, "a.region"),
+            bytes: new WriteRegionTileMap().Execute(
+                bounds,
+                sheets: file == "a.region" ? ["tiles", "gone"] : ["tiles"],
+                tileAt: (_, _) => 0
+            )
+        );
+        File.WriteAllBytes(
+            path: Path.Combine(folder, "sky.secondary"),
+            bytes: new WriteSecondaryRegion().Execute(
+                new WorldRegion(Name: "sky", Bounds: bounds, Layer: new SecondaryLayer()),
+                sheets: file == "sky.secondary" ? ["gone"] : ["tiles"],
+                tileAt: (_, _) => 0
+            )
+        );
+        using var images = new WorldImages();
+
+        var error = Assert.Throws<FormatException>(
+            () => TestEditing.Open(images).Execute(new EditorState(), contentDirectory: _content)
+        );
+
+        Assert.Contains(expectedSubstring: file, actualString: error.Message);
+        Assert.Contains(expectedSubstring: "gone", actualString: error.Message);
     }
 }

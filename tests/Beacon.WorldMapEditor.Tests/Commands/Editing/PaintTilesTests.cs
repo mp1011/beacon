@@ -9,7 +9,15 @@ public sealed class PaintTilesTests : IDisposable
     public PaintTilesTests()
     {
         _state = TestEditing.State(_images);
-        _paint = new PaintTiles(TestEditing.SetTile(_images), new SetSecondaryTile(), new SetSecondaryMask());
+        _paint = new PaintTiles(
+            TestEditing.SetTile(_images),
+            new SetSecondaryTile(),
+            new SetSecondaryMask(),
+            new ChooseAutoTile(new Random(1))
+        );
+        _state.Mode = EditorMode.Tiles;
+        _state.Regions.Add(TestEditing.Region(name: "world", x: 0, y: -100, width: 50, height: 200));
+        _state.SelectedRegion = 0;
     }
 
     public void Dispose() => _images.Dispose();
@@ -91,6 +99,91 @@ public sealed class PaintTilesTests : IDisposable
         Assert.Equal(expected, actual: _state.World!.At(x: 3, y));
     }
 
+    /// <summary>Tile 2 may go right of 1 and 3, and 3 right of 2, all in one auto group.</summary>
+    private void UseAutoTiles()
+    {
+        _state.TileSheet = TestEditing.PaletteSheet() with
+        {
+            AutoTiles = new Dictionary<int, AutoTileRule>
+            {
+                [1] = TestEditing.AutoRule(right: [2]),
+                [2] = TestEditing.AutoRule(right: [3]),
+                [3] = TestEditing.AutoRule(right: [2]),
+            },
+        };
+        _state.SelectedTile = 1;
+        _state.AutoTiles = true;
+    }
+
+    private int[] DrawRow(int from, int to)
+    {
+        _paint.Execute(
+            _state,
+            View(),
+            screen: new Point(x: to, y: 0),
+            previous: new TileCoordinate(X: from, Y: -100),
+            erase: false
+        );
+        return [.. Enumerable.Range(start: from, count: to - from + 1).Select(x => _state.World!.At(x, y: -100))];
+    }
+
+    [Fact]
+    public void AStrokeWithAutoTilesFollowsTheRulesFromTileToTile()
+    {
+        UseAutoTiles();
+
+        Assert.Equal(expected: [1, 2, 3, 2], actual: DrawRow(from: 0, to: 3));
+    }
+
+    [Fact]
+    public void AStrokeWithAutoTilesOffDrawsTheSelectedTile()
+    {
+        UseAutoTiles();
+        _state.AutoTiles = false;
+
+        Assert.Equal(expected: [1, 1, 1], actual: DrawRow(from: 0, to: 2));
+    }
+
+    [Fact]
+    public void AStrokeWithAutoTilesFollowsTheRulesInASecondaryRegion()
+    {
+        SelectSky();
+        UseAutoTiles();
+
+        DrawRow(from: 2, to: 4);
+
+        var tiles = _state.SecondaryTiles["sky"];
+        Assert.Equal(expected: [1, 2, 3], actual: tiles.OrderBy(entry => entry.Key.X).Select(entry => entry.Value));
+    }
+
+    [Fact]
+    public void OnlyThePressRerollsATileThatIsAlreadyAValidChoice()
+    {
+        UseAutoTiles();
+        _state.TileSheet = _state.TileSheet! with
+        {
+            AutoTiles = new Dictionary<int, AutoTileRule>
+            {
+                [1] = TestEditing.AutoRule(right: [2, 3]),
+                [2] = TestEditing.AutoRule(),
+                [3] = TestEditing.AutoRule(),
+            },
+        };
+        var set = TestEditing.SetTile(_images);
+        set.Execute(_state, tile: new TileCoordinate(X: 0, Y: -100), id: 1);
+        set.Execute(_state, tile: new TileCoordinate(X: 1, Y: -100), id: 2);
+        var target = new TileCoordinate(X: 1, Y: -100);
+
+        for (var i = 0; i < 20; i++)
+        {
+            _paint.Execute(_state, View(), screen: new Point(x: 1, y: 0), previous: target, erase: false);
+            Assert.Equal(expected: 2, actual: _state.World!.At(x: 1, y: -100));
+        }
+
+        _paint.Execute(_state, View(), screen: new Point(x: 1, y: 0), previous: null, erase: false);
+        Assert.Equal(expected: 3, actual: _state.World!.At(x: 1, y: -100));
+    }
+
     private void SelectSky()
     {
         _state.SecondaryRegions.Add(
@@ -100,7 +193,8 @@ public sealed class PaintTilesTests : IDisposable
                 Layer: new SecondaryLayer()
             )
         );
-        _state.DrawTarget = "sky";
+        _state.SelectedRegion = -1;
+        _state.SelectedSecondary = 0;
     }
 
     [Fact]
@@ -134,5 +228,44 @@ public sealed class PaintTilesTests : IDisposable
         _paint.Execute(_state, View(), screen: new Point(x: 3, y: 0), previous: null, erase: true);
 
         Assert.Empty(_state.SecondaryTiles["sky"]);
+    }
+
+    [Fact]
+    public void AStrokeCrossingTheEdgeOfTheSelectedMainRegionChangesOnlyTheTilesInside()
+    {
+        _state.Regions[0] = TestEditing.Region(name: "world", x: 2, y: -100, width: 3, height: 5);
+
+        _paint.Execute(
+            _state,
+            View(),
+            screen: new Point(x: 6, y: 0),
+            previous: new TileCoordinate(X: 0, Y: -100),
+            erase: false
+        );
+
+        Assert.Equal(expected: [2, 3, 4], actual: _state.Painted.Keys.Select(tile => tile.X).Order());
+        Assert.False(_state.Painted.ContainsKey(new TileCoordinate(X: 5, Y: -100)));
+    }
+
+    [Fact]
+    public void WithNothingSelectedAStrokeChangesNothingAndLeavesTheDocumentClean()
+    {
+        _state.SelectedRegion = -1;
+        _state.Dirty = false;
+
+        _paint.Execute(_state, View(), screen: new Point(x: 3, y: 2), previous: null, erase: false);
+        _paint.Execute(_state, View(), screen: new Point(x: 3, y: 2), previous: null, erase: true);
+
+        Assert.Empty(_state.Painted);
+        Assert.False(_state.Dirty);
+    }
+
+    [Fact]
+    public void ErasingInsideTheSelectedMainRegionLeavesTilesOutsideItAlone()
+    {
+        TestEditing.SetTile(_images).Execute(_state, tile: new TileCoordinate(X: 60, Y: -90), id: WorldTiles.Ground);
+        _paint.Execute(_state, View(), screen: new Point(x: 60, y: 10), previous: null, erase: true);
+
+        Assert.Equal(expected: WorldTiles.Ground, actual: _state.World!.At(x: 60, y: -90));
     }
 }

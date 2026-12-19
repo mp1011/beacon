@@ -11,6 +11,7 @@ namespace Beacon.LightBaker.Commands;
 public sealed class BakeWorldLight(
     ParseLightSpreadTuning parseLightSpreadTuning,
     ParseTileSheet parseTileSheet,
+    ListWorldTileSets listWorldTileSets,
     ParseWorldRegions parseWorldRegions,
     ParseWorldBeacons parseWorldBeacons,
     ParseWorld parseWorld,
@@ -23,12 +24,6 @@ public sealed class BakeWorldLight(
         parseLightSpreadTuning.Execute(
             File.ReadAllText(Path.Combine(contentFolder, path2: "Config", path3: "light_spread.json"))
         );
-        parseTileSheet.Execute(
-            name: TileSheet.DefaultName,
-            image: "tiles.pixels.png",
-            json: File.ReadAllText(Path.Combine(contentFolder, path2: "tiles.pixels.json"))
-        );
-
         var folder = Path.Combine(contentFolder, path2: "World");
         var regions = parseWorldRegions.Execute(File.ReadAllText(Path.Combine(folder, path2: "regions.json")));
         var beacons = parseWorldBeacons.Execute(File.ReadAllText(Path.Combine(folder, path2: "beacons.json")));
@@ -38,6 +33,7 @@ public sealed class BakeWorldLight(
                 Path.Combine(folder, path2: "Regions", path3: region.Name + ".region")
             )
         );
+        LoadTileSets(contentFolder, regionFiles.Values, worldFolder: folder);
         parseWorld.Execute(regions, regionFiles, beacons);
 
         var file = Path.Combine(folder, path2: LoadLightCache.FileName);
@@ -54,6 +50,36 @@ public sealed class BakeWorldLight(
         }
 
         return (file, reused, traced, dropped, written, bytes.LongLength);
+    }
+
+    /// <summary>Loads each sheet the world's region files use, naming one that is missing or broken.</summary>
+    private void LoadTileSets(string contentFolder, IEnumerable<byte[]> regionFiles, string worldFolder)
+    {
+        var secondaryFiles = Directory.Exists(Path.Combine(worldFolder, path2: "Regions"))
+            ? Directory.GetFiles(Path.Combine(worldFolder, path2: "Regions"), searchPattern: "*.secondary")
+                .Order(StringComparer.Ordinal)
+                .Select(File.ReadAllBytes)
+                .ToList()
+            : [];
+        foreach (var name in listWorldTileSets.Execute(regionFiles, secondaryFiles))
+        {
+            try
+            {
+                parseTileSheet.Execute(
+                    name,
+                    image: name + ".pixels.png",
+                    json: File.ReadAllText(Path.Combine(contentFolder, path2: name + ".pixels.json"))
+                );
+            }
+            catch (Exception exception) when (
+                exception is IOException or UnauthorizedAccessException or FormatException or System.Text.Json.JsonException)
+            {
+                throw new FormatException(
+                    message: $"The tile set '{name}' cannot be loaded. {exception.Message}",
+                    innerException: exception
+                );
+            }
+        }
     }
 
     private List<CachedBeaconLight> Read(byte[]? bytes)

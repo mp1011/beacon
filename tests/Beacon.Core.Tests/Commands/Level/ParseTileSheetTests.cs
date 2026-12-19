@@ -54,6 +54,37 @@ public class ParseTileSheetTests
         Assert.Equal(expected: TileType.Solid, actual: _map.Sheets["tiles"].Types[TileSheet.WallTile]);
     }
 
+    [Fact]
+    public void ReadsAutoTileRulesAsCellIds()
+    {
+        Parse("""
+            {
+              "AA": {"type": "solid", "auto_group": "grass", "auto_right": ["AB", "BB"], "auto_bottom": ["BA"]},
+              "AB": {"type": "solid", "auto_group": "grass", "auto_left": ["AA"], "auto_top": ["BB"]},
+              "BA": {"type": "solid"},
+              "BB": {"type": "solid"}
+            }
+            """);
+
+        var rules = _map.Sheets["tiles"].AutoTiles;
+        Assert.Equal(expected: [1, 2], actual: rules.Keys.Order());
+        Assert.Equal(expected: "grass", actual: rules[1].Group);
+        Assert.Equal(expected: [2, 4], actual: rules[1].Right);
+        Assert.Equal(expected: [3], actual: rules[1].Bottom);
+        Assert.Empty(rules[1].Left);
+        Assert.Empty(rules[1].Top);
+        Assert.Equal(expected: [1], actual: rules[2].Left);
+        Assert.Equal(expected: [4], actual: rules[2].Top);
+    }
+
+    [Fact]
+    public void SkipsAutoTilesThatAreNotCellsOfTheSheet()
+    {
+        Parse("""{ "AA": {"type": "solid", "auto_group": "g", "auto_left": ["A", "ZZ", "AA"]} }""");
+
+        Assert.Equal(expected: [1], actual: _map.Sheets["tiles"].AutoTiles[1].Left);
+    }
+
     [Theory]
     [InlineData("""{"A": {"type": "solid"}}""")]
     [InlineData("""{"aa": {"type": "solid"}}""")]

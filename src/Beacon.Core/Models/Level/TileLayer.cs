@@ -21,8 +21,12 @@ public sealed record TileLayer(
     int[,] Tiles,
     string Sheet = TileSheet.DefaultName,
     TileCoordinate Anchor = default,
-    bool[,]? Mask = null)
+    bool[,]? Mask = null,
+    IReadOnlyList<string>? Sheets = null)
 {
+    /// <summary>The names of the sheets the slots of the tile numbers pick (see <see cref="TileId"/>); just <see cref="Sheet"/> if not listed.</summary>
+    public IReadOnlyList<string> SheetNames => Sheets ?? [Sheet];
+
     public int Width => Tiles.GetLength(0);
 
     public int Height => Tiles.GetLength(1);

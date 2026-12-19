@@ -9,21 +9,34 @@ public sealed class ExportRegionTileMaps(WriteRegionTileMap write)
 {
     private const string Extension = ".region";
 
-    public (int Written, int Removed) Execute(IReadOnlyList<WorldRegion> regions, WorldTiles world, string folder)
+    /// <param name="catalog">The tile sets the tile numbers of the world pick from, by slot; just <c>tiles</c> if null.</param>
+    public (int Written, int Removed) Execute(
+        IReadOnlyList<WorldRegion> regions,
+        WorldTiles world,
+        string folder,
+        IReadOnlyList<string>? catalog = null)
     {
+        catalog ??= [TileSheet.DefaultName];
         Naming(path: folder, action: () => Directory.CreateDirectory(folder));
 
         var kept = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var region in regions)
         {
             var path = Path.Combine(folder, region.Name + Extension);
-            var bytes = write.Execute(
-                region.Bounds,
-                sheet: TileSheet.DefaultName,
-                tileAt: (x, y) => x >= 0 && x < world.Width && y >= world.TopY && y < world.BottomY
-                    ? world.At(x, y)
-                    : WorldTiles.Empty
-            );
+            int TileIn(int x, int y) => x >= 0 && x < world.Width && y >= world.TopY && y < world.BottomY
+                ? world.At(x, y)
+                : WorldTiles.Empty;
+            var numbers = new HashSet<int>();
+            for (var y = region.Bounds.Top; y < region.Bounds.Bottom; y++)
+            {
+                for (var x = region.Bounds.Left; x < region.Bounds.Right; x++)
+                {
+                    numbers.Add(TileIn(x, y));
+                }
+            }
+
+            var (sheets, toFile) = TileSlots.ForFile(regionSets: region.Sets, catalog, numbers);
+            var bytes = write.Execute(region.Bounds, sheets, tileAt: (x, y) => toFile(TileIn(x, y)));
             Naming(path, action: () => Replace(path, bytes));
             kept.Add(path);
         }

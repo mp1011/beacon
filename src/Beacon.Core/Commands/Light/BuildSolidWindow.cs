@@ -29,22 +29,41 @@ public sealed class BuildSolidWindow(TileMap tileMap)
                 continue;
             }
 
-            if (!solidIdsBySheet.TryGetValue(key: region.Sheet, value: out var solidIds))
-            {
-                solidIds = SolidIds(tileMap.Sheets[region.Sheet]);
-                solidIdsBySheet[region.Sheet] = solidIds;
-            }
-
+            // Looked up on first use, as a listed sheet that no tile uses may not be loaded.
+            var solidBySlot = new bool[]?[region.Sheets.Count];
             for (var y = top; y < bottom; y++)
             {
                 for (var x = left; x < right; x++)
                 {
-                    solid[y * size + x] = solidIds[region.Tiles[x - offsetX, y - offsetY]];
+                    var number = region.Tiles[x - offsetX, y - offsetY];
+                    if (number == 0)
+                    {
+                        solid[y * size + x] = false;
+                        continue;
+                    }
+
+                    var slot = TileId.Slot(number);
+                    var solidIds = solidBySlot[slot] ??= SolidIdsOf(
+                        sheetName: region.Sheets[slot],
+                        cache: solidIdsBySheet
+                    );
+                    solid[y * size + x] = solidIds[TileId.Cell(number)];
                 }
             }
         }
 
         return solid;
+    }
+
+    private bool[] SolidIdsOf(string sheetName, Dictionary<string, bool[]> cache)
+    {
+        if (!cache.TryGetValue(key: sheetName, value: out var solidIds))
+        {
+            solidIds = SolidIds(tileMap.Sheets[sheetName]);
+            cache[sheetName] = solidIds;
+        }
+
+        return solidIds;
     }
 
     /// <summary>Whether each id of a sheet is solid, indexed by id; id 0 is empty.</summary>

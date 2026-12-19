@@ -30,9 +30,13 @@ public sealed class ParseWorldSecondaryRegions(TileMap tileMap, ReadSecondaryReg
                 throw new FormatException("The region has no area.");
             }
 
-            if (!tileMap.Sheets.ContainsKey(secondary.Sheet))
+            // A listed sheet is needed only when a tile uses it.
+            foreach (var number in secondary.Tiles)
             {
-                throw new FormatException($"The tile sheet '{secondary.Sheet}' is not loaded.");
+                if (number != 0 && !tileMap.Sheets.ContainsKey(secondary.Sheets[TileId.Slot(number)]))
+                {
+                    throw new FormatException($"The tile sheet '{secondary.Sheets[TileId.Slot(number)]}' is not loaded.");
+                }
             }
 
             var painted = WriteSecondaryRegion.Trim(
@@ -75,7 +79,8 @@ public sealed class ParseWorldSecondaryRegions(TileMap tileMap, ReadSecondaryReg
                 WorldWidth: x.Size,
                 WorldHeight: y.Size,
                 Tiles: tiles,
-                Sheet: secondary.Sheet,
+                Sheet: secondary.Sheets[0],
+                Sheets: secondary.Sheets,
                 Anchor: new TileCoordinate(X: bounds.X, Y: bounds.Y),
                 // A region without a stored mask still hides everything outside its bounds.
                 Mask: secondary.Mask ?? new bool[bounds.Width, bounds.Height]

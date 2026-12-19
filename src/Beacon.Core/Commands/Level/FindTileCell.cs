@@ -17,7 +17,8 @@ public sealed class FindTileCell(TileMap tileMap)
                 var y = (ulong)((long)tile.Y - region.Origin.Y);
                 if (x < (ulong)region.Width && y < (ulong)region.Height)
                 {
-                    return (region.Sheet, region.Tiles[x, y]);
+                    var id = region.Tiles[x, y];
+                    return (region.Sheets[TileId.Slot(id)], TileId.Cell(id));
                 }
             }
         }

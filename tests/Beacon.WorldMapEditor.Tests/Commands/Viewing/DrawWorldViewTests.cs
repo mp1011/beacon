@@ -5,6 +5,32 @@ public class DrawWorldViewTests
     private static readonly Color GroundArt = Color.FromArgb(alpha: 255, red: 250, green: 0, blue: 0);
     private static readonly Color WaterArt = Color.FromArgb(alpha: 255, red: 0, green: 250, blue: 0);
 
+    /// <summary>A state showing the world, whose sets are described as 16 column sheets of the ids 1 to 32.</summary>
+    private static EditorState StateOf(WorldTiles world, params string[] otherSets)
+    {
+        var state = new EditorState { World = world };
+        state.TileSheet = SheetOf(TileSheet.DefaultName);
+        foreach (var name in otherSets)
+        {
+            state.TileSetNames.Add(name);
+            state.TileSets[name] = SheetOf(name);
+        }
+
+        return state;
+    }
+
+    private static TileSheet SheetOf(string name) => new(
+        Name: name,
+        Image: name + ".pixels.png",
+        Columns: 16,
+        Types: Enumerable.Range(start: 1, count: 32).ToDictionary(
+            keySelector: id => id,
+            elementSelector: _ => TileType.Solid
+        )
+    );
+
+    private static DrawWorldView View(WorldImages images) => new(images, locateArt: new LocateTileArt(images));
+
     /// <summary>Draws ground at (0,0), water at (1,0) and nothing at (2,0) on a 4 tile wide canvas.</summary>
     private static Bitmap Draw(int scale, double left = 0)
     {
@@ -25,10 +51,10 @@ public class DrawWorldViewTests
         using var images = new WorldImages { TileSheet = sheet, Overview = new RenderWorldOverview().Execute(world) };
         var canvas = new Bitmap(width: 4 * scale, height: 2 * scale);
         using var target = Graphics.FromImage(canvas);
-        new DrawWorldView(images).Execute(
+        View(images).Execute(
             graphics: target,
             canvas: canvas.Size,
-            world,
+            StateOf(world),
             view: new WorldView { Scale = scale, Left = left }
         );
         return canvas;
@@ -82,10 +108,10 @@ public class DrawWorldViewTests
         using var canvas = new Bitmap(width: scale, height: scale);
         using var target = Graphics.FromImage(canvas);
 
-        new DrawWorldView(images).Execute(
+        View(images).Execute(
             graphics: target,
             canvas: canvas.Size,
-            world,
+            StateOf(world),
             view: new WorldView { Scale = scale }
         );
 
@@ -102,5 +128,107 @@ public class DrawWorldViewTests
         var expected = scale < DrawWorldView.ArtScale ? RenderWorldOverview.WaterColor : WaterArt;
         Assert.Equal(expected, actual: Middle(canvas, column: 0, row: 0, scale));
         Assert.Equal(expected: DrawWorldView.BackgroundColor, actual: Middle(canvas, column: 2, row: 0, scale));
+    }
+
+    [Fact]
+    public void DrawsATileWithTheArtOfItsOwnSet()
+    {
+        const int scale = DrawWorldView.ArtScale * 2;
+        var world = TestWorlds.Empty(width: 2, height: 1);
+        world.Tiles[0, 0] = TileId.Pack(slot: 1, cell: 2);
+        world.Tiles[1, 0] = 2;
+        using var rock = new Bitmap(width: 256, height: 32);
+        using var tiles = new Bitmap(width: 256, height: 32);
+        Fill(sheet: rock, cell: 2, color: WaterArt);
+        Fill(sheet: tiles, cell: 2, color: GroundArt);
+        using var images = new WorldImages { TileSheet = tiles };
+        images.TileSetImages["rock"] = rock;
+        using var canvas = new Bitmap(width: 2 * scale, height: scale);
+        using var target = Graphics.FromImage(canvas);
+
+        View(images).Execute(
+            graphics: target,
+            canvas: canvas.Size,
+            StateOf(world, "rock"),
+            view: new WorldView { Scale = scale }
+        );
+
+        Assert.Equal(expected: WaterArt, actual: Middle(canvas, column: 0, row: 0, scale));
+        Assert.Equal(expected: GroundArt, actual: Middle(canvas, column: 1, row: 0, scale));
+        images.TileSetImages.Clear();
+    }
+
+    [Fact]
+    public void KeepsWaterAndGroundColorsForTilesOfOtherSetsWhenZoomedOut()
+    {
+        const int scale = DrawWorldView.ArtScale - 1;
+        var world = TestWorlds.Empty(width: 2, height: 1);
+        world.Tiles[0, 0] = TileId.Pack(slot: 1, cell: WorldTiles.Water);
+        world.Tiles[1, 0] = WorldTiles.Water;
+        using var images = new WorldImages { Overview = new RenderWorldOverview().Execute(world) };
+        using var canvas = new Bitmap(width: 2 * scale, height: scale);
+        using var target = Graphics.FromImage(canvas);
+
+        View(images).Execute(
+            graphics: target,
+            canvas: canvas.Size,
+            StateOf(world, "rock"),
+            view: new WorldView { Scale = scale }
+        );
+
+        Assert.Equal(expected: RenderWorldOverview.GroundColor, actual: Middle(canvas, column: 0, row: 0, scale));
+        Assert.Equal(expected: RenderWorldOverview.WaterColor, actual: Middle(canvas, column: 1, row: 0, scale));
+    }
+
+    /// <summary>Scaled art keeps the sheet's own colors, as in the game, at whole and fractional scales.</summary>
+    [Theory]
+    [InlineData(8)]
+    [InlineData(12.5)]
+    [InlineData(32)]
+    [InlineData(50)]
+    public void DrawsScaledArtWithoutBlendingColors(double scale)
+    {
+        var world = TestWorlds.Empty(width: 2, height: 2);
+        foreach (var (x, y) in new[] { (0, 0), (1, 0), (0, 1), (1, 1) })
+        {
+            world.Tiles[x, y] = WorldTiles.Ground;
+        }
+
+        using var sheet = new Bitmap(width: 256, height: 32);
+        for (var x = 0; x < 16; x++)
+        {
+            for (var y = 0; y < 16; y++)
+            {
+                sheet.SetPixel(x, y, color: (x + y) % 2 == 0 ? GroundArt : WaterArt);
+            }
+        }
+
+        using var images = new WorldImages { TileSheet = sheet };
+        using var canvas = new Bitmap(width: (int)(2 * scale), height: (int)(2 * scale));
+        using var target = Graphics.FromImage(canvas);
+        View(images).Execute(
+            graphics: target,
+            canvas: canvas.Size,
+            StateOf(world),
+            view: new WorldView { Scale = scale }
+        );
+
+        var colors = new HashSet<Color>();
+        for (var x = 0; x < canvas.Width; x++)
+        {
+            for (var y = 0; y < canvas.Height; y++)
+            {
+                colors.Add(canvas.GetPixel(x, y));
+            }
+        }
+
+        Assert.Empty(colors.Except([GroundArt, WaterArt]));
+    }
+
+    private static void Fill(Bitmap sheet, int cell, Color color)
+    {
+        using var graphics = Graphics.FromImage(sheet);
+        using var brush = new SolidBrush(color);
+        graphics.FillRectangle(brush, x: (cell - 1) % 16 * 16, y: (cell - 1) / 16 * 16, width: 16, height: 16);
     }
 }

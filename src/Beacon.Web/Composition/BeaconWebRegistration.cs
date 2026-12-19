@@ -32,6 +32,7 @@ public static class BeaconWebRegistration
             .AddSingleton<ShadeColor>()
             .AddSingleton<FadeHeartRed>()
             .AddSingleton<MapHeatColor>()
+            .AddSingleton<HideTransparentColor>()
             .AddSingleton<RotateHue>()
             .AddSingleton<DrawTileLayers>()
             .AddSingleton<DrawTiles>()

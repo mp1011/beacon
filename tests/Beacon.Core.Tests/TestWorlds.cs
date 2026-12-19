@@ -9,7 +9,7 @@ internal static class TestWorlds
     /// <summary>The bytes of a region file, empty but for the given world tiles.</summary>
     public static byte[] File(WorldRegion region, params TileCoordinate[] solid) => new WriteRegionTileMap().Execute(
         region.Bounds,
-        sheet: TileSheet.DefaultName,
+        sheets: [TileSheet.DefaultName],
         tileAt: (x, y) => solid.Contains(new TileCoordinate(x, y)) ? TileSheet.WallTile : 0
     );
 

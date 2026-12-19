@@ -37,6 +37,7 @@ public static class BeaconCoreRegistration
             .AddSingleton<ParseWorldBeacons>()
             .AddSingleton<WriteRegionTileMap>()
             .AddSingleton<ReadRegionTileMap>()
+            .AddSingleton<ListWorldTileSets>()
             .AddSingleton<WriteSecondaryRegion>()
             .AddSingleton<ReadSecondaryRegion>()
             .AddSingleton<WorldStreaming>()

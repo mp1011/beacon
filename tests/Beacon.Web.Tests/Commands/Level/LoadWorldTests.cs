@@ -45,4 +45,26 @@ public class LoadWorldTests
         Assert.Equal(expected: worldLayerCount, actual: Get<TileMap>().Layers.Count);
         Assert.Empty(Get<EnemyRoster>().All);
     }
+
+    [Fact]
+    public void LoadsEverySetTheShippedRegionFilesUse()
+    {
+        Get<LoadWorld>().Execute();
+
+        var map = Get<TileMap>();
+        Assert.Contains(expected: TileSheet.DefaultName, collection: map.Sheets.Keys);
+        var used = map.Regions.SelectMany(region => region.Sheets).Concat(map.Layers.SelectMany(layer => layer.SheetNames));
+        Assert.All(
+            collection: used.Distinct().Where(name => name != TileSheet.DefaultName),
+            action: name => Assert.True(condition: map.Sheets.ContainsKey(name), userMessage: $"{name} is loaded")
+        );
+    }
+
+    [Fact]
+    public void ASetThatIsNotEmbeddedFailsTheLoadNamingIt()
+    {
+        var exception = Assert.Throws<FormatException>(() => Get<LoadTileSheet>().Execute(["tiles", "nonexistent_set"]));
+
+        Assert.Contains(expectedSubstring: "'nonexistent_set'", actualString: exception.Message);
+    }
 }

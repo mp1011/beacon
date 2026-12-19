@@ -14,7 +14,7 @@ public sealed class ReadRegionTileMapsTests : IDisposable
         var saved = TestEditing.Region(name: "a", x: 2, y: 3);
         var bytes = new WriteRegionTileMap().Execute(
             saved.Bounds,
-            sheet: TileSheet.DefaultName,
+            sheets: [TileSheet.DefaultName],
             tileAt: (_, _) => WorldTiles.Ground
         );
         File.WriteAllBytes(path: Path.Combine(_folder, path2: "a.region"), bytes);
