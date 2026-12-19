@@ -35,12 +35,14 @@ public class LoadWorldTests
     [Fact]
     public void ReturnsToTheWorldFromALevelWithItsEnemiesAndLayersGone()
     {
+        Get<LoadWorld>().Execute();
+        var worldLayerCount = Get<TileMap>().Layers.Count;
         Get<LoadLevel>().Execute(1);
 
         Get<LoadWorld>().Execute();
 
         Assert.Empty(Get<TileMap>().EnemySpawns);
-        Assert.Empty(Get<TileMap>().Layers);
+        Assert.Equal(expected: worldLayerCount, actual: Get<TileMap>().Layers.Count);
         Assert.Empty(Get<EnemyRoster>().All);
     }
 }

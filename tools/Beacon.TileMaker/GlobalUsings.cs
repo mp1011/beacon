@@ -7,3 +7,6 @@ global using Beacon.PixelSnap.Composition;
 global using Beacon.PixelSnap.Models.Grid;
 global using Beacon.PixelSnap.Models.Options;
 global using Microsoft.Extensions.DependencyInjection;
+global using System.Text.Json.Nodes;
+global using System.Drawing.Imaging;
+global using System.Text.Json;

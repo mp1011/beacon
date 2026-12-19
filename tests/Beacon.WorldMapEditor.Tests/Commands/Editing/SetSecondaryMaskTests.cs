@@ -2,18 +2,7 @@ namespace Beacon.WorldMapEditor.Tests.Commands.Editing;
 
 public sealed class SetSecondaryMaskTests
 {
-    private static EditorState State()
-    {
-        var state = new EditorState();
-        state.SecondaryRegions.Add(
-            new WorldRegion(
-                Name: "house",
-                Bounds: new Rectangle(x: 10, y: -50, width: 20, height: 20),
-                Layer: new SecondaryLayer()
-            )
-        );
-        return state;
-    }
+    private static EditorState State() => TestEditing.SecondaryOnly("house");
 
     [Fact]
     public void MasksATileInsideTheRegionAndFlagsUnsaved()

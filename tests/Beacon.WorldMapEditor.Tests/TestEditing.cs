@@ -40,6 +40,25 @@ internal static class TestEditing
         return state;
     }
 
+    /// <summary>A clean state holding one secondary region, 20 tiles square from (10, -50).</summary>
+    public static EditorState SecondaryOnly(string name)
+    {
+        var state = new EditorState();
+        state.SecondaryRegions.Add(
+            new WorldRegion(
+                Name: name,
+                Bounds: new Rectangle(
+                    x: 10,
+                    y: -50,
+                    width: 20,
+                    height: 20
+                ),
+                Layer: new SecondaryLayer()
+            )
+        );
+        return state;
+    }
+
     /// <summary>A clean state holding two regions side by side, one of them selected.</summary>
     public static EditorState TwoRegions(WorldImages images, int selected)
     {

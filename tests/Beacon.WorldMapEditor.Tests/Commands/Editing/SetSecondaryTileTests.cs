@@ -2,18 +2,7 @@ namespace Beacon.WorldMapEditor.Tests.Commands.Editing;
 
 public sealed class SetSecondaryTileTests
 {
-    private static EditorState State()
-    {
-        var state = new EditorState();
-        state.SecondaryRegions.Add(
-            new WorldRegion(
-                Name: "sky",
-                Bounds: new Rectangle(x: 10, y: -50, width: 20, height: 20),
-                Layer: new SecondaryLayer()
-            )
-        );
-        return state;
-    }
+    private static EditorState State() => TestEditing.SecondaryOnly("sky");
 
     [Fact]
     public void StoresATileInsideTheRegionAndFlagsUnsaved()
@@ -32,7 +21,7 @@ public sealed class SetSecondaryTileTests
     [InlineData(30, -40)]
     [InlineData(12, -51)]
     [InlineData(12, -30)]
-    public void LeavesTheStateAndFlagAloneOutsideTheRegion(int x, int y)
+    public void IgnoresATileOutsideTheRegion(int x, int y)
     {
         var state = State();
 

@@ -30,7 +30,7 @@ internal static class CodexImage
         throw new FileNotFoundException("Set BEACON_CODEX_EXE to the installed codex.exe or add it to PATH.");
     }
 
-    public static async Task Generate(string directory, string prompt, Size size, Action started, CancellationToken token)
+    public static async Task Generate(string directory, string prompt, List<ReferenceImage> references, Size size, Action started, CancellationToken token)
     {
         var info = new ProcessStartInfo(Executable())
         {
@@ -42,8 +42,14 @@ internal static class CodexImage
             RedirectStandardOutput = true,
             CreateNoWindow = true
         };
-        foreach (var arg in new[] { "exec", "--ephemeral", "--skip-git-repo-check", "--sandbox", "workspace-write", "-" })
+        foreach (var arg in new[] { "exec", "--ephemeral", "--skip-git-repo-check", "--sandbox", "workspace-write" })
             info.ArgumentList.Add(arg);
+        foreach (var reference in references)
+        {
+            info.ArgumentList.Add("--image");
+            info.ArgumentList.Add(reference.Path);
+        }
+        info.ArgumentList.Add("-");
         using var process = Process.Start(info) ?? throw new IOException("Could not start Codex.");
         using var registration = token.Register(() =>
         {
@@ -54,6 +60,12 @@ internal static class CodexImage
         var errors = process.StandardError.ReadToEndAsync();
         var output = process.StandardOutput.ReadToEndAsync();
         var instructions = $"Use image generation to create one seamless repeating pattern, {size.Width} by {size.Height} logical pixels, upscaled in that aspect ratio. Fill the canvas edge to edge with square pixel art. Opposite edges must match. No borders, gutters, text or grid lines. Save the generated PNG in the current working directory as source.png. Art direction below:\n{prompt}";
+        if (references.Count > 0)
+        {
+            instructions += "\nUse the imagegen skill with these reference images in the listed order:";
+            foreach (var reference in references)
+                instructions += $"\n{reference.Path} — {reference.Instructions}";
+        }
         await process.StandardInput.WriteLineAsync(instructions);
         process.StandardInput.Close();
         await process.WaitForExitAsync(token);

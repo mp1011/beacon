@@ -1,0 +1,26 @@
+{
+  "AA": {
+    "type": "solid",
+    "tags": []
+  },
+  "AB": {
+    "type": "s",
+    "tags": []
+  },
+  "BA": {
+    "type": "solid",
+    "tags": []
+  },
+  "BB": {
+    "type": "solid",
+    "tags": []
+  },
+  "AC": {
+    "type": "solid",
+    "tags": []
+  },
+  "AD": {
+    "type": "solid",
+    "tags": []
+  }
+}
