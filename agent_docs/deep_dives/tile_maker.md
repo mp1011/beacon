@@ -13,3 +13,9 @@ File → New prompts for a name and Tiles X/Y (1–64) and starts an in-memory `
 Below the type and tags, **Auto Group** and **Auto Left / Top / Right / Bottom** set the selected tile's auto tile rules (see "Auto tiles" in `world_map_editor.md`). Each side takes comma-separated cell names of the same sheet (`AB, BA`), saved in capitals. A blank field is left out of the JSON. They need a type first, as the game rejects a cell without one. A list naming a cell the sheet lacks is shaded; it is saved, and skipped when the sheet is read.
 
 Opening a tileset turns magenta (255,0,255) into real transparency, so the next save writes a transparent PNG.
+
+## Code layout
+Laid out like the other editors and held to the same architecture rules (`tests/Beacon.TileMaker.Tests/Architecture`, see `architecture_tests.md`):
+- `Models/Tilesets`: `TilesetSheet` (bitmap, selection, sidecar metadata, the queries) and `AutoSide`. `Models/References`: `ReferenceImage`.
+- `Commands/Tilesets`: loading and saving (`LoadTileset`, `SaveTileset`), inserting and extracting (`FindInsertArea`, `InsertArtwork`, `ExtractTiles`, `FindOccupiedCells`) and metadata editing (`SetTileMetadata`, `SetAutoGroup`, `SetAutoTiles`) and `ValidateAutoTileFields` (the messages the form shows for the auto fields). `Commands/Generation`: `RunGenerateWorkflow` (stage files, generate, snap, size check, clean up; returns a `GenerateOutcome` that names a failed stage), `GenerateCodexImage` (launches Codex behind `Interfaces/ICodexGenerator`, so tests use a fake), `SnapMegatile`, `CheckMegatileSize`.
+- `Views`: the forms, `TilesetPanel` and `PatternPreview`. `Composition/TileMakerRegistration`: the composition root, used by `Program`.

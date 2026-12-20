@@ -25,7 +25,7 @@ internal static class TestDarkLevels
         map.Tracer(light).Execute();
         return new FindDarkLevel(
             darkLevelBands: bands,
-            new MeasureLightDistance(tileMap: map, lightMap: light, findTileType: map.TypeFinder())
+            new MeasureLightDistance(lightMap: light)
         );
     }
 }

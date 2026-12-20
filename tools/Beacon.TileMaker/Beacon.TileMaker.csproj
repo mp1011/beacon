@@ -8,5 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Beacon.PixelSnap/Beacon.PixelSnap.csproj" />
+    <!-- ExceedsDependencyLimit, as in the other editors. -->
+    <ProjectReference Include="../../src/Beacon.Core/Beacon.Core.csproj" />
   </ItemGroup>
 </Project>

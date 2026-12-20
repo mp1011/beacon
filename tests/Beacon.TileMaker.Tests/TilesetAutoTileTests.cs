@@ -1,6 +1,4 @@
 using System.Text.Json.Nodes;
-using Beacon.TileMaker;
-using Xunit;
 
 namespace Beacon.TileMaker.Tests;
 
@@ -15,13 +13,13 @@ public class TilesetAutoTileTests : IDisposable
     private static TilesetSheet NewSheet()
     {
         var sheet = new TilesetSheet(name: "sheet", tilesX: 3, tilesY: 2);
-        sheet.SetMetadata(x: 0, y: 0, type: "solid", tags: []);
+        TileCommands.SetMetadata(sheet: sheet, x: 0, y: 0, type: "solid", tags: []);
         return sheet;
     }
 
     private JsonObject SavedEntry(TilesetSheet sheet)
     {
-        sheet.Save(PngPath);
+        TileCommands.Save(sheet, PngPath);
         return JsonNode.Parse(File.ReadAllText(Path.Combine(dir, path2: "sheet.json")))!["AA"]!.AsObject();
     }
 
@@ -29,11 +27,11 @@ public class TilesetAutoTileTests : IDisposable
     public void FieldsAreSavedAndReopened()
     {
         using var sheet = NewSheet();
-        sheet.SetAutoGroup(x: 0, y: 0, group: " grass ");
-        sheet.SetAutoTiles(x: 0, y: 0, side: AutoSide.Left, names: ["ab", " BC ", "", "AB"]);
-        sheet.SetAutoTiles(x: 0, y: 0, side: AutoSide.Top, names: ["AA"]);
-        sheet.SetAutoTiles(x: 0, y: 0, side: AutoSide.Right, names: ["BA"]);
-        sheet.SetAutoTiles(x: 0, y: 0, side: AutoSide.Bottom, names: ["BB"]);
+        TileCommands.SetAutoGroup(sheet: sheet, x: 0, y: 0, group: " grass ");
+        TileCommands.SetAutoTiles(sheet: sheet, x: 0, y: 0, side: AutoSide.Left, names: ["ab", " BC ", "", "AB"]);
+        TileCommands.SetAutoTiles(sheet: sheet, x: 0, y: 0, side: AutoSide.Top, names: ["AA"]);
+        TileCommands.SetAutoTiles(sheet: sheet, x: 0, y: 0, side: AutoSide.Right, names: ["BA"]);
+        TileCommands.SetAutoTiles(sheet: sheet, x: 0, y: 0, side: AutoSide.Bottom, names: ["BB"]);
 
         var entry = SavedEntry(sheet);
         Assert.Equal(expected: "grass", actual: (string?)entry["auto_group"]);
@@ -42,7 +40,7 @@ public class TilesetAutoTileTests : IDisposable
         Assert.Equal(expected: """["BA"]""", actual: entry["auto_right"]!.ToJsonString());
         Assert.Equal(expected: """["BB"]""", actual: entry["auto_bottom"]!.ToJsonString());
 
-        using var reopened = TilesetSheet.Load(PngPath);
+        using var reopened = TileCommands.Load(PngPath);
         Assert.Equal(expected: "grass", actual: reopened.AutoGroupAt(x: 0, y: 0));
         Assert.Equal(expected: ["AB", "BC"], actual: reopened.AutoTilesAt(x: 0, y: 0, side: AutoSide.Left));
     }
@@ -51,11 +49,11 @@ public class TilesetAutoTileTests : IDisposable
     public void BlankFieldsAreNotWritten()
     {
         using var sheet = NewSheet();
-        sheet.SetAutoGroup(x: 0, y: 0, group: "grass");
-        sheet.SetAutoTiles(x: 0, y: 0, side: AutoSide.Left, names: ["AB"]);
+        TileCommands.SetAutoGroup(sheet: sheet, x: 0, y: 0, group: "grass");
+        TileCommands.SetAutoTiles(sheet: sheet, x: 0, y: 0, side: AutoSide.Left, names: ["AB"]);
 
-        sheet.SetAutoGroup(x: 0, y: 0, group: " ");
-        sheet.SetAutoTiles(x: 0, y: 0, side: AutoSide.Left, names: [" "]);
+        TileCommands.SetAutoGroup(sheet: sheet, x: 0, y: 0, group: " ");
+        TileCommands.SetAutoTiles(sheet: sheet, x: 0, y: 0, side: AutoSide.Left, names: [" "]);
 
         Assert.Equal(expected: ["type", "tags"], actual: SavedEntry(sheet).Select(field => field.Key));
         Assert.Null(sheet.AutoGroupAt(x: 0, y: 0));
@@ -66,7 +64,9 @@ public class TilesetAutoTileTests : IDisposable
     public void ACellWithoutATypeIsRejected()
     {
         using var sheet = NewSheet();
-        Assert.Throws<InvalidOperationException>(() => sheet.SetAutoGroup(x: 1, y: 0, group: "grass"));
+        Assert.Throws<InvalidOperationException>(
+            () => TileCommands.SetAutoGroup(sheet: sheet, x: 1, y: 0, group: "grass")
+        );
         Assert.Null(sheet.MetadataAt(x: 1, y: 0));
     }
 
@@ -94,7 +94,7 @@ public class TilesetAutoTileTests : IDisposable
             image.Save(PngPath);
         }
 
-        using (var sheet = TilesetSheet.Load(PngPath)) sheet.Save(PngPath);
+        using (var sheet = TileCommands.Load(PngPath)) TileCommands.Save(sheet, PngPath);
 
         using var saved = new Bitmap(PngPath);
         Assert.Equal(expected: 0, actual: saved.GetPixel(x: 0, y: 0).A);

@@ -1,4 +1,4 @@
-namespace Beacon.TileMaker;
+namespace Beacon.TileMaker.Views;
 
 internal sealed class PatternPreview : Control
 {

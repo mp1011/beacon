@@ -1,0 +1,17 @@
+global using System.Drawing.Imaging;
+global using System.Reflection;
+global using System.Reflection.Emit;
+global using System.Runtime.CompilerServices;
+global using System.Text.RegularExpressions;
+global using Beacon.Core.Composition;
+global using Beacon.Core.Tests.Architecture;
+global using Beacon.TileMaker.Commands.Generation;
+global using Beacon.TileMaker.Commands.Tilesets;
+global using Beacon.TileMaker.Interfaces;
+global using Beacon.TileMaker.Models.Generation;
+global using Beacon.TileMaker.Composition;
+global using Beacon.TileMaker.Models.References;
+global using Beacon.TileMaker.Models.Tilesets;
+global using Beacon.TileMaker.Tests;
+global using Microsoft.Extensions.DependencyInjection;
+global using Xunit;

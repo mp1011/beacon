@@ -11,7 +11,7 @@ public class LoadHudSheetTests
         var vitals = new PlayerVitals { Health = 1, MaxHealth = 2 };
         var map = new TileMap();
         var type = new FindTileType(tileMap: map, new FindTileCell(map));
-        var measure = new MeasureLightDistance(tileMap: map, new LightMap(), findTileType: type);
+        var measure = new MeasureLightDistance(lightMap: new LightMap());
         var findDarkLevel = new FindDarkLevel(new DarkLevelBands(), measureLightDistance: measure);
         var layOut = new LayOutHud(sheet, vitals, new FindPlayerDarkLevel(new Player(), findDarkLevel));
         for (var lights = 0; lights <= PlayerVitals.MaxLightCharges; lights++)

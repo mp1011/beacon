@@ -7,11 +7,7 @@ public class MeasureLightDistanceTests
 
     public MeasureLightDistanceTests() => _map.SetBeacon(x: 0, y: 0);
 
-    private float Distance(int x, int y) => new MeasureLightDistance(
-        tileMap: _map,
-        lightMap: _light,
-        findTileType: _map.TypeFinder()
-    ).Execute(new TileCoordinate(x, y));
+    private float Distance(int x, int y) => new MeasureLightDistance(lightMap: _light).Execute(new TileCoordinate(x, y));
 
     private void Trace() => _map.Tracer(_light).Execute();
 

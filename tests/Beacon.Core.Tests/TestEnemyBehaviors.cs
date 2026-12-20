@@ -7,7 +7,7 @@ internal static class TestEnemyBehaviors
     {
         map ??= TestTileMaps.Open();
         var tiles = map.TypeFinder();
-        var distance = new MeasureLightDistance(tileMap: map, lightMap: light ?? new LightMap(), findTileType: tiles);
+        var distance = new MeasureLightDistance(lightMap: light ?? new LightMap());
         var levels = bands ?? new DarkLevelBands();
         var findBand = new FindEnemyDarkBand(new FindDarkLevel(darkLevelBands: levels, measureLightDistance: distance));
         return new RunEnemyBehavior(

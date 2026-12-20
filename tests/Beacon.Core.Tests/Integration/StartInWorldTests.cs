@@ -45,7 +45,7 @@ public class StartInWorldTests
 
         Assert.Equal(expected: beacon.X * TileMap.TileSize + TileMap.TileSize / 2, actual: player.BoxCentreX);
         Assert.Equal(expected: (beacon.Y + 1) * TileMap.TileSize, actual: player.BoxTop + player.Height);
-        var distance = new MeasureLightDistance(tileMap: map, lightMap: light, findTileType: map.TypeFinder());
+        var distance = new MeasureLightDistance(lightMap: light);
         var brightness = new MeasureTileBrightness(distance);
         var nearby = new TileCoordinate(X: beacon.X + 2, Y: beacon.Y);
         Assert.True(brightness.Execute(nearby) > 0);

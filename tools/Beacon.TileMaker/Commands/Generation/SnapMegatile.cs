@@ -1,6 +1,7 @@
-namespace Beacon.TileMaker;
+namespace Beacon.TileMaker.Commands.Generation;
 
-public sealed class SnapMegatile(LoadRgbaImage load, SampleCells sample, ApplyPalette palette, SaveRgbaImage save)
+[ExceedsDependencyLimit("the pipeline is load, sample, palette, save and size check, each its own Command")]
+public sealed class SnapMegatile(LoadRgbaImage load, SampleCells sample, ApplyPalette palette, SaveRgbaImage save, CheckMegatileSize check)
 {
     public Bitmap Execute(string sourcePath, Size expected)
     {
@@ -18,13 +19,7 @@ public sealed class SnapMegatile(LoadRgbaImage load, SampleCells sample, ApplyPa
         var path = Path.ChangeExtension(sourcePath, extension: ".pixels.png");
         save.Execute(snapped.Image, path);
         using var image = new Bitmap(path);
-        Validate(actual: image.Size, expected);
+        check.Execute(actual: image.Size, expected);
         return new Bitmap(image);
-    }
-
-    public static void Validate(Size actual, Size expected)
-    {
-        if (actual != expected)
-            throw new InvalidDataException($"Expected {expected.Width}×{expected.Height}, received {actual.Width}×{actual.Height}.");
     }
 }

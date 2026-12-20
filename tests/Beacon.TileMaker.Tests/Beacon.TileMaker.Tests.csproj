@@ -6,9 +6,15 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="../../src/Beacon.Core/Beacon.Core.csproj" />
     <ProjectReference Include="../../tools/Beacon.TileMaker/Beacon.TileMaker.csproj" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The rule logic is shared with Beacon.Core.Tests, not copied. -->
+    <Compile Include="..\Beacon.Core.Tests\Architecture\ArchitectureRules.cs" Link="Architecture\ArchitectureRules.cs" />
+    <Compile Include="..\Beacon.Core.Tests\Architecture\ToolCodingGuidelines.cs" Link="Architecture\ToolCodingGuidelines.cs" />
   </ItemGroup>
 </Project>

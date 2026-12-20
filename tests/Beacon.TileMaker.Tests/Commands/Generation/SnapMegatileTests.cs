@@ -1,15 +1,12 @@
-using Beacon.PixelSnap.Composition;
-using Microsoft.Extensions.DependencyInjection;
-using Xunit;
 
-namespace Beacon.TileMaker.Tests;
+namespace Beacon.TileMaker.Tests.Commands.Generation;
 
 public class SnapMegatileTests
 {
     [Fact]
     public void SamplesTheWholeMegatileAtItsNativeSize()
     {
-        using var provider = new ServiceCollection().AddPixelSnap().AddSingleton<SnapMegatile>().BuildServiceProvider();
+        using var provider = new ServiceCollection().AddTileMaker().BuildServiceProvider();
         var path = Path.GetTempFileName();
         try
         {
@@ -36,7 +33,7 @@ public class SnapMegatileTests
     [Fact]
     public void ReportsBothSizesWhenDimensionsAreWrong()
     {
-        var error = Assert.Throws<InvalidDataException>(() => SnapMegatile.Validate(
+        var error = Assert.Throws<InvalidDataException>(() => new CheckMegatileSize().Execute(
             actual: new Size(width: 48, height: 32),
             expected: new Size(width: 32, height: 48)
         ));

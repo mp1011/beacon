@@ -167,11 +167,7 @@ public class SpreadLightWindowTests
                 Bands = [new(UpToDistance: 1000, StaminaLimit: 0), new(UpToDistance: null, StaminaLimit: 100)],
                 PushSpeed = 500,
             },
-            measureLightDistance: new MeasureLightDistance(
-                tileMap: _map,
-                lightMap: _light,
-                findTileType: _map.TypeFinder()
-            ),
+            measureLightDistance: new MeasureLightDistance(lightMap: _light),
             findTileType: _map.TypeFinder()
         ).Execute(orc);
         Assert.True(orc.Velocity.X > 0);

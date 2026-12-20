@@ -1,3 +1,8 @@
+global using System.Reflection;
+global using System.Reflection.Emit;
+global using System.Runtime.CompilerServices;
+global using System.Text.RegularExpressions;
+global using Beacon.Core.Tests.Architecture;
 global using System.Drawing;
 global using Beacon.Core.Commands.Light;
 global using Beacon.Core.Commands.World;

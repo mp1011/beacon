@@ -1,5 +1,3 @@
-using Beacon.TileMaker;
-using Xunit;
 
 namespace Beacon.TileMaker.Tests;
 
@@ -31,7 +29,7 @@ public class TilesetLoadTests : IDisposable
     [Fact]
     public void LoadsDimensionsPixelsAndMetadataByKey()
     {
-        using var sheet = TilesetSheet.Load(WriteSheet(name: "rock", withJson: true));
+        using var sheet = TileCommands.Load(WriteSheet(name: "rock", withJson: true));
         Assert.Equal(expected: "rock.pixels", actual: sheet.Name);
         Assert.Equal(expected: (3, 2), actual: (sheet.TilesX, sheet.TilesY));
         Assert.Equal(expected: Color.Red.ToArgb(), actual: sheet.Image.GetPixel(x: 0, y: 0).ToArgb());
@@ -46,7 +44,7 @@ public class TilesetLoadTests : IDisposable
     [Fact]
     public void PngWithoutSidecarOpensWithEmptyMetadata()
     {
-        using var sheet = TilesetSheet.Load(WriteSheet(name: "solo", withJson: false));
+        using var sheet = TileCommands.Load(WriteSheet(name: "solo", withJson: false));
         Assert.Equal(expected: (3, 2), actual: (sheet.TilesX, sheet.TilesY));
         Assert.Null(sheet.MetadataAt(x: 0, y: 0));
     }
@@ -56,7 +54,7 @@ public class TilesetLoadTests : IDisposable
     {
         var path = Path.Combine(dir, path2: "bad.png");
         File.WriteAllText(path, contents: "not a png");
-        Assert.ThrowsAny<Exception>(() => TilesetSheet.Load(path));
+        Assert.ThrowsAny<Exception>(() => TileCommands.Load(path));
     }
 
     [Fact]
@@ -64,7 +62,7 @@ public class TilesetLoadTests : IDisposable
     {
         var path = Path.Combine(dir, path2: "odd.png");
         using (var bmp = new Bitmap(width: 20, height: 16)) bmp.Save(filename: path);
-        Assert.Throws<InvalidDataException>(() => TilesetSheet.Load(path));
+        Assert.Throws<InvalidDataException>(() => TileCommands.Load(path));
     }
 
     [Fact]
@@ -72,7 +70,7 @@ public class TilesetLoadTests : IDisposable
     {
         var path = WriteSheet(name: "m", withJson: false);
         File.WriteAllText(Path.Combine(dir, path2: "m.pixels.json"), contents: "{ nope");
-        Assert.ThrowsAny<Exception>(() => TilesetSheet.Load(path));
+        Assert.ThrowsAny<Exception>(() => TileCommands.Load(path));
     }
 
     [Theory]

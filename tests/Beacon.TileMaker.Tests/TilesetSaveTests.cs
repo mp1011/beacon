@@ -1,6 +1,4 @@
 using System.Text.Json.Nodes;
-using Beacon.TileMaker;
-using Xunit;
 
 namespace Beacon.TileMaker.Tests;
 
@@ -19,8 +17,8 @@ public class TilesetSaveTests : IDisposable
         using var block = new Bitmap(width: 16, height: 16);
         using (var g = Graphics.FromImage(block)) g.Clear(Color.Red);
         sheet.SelectAt(pixelX: 16, pixelY: 0);
-        sheet.Insert(block);
-        sheet.SetMetadata(x: 1, y: 0, type: "solid", tags: ["a"]);
+        TileCommands.Insert(sheet: sheet, artwork: block);
+        TileCommands.SetMetadata(sheet: sheet, x: 1, y: 0, type: "solid", tags: ["a"]);
         return sheet;
     }
 
@@ -28,8 +26,8 @@ public class TilesetSaveTests : IDisposable
     public void SavesPngWithAlphaAndSidecarThatReopens()
     {
         using var sheet = NewSheetWithBlock();
-        sheet.Save(PngPath);
-        using var reopened = TilesetSheet.Load(PngPath);
+        TileCommands.Save(sheet, PngPath);
+        using var reopened = TileCommands.Load(PngPath);
         Assert.Equal(expected: (3, 2), actual: (reopened.TilesX, reopened.TilesY));
         Assert.Equal(expected: 0, actual: reopened.Image.GetPixel(x: 0, y: 0).A);
         Assert.Equal(expected: Color.Red.ToArgb(), actual: reopened.Image.GetPixel(x: 20, y: 5).ToArgb());
@@ -41,14 +39,14 @@ public class TilesetSaveTests : IDisposable
     [Fact]
     public void SavingAnOpenedSheetUpdatesTheSamePairAndKeepsUnrelatedEntries()
     {
-        using (var sheet = NewSheetWithBlock()) sheet.Save(PngPath);
+        using (var sheet = NewSheetWithBlock()) TileCommands.Save(sheet, PngPath);
         File.WriteAllText(JsonPath, contents: """{"BC":{"type":"water","tags":[]},"extra":5}""");
-        using (var opened = TilesetSheet.Load(PngPath))
+        using (var opened = TileCommands.Load(PngPath))
         {
-            opened.SetMetadata(x: 0, y: 0, type: "platform", tags: []);
-            opened.Save(opened.PngPath!);
+            TileCommands.SetMetadata(sheet: opened, x: 0, y: 0, type: "platform", tags: []);
+            TileCommands.Save(sheet: opened, pngPath: opened.PngPath!);
         }
-        using var again = TilesetSheet.Load(PngPath);
+        using var again = TileCommands.Load(PngPath);
         Assert.Equal(expected: "platform", actual: again.TypeAt(x: 0, y: 0));
         Assert.Equal(expected: "water", actual: again.TypeAt(x: 2, y: 1));
         Assert.Equal(expected: 5, actual: (int?)JsonNode.Parse(File.ReadAllText(JsonPath))?["extra"]);
@@ -59,19 +57,19 @@ public class TilesetSaveTests : IDisposable
     public void WriteFailureLeavesOldPairIntactAndRetrySucceeds()
     {
         using var sheet = NewSheetWithBlock();
-        sheet.Save(PngPath);
+        TileCommands.Save(sheet, PngPath);
         var oldPng = File.ReadAllBytes(PngPath);
         File.Delete(JsonPath);
         Directory.CreateDirectory(JsonPath); // blocks the sidecar write
         File.WriteAllText(Path.Combine(JsonPath, path2: "x"), contents: "x");
-        sheet.SetMetadata(x: 0, y: 1, type: "water", tags: []);
-        Assert.ThrowsAny<Exception>(() => sheet.Save(PngPath));
+        TileCommands.SetMetadata(sheet: sheet, x: 0, y: 1, type: "water", tags: []);
+        Assert.ThrowsAny<Exception>(() => TileCommands.Save(sheet, PngPath));
         Assert.Equal(expected: oldPng, actual: File.ReadAllBytes(PngPath));
         Assert.Equal(expected: 2, actual: Directory.GetFileSystemEntries(dir).Length);
 
         Directory.Delete(path: JsonPath, recursive: true);
-        sheet.Save(PngPath);
-        using var reopened = TilesetSheet.Load(PngPath);
+        TileCommands.Save(sheet, PngPath);
+        using var reopened = TileCommands.Load(PngPath);
         Assert.Equal(expected: "water", actual: reopened.TypeAt(x: 0, y: 1));
     }
 }

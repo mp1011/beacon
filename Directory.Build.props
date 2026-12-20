@@ -3,6 +3,10 @@
   <PropertyGroup>
     <!-- Runs the code style rules .editorconfig marks as errors (IDE0130) as part of the build. -->
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <!-- A compiler warning fails the build the day it appears. NuGet audit warnings (NU19xx) stay warnings, so a newly
+         published advisory does not break an offline build. -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1900;NU1901;NU1902;NU1903;NU1904</WarningsNotAsErrors>
   </PropertyGroup>
 
   <!-- The named argument and runtime cast rules (agent_docs/03_coding_guidelines.md), as build errors in every project.

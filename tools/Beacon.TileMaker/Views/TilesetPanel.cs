@@ -1,4 +1,4 @@
-namespace Beacon.TileMaker;
+namespace Beacon.TileMaker.Views;
 
 /// <summary>Draws a <see cref="TilesetSheet"/> as a grid and lets the user click a cell to select it.</summary>
 internal sealed class TilesetPanel : Control
@@ -22,7 +22,7 @@ internal sealed class TilesetPanel : Control
         BackColor = SystemColors.AppWorkspace;
     }
 
-    private (int Scale, int Left, int Top) Layout()
+    private (int Scale, int Left, int Top) LayoutTileset()
     {
         var image = sheet!.Image;
         var scale = Math.Max(val1: 1, val2: Math.Min(ClientSize.Width / image.Width, ClientSize.Height / image.Height));
@@ -33,7 +33,7 @@ internal sealed class TilesetPanel : Control
     {
         base.OnMouseDown(e);
         if (sheet == null) return;
-        var (scale, left, top) = Layout();
+        var (scale, left, top) = LayoutTileset();
         if (sheet.SelectAt(pixelX: (e.X - left) / scale, pixelY: (e.Y - top) / scale))
         {
             Invalidate();
@@ -46,7 +46,7 @@ internal sealed class TilesetPanel : Control
         base.OnPaint(e);
         if (sheet == null) return;
         var image = sheet.Image;
-        var (scale, left, top) = Layout();
+        var (scale, left, top) = LayoutTileset();
         var cell = TilesetSheet.CellSize * scale;
         var bounds = new Rectangle(x: left, y: top, width: image.Width * scale, height: image.Height * scale);
         e.Graphics.FillRectangle(Brushes.Black, rect: bounds);

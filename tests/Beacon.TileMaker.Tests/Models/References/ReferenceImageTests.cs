@@ -1,7 +1,5 @@
-using Beacon.TileMaker;
-using Xunit;
 
-namespace Beacon.TileMaker.Tests;
+namespace Beacon.TileMaker.Tests.Models.References;
 
 public class ReferenceImageTests
 {

@@ -1,8 +1,8 @@
-namespace Beacon.TileMaker;
+namespace Beacon.TileMaker.Commands.Generation;
 
-internal static class CodexImage
+public sealed class GenerateCodexImage : ICodexGenerator
 {
-    private static string Executable()
+    private string Executable()
     {
         var configured = Environment.GetEnvironmentVariable("BEACON_CODEX_EXE");
         if (!string.IsNullOrWhiteSpace(configured)) return configured;
@@ -30,7 +30,7 @@ internal static class CodexImage
         throw new FileNotFoundException("Set BEACON_CODEX_EXE to the installed codex.exe or add it to PATH.");
     }
 
-    public static async Task Generate(string directory, string prompt, List<ReferenceImage> references, Size size, Action started, CancellationToken token)
+    public async Task Execute(string directory, string prompt, List<ReferenceImage> references, Size size, Action started, CancellationToken token)
     {
         var info = new ProcessStartInfo(Executable())
         {

@@ -15,7 +15,7 @@ internal sealed class TestLevelZero
         Map = TestTileMaps.Open();
         Map.SetBeacon(x: 0, y: 0);
         Map.Tracer(Light).Execute();
-        Distance = new MeasureLightDistance(tileMap: Map, lightMap: Light, findTileType: Map.TypeFinder());
+        Distance = new MeasureLightDistance(lightMap: Light);
     }
 
     public TileMap Map { get; }

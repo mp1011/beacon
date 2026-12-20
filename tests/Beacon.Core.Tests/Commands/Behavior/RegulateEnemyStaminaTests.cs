@@ -34,7 +34,7 @@ public class RegulateEnemyStaminaTests
         _regulate = new RegulateEnemyStamina(new FindEnemyDarkBand(
             new FindDarkLevel(
                 darkLevelBands: _bands,
-                new MeasureLightDistance(tileMap: _map, lightMap: _light, findTileType: _map.TypeFinder())
+                new MeasureLightDistance(lightMap: _light)
             )
         ));
     }

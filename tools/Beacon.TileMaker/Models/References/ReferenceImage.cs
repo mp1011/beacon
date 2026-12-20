@@ -1,4 +1,4 @@
-namespace Beacon.TileMaker;
+namespace Beacon.TileMaker.Models.References;
 
 public sealed record ReferenceImage(string Path, string Instructions)
 {

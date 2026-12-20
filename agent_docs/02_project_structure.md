@@ -2,7 +2,7 @@
 
 This is a practical map of the repository. Summaries are intentionally brief.
 
-The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, see `deep_dives/pixel_snap.md`), `tools/Beacon.AnimationEditor/` (WinForms tool, see `deep_dives/animation_editor.md`), `tools/Beacon.RegionEditor/` (WinForms tool, see `deep_dives/region_editor.md`), `tools/Beacon.WorldMapEditor/` (WinForms tool, see `deep_dives/world_map_editor.md`), `tools/Beacon.Analyzers/` (build-time coding rules, see `deep_dives/architecture_tests.md`) and `tests/` (`Beacon.Core.Tests`, `Beacon.Web.Tests`, `Beacon.PixelSnap.Tests`, `Beacon.AnimationEditor.Tests`, `Beacon.RegionEditor.Tests`, `Beacon.WorldMapEditor.Tests`, `Beacon.Analyzers.Tests`) are not listed.
+The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, see `deep_dives/pixel_snap.md`), `tools/Beacon.AnimationEditor/` (WinForms tool, see `deep_dives/animation_editor.md`), `tools/Beacon.RegionEditor/` (WinForms tool, see `deep_dives/region_editor.md`), `tools/Beacon.WorldMapEditor/` (WinForms tool, see `deep_dives/world_map_editor.md`), `tools/Beacon.LightBaker/` (console tool that rebuilds the world's light cache, see `deep_dives/beacon_light.md`), `tools/Beacon.TileMaker/` (WinForms tool, see `deep_dives/tile_maker.md`), `tools/Beacon.Analyzers/` (build-time coding rules, see `deep_dives/architecture_tests.md`) and `tests/` (`Beacon.Core.Tests`, `Beacon.Web.Tests`, `Beacon.PixelSnap.Tests`, `Beacon.AnimationEditor.Tests`, `Beacon.RegionEditor.Tests`, `Beacon.WorldMapEditor.Tests`, `Beacon.TileMaker.Tests`, `Beacon.LightBaker.Tests`, `Beacon.Analyzers.Tests`) are not listed.
 
 <!-- BEGIN GENERATED FILE LISTING - do not edit by hand; run scripts/work_dot_bat/update-project-structure.sh -->
 
@@ -33,10 +33,10 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `LightBeacon.cs` - spends a Light Charge, activates a Beacon and lights the active Beacons again
         - `PlaceBeaconsOnTiles.cs` - gives each Beacon its sheets and centres its origin on its tile
         - `UpdateBeaconLighting.cs` - one step of holding the attack key to light a Beacon
-        - `CheckLineOfSight.cs` - <!-- TODO: summarize -->
-        - `FindGroundBelow.cs` - <!-- TODO: summarize -->
+        - `CheckLineOfSight.cs` - whether the straight line between two world pixels crosses no solid tile; a corner passes unless both tiles beside it are solid
+        - `FindGroundBelow.cs` - the world pixel Y of the first solid, window or platform tile at or below a point; over a pit, the bottom of the map
         - `RespawnDeadEnemies.cs` - brings back weak dead enemies once the camera is well away, by the Dark Level band they lie in
-        - `FindPlatformTops.cs` - <!-- TODO: summarize -->
+        - `FindPlatformTops.cs` - the platform tiles in a horizontal span that a box bottom moving between two heights lands on
       - `Movement\`
         - `ApplyGravity.cs` - accelerates an `IMovable` downward, up to the maximum fall speed
         - `MoveWithTileCollision.cs` - moves an `ICollidable` X then Y, stopping flush on solid tiles (and when resting on a wall or floor) and setting grounded
@@ -55,10 +55,10 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `MoveBodiesWithoutOverlap.cs` - moves two bodies one physics step, then separates their boxes
         - `SeparateBodies.cs` - pushes two overlapping boxes apart after a move: sideways weighted by width, or one standing on the other; never into a solid tile
         - `StompEnemy.cs` - bounces a player who landed on the orc away from it, taking one hitpoint off it
-        - `StompJawBat.cs` - <!-- TODO: summarize -->
+        - `StompJawBat.cs` - `StompEnemy` for a JawBat: the same bounce, damage and flash, without its hurt state
         - `FlapWings.cs` - one step of a flier's wings, run by its flying states: the flap boost and the height-holding frame rate
         - `PushOutOfTiles.cs` - moves a body whose new frame reaches into solid tiles the smallest distance that clears them
-        - `DropThroughPlatform.cs` - <!-- TODO: summarize -->
+        - `DropThroughPlatform.cs` - a jump press while crouching on a platform drops the player through it
       - `View\`
         - `CenterCameraOnPlayer.cs` - jumps the camera to centre the player (used after spawning)
         - `FitViewToWindow.cs` - centred rectangle that fills the window width or height at the view's aspect ratio
@@ -72,17 +72,17 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `MeasureTileBrightness.cs` - 0..1 brightness of a tile from its light distance (`MeasureLightDistance`)
         - `TraceBeaconLight.cs` - traces every active Beacon of a level into `LightMap`
         - `MeasureLightDistance.cs` - a tile's light value in tiles: traced light path for empty tiles (+∞ unreached), straight-line distance for solid ones
-        - `BakeLightCache.cs` - <!-- TODO: summarize -->
-        - `BuildSolidWindow.cs` - <!-- TODO: summarize -->
-        - `ComputeBeaconLightKey.cs` - <!-- TODO: summarize -->
-        - `LightActiveBeacons.cs` - <!-- TODO: summarize -->
-        - `LoadLightCache.cs` - <!-- TODO: summarize -->
-        - `PlanLightBake.cs` - <!-- TODO: summarize -->
-        - `ReadLightCache.cs` - <!-- TODO: summarize -->
-        - `TraceLightWindow.cs` - <!-- TODO: summarize -->
-        - `WriteLightCache.cs` - <!-- TODO: summarize -->
-        - `ParseLightSpreadTuning.cs` - <!-- TODO: summarize -->
-        - `SpreadLightWindow.cs` - <!-- TODO: summarize -->
+        - `BakeLightCache.cs` - traces the light of the given Beacons against every region of the world, reusing any whose key is unchanged
+        - `BuildSolidWindow.cs` - which tiles of a square window of the Main Layer are solid, over the given regions loaded or not
+        - `ComputeBeaconLightKey.cs` - a SHA-256 key of everything one Beacon's light is traced from, so a cached window is current exactly when its key is
+        - `LightActiveBeacons.cs` - replaces the light map with the light of every active Beacon, from the cache for the world or a trace for a test level
+        - `LoadLightCache.cs` - fills the `LightCache` from the bytes of `beacons.light` after checking it holds current light for every Beacon
+        - `PlanLightBake.cs` - decides which of an earlier light cache to reuse, which Beacons to trace and which to drop
+        - `ReadLightCache.cs` - reads the bytes `WriteLightCache` writes; throws `FormatException` for a file that cannot be one
+        - `TraceLightWindow.cs` - traces the light of one Beacon over the window around it, with rays from its tile centre
+        - `WriteLightCache.cs` - the bytes of `beacons.light`, the world's precomputed Beacon light
+        - `ParseLightSpreadTuning.cs` - reads the light spread JSON into `LightSpreadTuning`; throws `FormatException` for values out of range
+        - `SpreadLightWindow.cs` - spreads a Beacon's light through the empty tiles of its window by diffusion, replacing the traced path lengths
       - `Animation\`
         - `ParseSpriteSheet.cs` - reads a sprite sheet's JSON (animations of frames with region, hitbox and origin) into `SpriteSheet`
         - `PlaceSpriteFrame.cs` - where a frame is drawn in the world so its hitbox covers a body
@@ -93,27 +93,27 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `PlaceFrameHitbox.cs` - puts one of a frame's optional (damage, weakspot) hitboxes in the world, scaled and mirrored with the art
         - `AdvanceBeaconAnimation.cs` - steps every Beacon's animation
         - `SelectBeaconAnimations.cs` - plays `glowing` on lit Beacons and `idle` on unlit ones
-        - `HitJawBatWithPlayerAttack.cs` - <!-- TODO: summarize -->
-        - `HurtPlayerWithJawBatBite.cs` - <!-- TODO: summarize -->
-        - `AdvanceEnemyAnimations.cs` - <!-- TODO: summarize -->
+        - `HitJawBatWithPlayerAttack.cs` - `HitOrcWithPlayerAttack` for a JawBat: damage, flash and recoil when the player's attack frame touches it
+        - `HurtPlayerWithJawBatBite.cs` - `HurtPlayerWithOrcAttack` for a JawBat: its bite hurts the player when its attack frame touches them
+        - `AdvanceEnemyAnimations.cs` - one fixed step of every enemy's animation, whatever its kind
       - `Behavior\`
         - `BuildOrcBehavior.cs` - builds the orc's state machine (idle, chase, attack, hurt, cooling idle/chase) and returns its initial state
         - `RunBehavior.cs` - one step of an enemy's state machine: update the current state, then take the highest-priority open transition, spending the entered state's stamina cost
         - `SensePlayer.cs` - the player's horizontal offset from an enemy and whether they are in its sight range
         - `RegulateEnemyStamina.cs` - one step of an enemy's stamina: true limit from native max and tile, loss above it, flat recovery
         - `ParseEnemyStamina.cs` - reads an enemy's stamina JSON (max, recovery, per-action costs) onto it and fills it up
-        - `BuildJawBatBehavior.cs` - <!-- TODO: summarize -->
-        - `CanJawBatBite.cs` - <!-- TODO: summarize -->
-        - `IsJawBatBiteOver.cs` - <!-- TODO: summarize -->
-        - `TargetBesidePlayer.cs` - <!-- TODO: summarize -->
-        - `ParseJawBatStats.cs` - <!-- TODO: summarize -->
-        - `ParseKnockbackSettings.cs` - <!-- TODO: summarize -->
-        - `ParseOrcStats.cs` - <!-- TODO: summarize -->
-        - `ParsePlayerStats.cs` - <!-- TODO: summarize -->
-        - `StatsJson.cs` - <!-- TODO: summarize -->
-        - `CreateEnemyTemplate.cs` - <!-- TODO: summarize -->
-        - `ParseEnemyTypes.cs` - <!-- TODO: summarize -->
-        - `RunEnemyBehavior.cs` - <!-- TODO: summarize -->
+        - `BuildJawBatBehavior.cs` - builds the JawBat's state machine: idle at home, chase the player, dive to bite, recover, rest
+        - `CanJawBatBite.cs` - whether the JawBat may start a bite: in range, above the player's head and clear of their box
+        - `IsJawBatBiteOver.cs` - whether the JawBat's bite has reached the player, hurting them or not
+        - `TargetBesidePlayer.cs` - aims a seeker above the player and on its own side of them
+        - `ParseJawBatStats.cs` - reads the JawBat's stats JSON onto it: health, bite damage, stamina and flight tuning
+        - `ParseKnockbackSettings.cs` - reads the knockback JSON into `KnockbackSettings`; throws `FormatException` below 1
+        - `ParseOrcStats.cs` - reads the orc's stats JSON onto it: health, damage, stamina and movement tuning
+        - `ParsePlayerStats.cs` - reads the player's stats JSON onto them: movement, jump and stomp tuning
+        - `StatsJson.cs` - reads whole-number tuning values out of a stats JSON object, rejecting any below its minimum
+        - `CreateEnemyTemplate.cs` - builds the template of one enemy type from its kind, stats, sprite sheet and state machine
+        - `ParseEnemyTypes.cs` - reads `enemies.json` into the `EnemyTypeRegistry`; throws `FormatException` for a bad type
+        - `RunEnemyBehavior.cs` - one fixed step of every enemy: Dark Level effects, its behavior, then the push away from a Beacon
         - `ApplyDarkLevelToEnemy.cs` - what the light does to an enemy before its behavior: kill radius, speed and sight scaling, stamina
         - `DamageEnemy.cs` - deducts a player attack's damage, scaled by the enemy's Dark Level band
         - `FindDarkLevel.cs` - a tile's Dark Level (0-5) and band, from its light distance
@@ -128,19 +128,20 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `ParseHudSheet.cs` - reads the HUD sheet's JSON regions into `HudSheet`
         - `AdjustPlayerHealth.cs` - steps the player's health within 0 and its maximum (Light Charges untouched)
       - `World\`
-        - `CheckWorldRegionName.cs` - <!-- TODO: summarize -->
-        - `CheckWorldRegionPlacement.cs` - <!-- TODO: summarize -->
-        - `ParseWorld.cs` - <!-- TODO: summarize -->
-        - `ParseWorldBeacons.cs` - <!-- TODO: summarize -->
-        - `ParseWorldRegions.cs` - <!-- TODO: summarize -->
-        - `PlaceNearbyRegions.cs` - <!-- TODO: summarize -->
-        - `ReadRegionTileMap.cs` - <!-- TODO: summarize -->
-        - `StreamWorldRegions.cs` - <!-- TODO: summarize -->
-        - `WorldJson.cs` - <!-- TODO: summarize -->
-        - `WriteRegionTileMap.cs` - <!-- TODO: summarize -->
-        - `ParseWorldSecondaryRegions.cs` - <!-- TODO: summarize -->
-        - `ReadSecondaryRegion.cs` - <!-- TODO: summarize -->
-        - `WriteSecondaryRegion.cs` - <!-- TODO: summarize -->
+        - `CheckWorldRegionName.cs` - why a name cannot be given to a world region, or null if it can; names become file names
+        - `CheckWorldRegionPlacement.cs` - why a world region cannot take given bounds (size limits, overlap), or null if it can
+        - `ParseWorld.cs` - replaces the tile map with the world the World Map Editor saved, near the spawn, with the player on the first Beacon
+        - `ParseWorldBeacons.cs` - reads `beacons.json`, in file order; throws `FormatException` for anything else in it
+        - `ParseWorldRegions.cs` - reads `regions.json`, in file order; throws `FormatException` for a file that breaks a region rule
+        - `PlaceNearbyRegions.cs` - places the regions to load for a player on a tile, and returns whether that changed what is placed
+        - `ReadRegionTileMap.cs` - reads the bytes `WriteRegionTileMap` writes; throws `FormatException` for a file that cannot be one
+        - `StreamWorldRegions.cs` - loads and unloads the world's regions around the player
+        - `WorldJson.cs` - what the readers of the world's JSON files share
+        - `WriteRegionTileMap.cs` - the bytes of a `.region` file: the tiles of a rectangle of the world
+        - `ParseWorldSecondaryRegions.cs` - replaces the tile map's layers with one per Secondary Region file, back to front
+        - `ReadSecondaryRegion.cs` - reads the bytes `WriteSecondaryRegion` writes, rebuilding the tiles over the region's full bounds
+        - `WriteSecondaryRegion.cs` - the bytes of a `.secondary` file: a Secondary Region's settings, bounds, trimmed tiles and mask
+        - `ListWorldTileSets.cs` - the names of the tile sheets a world needs loaded before it is placed
     - `Composition\`
       - `BeaconCoreRegistration.cs` - `AddBeaconCore()` registers Core Models and Commands as DI singletons
       - `ExceedsDependencyLimitAttribute.cs` - allows a constructor over the four-dependency limit, with a reason
@@ -155,12 +156,12 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
       - `Behavior\`
         - `IBehaviorState.cs` - a stateless behavior with enter, update and exit hooks
         - `IEnemy.cs` - an actor driven by a behavior state machine: current state, stamina (current, native max, true limit, recovery), sight, knockback and attack cooldown; plus animation helpers
-        - `ITargetSeeker.cs` - <!-- TODO: summarize -->
-        - `IFlyer.cs` - <!-- TODO: summarize -->
+        - `ITargetSeeker.cs` - something that moves towards a target point its states choose; no pathfinding
+        - `IFlyer.cs` - a seeker that holds its height by flapping while it plays Flying
       - `Combat\`
         - `IHitpoints.cs` - health and its maximum, with a clamped change and `IsDead`
       - `Animation\`
-        - `IAnimated.cs` - <!-- TODO: summarize -->
+        - `IAnimated.cs` - something drawn from an animated sprite it owns, which `AdvanceActorAnimation` steps
     - `Models\`
       - `Actors\`
         - `Player.cs` - player state: position (sprite origin), box offset, velocity, grounded, hitbox size, move speed and jump height
@@ -170,12 +171,12 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `EnemyRoster.cs` - the enemies in the level now, rebuilt from the level's markers by SpawnActors
         - `PlayerVitals.cs` - health, max health and Light Charges (spend/gain, 0 to 9) shown on the HUD
         - `JawBat.cs` - JawBat state: position, hitbox, sprite, behavior node, flap timing, home and target
-        - `EnemyKinds.cs` - <!-- TODO: summarize -->
-        - `EnemyTemplates.cs` - <!-- TODO: summarize -->
-        - `EnemyTypeDefinition.cs` - <!-- TODO: summarize -->
-        - `EnemyTypeRegistry.cs` - <!-- TODO: summarize -->
-        - `IEnemyTemplate.cs` - <!-- TODO: summarize -->
-        - `JawBatTemplate.cs` - <!-- TODO: summarize -->
+        - `EnemyKinds.cs` - the kinds of enemy the game has code for; `enemies.json` defines types of each
+        - `EnemyTemplates.cs` - the template of each enemy type by name, filled at startup
+        - `EnemyTypeDefinition.cs` - one entry of `enemies.json`: a type's kind, content files and level marker
+        - `EnemyTypeRegistry.cs` - the enemy types the game knows, filled by `ParseEnemyTypes`
+        - `IEnemyTemplate.cs` - what every enemy of one type starts as: its stats and sprite sheets, loaded once
+        - `JawBatTemplate.cs` - what every JawBat of the level starts as: its stats and sprite sheet, loaded once
       - `Input\`
         - `InputState.cs` - held walk, down and jump keys, pending jump and attack presses and the world or level warp request, written by the host
       - `Time\`
@@ -192,7 +193,9 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `BeaconLighting.cs` - the Beacon being lit and how long the attack key has been held
         - `BeaconSheets.cs` - the sprite sheets every Beacon draws from
         - `LevelBeacon.cs` - a Beacon in the level: its tile, lit state, sprite and box
-        - `EnemySpawn.cs` - <!-- TODO: summarize -->
+        - `EnemySpawn.cs` - a level's marker for one enemy: its type name and tile
+        - `AutoTileRule.cs` - how a tile takes part in auto tiling: its group and the cells allowed on each side
+        - `TileId.cs` - the packing of a tile number from a sheet slot and a cell id
       - `View\`
         - `Camera.cs` - whole-pixel view position, and world view, deadzone and follow constants
         - `ViewPlacement.cs` - size and window offset of the scaled view
@@ -208,9 +211,9 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
       - `Light\`
         - `LightMap.cs` - dense window of light path lengths (tiles) around the Beacon, plus the falloff radius
         - `LightWindow.cs` - one Beacon's light over a square window of tiles
-        - `CachedBeaconLight.cs` - <!-- TODO: summarize -->
-        - `LightCache.cs` - <!-- TODO: summarize -->
-        - `LightSpreadTuning.cs` - <!-- TODO: summarize -->
+        - `CachedBeaconLight.cs` - one Beacon's precomputed light: its key and its window
+        - `LightCache.cs` - the precomputed light of the world's Beacons by tile; empty until a world loads
+        - `LightSpreadTuning.cs` - the tuning of the light spread pass, read from `light_spread.json`
       - `Animation\`
         - `SpriteFrame.cs` - one sprite sheet frame: region, hitbox and fixed origin, in sheet pixels
         - `SpriteSheet.cs` - a sheet's frames by animation name and variant
@@ -221,17 +224,17 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `BehaviorTransition.cs` - a transition to a next state, with a condition and a priority
         - `EnemyBehaviorState.cs` - a state machine node: its behavior, the action whose stamina cost entering spends, and outgoing transitions
         - `EnemyActions.cs` - the names of enemy actions that can cost stamina
-        - `KnockbackSettings.cs` - <!-- TODO: summarize -->
+        - `KnockbackSettings.cs` - how hard and how long a hit kicks an enemy back, read from `knockback.json`
         - `DarkLevelBands.cs` - the six Dark Level bands (`DarkLevelBand`: bound and scaling values), kill distance and push speed
       - `Hud\`
         - `HudPiece.cs` - one image piece of the HUD: source rectangle, position, vertical flip
         - `HudRegions.cs` - the names of the HUD sheet's regions
         - `HudSheet.cs` - the HUD image's named regions
       - `World\`
-        - `WorldRegion.cs` - <!-- TODO: summarize -->
-        - `WorldStreaming.cs` - <!-- TODO: summarize -->
-        - `SecondaryLayer.cs` - <!-- TODO: summarize -->
-        - `SecondaryRegionTiles.cs` - <!-- TODO: summarize -->
+        - `WorldRegion.cs` - a named rectangle of the world in tiles; a Secondary Region also has a layer
+        - `WorldStreaming.cs` - the saved world's decoded regions, which are placed, and how near the player keeps one loaded
+        - `SecondaryLayer.cs` - what makes a region a Secondary Region: the parallax layer and its order
+        - `SecondaryRegionTiles.cs` - a Secondary Region read from its file: the region, its tile sheet names and its tiles
     - `GlobalUsings.cs` - every namespace import for the Core project, as global usings
     - `Behaviors\`
       - `ChaseBehavior.cs` - walks toward the player, facing them
@@ -240,12 +243,12 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
       - `KnockbackBehavior.cs` - plays Hurt once and kicks the enemy back for a few steps after a hit
       - `MeleeAttackBehavior.cs` - one standing swing toward the player; a finished swing starts the cooldown
       - `DeathBehavior.cs` - plays Dead once and stands for good
-      - `BumpBehavior.cs` - <!-- TODO: summarize -->
-      - `FlyingChaseBehavior.cs` - <!-- TODO: summarize -->
-      - `HoverBehavior.cs` - <!-- TODO: summarize -->
-      - `JawBatBiteBehavior.cs` - <!-- TODO: summarize -->
-      - `RecoverBehavior.cs` - <!-- TODO: summarize -->
-      - `RestBehavior.cs` - <!-- TODO: summarize -->
+      - `BumpBehavior.cs` - recoil from a solid tile or a hit: plays Hurt once and bounces straight up
+      - `FlyingChaseBehavior.cs` - flies after the player, aiming above and beside them, flapping every step
+      - `HoverBehavior.cs` - flies back and forth across its home position at home height, turning at the end of its range
+      - `JawBatBiteBehavior.cs` - the JawBat's bite: one hop up, then falls steering at the player with jaws open
+      - `RecoverBehavior.cs` - climbs straight up, flying, to the recover height above the ground below
+      - `RestBehavior.cs` - exhausted: plays Hurt once and drops to the floor until its stamina has recovered
   - `Beacon.Web\`
     - `Beacon.Web.csproj` - browser-wasm host project: Raylib-cs and native link settings
     - `Commands\`
@@ -281,23 +284,24 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `DrawHud.cs` - draws the HUD panel to its own render target
         - `FadeHeartRed.cs` - fades a heart's red toward black by the hitpoints it is missing
         - `DrawBeaconPrompt.cs` - draws the "Hold A to light" prompt and progress bar
-        - `DrawJawBatSprite.cs` - <!-- TODO: summarize -->
+        - `DrawJawBatSprite.cs` - draws a JawBat's current animation frame 1:1, mirrored while it faces left
+        - `HideTransparentColor.cs` - makes a tile sheet's transparent colour fully clear and keeps every other colour
       - `Level\`
         - `LoadLevel.cs` - loads a numbered embedded level, then runs `StartLevel`
         - `WarpToRequestedLevel.cs` - loads the requested world or level, if any, and consumes the request
-        - `LoadWorld.cs` - <!-- TODO: summarize -->
+        - `LoadWorld.cs` - loads the tile sheets and the embedded world with its precomputed light, then starts it at the first Beacon
       - `Content\`
         - `LoadPlayerSprite.cs` - reads the embedded `hero` and `hero2` sheet JSON into the player's `ActorSprite`
         - `OpenEmbeddedResource.cs` - opens a file embedded in the web build (levels, sprite sheets)
         - `LoadHudSheet.cs` - reads the embedded `hud.pixels.json` into the HUD sheet
         - `LoadBeaconSprite.cs` - reads the embedded Beacon sheet's JSON
-        - `LoadKnockbackSettings.cs` - <!-- TODO: summarize -->
-        - `LoadPlayerStats.cs` - <!-- TODO: summarize -->
-        - `LoadEnemyTypes.cs` - <!-- TODO: summarize -->
+        - `LoadKnockbackSettings.cs` - reads the embedded `knockback.json` into the knockback settings, once at startup
+        - `LoadPlayerStats.cs` - reads the embedded `player.stats.json` onto the player, once at startup
+        - `LoadEnemyTypes.cs` - reads the embedded `enemies.json` into the registry and builds each type's template
         - `LoadDarkLevelBands.cs` - reads the embedded `Config/dark_level_bands.json` into the Dark Level bands at startup
-        - `LoadTileSheet.cs` - <!-- TODO: summarize -->
-        - `ListEmbeddedResources.cs` - <!-- TODO: summarize -->
-        - `LoadLightSpreadTuning.cs` - <!-- TODO: summarize -->
+        - `LoadTileSheet.cs` - loads embedded tile sheets (JSON with its PNG) before any level or world is placed
+        - `ListEmbeddedResources.cs` - lists the logical names of the embedded files starting with a prefix, in name order
+        - `LoadLightSpreadTuning.cs` - reads the embedded `light_spread.json` into the light spread tuning, before the world loads
     - `Program.cs` - host entry point: builds DI, loads the world and the hero sprite, opens the window, exports `Frame` and `Resize` to JS
     - `Properties\`
       - `AssemblyInfo.cs` - marks the web assembly as browser-only
@@ -338,33 +342,29 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
     - `beacon.pixels.json` - frame data for `beacon.pixels.png`: idle, glowing
     - `beacon.pixels.png` - the Beacon sprite sheet at true pixel size, embedded by the web build
     - `beacon.png` - upscale of the Beacon sheet, not used by the game
-    - `hud_gem.png` - <!-- TODO: summarize -->
-    - `jaw_bat.pixels.json` - <!-- TODO: summarize -->
-    - `jaw_bat.pixels.png` - <!-- TODO: summarize -->
-    - `jaw_bat.png` - <!-- TODO: summarize -->
+    - `hud_gem.png` - HUD gem artwork (source image)
+    - `jaw_bat.pixels.json` - the JawBat's sprite sheet: frames, hitboxes and animations
+    - `jaw_bat.pixels.png` - the JawBat's sprite sheet image
+    - `jaw_bat.png` - source image of the JawBat sprite sheet
     - `Config\`
-      - `jawbat.stats.json` - <!-- TODO: summarize -->
-      - `knockback.json` - <!-- TODO: summarize -->
-      - `player.stats.json` - <!-- TODO: summarize -->
-      - `enemies.json` - <!-- TODO: summarize -->
+      - `jawbat.stats.json` - the JawBat's hitpoints, bite damage, stamina and flight tuning
+      - `knockback.json` - the speed and steps of the knockback a hit gives an enemy
+      - `player.stats.json` - the player's movement, jump and stomp tuning
+      - `enemies.json` - the enemy types: kind, stats file, sprite sheet and level marker
       - `dark_level_bands.json` - tunable enemy scaling per Dark Level, by distance from the Beacon, and the Beacon kill and push values
       - `world_generation.json` - world map generation settings, read and saved by the World Map Editor
-      - `light_spread.json` - <!-- TODO: summarize -->
-    - `hud_gem.pixels.png` - <!-- TODO: summarize -->
+      - `light_spread.json` - the tuning of the light spread pass: absorption, distance scale, tolerance, iterations
+    - `hud_gem.pixels.png` - HUD gem artwork, as pixel art
     - `World\`
       - `Regions\`
-        - `start_island.region` - <!-- TODO: summarize -->
-        - `first_area_bg.secondary` - <!-- TODO: summarize -->
-        - `sky_1.secondary` - <!-- TODO: summarize -->
+        - `start_island.region` - the Main Layer tiles of the start island region of the world
+        - `first_area_bg.secondary` - a Secondary Region: the background layer of the first area
+        - `sky_1.secondary` - a Secondary Region: a sky layer
       - `regions.json` - named rectangles of the world map, written by the World Map Editor
-      - `beacons.json` - <!-- TODO: summarize -->
-      - `beacons.light` - <!-- TODO: summarize -->
-    - `mountain_sky_and_clouds.pixels.json` - <!-- TODO: summarize -->
-    - `mountain_sky_and_clouds.pixels.png` - <!-- TODO: summarize -->
-    - `rock.pixels.json` - <!-- TODO: summarize -->
-    - `rock.pixels.png` - <!-- TODO: summarize -->
-    - `rock_and_grass.pixels.json` - <!-- TODO: summarize -->
-    - `rock_and_grass.pixels.png` - <!-- TODO: summarize -->
-    - `temple.pixels.json` - <!-- TODO: summarize -->
-    - `temple.pixels.png` - <!-- TODO: summarize -->
+      - `beacons.json` - the tiles of the world's Beacons, written by the World Map Editor
+      - `beacons.light` - the world's precomputed Beacon light, rebuilt by `Beacon.LightBaker`
+    - `temple.pixels.json` - the temple tile sheet's tile types and auto tile rules
+    - `temple.pixels.png` - the temple tile sheet image
+    - `ground.pixels.json` - the ground tile sheet's tile types and auto tile rules
+    - `ground.pixels.png` - the ground tile sheet image
 <!-- END GENERATED FILE LISTING -->

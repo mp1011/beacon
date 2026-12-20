@@ -1,8 +1,19 @@
-namespace Beacon.TileMaker;
+namespace Beacon.TileMaker.Views;
 
+[ExceedsDependencyLimit("the window wires each action to its own Command; grouping them would be artificial")]
 internal sealed class TileMakerForm : Form
 {
-    private readonly SnapMegatile snap;
+    private readonly RunGenerateWorkflow generateWorkflow;
+    private readonly LoadTileset loadTileset;
+    private readonly SaveTileset saveTileset;
+    private readonly FindInsertArea findInsertArea;
+    private readonly ExtractTiles extractTiles;
+    private readonly FindOccupiedCells findOccupiedCells;
+    private readonly InsertArtwork insertArtwork;
+    private readonly SetTileMetadata setTileMetadata;
+    private readonly SetAutoGroup setAutoGroup;
+    private readonly SetAutoTiles setAutoTiles;
+    private readonly ValidateAutoTileFields validateAutoTileFields;
     private readonly TextBox prompt = new() { Multiline = true, Dock = DockStyle.Fill, PlaceholderText = "Describe the seamless pattern" };
     private readonly NumericUpDown columns = TileCount();
     private readonly NumericUpDown rows = TileCount();
@@ -44,9 +55,30 @@ internal sealed class TileMakerForm : Form
         return pair;
     }
 
-    public TileMakerForm(SnapMegatile snap)
+    public TileMakerForm(
+        RunGenerateWorkflow generateWorkflow,
+        LoadTileset loadTileset,
+        SaveTileset saveTileset,
+        FindInsertArea findInsertArea,
+        ExtractTiles extractTiles,
+        FindOccupiedCells findOccupiedCells,
+        InsertArtwork insertArtwork,
+        SetTileMetadata setTileMetadata,
+        SetAutoGroup setAutoGroup,
+        SetAutoTiles setAutoTiles,
+        ValidateAutoTileFields validateAutoTileFields)
     {
-        this.snap = snap;
+        this.generateWorkflow = generateWorkflow;
+        this.loadTileset = loadTileset;
+        this.saveTileset = saveTileset;
+        this.findInsertArea = findInsertArea;
+        this.extractTiles = extractTiles;
+        this.findOccupiedCells = findOccupiedCells;
+        this.insertArtwork = insertArtwork;
+        this.setTileMetadata = setTileMetadata;
+        this.setAutoGroup = setAutoGroup;
+        this.setAutoTiles = setAutoTiles;
+        this.validateAutoTileFields = validateAutoTileFields;
         Text = "Beacon Tile Maker";
         ClientSize = new Size(width: 1200, height: 660);
         MinimumSize = new Size(width: 700, height: 400);
@@ -118,10 +150,7 @@ internal sealed class TileMakerForm : Form
         generate.Click += async (_, _) => await Generate();
         editReferences.Click += (_, _) =>
         {
-            using var selectedTiles = tilesetPanel.Sheet?.ExtractSelected(
-                tilesX: Decimal.ToInt32(columns.Value),
-                tilesY: Decimal.ToInt32(rows.Value)
-            );
+            using var selectedTiles = ExtractSelectedTiles();
             using var editor = new ReferenceImageForm(slots: references, selectedTiles);
             var result = editor.ShowDialog(this);
             contextFiles.AddRange(editor.ContextFiles);
@@ -140,6 +169,14 @@ internal sealed class TileMakerForm : Form
             closing.Dispose();
         };
     }
+
+    private Bitmap? ExtractSelectedTiles() => tilesetPanel.Sheet is { } sheet
+        ? extractTiles.Execute(
+            sheet,
+            tilesX: Decimal.ToInt32(columns.Value),
+            tilesY: Decimal.ToInt32(rows.Value)
+        )
+        : null;
 
     private void NewTileset()
     {
@@ -163,7 +200,7 @@ internal sealed class TileMakerForm : Form
         using var picker = new OpenFileDialog { InitialDirectory = content, Filter = "PNG images (*.png)|*.png" };
         if (picker.ShowDialog(this) != DialogResult.OK) return;
         TilesetSheet loaded;
-        try { loaded = TilesetSheet.Load(picker.FileName); }
+        try { loaded = loadTileset.Execute(picker.FileName); }
         catch (Exception error) when (error is IOException or ArgumentException or System.Text.Json.JsonException or System.Runtime.InteropServices.ExternalException or InvalidOperationException)
         {
             MessageBox.Show(owner: this, text: error.Message, caption: "Cannot open tileset");
@@ -197,7 +234,7 @@ internal sealed class TileMakerForm : Form
             if (picker.ShowDialog(this) != DialogResult.OK) return;
             path = picker.FileName;
         }
-        try { sheet.Save(path); }
+        try { saveTileset.Execute(sheet, pngPath: path); }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.Runtime.InteropServices.ExternalException)
         {
             MessageBox.Show(owner: this, text: error.Message, caption: "Cannot save tileset");
@@ -235,7 +272,7 @@ internal sealed class TileMakerForm : Form
     {
         if (updatingSheetControls || tilesetPanel.Sheet is not { Selected: { } cell } sheet) return;
         if (string.IsNullOrWhiteSpace(tileType.Text)) return;
-        sheet.SetMetadata(cell.X, cell.Y, type: tileType.Text, tags: tileTags.Text.Split(','));
+        setTileMetadata.Execute(sheet, cell.X, cell.Y, type: tileType.Text, tags: tileTags.Text.Split(','));
         ShowAutoFieldState();
     }
 
@@ -243,8 +280,11 @@ internal sealed class TileMakerForm : Form
     {
         if (updatingSheetControls || tilesetPanel.Sheet is not { Selected: { } cell } sheet) return;
         if (sheet.MetadataAt(cell.X, cell.Y) == null) return;
-        sheet.SetAutoGroup(cell.X, cell.Y, group: autoGroup.Text);
-        foreach (var (side, names) in autoTiles) sheet.SetAutoTiles(cell.X, cell.Y, side, names: names.Text.Split(','));
+        setAutoGroup.Execute(sheet, cell.X, cell.Y, group: autoGroup.Text);
+        foreach (var (side, names) in autoTiles)
+        {
+            setAutoTiles.Execute(sheet, cell.X, cell.Y, side, names: names.Text.Split(','));
+        }
         ShowAutoFieldState();
     }
 
@@ -253,12 +293,25 @@ internal sealed class TileMakerForm : Form
     {
         var sheet = tilesetPanel.Sheet;
         autoFields.Enabled = sheet is { Selected: { } cell } && sheet.MetadataAt(cell.X, cell.Y) != null;
-        foreach (var names in autoTiles.Values)
+        if (sheet is not { Selected: { } selected })
         {
-            var cells = names.Text.Split(',').Select(name => name.Trim().ToUpperInvariant()).Where(name => name.Length > 0);
-            var known = sheet == null || cells.All(sheet.HasCell);
-            names.BackColor = known ? SystemColors.Window : Color.MistyRose;
+            foreach (var names in autoTiles.Values) names.BackColor = SystemColors.Window;
+            return;
         }
+        var texts = autoTiles.ToDictionary(keySelector: pair => pair.Key, elementSelector: pair => pair.Value.Text);
+        var problems = validateAutoTileFields.Execute(
+            sheet: sheet,
+            x: selected.X,
+            y: selected.Y,
+            group: autoGroup.Text,
+            sides: texts
+        );
+        foreach (var (side, names) in autoTiles)
+        {
+            var bad = problems.Any(problem => problem.StartsWith($"Auto {side}:"));
+            names.BackColor = bad ? Color.MistyRose : SystemColors.Window;
+        }
+        if (problems.Count > 0) status.Text = string.Join(separator: "; ", values: problems);
     }
 
     private void ResizeSheet()
@@ -271,12 +324,21 @@ internal sealed class TileMakerForm : Form
 
     private static string CellKey(Point cell) => TilesetSheet.TileKey(x: cell.X, y: cell.Y);
 
-    private void UpdateInsert() => insert.Enabled = tilesetPanel.Sheet is { } sheet && sheet.CanInsert(single.Pattern);
+    private bool CanInsert(TilesetSheet sheet, Bitmap? pattern) =>
+        pattern != null && findInsertArea.Execute(sheet, artworkPixels: pattern.Size) != null;
+
+    private void UpdateInsert()
+    {
+        var sheet = tilesetPanel.Sheet;
+        var pattern = single.Pattern;
+        insert.Enabled = sheet != null && CanInsert(sheet, pattern);
+    }
 
     private void InsertArtwork()
     {
-        if (tilesetPanel.Sheet is not { } sheet || single.Pattern is not { } artwork || !sheet.CanInsert(artwork)) return;
-        var occupied = sheet.OccupiedCellsFor(artwork);
+        if (tilesetPanel.Sheet is not { } sheet || single.Pattern is not { } artwork) return;
+        if (!CanInsert(sheet, pattern: artwork)) return;
+        var occupied = findOccupiedCells.Execute(sheet, artwork);
         if (occupied.Count > 0)
         {
             var keys = occupied.Select(cell => CellKey(cell));
@@ -290,7 +352,7 @@ internal sealed class TileMakerForm : Form
             );
             if (answer != DialogResult.OK) return;
         }
-        sheet.Insert(artwork);
+        insertArtwork.Execute(sheet, artwork: artwork);
         tilesetPanel.Invalidate();
         status.Text = "Inserted into tile set";
     }
@@ -301,49 +363,35 @@ internal sealed class TileMakerForm : Form
     {
         busy = true;
         UpdateGenerate();
-        string? directory = null;
-        var stage = "Starting Codex";
-        status.Text = stage;
+        var size = new Size(width: Decimal.ToInt32(columns.Value) * 16, height: Decimal.ToInt32(rows.Value) * 16);
         try
         {
-            directory = Directory.CreateTempSubdirectory("BeaconTileMaker-").FullName;
-            var size = new Size(width: Decimal.ToInt32(columns.Value) * 16, height: Decimal.ToInt32(rows.Value) * 16);
-            var staged = ReferenceImage.Stage(directory, slots: references);
-            await CodexImage.Generate(
-                directory,
+            var outcome = await generateWorkflow.Execute(
                 prompt: prompt.Text,
-                references: staged,
+                references,
                 size,
-                started: () => status.Text = stage = "Generating image",
+                stageChanged: stage => { if (!IsDisposed) status.Text = stage; },
                 token: closing.Token
             );
-            if (IsDisposed) return;
-            status.Text = stage = "Snapping pixels";
-            var source = Path.Combine(path1: directory, path2: "source.png");
-            var result = await Task.Run(() => snap.Execute(sourcePath: source, expected: size));
-            if (IsDisposed) { result.Dispose(); return; }
-            var previous = single.Pattern;
-            single.Pattern = repeated.Pattern = result;
-            single.Invalidate();
-            repeated.Invalidate();
-            previous?.Dispose();
-            UpdateInsert();
-            status.Text = $"Ready · {size.Width}×{size.Height} pixels";
+            if (IsDisposed) { outcome.Image?.Dispose(); return; }
+            if (outcome.Image is { } result)
+            {
+                var previous = single.Pattern;
+                single.Pattern = repeated.Pattern = result;
+                single.Invalidate();
+                repeated.Invalidate();
+                previous?.Dispose();
+                UpdateInsert();
+                status.Text = $"Ready · {size.Width}×{size.Height} pixels";
+            }
+            else if (outcome.Failure != null)
+            {
+                status.Text = outcome.Failure;
+                MessageBox.Show(owner: this, text: outcome.Failure, caption: "Tile Maker");
+            }
         }
-        catch (Exception error) when (!IsDisposed)
-        {
-            status.Text = $"{stage} failed — {error.Message}";
-            MessageBox.Show(owner: this, text: status.Text, caption: "Tile Maker");
-        }
-        catch (Exception) when (IsDisposed) { }
         finally
         {
-            if (directory != null)
-            {
-                try { Directory.Delete(path: directory, recursive: true); }
-                catch (IOException) { }
-                catch (UnauthorizedAccessException) { }
-            }
             busy = false;
             if (!IsDisposed) UpdateGenerate();
         }
