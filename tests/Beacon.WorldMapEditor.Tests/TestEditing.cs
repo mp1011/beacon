@@ -68,11 +68,17 @@ internal static class TestEditing
         return state;
     }
 
-    /// <summary>A Tiles-mode state with a main and a secondary region both named <c>same</c>, the secondary one selected, with a tile and a mask.</summary>
-    public static EditorState TilesWithSameName()
+    /// <summary>A state in the mode with main regions <c>a</c> and <c>same</c> and a secondary region also named <c>same</c>.</summary>
+    public static EditorState MainAndSameNamedSecondary(EditorMode mode)
     {
-        var state = new EditorState { Mode = EditorMode.Tiles };
-        state.Regions.Add(TestEditing.Region(name: "same", x: 50, y: 0));
+        var state = new EditorState { Mode = mode };
+        state.Regions.Add(Region(name: "a", x: 0, y: 0));
+        state.Regions.Add(Region(name: "same", x: 50, y: 0));
+        AddSameNamedSecondary(state);
+        return state;
+    }
+
+    private static void AddSameNamedSecondary(EditorState state) =>
         state.SecondaryRegions.Add(
             new WorldRegion(
                 Name: "same",
@@ -80,6 +86,13 @@ internal static class TestEditing
                 Layer: new SecondaryLayer()
             )
         );
+
+    /// <summary>A Tiles-mode state with a main and a secondary region both named <c>same</c>, the secondary one selected, with a tile and a mask.</summary>
+    public static EditorState TilesWithSameName()
+    {
+        var state = new EditorState { Mode = EditorMode.Tiles };
+        state.Regions.Add(Region(name: "same", x: 50, y: 0));
+        AddSameNamedSecondary(state);
         state.SecondaryTiles["same"] = new Dictionary<TileCoordinate, int> { [new TileCoordinate(X: 1, Y: 1)] = 7 };
         state.SecondaryMasks["same"] = [new TileCoordinate(X: 1, Y: 1)];
         new PickRegionEntry(new ListRegionEntries(), keepTile: new KeepSelectedTileListed()).Execute(state, row: 1);
