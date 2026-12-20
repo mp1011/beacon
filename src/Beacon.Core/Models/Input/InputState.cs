@@ -27,6 +27,9 @@ public sealed class InputState
     /// <summary>Number of a level the player asked to warp to that has not been loaded yet.</summary>
     public int? RequestedLevel { get; set; }
 
+    /// <summary>Name of the enemy type of a test map the player asked for that has not been loaded yet.</summary>
+    public string? RequestedEnemyTest { get; set; }
+
     /// <summary>Whether the player asked to return to the world, which has not been loaded yet.</summary>
     public bool WorldRequested { get; set; }
 }

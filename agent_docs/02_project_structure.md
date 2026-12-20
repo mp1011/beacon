@@ -37,6 +37,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `FindGroundBelow.cs` - the world pixel Y of the first solid, window or platform tile at or below a point; over a pit, the bottom of the map
         - `RespawnDeadEnemies.cs` - brings back weak dead enemies once the camera is well away, by the Dark Level band they lie in
         - `FindPlatformTops.cs` - the platform tiles in a horizontal span that a box bottom moving between two heights lands on
+        - `BuildEnemyTestMap.cs` - builds the ASCII text of an enemy test map: the Light Test Map hallway with one enemy of a named type per Dark Level band
       - `Movement\`
         - `ApplyGravity.cs` - accelerates an `IMovable` downward, up to the maximum fall speed
         - `MoveWithTileCollision.cs` - moves an `ICollidable` X then Y, stopping flush on solid tiles (and when resting on a wall or floor) and setting grounded
@@ -258,6 +259,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `ToggleHitboxViewFromKeys.cs` - Alt + H toggles the hitbox view (the browser reports Right Alt as Left Alt)
         - `ReadMovementKeys.cs` - copies the walk, crouch, jump and attack keys into `InputState`
         - `AdjustVitalsFromKeys.cs` - Alt + minus / plus steps the HUD values
+        - `RestartEnemyTestFromKeys.cs` - turns Alt + R into a request to load the loaded enemy test map again
       - `Loop\`
         - `RunFrame.cs` - one animation frame: read input, warp if asked, run due steps, draw
         - `RunDueSteps.cs` - runs the fixed simulation steps that have come due
@@ -286,10 +288,12 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `DrawBeaconPrompt.cs` - draws the "Hold A to light" prompt and progress bar
         - `DrawJawBatSprite.cs` - draws a JawBat's current animation frame 1:1, mirrored while it faces left
         - `HideTransparentColor.cs` - makes a tile sheet's transparent colour fully clear and keeps every other colour
+        - `DrawEnemyTestHelp.cs` - draws the restart help text along the bottom while an enemy test map is loaded
       - `Level\`
         - `LoadLevel.cs` - loads a numbered embedded level, then runs `StartLevel`
-        - `WarpToRequestedLevel.cs` - loads the requested world or level, if any, and consumes the request
+        - `WarpToRequestedLevel.cs` - loads the requested world, level or enemy test map, if any, and consumes the request
         - `LoadWorld.cs` - loads the tile sheets and the embedded world with its precomputed light, then starts it at the first Beacon
+        - `LoadEnemyTestMap.cs` - loads the enemy test map of a named enemy type, then runs `StartLevel`
       - `Content\`
         - `LoadPlayerSprite.cs` - reads the embedded `hero` and `hero2` sheet JSON into the player's `ActorSprite`
         - `OpenEmbeddedResource.cs` - opens a file embedded in the web build (levels, sprite sheets)
@@ -308,6 +312,11 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
     - `wwwroot\`
       - `index.html` - page holding the full-window game canvas and load status
       - `main.js` - boots the .NET runtime, reports the window size and drives `Frame` from `requestAnimationFrame`
+      - `enemy_test\`
+        - `JawBat\`
+          - `index.html` - the page of this enemy test map: the game page, loaded from the absolute path `/main.js`
+        - `Orc\`
+          - `index.html` - the page of this enemy test map: the game page, loaded from the absolute path `/main.js`
     - `Levels\`
       - `level01.txt` - ASCII map of the first level, embedded in the web build
       - `level02.bmp` - bitmap map of the second level, embedded in the web build
@@ -318,6 +327,8 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `SpriteTextures.cs` - the loaded sheet textures and their recolored copies
       - `Diagnostics\`
         - `DiagnosticsState.cs` - which developer overlays are on (hitbox view)
+      - `Level\`
+        - `EnemyTestState.cs` - which enemy test map is loaded, for a restart
     - `GlobalUsings.cs` - every namespace import for the web host project, as global usings
     - `Composition\`
       - `BeaconWebRegistration.cs` - `AddBeaconWeb()` registers web host Models and Commands as DI singletons
@@ -367,4 +378,9 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
     - `temple.pixels.png` - the temple tile sheet image
     - `ground.pixels.json` - the ground tile sheet's tile types and auto tile rules
     - `ground.pixels.png` - the ground tile sheet image
+    - `fireball.pixels.json` - fireball sprite tile descriptions (per-cell JSON)
+    - `fireball.pixels.png` - fireball sprite pixel source sheet
+    - `fireball.png` - fireball sprite sheet (generated PNG)
+    - `scittertooth.pixels.json` - scittertooth enemy tile descriptions (per-cell JSON)
+    - `scittertooth.pixels.png` - scittertooth enemy pixel source sheet
 <!-- END GENERATED FILE LISTING -->

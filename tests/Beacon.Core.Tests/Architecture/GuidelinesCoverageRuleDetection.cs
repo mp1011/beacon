@@ -70,7 +70,7 @@ public class GuidelinesCoverageRuleDetection : IDisposable
         ArchitectureRules.AssertNone(
             guideline: "Every project under src/ or tools/ has a coding guidelines class in its test project",
             offenders: GuidelinesCoverageRules.Violations(
-                root: RepositoryRoot(),
+                root: ArchitectureRules.RepositoryRoot(),
                 exemptions: new Dictionary<string, string>
                 {
                     ["Beacon.Analyzers"] = "build-time Roslyn analyzers: its tests are analyzer tests, and it has no Commands or Models",
@@ -88,18 +88,5 @@ public class GuidelinesCoverageRuleDetection : IDisposable
         {
             File.WriteAllText(Path.Combine(tests, "XCodingGuidelines.cs"), contents: "");
         }
-    }
-
-    private static string RepositoryRoot()
-    {
-        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
-        {
-            if (File.Exists(Path.Combine(directory.FullName, "Beacon.slnx")))
-            {
-                return directory.FullName;
-            }
-        }
-
-        throw new InvalidOperationException("Beacon.slnx is not above the test directory.");
     }
 }

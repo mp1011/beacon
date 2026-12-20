@@ -30,6 +30,7 @@ public static class BeaconCoreRegistration
             .AddSingleton<ParseTileLayers>()
             .AddSingleton<SplitIntoTileRegions>()
             .AddSingleton<ParseLevelMap>()
+            .AddSingleton<BuildEnemyTestMap>()
             .AddSingleton<ParseBitmapLevelMap>()
             .AddSingleton<CheckWorldRegionName>()
             .AddSingleton<CheckWorldRegionPlacement>()

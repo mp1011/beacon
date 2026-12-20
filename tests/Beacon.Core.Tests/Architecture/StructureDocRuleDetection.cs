@@ -69,7 +69,7 @@ public class StructureDocRuleDetection
     [Fact]
     public void TheRealStructureDocMatchesTheRepository()
     {
-        var root = RepositoryRoot();
+        var root = ArchitectureRules.RepositoryRoot();
         var doc = File.ReadAllText(Path.Combine(root, "agent_docs", "02_project_structure.md"));
         var files = StructureDocRules.SourceFilesOnDisk(root);
 
@@ -87,7 +87,7 @@ public class StructureDocRuleDetection
     [Fact]
     public void EverySolutionProjectIsInTheLayoutListOfStartHere()
     {
-        var root = RepositoryRoot();
+        var root = ArchitectureRules.RepositoryRoot();
         var solution = File.ReadAllText(Path.Combine(root, "Beacon.slnx"));
         var startHere = File.ReadAllText(Path.Combine(root, "agent_docs", "00_start_here.md"));
 
@@ -95,18 +95,5 @@ public class StructureDocRuleDetection
             guideline: "agent_docs/00_start_here.md lists every project of Beacon.slnx",
             offenders: StructureDocRules.UnlistedProjects(solution: solution, startHere: startHere)
         );
-    }
-
-    private static string RepositoryRoot()
-    {
-        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
-        {
-            if (File.Exists(Path.Combine(directory.FullName, "Beacon.slnx")))
-            {
-                return directory.FullName;
-            }
-        }
-
-        throw new InvalidOperationException("Beacon.slnx is not above the test directory.");
     }
 }

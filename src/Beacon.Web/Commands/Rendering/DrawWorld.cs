@@ -7,6 +7,7 @@ public sealed class DrawWorld(
     DrawActors drawActors,
     DrawTileLayers drawTileLayers,
     DrawBeaconPrompt drawBeaconPrompt,
+    DrawEnemyTestHelp drawEnemyTestHelp,
     Camera camera,
     VirtualScreen virtualScreen)
 {
@@ -26,6 +27,7 @@ public sealed class DrawWorld(
         drawTileLayers.Execute(inFront: true);
         drawBeaconPrompt.Execute();
         Raylib.EndMode2D();
+        drawEnemyTestHelp.Execute();
         Raylib.EndTextureMode();
     }
 }

@@ -1,6 +1,6 @@
 ---
 status: Done
-subtask_of: plans/december_2026/2026_12_19_health_followup/02_tile_maker_conventions.md
+subtask_of: plans/december_2026/2026_12_19_health_followup/plan.md
 ---
 
 # Every tool project must have a coding guidelines class

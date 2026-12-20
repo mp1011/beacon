@@ -1,5 +1,5 @@
 ---
-status: In Progress
+status: Done
 subtask_of: plans/december_2026/scittertooth_enemy/plan.md
 ---
 

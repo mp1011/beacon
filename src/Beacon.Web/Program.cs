@@ -3,6 +3,7 @@ namespace Beacon.Web;
 public static partial class Program
 {
     private static RunFrame? _runFrame;
+    private static InputState? _input;
 
     public static void Main()
     {
@@ -27,11 +28,21 @@ public static partial class Program
         provider.GetRequiredService<CreateVirtualScreen>().Execute();
         provider.GetRequiredService<LoadSpriteTextures>().Execute();
         _runFrame = provider.GetRequiredService<RunFrame>();
+        _input = provider.GetRequiredService<InputState>();
     }
 
     /// <summary>Called by main.js from requestAnimationFrame; the browser owns the loop, so nothing here blocks.</summary>
     [JSExport]
     internal static void Frame(double elapsedSeconds) => _runFrame?.Execute(elapsedSeconds);
+
+    /// <summary>Called by main.js when the URL is <c>/enemy_test/{name}</c>; the next frame loads that enemy's test map.</summary>
+    [JSExport]
+    internal static void RequestEnemyTest(string name) {
+        if (_input is { } input)
+        {
+            input.RequestedEnemyTest = name;
+        }
+    }
 
     /// <summary>Called by main.js with the browser window's size in device pixels.</summary>
     [JSExport]

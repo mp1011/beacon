@@ -6,6 +6,7 @@ public static class BeaconWebRegistration
     public static IServiceCollection AddBeaconWeb(this IServiceCollection services) =>
         services
             .AddSingleton<DiagnosticsState>()
+            .AddSingleton<EnemyTestState>()
             .AddSingleton<SpriteTextures>()
             .AddSingleton<OpenEmbeddedResource>()
             .AddSingleton<ListEmbeddedResources>()
@@ -25,6 +26,8 @@ public static class BeaconWebRegistration
             .AddSingleton<RequestLevelFromKeys>()
             .AddSingleton<LoadTileSheet>()
             .AddSingleton<LoadLevel>()
+            .AddSingleton<LoadEnemyTestMap>()
+            .AddSingleton<RestartEnemyTestFromKeys>()
             .AddSingleton<LoadWorld>()
             .AddSingleton<WarpToRequestedLevel>()
             .AddSingleton<VirtualScreen>()
@@ -47,6 +50,7 @@ public static class BeaconWebRegistration
             .AddSingleton<DrawHitboxView>()
             .AddSingleton<DrawActors>()
             .AddSingleton<DrawBeaconPrompt>()
+            .AddSingleton<DrawEnemyTestHelp>()
             .AddSingleton<DrawWorld>()
             .AddSingleton<DrawHud>()
             .AddSingleton<DrawToWindow>()

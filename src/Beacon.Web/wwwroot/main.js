@@ -10,6 +10,12 @@ try {
   await runMain();
   const exports = await getAssemblyExports(getConfig().mainAssemblyName);
 
+  // /enemy_test/{name} opens the test map of one enemy type.
+  const enemyTest = /^\/enemy_test\/([^/]+)\/?$/.exec(window.location.pathname);
+  if (enemyTest) {
+    exports.Beacon.Web.Program.RequestEnemyTest(decodeURIComponent(enemyTest[1]));
+  }
+
   status.textContent = 'Arrow keys move. Space jumps. 1 and 2 warp to a level.';
   canvas.focus();
 
