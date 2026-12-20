@@ -8,7 +8,7 @@ namespace Beacon.Core.Commands.Light;
 public sealed class ComputeBeaconLightKey(LightSpreadTuning tuning)
 {
     /// <summary>Raise this when the tracer changes any length it records, so that every cached window goes stale.</summary>
-    public const int LightVersion = 3;
+    public const int LightVersion = 4;
 
     /// <param name="solid">Which tiles of the Beacon's window are solid, row-major.</param>
     public byte[] Execute(TileCoordinate beacon, int lightVersion, bool[] solid)

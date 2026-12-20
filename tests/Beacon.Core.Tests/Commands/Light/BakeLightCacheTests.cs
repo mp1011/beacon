@@ -42,7 +42,7 @@ public class BakeLightCacheTests
             low: 1f,
             high: LightMap.FalloffRadius
         );
-        Assert.True(float.IsPositiveInfinity(baked.Window.PathLengthAt(new TileCoordinate(X: 30, Y: 0))));
+        Assert.True(float.IsPositiveInfinity(baked.Window.PathLengthAt(new TileCoordinate(X: Far, Y: 0))));
     }
 
     [Fact]

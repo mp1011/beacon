@@ -52,7 +52,7 @@ public class MeasureLightDistanceTests
     }
 
     [Fact]
-    public void ASharedWallTakesTheLitSidesValueAndASolidTileWithNoEmptyNeighbourIsDark()
+    public void ASharedWallTakesTheLitSidesValueAndASolidTileWithNoEmptyNeighbourIsDarkerStill()
     {
         for (var y = -10; y <= 10; y++)
         {
@@ -63,7 +63,7 @@ public class MeasureLightDistanceTests
         Trace();
 
         Assert.True(float.IsFinite(Distance(x: 6, y: 0)));
-        Assert.Equal(expected: float.PositiveInfinity, actual: Distance(x: 7, y: 0));
+        Assert.True(Distance(x: 7, y: 0) > Distance(x: 6, y: 0));
     }
 
     [Fact]

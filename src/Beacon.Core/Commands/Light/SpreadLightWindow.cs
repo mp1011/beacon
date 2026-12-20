@@ -16,6 +16,9 @@ public sealed class SpreadLightWindow(LightSpreadTuning tuning)
     /// <summary>Successive over-relaxation factor: well past 1 for speed, below 2 for stability.</summary>
     private const float Relaxation = 1.9f;
 
+    /// <summary>Tiles of light distance a buried solid tile adds to the mean of its lit neighbours (about 1.2% brightness).</summary>
+    private const float DepthPenalty = 3f;
+
     /// <param name="window">The traced window, rewritten in place.</param>
     /// <param name="solid">Which tiles of the window are solid, row-major.</param>
     public LightWindow Execute(LightWindow window, bool[] solid)
@@ -41,7 +44,11 @@ public sealed class SpreadLightWindow(LightSpreadTuning tuning)
         return window;
     }
 
-    /// <summary>Each solid tile takes the nearest (smallest) distance of its empty 8-neighbours; with none lit it is +∞.</summary>
+    /// <summary>
+    /// Each solid tile touching an empty tile takes the nearest (smallest) distance of its empty 8-neighbours; with none lit
+    /// it is +∞. The solid tiles buried behind those then take the mean of their already-lit neighbours plus a small
+    /// <see cref="DepthPenalty"/>, ring by ring inwards, so they are a little darker than the surface in front of them.
+    /// </summary>
     private static void LightSolidTiles(LightWindow window, bool[] solid)
     {
         var size = window.Size;
@@ -76,6 +83,88 @@ public sealed class SpreadLightWindow(LightSpreadTuning tuning)
             }
 
             lengths[cell] = nearest;
+        }
+
+        LightBuriedTiles(window, solid);
+    }
+
+    /// <summary>Lights the solid tiles with no empty neighbour, one ring at a time, from the surface inwards.</summary>
+    private static void LightBuriedTiles(LightWindow window, bool[] solid)
+    {
+        var size = window.Size;
+        var lengths = window.PathLengths;
+        var lit = new bool[lengths.Length];
+        var frontier = new List<int>();
+        for (var cell = 0; cell < lengths.Length; cell++)
+        {
+            if (float.IsFinite(lengths[cell]))
+            {
+                lit[cell] = true;
+                frontier.Add(cell);
+            }
+        }
+
+        var done = new bool[lengths.Length];
+        while (frontier.Count > 0)
+        {
+            var ring = new List<int>();
+            foreach (var cell in frontier)
+            {
+                foreach (var neighbour in NeighboursOf(cell: cell, size: size))
+                {
+                    if (solid[neighbour] && !lit[neighbour] && !done[neighbour])
+                    {
+                        done[neighbour] = true;
+                        ring.Add(neighbour);
+                    }
+                }
+            }
+
+            var values = new float[ring.Count];
+            for (var i = 0; i < ring.Count; i++)
+            {
+                var sum = 0f;
+                var count = 0;
+                foreach (var neighbour in NeighboursOf(cell: ring[i], size: size))
+                {
+                    if (lit[neighbour])
+                    {
+                        sum += lengths[neighbour];
+                        count++;
+                    }
+                }
+
+                values[i] = sum / count + DepthPenalty;
+            }
+
+            frontier = [];
+            for (var i = 0; i < ring.Count; i++)
+            {
+                if (values[i] < LightMap.FalloffRadius)
+                {
+                    lengths[ring[i]] = values[i];
+                    lit[ring[i]] = true;
+                    frontier.Add(ring[i]);
+                }
+            }
+        }
+    }
+
+    private static IEnumerable<int> NeighboursOf(int cell, int size)
+    {
+        var x = cell % size;
+        var y = cell / size;
+        for (var dy = -1; dy <= 1; dy++)
+        {
+            for (var dx = -1; dx <= 1; dx++)
+            {
+                var nx = x + dx;
+                var ny = y + dy;
+                if ((dx != 0 || dy != 0) && nx >= 0 && ny >= 0 && nx < size && ny < size)
+                {
+                    yield return ny * size + nx;
+                }
+            }
         }
     }
 

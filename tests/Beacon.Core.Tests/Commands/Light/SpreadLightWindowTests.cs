@@ -119,6 +119,27 @@ public class SpreadLightWindowTests
     }
 
     [Fact]
+    public void SolidTilesBuriedInsideAWallAreLitAndGetDarkerWithDepth()
+    {
+        for (var y = 0; y <= 10; y++)
+        {
+            for (var x = 20; x <= 30; x++)
+            {
+                _map.SetSolid(x, y);
+            }
+        }
+
+        Light(beaconX: 5, beaconY: 5);
+
+        var surface = Distance(x: 20, y: 5);
+        var buried = Distance(x: 22, y: 5);
+        var deeper = Distance(x: 24, y: 5);
+        Assert.True(float.IsFinite(surface));
+        Assert.True(condition: buried > surface, userMessage: $"{surface}, {buried}");
+        Assert.True(condition: deeper > buried, userMessage: $"{buried}, {deeper}");
+    }
+
+    [Fact]
     public void ALightedBeaconWithNoSpreadKeepsItsTracedLengths()
     {
         Light(beaconX: 0, beaconY: 0, tuning: new LightSpreadTuning { MaxIterations = 0 });
