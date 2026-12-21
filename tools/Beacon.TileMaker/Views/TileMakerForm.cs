@@ -30,7 +30,7 @@ internal sealed class TileMakerForm : Form
     private readonly Label sheetName = new() { Text = "No tileset (File → New)", AutoSize = true };
     private readonly FlowLayoutPanel sheetSizes = new() { Dock = DockStyle.Fill, AutoSize = true, Enabled = false };
     private ReferenceImage?[] references = new ReferenceImage?[ReferenceImage.Capacity];
-    private readonly ComboBox tileType = new() { Width = 110 };
+    private readonly ComboBox tileType = new() { Width = 110, DropDownStyle = ComboBoxStyle.DropDownList };
     private readonly TextBox tileTags = new() { Width = 200, PlaceholderText = "comma-separated tags" };
     private readonly Label tileLabel = new() { Text = "No tile selected", AutoSize = true };
     private readonly FlowLayoutPanel tileMetadata = new() { Dock = DockStyle.Fill, AutoSize = true, Enabled = false };
@@ -121,7 +121,7 @@ internal sealed class TileMakerForm : Form
         autoGroup.TextChanged += (_, _) => CommitAutoTiles();
         tileset.Controls.Add(autoFields);
         tilesetPanel.SelectionChanged += (_, _) => { ShowTileMetadata(); UpdateInsert(); };
-        tileType.TextChanged += (_, _) => CommitTileMetadata();
+        tileType.SelectedIndexChanged += (_, _) => CommitTileMetadata();
         tileTags.TextChanged += (_, _) => CommitTileMetadata();
         var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
         root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, width: 60));
@@ -247,7 +247,7 @@ internal sealed class TileMakerForm : Form
         if (tilesetPanel.Sheet is { Selected: { } cell } sheet)
         {
             tileLabel.Text = TilesetSheet.TileKey(cell.X, cell.Y);
-            tileType.Text = sheet.TypeAt(cell.X, cell.Y) ?? "";
+            ShowTileType(sheet.TypeAt(cell.X, cell.Y));
             tileTags.Text = string.Join(separator: ", ", values: sheet.TagsAt(cell.X, cell.Y));
             autoGroup.Text = sheet.AutoGroupAt(cell.X, cell.Y) ?? "";
             foreach (var (side, names) in autoTiles)
@@ -257,7 +257,7 @@ internal sealed class TileMakerForm : Form
         else
         {
             tileLabel.Text = "No tile selected";
-            tileType.Text = "";
+            ShowTileType(null);
             tileTags.Text = "";
             autoGroup.Text = "";
             foreach (var names in autoTiles.Values) names.Text = "";
@@ -265,6 +265,18 @@ internal sealed class TileMakerForm : Form
         }
         ShowAutoFieldState();
         updatingSheetControls = false;
+    }
+
+    /// <summary>Selects the type in the list, first adding one the list lacks, so that a sheet's own value is shown and kept.</summary>
+    private void ShowTileType(string? type)
+    {
+        if (string.IsNullOrWhiteSpace(type))
+        {
+            tileType.SelectedIndex = -1;
+            return;
+        }
+        if (!tileType.Items.Contains(type)) tileType.Items.Add(type);
+        tileType.SelectedItem = type;
     }
 
     /// <summary>Writes the fields into the selected cell when valid; an empty type on a cell with no entry stays untouched.</summary>

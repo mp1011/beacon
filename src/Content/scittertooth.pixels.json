@@ -7,40 +7,40 @@
             [
                 [
                     {
-                        "region": "0,0,32,32",
-                        "hitbox": "9,3,18,28",
-                        "weakspot_hitbox": "17,7,10,9",
-                        "origin": "18,31"
+                        "region": "0,0,42,42",
+                        "hitbox": "11,3,25,38",
+                        "weakspot_hitbox": "22,8,14,13",
+                        "origin": "24,41"
                     },
                     {
-                        "region": "32,0,32,32",
-                        "hitbox": "8,3,18,28",
-                        "weakspot_hitbox": "14,8,12,8",
-                        "origin": "17,31"
+                        "region": "42,0,42,42",
+                        "hitbox": "10,3,24,38",
+                        "weakspot_hitbox": "18,10,16,11",
+                        "origin": "22,41"
                     },
                     {
-                        "region": "64,0,32,32",
-                        "hitbox": "6,2,20,29",
-                        "weakspot_hitbox": "12,6,13,9",
-                        "origin": "15,31"
+                        "region": "84,0,42,42",
+                        "hitbox": "8,3,27,37",
+                        "weakspot_hitbox": "16,8,17,12",
+                        "origin": "20,40"
                     },
                     {
-                        "region": "96,0,32,32",
-                        "hitbox": "5,3,18,28",
-                        "weakspot_hitbox": "11,7,12,9",
-                        "origin": "14,31"
+                        "region": "126,0,42,42",
+                        "hitbox": "6,3,24,37",
+                        "weakspot_hitbox": "14,8,16,12",
+                        "origin": "18,40"
                     },
                     {
-                        "region": "128,0,32,32",
-                        "hitbox": "5,3,18,28",
-                        "weakspot_hitbox": "13,7,11,8",
-                        "origin": "14,31"
+                        "region": "168,0,42,42",
+                        "hitbox": "6,4,25,36",
+                        "weakspot_hitbox": "17,9,15,10",
+                        "origin": "19,40"
                     },
                     {
-                        "region": "160,0,32,32",
-                        "hitbox": "5,4,19,27",
-                        "weakspot_hitbox": "13,9,11,8",
-                        "origin": "14,31"
+                        "region": "210,0,42,42",
+                        "hitbox": "6,5,26,35",
+                        "weakspot_hitbox": "17,11,15,11",
+                        "origin": "18,40"
                     }
                 ]
             ]
@@ -51,40 +51,40 @@
             [
                 [
                     {
-                        "region": "0,32,32,32",
-                        "hitbox": "9,3,18,27",
-                        "weakspot_hitbox": "17,7,10,9",
-                        "origin": "18,30"
+                        "region": "0,42,42,42",
+                        "hitbox": "12,4,23,35",
+                        "weakspot_hitbox": "22,9,13,12",
+                        "origin": "23,39"
                     },
                     {
-                        "region": "32,32,32,32",
-                        "hitbox": "8,2,18,27",
-                        "weakspot_hitbox": "14,7,12,8",
-                        "origin": "18,30"
+                        "region": "42,42,42,42",
+                        "hitbox": "10,3,24,35",
+                        "weakspot_hitbox": "18,9,16,10",
+                        "origin": "23,38"
                     },
                     {
-                        "region": "64,32,32,32",
-                        "hitbox": "6,2,20,27",
-                        "weakspot_hitbox": "12,6,13,9",
-                        "origin": "16,29"
+                        "region": "84,42,42,42",
+                        "hitbox": "7,3,28,35",
+                        "weakspot_hitbox": "16,8,18,12",
+                        "origin": "21,38"
                     },
                     {
-                        "region": "96,32,32,32",
-                        "hitbox": "5,2,19,27",
-                        "weakspot_hitbox": "11,6,12,9",
-                        "origin": "14,30"
+                        "region": "126,42,42,42",
+                        "hitbox": "6,3,26,36",
+                        "weakspot_hitbox": "14,8,17,12",
+                        "origin": "18,39"
                     },
                     {
-                        "region": "128,32,32,32",
-                        "hitbox": "5,4,19,25",
-                        "weakspot_hitbox": "13,8,11,8",
-                        "origin": "15,30"
+                        "region": "168,42,42,42",
+                        "hitbox": "6,5,26,34",
+                        "weakspot_hitbox": "17,10,15,11",
+                        "origin": "20,39"
                     },
                     {
-                        "region": "160,32,32,32",
-                        "hitbox": "5,3,19,27",
-                        "weakspot_hitbox": "13,8,11,8",
-                        "origin": "14,30"
+                        "region": "210,42,42,42",
+                        "hitbox": "6,4,26,35",
+                        "weakspot_hitbox": "17,10,15,11",
+                        "origin": "18,39"
                     }
                 ]
             ]
@@ -96,43 +96,43 @@
             [
                 [
                     {
-                        "region": "0,64,32,32",
-                        "hitbox": "9,4,18,26",
-                        "weakspot_hitbox": "17,7,8,8",
-                        "origin": "16,30"
+                        "region": "0,84,42,42",
+                        "hitbox": "11,6,25,33",
+                        "weakspot_hitbox": "22,9,11,11",
+                        "origin": "21,39"
                     },
                     {
-                        "region": "32,64,32,32",
-                        "hitbox": "9,5,17,25",
-                        "weakspot_hitbox": "16,8,10,8",
-                        "origin": "18,30"
+                        "region": "42,84,42,42",
+                        "hitbox": "11,7,23,32",
+                        "weakspot_hitbox": "21,10,13,11",
+                        "origin": "23,39"
                     },
                     {
-                        "region": "64,64,32,32",
-                        "hitbox": "7,4,21,26",
-                        "weakspot_hitbox": "18,4,6,9",
-                        "origin": "18,30",
+                        "region": "84,84,42,42",
+                        "hitbox": "8,5,29,35",
+                        "weakspot_hitbox": "23,5,8,12",
+                        "origin": "23,40",
                         "duration": 12
                     },
                     {
-                        "region": "96,64,32,32",
-                        "hitbox": "5,4,18,26",
-                        "damage_hitbox": "15,8,14,13",
-                        "weakspot_hitbox": "17,10,7,7",
-                        "origin": "15,30"
+                        "region": "126,84,42,42",
+                        "hitbox": "6,5,24,34",
+                        "damage_hitbox": "19,10,14,17",
+                        "weakspot_hitbox": "22,13,9,9",
+                        "origin": "19,39"
                     },
                     {
-                        "region": "128,64,32,32",
-                        "hitbox": "5,4,21,26",
-                        "damage_hitbox": "15,13,14,6",
-                        "weakspot_hitbox": "15,11,10,8",
-                        "origin": "14,30"
+                        "region": "168,84,42,42",
+                        "hitbox": "6,5,28,34",
+                        "damage_hitbox": "19,17,14,7",
+                        "weakspot_hitbox": "19,14,14,10",
+                        "origin": "18,39"
                     },
                     {
-                        "region": "160,64,32,32",
-                        "hitbox": "6,4,20,26",
-                        "weakspot_hitbox": "12,5,11,9",
-                        "origin": "15,30"
+                        "region": "210,84,42,42",
+                        "hitbox": "6,5,29,34",
+                        "weakspot_hitbox": "15,7,16,11",
+                        "origin": "19,39"
                     }
                 ]
             ]
@@ -144,34 +144,34 @@
             [
                 [
                     {
-                        "region": "0,96,32,32",
-                        "hitbox": "6,4,20,25",
-                        "origin": "19,29"
+                        "region": "0,126,42,42",
+                        "hitbox": "8,5,26,33",
+                        "origin": "24,38"
                     },
                     {
-                        "region": "32,96,32,32",
-                        "hitbox": "6,4,20,25",
-                        "origin": "18,29"
+                        "region": "42,126,42,42",
+                        "hitbox": "8,5,26,33",
+                        "origin": "24,38"
                     },
                     {
-                        "region": "64,96,32,32",
-                        "hitbox": "6,4,20,25",
-                        "origin": "18,29"
+                        "region": "84,126,42,42",
+                        "hitbox": "8,5,26,33",
+                        "origin": "23,38"
                     },
                     {
-                        "region": "96,96,32,32",
-                        "hitbox": "6,4,20,25",
-                        "origin": "15,29"
+                        "region": "126,126,42,42",
+                        "hitbox": "8,5,26,33",
+                        "origin": "19,38"
                     },
                     {
-                        "region": "128,96,32,32",
-                        "hitbox": "6,4,20,25",
-                        "origin": "15,29"
+                        "region": "168,126,42,42",
+                        "hitbox": "8,5,26,33",
+                        "origin": "20,38"
                     },
                     {
-                        "region": "160,96,32,32",
-                        "hitbox": "6,4,20,25",
-                        "origin": "15,29"
+                        "region": "210,126,42,42",
+                        "hitbox": "8,5,26,33",
+                        "origin": "20,38"
                     }
                 ]
             ]
@@ -183,34 +183,34 @@
             [
                 [
                     {
-                        "region": "0,128,32,32",
-                        "hitbox": "6,4,20,25",
-                        "origin": "16,30"
+                        "region": "0,168,42,42",
+                        "hitbox": "8,5,26,33",
+                        "origin": "21,38"
                     },
                     {
-                        "region": "32,128,32,32",
-                        "hitbox": "6,4,20,25",
-                        "origin": "16,30"
+                        "region": "42,168,42,42",
+                        "hitbox": "8,5,26,33",
+                        "origin": "20,38"
                     },
                     {
-                        "region": "64,128,32,32",
-                        "hitbox": "6,4,20,25",
-                        "origin": "16,30"
+                        "region": "84,168,42,42",
+                        "hitbox": "8,5,26,32",
+                        "origin": "20,37"
                     },
                     {
-                        "region": "96,128,32,32",
-                        "hitbox": "6,4,20,25",
-                        "origin": "16,30"
+                        "region": "126,168,42,42",
+                        "hitbox": "8,5,26,33",
+                        "origin": "21,38"
                     },
                     {
-                        "region": "128,128,32,32",
-                        "hitbox": "6,4,20,25",
-                        "origin": "16,30"
+                        "region": "168,168,42,42",
+                        "hitbox": "8,5,26,33",
+                        "origin": "20,38"
                     },
                     {
-                        "region": "160,128,32,32",
-                        "hitbox": "6,4,20,25",
-                        "origin": "16,30"
+                        "region": "210,168,42,42",
+                        "hitbox": "8,5,26,33",
+                        "origin": "20,38"
                     }
                 ]
             ]
