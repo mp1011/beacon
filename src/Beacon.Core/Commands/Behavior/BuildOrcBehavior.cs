@@ -27,8 +27,8 @@ public sealed class BuildOrcBehavior(
         var chase = new EnemyBehaviorState<Orc>(chaseBehavior);
         var attack = new EnemyBehaviorState<Orc>(meleeAttackBehavior, staminaAction: EnemyActions.Attack);
         var hurt = new EnemyBehaviorState<Orc>(knockbackBehavior);
-        var coolingIdle = new EnemyBehaviorState<Orc>(new CooldownBehavior(idleBehavior));
-        var coolingChase = new EnemyBehaviorState<Orc>(new CooldownBehavior(chaseBehavior));
+        var coolingIdle = new EnemyBehaviorState<Orc>(new CooldownBehavior<Orc>(idleBehavior));
+        var coolingChase = new EnemyBehaviorState<Orc>(new CooldownBehavior<Orc>(chaseBehavior));
         var dead = new EnemyBehaviorState<Orc>(deathBehavior);
 
         Add(from: idle, to: attack, condition: CanAttack, AttackPriority);

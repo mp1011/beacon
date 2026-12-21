@@ -27,6 +27,7 @@
     <Content Include="..\..\src\Content\hero.pixels.json" Link="hero.pixels.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\src\Content\tiles.pixels.json" Link="tiles.pixels.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\src\Content\beacon.pixels.json" Link="beacon.pixels.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\src\Content\scittertooth.pixels.json" Link="scittertooth.pixels.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\src\Content\hero2.pixels.json" Link="hero2.pixels.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

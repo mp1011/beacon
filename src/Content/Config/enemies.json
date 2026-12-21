@@ -17,6 +17,15 @@
       "image": "jaw_bat.pixels.png",
       "marker": "J",
       "colour": "008080"
+    },
+    {
+      "name": "scittertooth",
+      "kind": "scittertooth",
+      "stats": "scittertooth.stats.json",
+      "sheet": "scittertooth.pixels.json",
+      "image": "scittertooth.pixels.png",
+      "marker": "S",
+      "colour": "800080"
     }
   ]
 }

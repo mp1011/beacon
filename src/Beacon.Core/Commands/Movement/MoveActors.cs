@@ -2,7 +2,7 @@ namespace Beacon.Core.Commands.Movement;
 
 /// <summary>
 /// Runs every enemy's behavior, pushes every actor out of the tiles its frame has grown into, then advances the physics of every actor by one fixed step, then bounces a player who
-/// landed on an orc or a JawBat. JawBats pass through the other actors.
+/// landed on an orc, a JawBat or a Scittertooth. JawBats pass through the other actors.
 /// </summary>
 [ExceedsDependencyLimit("Every actor, the enemies' behavior, the physics and what landing on each kind does.")]
 public sealed class MoveActors(
@@ -13,7 +13,8 @@ public sealed class MoveActors(
     RunEnemyBehavior runEnemyBehavior,
     MoveBodiesWithoutOverlap moveBodies,
     StompEnemy stompEnemy,
-    StompJawBat stompJawBat)
+    StompJawBat stompJawBat,
+    StompScittertooth stompScittertooth)
 {
     public void Execute()
     {
@@ -26,7 +27,7 @@ public sealed class MoveActors(
             pushOutOfTiles.Execute(body: enemy, enemy.FacingLeft);
         }
 
-        moveBodies.Execute(first: player, others: [.. roster.Orcs]);
+        moveBodies.Execute(first: player, others: [.. roster.Orcs, .. roster.Scittertooths]);
         foreach (var jawBat in roster.JawBats)
         {
             moveBody.Execute(jawBat);
@@ -40,6 +41,11 @@ public sealed class MoveActors(
         foreach (var jawBat in roster.JawBats)
         {
             stompJawBat.Execute(jawBat);
+        }
+
+        foreach (var scittertooth in roster.Scittertooths)
+        {
+            stompScittertooth.Execute(scittertooth);
         }
     }
 }

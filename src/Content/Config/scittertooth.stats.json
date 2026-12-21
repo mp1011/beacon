@@ -1,0 +1,32 @@
+{
+  "hitpoints": 40,
+  "biteDamage": 5,
+  "fireballDamage": 4,
+  "fireballSpeed": 600,
+  "fireballHeight": 15,
+  "fireballMinDistance": 80,
+  "fireballMaxDistance": 160,
+  "fireballWindupSteps": 30,
+  "fireballCooldownSteps": 20,
+  "biteDistance": 28,
+  "biteCooldownSteps": 60,
+  "sightRangeX": 160,
+  "sightRangeY": 48,
+  "walkSpeed": 150,
+  "acceleration": 8,
+  "standStepsMin": 60,
+  "standStepsMax": 150,
+  "paceStepsMin": 90,
+  "paceStepsMax": 240,
+  "sightMultipliers": {
+    "1": 0.1
+  },
+  "stamina": {
+    "maxStamina": 200,
+    "recoveryPerSecond": 20,
+    "costs": {
+      "attack": 30,
+      "fireball": 100
+    }
+  }
+}

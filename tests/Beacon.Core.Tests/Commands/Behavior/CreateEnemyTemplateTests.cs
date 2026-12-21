@@ -19,6 +19,13 @@ public class CreateEnemyTemplateTests
           "recoverHeight": 21, "stamina": {{Stamina}} }
         """;
 
+    private const string ScittertoothStats =
+        $$"""
+        { "hitpoints": 33, "biteDamage": 2, "fireballDamage": 3, "fireballSpeed": 5, "fireballHeight": 6, "fireballMinDistance": 7, "fireballMaxDistance": 8, "fireballWindupSteps": 9, "fireballCooldownSteps": 10, "biteDistance": 24, "biteCooldownSteps": 30, "sightRangeX": 90, "sightRangeY": 30,
+          "walkSpeed": 10, "acceleration": 2, "standStepsMin": 3, "standStepsMax": 4, "paceStepsMin": 5, "paceStepsMax": 6,
+          "stamina": {{Stamina}} }
+        """;
+
     private readonly CreateEnemyTemplate _create =
         new ServiceCollection().AddBeaconCore().BuildServiceProvider().GetRequiredService<CreateEnemyTemplate>();
 
@@ -52,5 +59,22 @@ public class CreateEnemyTemplateTests
         var (first, second) = (_roster.JawBats[0], _roster.JawBats[1]);
         Assert.IsType<HoverBehavior>(first.InitialState?.Behavior);
         Assert.Same(expected: first.InitialState, actual: second.InitialState);
+    }
+
+    [Fact]
+    public void ScittertoothsOfATypeStartInTheScittertoothMachineWithTheTypesStats()
+    {
+        var sheet = TestSpriteSheets.Of(EnemyAnimations.Idle, TestSpriteSheets.OrcFrame);
+
+        SpawnTwo(_create.Execute(kind: EnemyKinds.Scittertooth, statsJson: ScittertoothStats, sheet));
+
+        var (first, second) = (_roster.Scittertooths[0], _roster.Scittertooths[1]);
+        Assert.IsType<PaceBehavior>(first.InitialState?.Behavior);
+        Assert.Same(expected: first.InitialState, actual: second.InitialState);
+        Assert.Equal(
+            expected: (33, 33, 90, 30),
+            actual: (first.MaxHealth, first.Health, first.SightRangeX, first.SightRangeY)
+        );
+        Assert.Equal(expected: (2, 3, 70), actual: (first.BiteDamage, first.FireballDamage, first.Stamina));
     }
 }

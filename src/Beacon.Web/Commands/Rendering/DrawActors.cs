@@ -9,6 +9,8 @@ public sealed class DrawActors(
     ListActorsBackToFront listActorsBackToFront,
     DrawOrcSprite drawOrcSprite,
     DrawJawBatSprite drawJawBatSprite,
+    DrawScittertoothSprite drawScittertoothSprite,
+    DrawProjectileSprite drawProjectileSprite,
     DrawPlayerSprite drawPlayerSprite,
     DrawHitboxView drawHitboxView)
 {
@@ -23,6 +25,12 @@ public sealed class DrawActors(
                     break;
                 case JawBat jawBat:
                     drawJawBatSprite.Execute(jawBat);
+                    break;
+                case Scittertooth scittertooth:
+                    drawScittertoothSprite.Execute(scittertooth);
+                    break;
+                case Projectile projectile:
+                    drawProjectileSprite.Execute(projectile);
                     break;
                 default:
                     drawPlayerSprite.Execute();

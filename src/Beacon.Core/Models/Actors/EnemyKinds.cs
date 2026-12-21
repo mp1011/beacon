@@ -8,6 +8,7 @@ public static class EnemyKinds
 {
     public const string Orc = "orc";
     public const string JawBat = "jawbat";
+    public const string Scittertooth = "scittertooth";
 
-    public static IReadOnlyList<string> All { get; } = [Orc, JawBat];
+    public static IReadOnlyList<string> All { get; } = [Orc, JawBat, Scittertooth];
 }

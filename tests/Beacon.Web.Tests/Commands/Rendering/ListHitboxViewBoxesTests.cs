@@ -163,4 +163,63 @@ public class ListHitboxViewBoxesTests
                 new PlaceFrameHitbox(new PlaceSpriteFrame())
             ).Execute().Count
         );
+
+    [Fact]
+    public void AScittertoothsBodyAndWeakspotAreListedToo()
+    {
+        var scittertooth = new Scittertooth { Position = { X = 400, Y = 50 } };
+        var weakspot = new PixelRect(X: 20, Y: 24, Width: 4, Height: 4);
+        var frame = Frame with { DamageHitbox = null, WeakspotHitbox = weakspot };
+        scittertooth.Sprite.Sheets =
+        [
+            new SpriteSheet(new Dictionary<string, IReadOnlyList<IReadOnlyList<SpriteFrame>>> { ["idle"] = [[frame]] }),
+        ];
+        scittertooth.Sprite.Animation = "idle";
+        var roster = Roster(_orc);
+        roster.Scittertooths.Add(scittertooth);
+        var animations = new Dictionary<string, IReadOnlyList<IReadOnlyList<SpriteFrame>>> { ["attack"] = [[Frame]] };
+        _sprite.Sheets = [new SpriteSheet(animations)];
+
+        var boxes = new ListHitboxViewBoxes(
+            _diagnostics,
+            _player,
+            roster,
+            _sprite,
+            new PlaceFrameHitbox(new PlaceSpriteFrame())
+        ).Execute();
+
+        var body = new PixelRect(X: 394, Y: 26, Width: 12, Height: 24);
+        var shownWeakspot = new PixelRect(X: 404, Y: 26, Width: 4, Height: 4);
+        var green = new Color(r: 0, g: 255, b: 0, a: 96);
+        Assert.Contains(expected: body, collection: boxes.Select(b => b.Box));
+        Assert.Contains(expected: (shownWeakspot, green), collection: boxes);
+    }
+
+    [Fact]
+    public void AFireballsBodyIsListedToo()
+    {
+        var fireball = new Projectile { Position = { X = 500, Y = 50 } };
+        fireball.Sprite.Sheets =
+        [
+            new SpriteSheet(new Dictionary<string, IReadOnlyList<IReadOnlyList<SpriteFrame>>> { ["small_flying"] = [[Frame]] }),
+        ];
+        fireball.Sprite.Animation = "small_flying";
+        var roster = Roster(_orc);
+        roster.Projectiles.Add(fireball);
+        var animations = new Dictionary<string, IReadOnlyList<IReadOnlyList<SpriteFrame>>> { ["attack"] = [[Frame]] };
+        _sprite.Sheets = [new SpriteSheet(animations)];
+
+        var boxes = new ListHitboxViewBoxes(
+            _diagnostics,
+            _player,
+            roster,
+            _sprite,
+            new PlaceFrameHitbox(new PlaceSpriteFrame())
+        ).Execute();
+
+        Assert.Contains(
+            expected: (new PixelRect(X: 494, Y: 26, Width: 12, Height: 24), new Color(r: 255, g: 0, b: 255, a: 96)),
+            collection: boxes
+        );
+    }
 }

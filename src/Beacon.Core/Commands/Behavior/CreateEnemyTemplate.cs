@@ -5,11 +5,14 @@ namespace Beacon.Core.Commands.Behavior;
 /// Idle (or Flying) animation, and the kind's state machine, which every enemy of the type starts in
 /// (<see cref="IEnemy{TSelf}.InitialState"/>). Throws <see cref="FormatException"/> for an unknown kind or bad stats.
 /// </summary>
+[ExceedsDependencyLimit("A stats parser and a behavior graph for each kind of enemy.")]
 public sealed class CreateEnemyTemplate(
     ParseOrcStats parseOrcStats,
     BuildOrcBehavior buildOrcBehavior,
     ParseJawBatStats parseJawBatStats,
-    BuildJawBatBehavior buildJawBatBehavior)
+    BuildJawBatBehavior buildJawBatBehavior,
+    ParseScittertoothStats parseScittertoothStats,
+    BuildScittertoothBehavior buildScittertoothBehavior)
 {
     public IEnemyTemplate Execute(string kind, string statsJson, SpriteSheet sheet)
     {
@@ -33,6 +36,16 @@ public sealed class CreateEnemyTemplate(
                 jawBat.Sprite.Animation = EnemyAnimations.Flying;
                 parseJawBatStats.Execute(jawBat: jawBat, json: statsJson);
                 jawBat.InitialState = buildJawBatBehavior.Execute();
+                return template;
+            }
+            case EnemyKinds.Scittertooth:
+            {
+                var template = new ScittertoothTemplate();
+                var scittertooth = template.Prototype;
+                scittertooth.Sprite.Sheets = [sheet];
+                scittertooth.Sprite.Animation = EnemyAnimations.Idle;
+                parseScittertoothStats.Execute(scittertooth: scittertooth, json: statsJson);
+                scittertooth.InitialState = buildScittertoothBehavior.Execute();
                 return template;
             }
             default:

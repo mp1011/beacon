@@ -37,7 +37,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `FindGroundBelow.cs` - the world pixel Y of the first solid, window or platform tile at or below a point; over a pit, the bottom of the map
         - `RespawnDeadEnemies.cs` - brings back weak dead enemies once the camera is well away, by the Dark Level band they lie in
         - `FindPlatformTops.cs` - the platform tiles in a horizontal span that a box bottom moving between two heights lands on
-        - `BuildEnemyTestMap.cs` - builds the ASCII text of an enemy test map: the Light Test Map hallway with one enemy of a named type per Dark Level band
+        - `BuildEnemyTestMap.cs` - builds the ASCII text of an enemy test map: the Light Test Map hallway, made taller, with one enemy of a named type per Dark Level band, each on a raised platform with a drop to both sides
       - `Movement\`
         - `ApplyGravity.cs` - accelerates an `IMovable` downward, up to the maximum fall speed
         - `MoveWithTileCollision.cs` - moves an `ICollidable` X then Y, stopping flush on solid tiles (and when resting on a wall or floor) and setting grounded
@@ -60,6 +60,8 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `FlapWings.cs` - one step of a flier's wings, run by its flying states: the flap boost and the height-holding frame rate
         - `PushOutOfTiles.cs` - moves a body whose new frame reaches into solid tiles the smallest distance that clears them
         - `DropThroughPlatform.cs` - a jump press while crouching on a platform drops the player through it
+        - `StompScittertooth.cs` - `StompEnemy` for a Scittertooth: bounces a player who landed on it, with damage and a flash but no recoil
+        - `MoveProjectiles.cs` - moves every projectile a step: explodes it flush on a solid tile, removes it beyond the loaded tiles or once its impact has played
       - `View\`
         - `CenterCameraOnPlayer.cs` - jumps the camera to centre the player (used after spawning)
         - `FitViewToWindow.cs` - centred rectangle that fills the window width or height at the view's aspect ratio
@@ -97,6 +99,9 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `HitJawBatWithPlayerAttack.cs` - `HitOrcWithPlayerAttack` for a JawBat: damage, flash and recoil when the player's attack frame touches it
         - `HurtPlayerWithJawBatBite.cs` - `HurtPlayerWithOrcAttack` for a JawBat: its bite hurts the player when its attack frame touches them
         - `AdvanceEnemyAnimations.cs` - one fixed step of every enemy's animation, whatever its kind
+        - `HitScittertoothWithPlayerAttack.cs` - `HitOrcWithPlayerAttack` for a Scittertooth: every hit hurts and flashes it, only a weak spot hit recoils it
+        - `AdvanceProjectileAnimations.cs` - one fixed step of every projectile's animation
+        - `HurtPlayerWithFireball.cs` - a flying fireball touching the player explodes and hurts them once, unless they are flashing
       - `Behavior\`
         - `BuildOrcBehavior.cs` - builds the orc's state machine (idle, chase, attack, hurt, cooling idle/chase) and returns its initial state
         - `RunBehavior.cs` - one step of an enemy's state machine: update the current state, then take the highest-priority open transition, spending the entered state's stamina cost
@@ -124,6 +129,10 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `ParseDarkLevelBands.cs` - reads and validates `Config/dark_level_bands.json` into `DarkLevelBands`
         - `RepelEnemyFromBeacon.cs` - pushes a Dark Level 0 enemy away from the light
         - `ScaleEnemyToDarkBand.cs` - gives an enemy the speed and sight multipliers of its Dark Level band
+        - `BuildScittertoothBehavior.cs` - builds the Scittertooth's state machine (idle, chase, bite, fireball, hurt, dead) and returns its initial state
+        - `ParseScittertoothStats.cs` - reads the Scittertooth's stats JSON onto it: health, damages, sight, pacing, fireball tuning and stamina
+        - `CanFireball.cs` - whether a Scittertooth would shoot the player now: in range, level, with a clear line of sight
+        - `ShootFireball.cs` - a Scittertooth shoots a fireball from its mouth at its fireball height
       - `Hud\`
         - `LayOutHud.cs` - the HUD panel's pieces in drawing order: background, border, hearts, light icon and count, Dark Level gems
         - `ParseHudSheet.cs` - reads the HUD sheet's JSON regions into `HudSheet`
@@ -178,6 +187,9 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `EnemyTypeRegistry.cs` - the enemy types the game knows, filled by `ParseEnemyTypes`
         - `IEnemyTemplate.cs` - what every enemy of one type starts as: its stats and sprite sheets, loaded once
         - `JawBatTemplate.cs` - what every JawBat of the level starts as: its stats and sprite sheet, loaded once
+        - `Scittertooth.cs` - Scittertooth state: position, hitbox, sprite, behavior node, timers and pending hit
+        - `ScittertoothTemplate.cs` - the loaded Scittertooth stats and sprite sheet; creates each one a level spawns
+        - `Projectile.cs` - a straight-flying shot: position, sprite, speed and damage it carries; explodes on impact
       - `Input\`
         - `InputState.cs` - held walk, down and jump keys, pending jump and attack presses and the world or level warp request, written by the host
       - `Time\`
@@ -221,6 +233,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `ActorSprite.cs` - an actor's sprite sheets, playing animation, current frame and steps on it
         - `PlayerAnimations.cs` - the names of the Player's animations
         - `EnemyAnimations.cs` - the names of an enemy's animations
+        - `ProjectileAnimations.cs` - names of a projectile's animations in its sheet
       - `Behavior\`
         - `BehaviorTransition.cs` - a transition to a next state, with a condition and a priority
         - `EnemyBehaviorState.cs` - a state machine node: its behavior, the action whose stamina cost entering spends, and outgoing transitions
@@ -250,6 +263,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
       - `JawBatBiteBehavior.cs` - the JawBat's bite: one hop up, then falls steering at the player with jaws open
       - `RecoverBehavior.cs` - climbs straight up, flying, to the recover height above the ground below
       - `RestBehavior.cs` - exhausted: plays Hurt once and drops to the floor until its stamina has recovered
+      - `FireballBehavior.cs` - the Scittertooth's shot: stands still, plays attack with a held windup and releases the fireball on the open-jaw frame
   - `Beacon.Web\`
     - `Beacon.Web.csproj` - browser-wasm host project: Raylib-cs and native link settings
     - `Commands\`
@@ -289,6 +303,8 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `DrawJawBatSprite.cs` - draws a JawBat's current animation frame 1:1, mirrored while it faces left
         - `HideTransparentColor.cs` - makes a tile sheet's transparent colour fully clear and keeps every other colour
         - `DrawEnemyTestHelp.cs` - draws the restart help text along the bottom while an enemy test map is loaded
+        - `DrawScittertoothSprite.cs` - draws a Scittertooth's current animation frame
+        - `DrawProjectileSprite.cs` - draws a projectile's current animation frame 1:1, mirrored while it flies left
       - `Level\`
         - `LoadLevel.cs` - loads a numbered embedded level, then runs `StartLevel`
         - `WarpToRequestedLevel.cs` - loads the requested world, level or enemy test map, if any, and consumes the request
@@ -316,6 +332,8 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `JawBat\`
           - `index.html` - the page of this enemy test map: the game page, loaded from the absolute path `/main.js`
         - `Orc\`
+          - `index.html` - the page of this enemy test map: the game page, loaded from the absolute path `/main.js`
+        - `Scittertooth\`
           - `index.html` - the page of this enemy test map: the game page, loaded from the absolute path `/main.js`
     - `Levels\`
       - `level01.txt` - ASCII map of the first level, embedded in the web build
@@ -365,6 +383,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
       - `dark_level_bands.json` - tunable enemy scaling per Dark Level, by distance from the Beacon, and the Beacon kill and push values
       - `world_generation.json` - world map generation settings, read and saved by the World Map Editor
       - `light_spread.json` - the tuning of the light spread pass: absorption, distance scale, tolerance, iterations
+      - `scittertooth.stats.json` - the Scittertooth's tunable hitpoints, damages, sight, pacing, fireball and stamina (native max, recovery per second, cost per action)
     - `hud_gem.pixels.png` - HUD gem artwork, as pixel art
     - `World\`
       - `Regions\`

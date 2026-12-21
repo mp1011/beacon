@@ -45,6 +45,8 @@ public static class BeaconWebRegistration
             .AddSingleton<DrawPlayerSprite>()
             .AddSingleton<DrawOrcSprite>()
             .AddSingleton<DrawJawBatSprite>()
+            .AddSingleton<DrawScittertoothSprite>()
+            .AddSingleton<DrawProjectileSprite>()
             .AddSingleton<ListHitboxViewBoxes>()
             .AddSingleton<ListHitboxViewLabels>()
             .AddSingleton<DrawHitboxView>()

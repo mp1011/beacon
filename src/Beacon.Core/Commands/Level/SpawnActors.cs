@@ -17,6 +17,7 @@ public sealed class SpawnActors(
         placeOnTile.Execute(body: player, tileMap.Spawn);
         roster.Orcs.Clear();
         roster.JawBats.Clear();
+        roster.Scittertooths.Clear();
         foreach (var spawn in tileMap.EnemySpawns)
         {
             templates.Find(spawn.Type).Spawn(roster: roster, tile: spawn.Tile, placeOnTile: placeOnTile);

@@ -2,7 +2,7 @@ namespace Beacon.Web.Commands.Rendering;
 
 /// <summary>
 /// The boxes the hitbox view shows, in world pixels, with their translucent colours: none while it is off; otherwise the
-/// player's body box in magenta, then the orc's and the JawBat's, then for each of them the shown frame's damage hitbox in red and
+/// player's body box in magenta, then the orc's, the JawBat's and the Scittertooth's and each fireball's, then for each of them the shown frame's damage hitbox in red and
 /// weakspot hitbox in green, if it has them.
 /// </summary>
 [ExceedsDependencyLimit("It lists the boxes of every actor, and each actor and the sprite are separate models.")]
@@ -36,6 +36,25 @@ public sealed class ListHitboxViewBoxes(
         foreach (var jawBat in roster.JawBats)
         {
             boxes.Add((new PixelRect(X: jawBat.BoxLeft, Y: jawBat.BoxTop, jawBat.Width, jawBat.Height), BodyColor));
+        }
+
+        foreach (var scittertooth in roster.Scittertooths)
+        {
+            var body = new PixelRect(
+                X: scittertooth.BoxLeft,
+                Y: scittertooth.BoxTop,
+                scittertooth.Width,
+                scittertooth.Height
+            );
+            boxes.Add((body, BodyColor));
+        }
+
+        foreach (var projectile in roster.Projectiles)
+        {
+            boxes.Add((
+                new PixelRect(X: projectile.BoxLeft, Y: projectile.BoxTop, projectile.Width, projectile.Height),
+                BodyColor
+            ));
         }
 
         var frames = sprite.Frames;
@@ -75,6 +94,21 @@ public sealed class ListHitboxViewBoxes(
                     body: jawBat,
                     jawBatFrames[jawBatSprite.Frame],
                     mirrored: jawBatSprite.MirrorOverride ?? jawBat.FacingLeft
+                );
+            }
+        }
+
+        foreach (var scittertooth in roster.Scittertooths)
+        {
+            var scittertoothSprite = scittertooth.Sprite;
+            var scittertoothFrames = scittertoothSprite.Frames;
+            if (scittertoothSprite.Frame < scittertoothFrames.Count)
+            {
+                AddFrameBoxes(
+                    boxes,
+                    body: scittertooth,
+                    scittertoothFrames[scittertoothSprite.Frame],
+                    mirrored: scittertoothSprite.MirrorOverride ?? scittertooth.FacingLeft
                 );
             }
         }

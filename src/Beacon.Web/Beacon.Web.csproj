@@ -44,6 +44,7 @@
     <EmbeddedResource Include="..\Content\Config\enemies.json" LogicalName="enemies.json" />
     <EmbeddedResource Include="..\Content\Config\orc.stats.json" LogicalName="orc.stats.json" />
     <EmbeddedResource Include="..\Content\Config\jawbat.stats.json" LogicalName="jawbat.stats.json" />
+    <EmbeddedResource Include="..\Content\Config\scittertooth.stats.json" LogicalName="scittertooth.stats.json" />
     <EmbeddedResource Include="..\Content\Config\player.stats.json" LogicalName="player.stats.json" />
   </ItemGroup>
 

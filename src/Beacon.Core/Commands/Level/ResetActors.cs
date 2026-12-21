@@ -11,6 +11,7 @@ public sealed class ResetActors(Player player, PlayerVitals vitals, ActorSprite 
     public void Execute()
     {
         ResetPlayer();
+        roster.Projectiles.Clear();
         foreach (var enemy in roster.All)
         {
             enemy.Revive();

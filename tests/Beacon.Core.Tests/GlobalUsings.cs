@@ -29,6 +29,7 @@ global using Beacon.Core.Models.View;
 global using Beacon.Core.Models.World;
 global using Beacon.Core.Tests.Commands.Simulation;
 global using Microsoft.Extensions.DependencyInjection;
+global using Microsoft.Extensions.DependencyInjection.Extensions;
 global using Beacon.Core.Commands.Hud;
 global using Beacon.Core.Models.Hud;
 global using Xunit;

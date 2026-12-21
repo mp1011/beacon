@@ -30,6 +30,15 @@ internal static class TestRosterExtensions
         return orc;
     }
 
+    /// <summary>Adds a default Scittertooth, running the provider's Scittertooth machine, to its roster and returns it.</summary>
+    public static Scittertooth AddScittertooth(this IServiceProvider provider)
+    {
+        var scittertooth = new ScittertoothTemplate().Create();
+        scittertooth.InitialState = provider.GetRequiredService<BuildScittertoothBehavior>().Execute();
+        provider.GetRequiredService<EnemyRoster>().Scittertooths.Add(scittertooth);
+        return scittertooth;
+    }
+
     /// <summary>Adds a default JawBat, running the provider's JawBat machine, to its roster and returns it.</summary>
     public static JawBat AddJawBat(this IServiceProvider provider)
     {

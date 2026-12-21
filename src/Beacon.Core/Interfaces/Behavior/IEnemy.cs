@@ -55,6 +55,12 @@ public interface IEnemy : IWalker, ICollidable, IHitpoints, IAnimated
     /// <summary>What its Dark Level scales its sight ranges by (see <see cref="ScaleEnemyToDarkBand"/>).</summary>
     float SightMultiplier { get; set; }
 
+    /// <summary>
+    /// Sight multipliers by Dark Level that replace the shared band's (see <see cref="ScaleEnemyToDarkBand"/>); a level not
+    /// listed uses the band's. None by default.
+    /// </summary>
+    IReadOnlyDictionary<int, float> SightMultiplierByLevel => System.Collections.Frozen.FrozenDictionary<int, float>.Empty;
+
     /// <summary>The chance, from 0 to 1, that a hit which misses its weak spot puts it into its hurt state.</summary>
     double PainChance { get; set; }
 

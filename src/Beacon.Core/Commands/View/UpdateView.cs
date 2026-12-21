@@ -7,6 +7,7 @@ public sealed class UpdateView(
     SelectPlayerAnimation selectPlayerAnimation,
     AdvanceActorAnimation advanceActorAnimation,
     AdvanceEnemyAnimations advanceEnemyAnimations,
+    AdvanceProjectileAnimations advanceProjectileAnimations,
     SelectBeaconAnimations selectBeaconAnimations,
     AdvanceBeaconAnimation advanceBeaconAnimation)
 {
@@ -16,6 +17,7 @@ public sealed class UpdateView(
         selectPlayerAnimation.Execute();
         advanceActorAnimation.Execute();
         advanceEnemyAnimations.Execute();
+        advanceProjectileAnimations.Execute();
         selectBeaconAnimations.Execute();
         advanceBeaconAnimation.Execute();
     }

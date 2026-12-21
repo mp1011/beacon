@@ -5,13 +5,21 @@ public abstract class StepSimulationFixture : IDisposable
 {
     protected const int FloorTop = 10 * TileMap.TileSize;
 
-    protected readonly ServiceProvider _provider = new ServiceCollection().AddBeaconCore().BuildServiceProvider();
+    protected readonly ServiceProvider _provider;
     protected readonly Player _player;
     protected readonly InputState _input;
     protected readonly TileMap _map;
 
-    protected StepSimulationFixture()
+    /// <param name="random">What every random choice is taken from; the shared one when null.</param>
+    protected StepSimulationFixture(Random? random = null)
     {
+        var services = new ServiceCollection().AddBeaconCore();
+        if (random is not null)
+        {
+            services.Replace(ServiceDescriptor.Singleton(random));
+        }
+
+        _provider = services.BuildServiceProvider();
         TestEnemyTypes.Seed(_provider);
         _player = _provider.GetRequiredService<Player>();
         _input = _provider.GetRequiredService<InputState>();

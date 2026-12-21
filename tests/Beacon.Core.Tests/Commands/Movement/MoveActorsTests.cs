@@ -26,7 +26,8 @@ public class MoveActorsTests
             runEnemyBehavior: TestEnemyBehaviors.Run(roster, _map),
             moveBodies,
             new StompEnemy(_player, damageEnemy: TestDamage.Unscaled()),
-            new StompJawBat(_player, damageEnemy: TestDamage.Unscaled())
+            new StompJawBat(_player, damageEnemy: TestDamage.Unscaled()),
+            new StompScittertooth(_player, damageEnemy: TestDamage.Unscaled())
         );
     }
 

@@ -10,8 +10,11 @@ public class CoreCodingGuidelines
     {
         [typeof(Orc)] = "Created by OrcTemplate for each orc-kind marker in a level and held by EnemyRoster.",
         [typeof(JawBat)] = "Created by JawBatTemplate for each JawBat marker in a level and held by EnemyRoster.",
+        [typeof(Scittertooth)] = "Created by ScittertoothTemplate for each Scittertooth marker in a level and held by EnemyRoster.",
+        [typeof(Projectile)] = "Created by ShootFireball for each shot and held by EnemyRoster.Projectiles.",
         [typeof(OrcTemplate)] = "Created by CreateEnemyTemplate for each orc-kind type and held by EnemyTemplates.",
         [typeof(JawBatTemplate)] = "Created by CreateEnemyTemplate for each JawBat-kind type and held by EnemyTemplates.",
+        [typeof(ScittertoothTemplate)] = "Created by CreateEnemyTemplate for each Scittertooth-kind type and held by EnemyTemplates.",
         [typeof(EnemyTypeDefinition)] = "Parsed from enemies.json and held by EnemyTypeRegistry.",
         [typeof(EnemySpawn)] = "Built by the level parsers and held by TileMap.EnemySpawns.",
         [typeof(SecondaryLayer)] = "Data of a Secondary Region, read from its file and held by WorldRegion.",

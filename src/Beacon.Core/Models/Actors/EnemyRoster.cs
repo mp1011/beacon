@@ -10,6 +10,11 @@ public sealed class EnemyRoster
 
     public List<JawBat> JawBats { get; } = [];
 
-    /// <summary>Every enemy of every kind: orcs, then JawBats.</summary>
-    public IEnumerable<IEnemy> All => Orcs.Concat<IEnemy>(JawBats);
+    public List<Scittertooth> Scittertooths { get; } = [];
+
+    /// <summary>What enemies have shot that is still flying or exploding (see <see cref="Projectile"/>). Emptied when the level starts.</summary>
+    public List<Projectile> Projectiles { get; } = [];
+
+    /// <summary>Every enemy of every kind: orcs, then JawBats, then Scittertooths.</summary>
+    public IEnumerable<IEnemy> All => Orcs.Concat<IEnemy>(JawBats).Concat(Scittertooths);
 }

@@ -9,13 +9,14 @@ internal static class TestEnemyBehaviors
         var tiles = map.TypeFinder();
         var distance = new MeasureLightDistance(lightMap: light ?? new LightMap());
         var levels = bands ?? new DarkLevelBands();
-        var findBand = new FindEnemyDarkBand(new FindDarkLevel(darkLevelBands: levels, measureLightDistance: distance));
+        var findLevel = new FindDarkLevel(darkLevelBands: levels, measureLightDistance: distance);
+        var findBand = new FindEnemyDarkBand(findLevel);
         return new RunEnemyBehavior(
             roster,
             new RunBehavior(),
             new ApplyDarkLevelToEnemy(
                 new KillEnemyNearBeacon(darkLevelBands: levels, measureLightDistance: distance),
-                new ScaleEnemyToDarkBand(findBand),
+                new ScaleEnemyToDarkBand(findLevel),
                 new RegulateEnemyStamina(findBand)
             ),
             new RepelEnemyFromBeacon(darkLevelBands: levels, measureLightDistance: distance, findTileType: tiles)
