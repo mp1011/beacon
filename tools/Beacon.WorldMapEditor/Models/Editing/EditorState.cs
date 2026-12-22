@@ -99,6 +99,11 @@ public sealed class EditorState
 
     public BeaconDrag? BeaconDrag { get; set; }
 
+    /// <summary>
+    /// The tiles of the Beacons that View Light Levels mode lights (the checked ones); a view setting, never saved.
+    /// </summary>
+    public HashSet<TileCoordinate> LitBeacons { get; } = [];
+
     public EditorMode Mode { get; set; } = EditorMode.Regions;
 
     /// <summary>The description of the <c>tiles</c> sheet, whose tiles are offered for drawing.</summary>

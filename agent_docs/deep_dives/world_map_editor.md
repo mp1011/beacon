@@ -10,7 +10,7 @@
 - The status line shows the tile under the cursor (x from 0, y down with sea level at 0) and the zoom.
 
 ## Modes
-The **Mode** menu chooses what the left and right buttons edit: **Regions** (the default), **SecondaryRegions**, **Tiles** or **Beacons**.
+The **Mode** menu chooses what the left and right buttons edit: **Regions** (the default), **SecondaryRegions**, **Tiles** or **Beacons**; **View Light Levels** edits nothing (see below). `NameEditorMode` gives each menu label.
 
 ## Tiles
 - **Invariant:** a region lists every set its tiles use. `AddUsedTileSets` appends the missing sets (marking the document unsaved) when a region drag ends, a region is added, the world is rebuilt (`GenerateWorld`) and a paint stroke ends (so erasing to water in a region without `tiles` adds `tiles`).
@@ -97,6 +97,15 @@ The stored tiles are the smallest rectangle holding the non-empty tiles of the b
 - Beacons also show in Tiles mode, without circles or the selection outline; Regions mode hides them. In both modes the solid tiles (ground and water) are drawn in front of the sprite, as in the game. Rebuilding the world keeps them.
 - They are saved to `src/Content/World/beacons.json`: `{ "beacons": [ "X,Y" ] }` in tiles, one a line, in the order they were added. A missing file means none; a broken one is refused at launch like a broken `regions.json`. The game places them all and starts the player at the first one, the only one lit; test levels 1-3 keep the Beacons of their level files.
 
+## View Light Levels
+Plan: `agent_docs/plans/december_2026/light_viewer/plan.md`.
+
+- Shows each tile's Dark Level (`FindDarkLevel` over the bands of `dark_level_bands.json`) from the **checked** Beacons: level 0 white, 1 green, 2 yellow, 3 orange, 4 red, 5 black (`RenderLightLevels.LevelColors`). Only the Main Layer's solid and window tiles are drawn (flat color zoomed out, art from `ArtScale` up); every other tile, platforms, background and empty ones included, shows its level color. Secondary Regions are not drawn. Beacons show as in Tiles mode. Every mouse button pans; nothing is edited.
+- The Beacons list gets a checkbox per Beacon (`BeaconsPanel` swaps its list for a `CheckedListBox`). `EditorState.LitBeacons` holds the checked Beacons' tiles, a view setting never saved (`SetBeaconLit`). Opening the world checks only the first Beacon, the one the game lights. Moving a Beacon keeps its check, deleting it drops it.
+- **The light is traced live**, not read from `beacons.light` (stale after any edit): `LightEditorBeacons` runs Core's `TraceLightWindow` and `SpreadLightWindow` (tuned by `Config/light_spread.json`, read by `OpenWorld` when present) on each checked Beacon and sets the editor's `LightMap`. `EditorBeaconLight` keeps each Beacon's solid window and light, so a Beacon is retraced only when its solid window changes.
+- **What blocks light**, as in the game (`BuildEditorSolidWindow`): a tile outside every main region is solid, since the game stores nothing there; inside, a tile is solid when its type is `Solid` (water `CB` is typed solid in `tiles`). A region's tiles outside the generated world are empty. A Beacon outside every region is in solid and lights nothing.
+- `EditorForm.ShowState` runs `RefreshLightLevels` in this mode (entering it, a check, a setting edit), which renders `WorldImages.LightLevels`, one pixel per tile of the whole world; `DrawWorldView` draws it in place of the overview. Measured on the shipped world (2026-12-21, Debug): about 0.8 s the first time (one trace), about 170 ms when nothing needs tracing (the render). Panning and zooming only redraw.
+
 ## Tuning
 - The panel on the right has one box per setting, grouped as World bounds, Mountains, Roughness and Limits. Each keystroke regenerates the world (about 20 ms at the default size) and keeps the pan and zoom.
 - A value that is not a number or breaks a rule is shaded, marked, and explained under the boxes. It is not applied, so the last valid world stays. It is applied by itself once other edits make it valid: a minimum can be raised past its maximum before the maximum is.
@@ -177,3 +186,4 @@ Little-endian. `c` is the number of tile sheets, `n` the total size of their nam
 - Below 8 px per tile `DrawWorldView` scales a one-pixel-per-tile overview bitmap. From 8 up it draws each tile with `DrawImage` and nearest-neighbor scaling. Do not go back to a scaled `TextureBrush`: it ignores `InterpolationMode` and blurs the art. `LoadTileImage` makes the sheets premultiplied, which roughly halves the time (about 65 ms for a full 1920x1080 at 8 px, 6 ms at 16).
 - Magenta (`TileSheet.TransparentColor`) in a tile picture is transparent: `LoadTileImage` clears it here, `HideTransparentColor` in the game.
 - `Views/` only wires input to Commands and is not unit tested.
+- `DrawWorldView`, `DrawWorldBeacons` and `WorldCanvas` branch on `EditorMode.ViewLightLevels`; a new mode must decide what each of them does.

@@ -29,7 +29,8 @@ public class DrawWorldViewTests
         )
     );
 
-    private static DrawWorldView View(WorldImages images) => new(images, locateArt: new LocateTileArt(images));
+    private static DrawWorldView View(WorldImages images) =>
+        new(images, locateArt: new LocateTileArt(images), findTileType: new FindWorldTileType());
 
     /// <summary>Draws ground at (0,0), water at (1,0) and nothing at (2,0) on a 4 tile wide canvas.</summary>
     private static Bitmap Draw(int scale, double left = 0)
@@ -223,6 +224,87 @@ public class DrawWorldViewTests
         }
 
         Assert.Empty(colors.Except([GroundArt, WaterArt]));
+    }
+
+    /// <summary>
+    /// Draws, in View Light Levels mode, a solid tile at (0,0), a platform at (1,0), a window at (2,0) and nothing at
+    /// (3,0), over a light picture of one color a tile, on a 5 tile wide canvas.
+    /// </summary>
+    private static Bitmap DrawLight(int scale, Color[] levels, bool withPicture = true)
+    {
+        var state = TestEditing.LightState(width: 4, height: 1);
+        state.Mode = EditorMode.ViewLightLevels;
+        state.World!.Tiles[0, 0] = 1;
+        state.World.Tiles[1, 0] = 3;
+        state.World.Tiles[2, 0] = 2;
+        var sheet = new Bitmap(width: 256, height: 16);
+        foreach (var cell in new[] { 1, 2, 3 })
+        {
+            Fill(sheet, cell, color: GroundArt);
+        }
+
+        var picture = new Bitmap(width: 4, height: 1);
+        for (var x = 0; x < 4; x++)
+        {
+            picture.SetPixel(x, y: 0, color: levels[x]);
+        }
+
+        using var images = new WorldImages
+        {
+            TileSheet = sheet,
+            Overview = new RenderWorldOverview().Execute(state.World),
+            LightLevels = withPicture ? picture : null,
+        };
+        var canvas = new Bitmap(width: 5 * scale, height: scale);
+        using var target = Graphics.FromImage(canvas);
+        View(images).Execute(graphics: target, canvas: canvas.Size, state, view: new WorldView { Scale = scale });
+        return canvas;
+    }
+
+    private static readonly Color[] Levels =
+    [
+        Color.FromArgb(alpha: 255, red: 1, green: 2, blue: 3),
+        Color.FromArgb(alpha: 255, red: 4, green: 5, blue: 6),
+        Color.FromArgb(alpha: 255, red: 7, green: 8, blue: 9),
+        Color.FromArgb(alpha: 255, red: 10, green: 11, blue: 12),
+    ];
+
+    [Fact]
+    public void ShowsTheLightPictureWhenZoomedOutInViewLightLevels()
+    {
+        const int scale = DrawWorldView.ArtScale - 1;
+
+        using var canvas = DrawLight(scale, Levels);
+
+        for (var column = 0; column < 4; column++)
+        {
+            Assert.Equal(expected: Levels[column].ToArgb(), actual: Middle(canvas, column, row: 0, scale).ToArgb());
+        }
+
+        Assert.Equal(expected: DrawWorldView.BackgroundColor, actual: Middle(canvas, column: 4, row: 0, scale));
+    }
+
+    [Fact]
+    public void DrawsOnlySolidAndWindowArtOverTheLightPictureWhenZoomedIn()
+    {
+        const int scale = DrawWorldView.ArtScale * 2;
+
+        using var canvas = DrawLight(scale, Levels);
+
+        Assert.Equal(expected: GroundArt, actual: Middle(canvas, column: 0, row: 0, scale));
+        Assert.Equal(expected: Levels[1].ToArgb(), actual: Middle(canvas, column: 1, row: 0, scale).ToArgb());
+        Assert.Equal(expected: GroundArt, actual: Middle(canvas, column: 2, row: 0, scale));
+        Assert.Equal(expected: Levels[3].ToArgb(), actual: Middle(canvas, column: 3, row: 0, scale).ToArgb());
+    }
+
+    [Theory]
+    [InlineData(DrawWorldView.ArtScale - 1)]
+    [InlineData(DrawWorldView.ArtScale * 2)]
+    public void ShowsNoTilesUntilTheLightPictureIsRendered(int scale)
+    {
+        using var canvas = DrawLight(scale, Levels, withPicture: false);
+
+        Assert.Equal(expected: DrawWorldView.BackgroundColor, actual: Middle(canvas, column: 1, row: 0, scale));
     }
 
     private static void Fill(Bitmap sheet, int cell, Color color)

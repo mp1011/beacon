@@ -39,6 +39,24 @@ public sealed class ContinueBeaconDragTests
     }
 
     [Fact]
+    public void ALitBeaconStaysLitWhereItMoves()
+    {
+        _state.LitBeacons.Add(new TileCoordinate(X: 200, Y: 200));
+
+        MoveTo(x: 72, y: 40);
+
+        Assert.Equal(expected: [new TileCoordinate(X: 280, Y: 160)], actual: _state.LitBeacons);
+    }
+
+    [Fact]
+    public void AnUnlitBeaconStaysUnlitWhereItMoves()
+    {
+        MoveTo(x: 72, y: 40);
+
+        Assert.Empty(_state.LitBeacons);
+    }
+
+    [Fact]
     public void CanPutTheBeaconBackOnceMoved()
     {
         MoveTo(x: 72, y: 50);

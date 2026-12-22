@@ -6,6 +6,12 @@ public sealed class WorldImages : IDisposable
     /// <summary>The whole world, one flat-colored pixel per tile, rendered once per generation.</summary>
     public Bitmap? Overview { get; set; }
 
+    /// <summary>
+    /// The whole world in View Light Levels mode, one pixel per tile: each tile's Dark Level color, or for a solid or
+    /// window tile of the Main Layer its flat color. Null until that mode first shows.
+    /// </summary>
+    public Bitmap? LightLevels { get; set; }
+
     /// <summary>The <c>tiles</c> sheet, whose art is drawn once zoomed in far enough.</summary>
     public Image? TileSheet { get; set; }
 
@@ -25,6 +31,7 @@ public sealed class WorldImages : IDisposable
     public void Dispose()
     {
         Overview?.Dispose();
+        LightLevels?.Dispose();
         TileSheet?.Dispose();
         foreach (var image in TileSetImages.Values)
         {

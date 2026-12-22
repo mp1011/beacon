@@ -1,7 +1,7 @@
 namespace Beacon.WorldMapEditor.Commands.Viewing;
 
 /// <summary>
-/// In Beacons and Tiles modes, draws each Beacon's sprite behind the solid tiles, as the game does; zoomed out too far to
+/// In Beacons, Tiles and View Light Levels modes, draws each Beacon's sprite behind the solid tiles, as the game does; zoomed out too far to
 /// see it, a dot marks the Beacon instead. In Beacons mode it also outlines the selected one and circles how far its
 /// light can reach: to where the last, unbounded Dark Level begins.
 /// </summary>

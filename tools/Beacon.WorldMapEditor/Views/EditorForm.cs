@@ -1,7 +1,8 @@
 namespace Beacon.WorldMapEditor.Views;
 
 /// <summary>
-/// The editor window: the menu bar (Save, the Regions, Secondary Regions, Tiles or Beacons mode and, in Beacons mode, Add Beacon), the region
+/// The editor window: the menu bar (Save, the Regions, Secondary Regions, Tiles, Beacons or View Light Levels mode and, in
+/// Beacons mode, Add Beacon), the region
 /// and Beacon lists, the world canvas, the settings panel (the tile palette in Tiles mode) and a status line. The arrow keys pan unless a setting or a list
 /// has focus; F2 renames the selected region, Delete removes it (or, from the Beacon list or in Beacons mode, the selected
 /// Beacon), Escape deselects both and Ctrl+S saves, saying in the status line how many region files it wrote and removed.
@@ -36,6 +37,9 @@ public sealed class EditorForm : Form
     private readonly ToolStripStatusLabel _saved = new();
     private readonly DescribeUnsavedTiles _describeUnsavedTiles;
     private readonly ToolStripStatusLabel _unsavedTiles = new() { ForeColor = Color.Firebrick };
+    private readonly NameEditorMode _nameMode;
+    private readonly SetBeaconLit _setBeaconLit;
+    private readonly RefreshLightLevels _refreshLightLevels;
 
     public EditorForm(
         EditorState state,
@@ -57,8 +61,14 @@ public sealed class EditorForm : Form
         BeaconsPanel beacons,
         DeleteWorldBeacon deleteBeacon,
         TilePalettePanel palette,
-        RegionPropertiesPanel properties)
+        RegionPropertiesPanel properties,
+        NameEditorMode nameMode,
+        SetBeaconLit setBeaconLit,
+        RefreshLightLevels refreshLightLevels)
     {
+        _nameMode = nameMode;
+        _setBeaconLit = setBeaconLit;
+        _refreshLightLevels = refreshLightLevels;
         _state = state;
         _view = view;
         _canvas = canvas;
@@ -120,6 +130,11 @@ public sealed class EditorForm : Form
             ShowState();
         };
         _beacons.DeleteAsked += (_, _) => DeleteBeacon();
+        _beacons.LitChanged += (index, lit) =>
+        {
+            _setBeaconLit.Execute(_state, index, lit);
+            ShowState();
+        };
 
         // The two lists share the left side.
         var lists = new Panel { Dock = DockStyle.Left, Width = 180 };
@@ -225,7 +240,7 @@ public sealed class EditorForm : Form
     {
         foreach (var choice in Enum.GetValues<EditorMode>())
         {
-            var item = new ToolStripMenuItem(choice.ToString()) { Checked = choice == _state.Mode, Tag = choice };
+            var item = new ToolStripMenuItem(_nameMode.Execute(choice)) { Checked = choice == _state.Mode, Tag = choice };
             item.Click += (_, _) => SetMode(choice);
             _modeMenu.DropDownItems.Add(item);
         }
@@ -390,6 +405,14 @@ public sealed class EditorForm : Form
         _palette.ShowSelection();
         _properties.ShowProperties();
         _beacons.ShowBeacons();
+        if (_state.Mode == EditorMode.ViewLightLevels)
+        {
+            // Retraces only the Beacons whose surroundings changed, so the tiles shown are always current.
+            Cursor = Cursors.WaitCursor;
+            _refreshLightLevels.Execute(_state);
+            Cursor = Cursors.Default;
+        }
+
         _canvas.Invalidate();
     }
 

@@ -4,7 +4,7 @@ namespace Beacon.WorldMapEditor.Views;
 /// Shows the world, its regions and, in Beacons and Tiles modes, its Beacons. In Beacons mode the left button drags a Beacon and the
 /// right button pans. In Regions mode dragging with the left button draws, moves or resizes a region and
 /// with the right button pans; in Tiles mode the left button draws the selected tile and the right erases; while a Secondary Region's mask is edited the left button masks tiles and the right unmasks them. In all the middle
-/// button pans and the wheel zooms about the cursor. The view stays fitted to the window until the first pan or zoom.
+/// button pans and the wheel zooms about the cursor. In View Light Levels mode every button pans and nothing is edited. The view stays fitted to the window until the first pan or zoom.
 /// </summary>
 [ExceedsDependencyLimit("the canvas wires each action to its own Command; grouping them would be artificial")]
 public sealed class WorldCanvas : Panel
@@ -191,7 +191,13 @@ public sealed class WorldCanvas : Panel
     {
         base.OnMouseDown(e);
         var tiles = _state.Mode == EditorMode.Tiles || _state.MaskRegion is not null;
-        if (tiles && e.Button is MouseButtons.Left or MouseButtons.Right)
+        var viewOnly = _state.Mode == EditorMode.ViewLightLevels;
+        if (viewOnly && e.Button is MouseButtons.Left or MouseButtons.Middle or MouseButtons.Right)
+        {
+            _dragFrom = e.Location;
+            Cursor = Cursors.SizeAll;
+        }
+        else if (tiles && e.Button is MouseButtons.Left or MouseButtons.Right)
         {
             _stroke = e.Button;
             _strokeTile = null;
@@ -253,6 +259,10 @@ public sealed class WorldCanvas : Panel
                 Cursor = over ? Cursors.SizeAll : Cursors.Default;
             }
         }
+        else if (_state.Mode == EditorMode.ViewLightLevels)
+        {
+            // Nothing to grab.
+        }
         else if (_state.Drag is not null)
         {
             _continueRegionDrag.Execute(_state, _view, screen: e.Location);
@@ -274,7 +284,8 @@ public sealed class WorldCanvas : Panel
             _addUsedTileSets.Execute(_state);
             MapEdited();
         }
-        else if (e.Button == MouseButtons.Middle || (e.Button == MouseButtons.Right && _dragFrom is not null))
+        else if (e.Button == MouseButtons.Middle
+            || (e.Button is MouseButtons.Left or MouseButtons.Right && _dragFrom is not null))
         {
             _dragFrom = null;
             Cursor = Cursors.Default;

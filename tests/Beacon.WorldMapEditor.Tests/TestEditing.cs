@@ -144,7 +144,12 @@ internal static class TestEditing
 
     public static OpenWorld Open(WorldImages images, DarkLevelBands? bands = null) => Open(images, new TileMap(), bands);
 
-    public static OpenWorld Open(WorldImages images, TileMap tileMap, DarkLevelBands? bands = null) => new(
+    public static OpenWorld Open(
+        WorldImages images,
+        TileMap tileMap,
+        DarkLevelBands? bands = null,
+        LightSpreadTuning? tuning = null
+    ) => new(
         parseSettings: new ParseWorldGenerationSettings(new ValidateWorldGenerationSettings()),
         generateWorld: GenerateWorld(images),
         images,
@@ -162,7 +167,8 @@ internal static class TestEditing
             images,
             loadImage: new LoadTileImage()
         ),
-        readSecondary: new ReadSecondaryRegions(new ReadSecondaryRegion())
+        readSecondary: new ReadSecondaryRegions(new ReadSecondaryRegion()),
+        parseLightSpread: new ParseLightSpreadTuning(tuning ?? new LightSpreadTuning())
     );
 
     public static LoadTileSheet LoadTileSheet()
@@ -181,6 +187,56 @@ internal static class TestEditing
         var joined = string.Join(separator: ",", values: bands);
         return $"{{ \"killDistance\": 1, \"pushSpeed\": 0, \"bands\": [{joined}] }}";
     }
+
+    /// <summary>The bands of <see cref="BandsJson"/>, parsed.</summary>
+    public static DarkLevelBands Bands()
+    {
+        var bands = new DarkLevelBands();
+        new ParseDarkLevelBands(bands).Execute(BandsJson());
+        return bands;
+    }
+
+    /// <summary>
+    /// A state holding an empty world, <paramref name="width"/> by <paramref name="height"/> from (0,0), and one main region
+    /// covering it, whose <c>tiles</c> sheet describes id 1 as solid, 2 as a window and 3 as a platform.
+    /// </summary>
+    public static EditorState LightState(int width, int height)
+    {
+        var state = new EditorState
+        {
+            World = TestWorlds.Empty(width, height),
+            TileSheet = new TileSheet(
+                Name: TileSheet.DefaultName,
+                Image: "tiles.pixels.png",
+                Columns: 16,
+                Types: new Dictionary<int, TileType>
+                {
+                    [1] = TileType.Solid,
+                    [2] = TileType.Window,
+                    [3] = TileType.Platform,
+                }
+            ),
+        };
+        state.Regions.Add(Region(name: "all", x: 0, y: 0, width, height));
+        return state;
+    }
+
+    /// <summary>Lights Beacons with the spread off, so that tests read the exact traced path lengths.</summary>
+    public static LightEditorBeacons LightBeacons(LightMap lightMap, EditorBeaconLight? traced = null) => new(
+        buildSolidWindow: new BuildEditorSolidWindow(new FindWorldTileType()),
+        traceLightWindow: new TraceLightWindow(),
+        spreadLightWindow: new SpreadLightWindow(new LightSpreadTuning { MaxIterations = 0 }),
+        lightMap,
+        traced: traced ?? new EditorBeaconLight()
+    );
+
+    public static RenderLightLevels RenderLight(LightMap lightMap) => new(
+        findDarkLevel: new FindDarkLevel(
+            darkLevelBands: Bands(),
+            measureLightDistance: new MeasureLightDistance(lightMap)
+        ),
+        findTileType: new FindWorldTileType()
+    );
 
     public static FindWorldBeacon FindBeacon(WorldImages? images = null) =>
         new(images: images ?? new WorldImages(), new LocateBeaconArt());

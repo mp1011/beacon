@@ -2,7 +2,8 @@ namespace Beacon.WorldMapEditor.Commands.Files;
 
 /// <summary>
 /// Loads the tile sheet and Beacon art, the Dark Level bands, and the regions of <c>World/regions.json</c> and Beacons of
-/// <c>World/beacons.json</c>, if there are any, generates the world from <c>Config/world_generation.json</c> and lays the
+/// <c>World/beacons.json</c>, if there are any, and the light spread tuning of <c>Config/light_spread.json</c>, if there is
+/// one, generates the world from <c>Config/world_generation.json</c> and lays the
 /// regions' saved tile maps over it.
 /// </summary>
 [ExceedsDependencyLimit("each file the editor opens is read by its own Command")]
@@ -19,7 +20,8 @@ public sealed class OpenWorld(
     LoadTileSheet loadTileSheet,
     LoadTileImage loadTileImage,
     LoadTileSetCatalog loadCatalog,
-    ReadSecondaryRegions readSecondary)
+    ReadSecondaryRegions readSecondary,
+    ParseLightSpreadTuning parseLightSpread)
 {
     public void Execute(EditorState state, string contentDirectory)
     {
@@ -40,6 +42,20 @@ public sealed class OpenWorld(
                 return true;
             }
         );
+
+        // Optional: without it View Light Levels spreads light with the shipped defaults.
+        var spreadPath = Path.Combine(contentDirectory, path2: "Config", path3: "light_spread.json");
+        if (File.Exists(spreadPath))
+        {
+            Read(
+                path: spreadPath,
+                parse: json =>
+                {
+                    parseLightSpread.Execute(json);
+                    return true;
+                }
+            );
+        }
 
         var tileImage = loadTileImage.Execute(Path.Combine(contentDirectory, path2: "tiles.pixels.png"));
         images.TileSheet?.Dispose();
@@ -70,6 +86,13 @@ public sealed class OpenWorld(
         state.Beacons.AddRange(beacons);
         state.SelectedBeacon = -1;
         state.BeaconDrag = null;
+        // The game starts with only the first Beacon lit.
+        state.LitBeacons.Clear();
+        if (beacons.Count > 0)
+        {
+            state.LitBeacons.Add(beacons[0]);
+        }
+
         state.SecondaryRegions.Clear();
         state.SecondaryTiles.Clear();
         state.SecondaryMasks.Clear();

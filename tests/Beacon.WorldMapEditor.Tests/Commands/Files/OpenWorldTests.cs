@@ -135,6 +135,38 @@ public sealed class OpenWorldTests : IDisposable
         Assert.Equal(expected: DarkLevelBands.BandCount, actual: bands.Bands.Count);
     }
 
+    [Theory]
+    [InlineData("""{ "beacons": [ "3,-4", "10,5" ] }""", true)]
+    [InlineData("""{ "beacons": [ ] }""", false)]
+    public void LightsOnlyTheStartBeaconForViewLightLevels(string beacons, bool any)
+    {
+        WriteContent(regions: null, beacons);
+        var state = new EditorState();
+        state.LitBeacons.Add(new TileCoordinate(X: 1, Y: 1));
+        using var images = new WorldImages();
+
+        TestEditing.Open(images).Execute(state, contentDirectory: _content);
+
+        Assert.Equal(expected: any ? [new TileCoordinate(X: 3, Y: -4)] : [], actual: state.LitBeacons);
+    }
+
+    [Fact]
+    public void ReadsTheLightSpreadTuningIfThereIsOne()
+    {
+        WriteContent(regions: null);
+        File.WriteAllText(
+            path: Path.Combine(_content, path2: "Config", path3: "light_spread.json"),
+            contents: """{ "absorption": 0.25, "distanceScale": 3, "tolerance": 0.5, "maxIterations": 7 }"""
+        );
+        var tuning = new LightSpreadTuning();
+        using var images = new WorldImages();
+
+        TestEditing.Open(images, new TileMap(), tuning: tuning).Execute(new EditorState(), contentDirectory: _content);
+
+        Assert.Equal(expected: 0.25f, actual: tuning.Absorption);
+        Assert.Equal(expected: 7, actual: tuning.MaxIterations);
+    }
+
     [Fact]
     public void RefusesABrokenBeaconsFileNamingIt()
     {

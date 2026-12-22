@@ -25,8 +25,14 @@ public sealed class ContinueBeaconDrag
             X: drag.Start.X + (int)Math.Floor(view.WorldX(screen.X)) - drag.Press.X,
             Y: drag.Start.Y + (int)Math.Floor(view.WorldY(screen.Y)) - drag.Press.Y
         );
-        if (state.Beacons[drag.Index] != tile)
+        if (state.Beacons[drag.Index] is var old && old != tile)
         {
+            // View Light Levels keeps lighting it.
+            if (state.LitBeacons.Remove(old))
+            {
+                state.LitBeacons.Add(tile);
+            }
+
             state.Beacons[drag.Index] = tile;
             state.Dirty = true;
         }

@@ -2,9 +2,10 @@ namespace Beacon.WorldMapEditor.Commands.Viewing;
 
 /// <summary>
 /// Draws the visible part of the world: below <see cref="ArtScale"/> the overview bitmap scaled, from there up the tile
-/// art over the empty color.
+/// art over the empty color. In View Light Levels mode it draws <see cref="WorldImages.LightLevels"/> instead of the
+/// overview and the empty color, and from <see cref="ArtScale"/> up only the art of solid and window tiles over it.
 /// </summary>
-public sealed class DrawWorldView(WorldImages images, LocateTileArt locateArt)
+public sealed class DrawWorldView(WorldImages images, LocateTileArt locateArt, FindWorldTileType findTileType)
 {
     public const int ArtScale = 8;
     public static readonly Color BackgroundColor = Color.FromArgb(alpha: 255, red: 32, green: 32, blue: 36);
@@ -25,9 +26,20 @@ public sealed class DrawWorldView(WorldImages images, LocateTileArt locateArt)
         var visible = Rectangle.FromLTRB(left, top, right, bottom);
         graphics.InterpolationMode = InterpolationMode.NearestNeighbor;
         graphics.PixelOffsetMode = PixelOffsetMode.Half;
-        if (view.Scale < ArtScale)
+        if (state.Mode == EditorMode.ViewLightLevels)
         {
-            DrawOverview(graphics, world, view, visible);
+            if (images.LightLevels is { } light)
+            {
+                DrawOverview(graphics, picture: light, world, view, visible);
+                if (view.Scale >= ArtScale)
+                {
+                    DrawTileArt(graphics, state, view, visible, onlyLightBlockers: true);
+                }
+            }
+        }
+        else if (view.Scale < ArtScale)
+        {
+            DrawOverview(graphics, picture: images.Overview!, world, view, visible);
         }
         else
         {
@@ -35,13 +47,14 @@ public sealed class DrawWorldView(WorldImages images, LocateTileArt locateArt)
         }
     }
 
-    private void DrawOverview(Graphics graphics, WorldTiles world, WorldView view, Rectangle visible)
+    /// <summary>Draws the visible part of a one-pixel-per-tile picture of the whole world, scaled.</summary>
+    private static void DrawOverview(Graphics graphics, Image picture, WorldTiles world, WorldView view, Rectangle visible)
     {
         using var attributes = new ImageAttributes();
         attributes.SetWrapMode(WrapMode.TileFlipXY);
         var screen = ScreenRect(view, tiles: visible);
         graphics.DrawImage(
-            image: images.Overview!,
+            image: picture,
             destPoints:
             [
                 new Point(x: screen.Left, y: screen.Top),
@@ -56,16 +69,28 @@ public sealed class DrawWorldView(WorldImages images, LocateTileArt locateArt)
 
     private void DrawArt(Graphics graphics, EditorState state, WorldView view, Rectangle visible)
     {
-        var world = state.World!;
         using var empty = new SolidBrush(RenderWorldOverview.EmptyColor);
         graphics.FillRectangle(brush: empty, rect: ScreenRect(view, tiles: visible));
+        DrawTileArt(graphics, state, view, visible, onlyLightBlockers: false);
+    }
+
+    /// <summary>Draws each visible tile's art, or with <paramref name="onlyLightBlockers"/> only solid and window tiles'.</summary>
+    private void DrawTileArt(Graphics graphics, EditorState state, WorldView view, Rectangle visible, bool onlyLightBlockers)
+    {
+        var world = state.World!;
 
         // Drawn one by one: a scaled TextureBrush ignores the interpolation mode and blurs the art.
         for (var y = visible.Top; y < visible.Bottom; y++)
         {
             for (var x = visible.Left; x < visible.Right; x++)
             {
-                if (locateArt.Execute(state, number: world.At(x, y)) is { } art)
+                var number = world.At(x, y);
+                if (onlyLightBlockers && findTileType.Execute(state, number) is not (TileType.Solid or TileType.Window))
+                {
+                    continue;
+                }
+
+                if (locateArt.Execute(state, number) is { } art)
                 {
                     graphics.DrawImage(
                         image: art.Image,

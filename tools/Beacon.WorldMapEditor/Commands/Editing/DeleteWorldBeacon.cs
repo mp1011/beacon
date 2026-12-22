@@ -11,6 +11,7 @@ public sealed class DeleteWorldBeacon
             return;
         }
 
+        state.LitBeacons.Remove(state.Beacons[index]);
         state.Beacons.RemoveAt(index);
         state.SelectedBeacon = -1;
         state.Dirty = true;
