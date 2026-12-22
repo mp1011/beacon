@@ -13,6 +13,7 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="..\Beacon.WorldMapEditor.Tests\GdiPlusWarmUp.cs" Link="GdiPlusWarmUp.cs" />
     <!-- The rule logic is shared with Beacon.Core.Tests, not copied. -->
     <Compile Include="..\Beacon.Core.Tests\Architecture\ArchitectureRules.cs" Link="Architecture\ArchitectureRules.cs" />
     <Compile Include="..\Beacon.Core.Tests\Architecture\ToolCodingGuidelines.cs" Link="Architecture\ToolCodingGuidelines.cs" />

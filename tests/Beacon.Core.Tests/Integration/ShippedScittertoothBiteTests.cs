@@ -1,7 +1,7 @@
 namespace Beacon.Core.Tests.Integration;
 
 /// <summary>
-/// Whether the shipped Scittertooth sheet's bite can reach a player standing against it. Only that it reaches, never how
+/// Whether the shipped Scittertooth sheet's bite can reach a player pushing against it. Only that it reaches, never how
 /// far or how hard, since those are free to change.
 /// </summary>
 public sealed class ShippedScittertoothBiteTests : StepSimulationFixture
@@ -31,9 +31,12 @@ public sealed class ShippedScittertoothBiteTests : StepSimulationFixture
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void ItsBiteReachesAPlayerTouchingItOnEitherSide(bool playerOnTheRight)
+    public void ItsBiteReachesAPlayerPushingIntoItFromEitherSide(bool playerOnTheRight)
     {
         _player.BoxLeft = playerOnTheRight ? _scittertooth.BoxRight : _scittertooth.BoxLeft - _player.Width;
+
+        _input.LeftHeld = playerOnTheRight;
+        _input.RightHeld = !playerOnTheRight;
 
         Step(240);
 

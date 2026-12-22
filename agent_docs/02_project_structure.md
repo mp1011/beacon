@@ -62,6 +62,10 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `DropThroughPlatform.cs` - a jump press while crouching on a platform drops the player through it
         - `StompScittertooth.cs` - `StompEnemy` for a Scittertooth: bounces a player who landed on it, with damage and a flash but no recoil
         - `MoveProjectiles.cs` - moves every projectile a step: explodes it flush on a solid tile, removes it beyond the loaded tiles or once its impact has played
+        - `AccelerateWalk.cs` - one step of a walker's horizontal speed toward a direction, or a stop, by at most its acceleration
+        - `CalculateStoppingDistance.cs` - pixels a walker travels before it stands still, slowing from a speed
+        - `IsLedgeAhead.cs` - whether a body would be over empty space a distance ahead
+        - `WalkShortOfLedge.cs` - one step of walking that only slows down when the walker could not stop before a ledge
       - `View\`
         - `CenterCameraOnPlayer.cs` - jumps the camera to centre the player (used after spawning)
         - `FitViewToWindow.cs` - centred rectangle that fills the window width or height at the view's aspect ratio
@@ -102,6 +106,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `HitScittertoothWithPlayerAttack.cs` - `HitOrcWithPlayerAttack` for a Scittertooth: every hit hurts and flashes it, only a weak spot hit recoils it
         - `AdvanceProjectileAnimations.cs` - one fixed step of every projectile's animation
         - `HurtPlayerWithFireball.cs` - a flying fireball touching the player explodes and hurts them once, unless they are flashing
+        - `HurtPlayerWithScittertoothBite.cs` - a Scittertooth bite's damage hitbox touching the player hurts them once, unless they are flashing
       - `Behavior\`
         - `BuildOrcBehavior.cs` - builds the orc's state machine (idle, chase, attack, hurt, cooling idle/chase) and returns its initial state
         - `RunBehavior.cs` - one step of an enemy's state machine: update the current state, then take the highest-priority open transition, spending the entered state's stamina cost
@@ -133,6 +138,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `ParseScittertoothStats.cs` - reads the Scittertooth's stats JSON onto it: health, damages, sight, pacing, fireball tuning and stamina
         - `CanFireball.cs` - whether a Scittertooth would shoot the player now: in range, level, with a clear line of sight
         - `ShootFireball.cs` - a Scittertooth shoots a fireball from its mouth at its fireball height
+        - `IsPlayerInBiteRange.cs` - whether the player is close and level enough for a Scittertooth to bite
       - `Hud\`
         - `LayOutHud.cs` - the HUD panel's pieces in drawing order: background, border, hearts, light icon and count, Dark Level gems
         - `ParseHudSheet.cs` - reads the HUD sheet's JSON regions into `HudSheet`
@@ -190,6 +196,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `Scittertooth.cs` - Scittertooth state: position, hitbox, sprite, behavior node, timers and pending hit
         - `ScittertoothTemplate.cs` - the loaded Scittertooth stats and sprite sheet; creates each one a level spawns
         - `Projectile.cs` - a straight-flying shot: position, sprite, speed and damage it carries; explodes on impact
+        - `EnemyBody.cs` - base class of the enemy kinds: the stamina, timers, sprite and movement state they all carry
       - `Input\`
         - `InputState.cs` - held walk, down and jump keys, pending jump and attack presses and the world or level warp request, written by the host
       - `Time\`
@@ -264,6 +271,8 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
       - `RecoverBehavior.cs` - climbs straight up, flying, to the recover height above the ground below
       - `RestBehavior.cs` - exhausted: plays Hurt once and drops to the floor until its stamina has recovered
       - `FireballBehavior.cs` - the Scittertooth's shot: stands still, plays attack with a held windup and releases the fireball on the open-jaw frame
+      - `PaceBehavior.cs` - a Scittertooth left alone stands and paces for random times, turning at walls and ledges
+      - `ScittertoothChaseBehavior.cs` - walks a Scittertooth toward the player, waiting short of a ledge
   - `Beacon.Web\`
     - `Beacon.Web.csproj` - browser-wasm host project: Raylib-cs and native link settings
     - `Commands\`
@@ -390,6 +399,10 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `start_island.region` - the Main Layer tiles of the start island region of the world
         - `first_area_bg.secondary` - a Secondary Region: the background layer of the first area
         - `sky_1.secondary` - a Secondary Region: a sky layer
+        - `left_test.region` - the Main Layer tiles of the left test region of the world
+        - `mountains_1.secondary` - a Secondary Region: the first mountains layer
+        - `mountains_2.secondary` - a Secondary Region: the second mountains layer
+        - `right_test.region` - the Main Layer tiles of the right test region of the world
       - `regions.json` - named rectangles of the world map, written by the World Map Editor
       - `beacons.json` - the tiles of the world's Beacons, written by the World Map Editor
       - `beacons.light` - the world's precomputed Beacon light, rebuilt by `Beacon.LightBaker`
@@ -402,4 +415,6 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
     - `fireball.png` - fireball sprite sheet (generated PNG)
     - `scittertooth.pixels.json` - scittertooth enemy tile descriptions (per-cell JSON)
     - `scittertooth.pixels.png` - scittertooth enemy pixel source sheet
+    - `sky.pixels.json` - sky tile descriptions (per-cell JSON)
+    - `sky.pixels.png` - sky pixel source sheet
 <!-- END GENERATED FILE LISTING -->

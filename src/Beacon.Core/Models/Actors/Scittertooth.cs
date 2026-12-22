@@ -5,7 +5,7 @@ namespace Beacon.Core.Models.Actors;
 /// frame's hitbox (see <see cref="ActorSprite.BodyBox"/>). Its body is solid to the player and can be stomped. Only a hit on
 /// its weak spot makes it recoil. It stands and paces, chases a player it can see, bites one up close, and is hurt and dies.
 /// </summary>
-public sealed class Scittertooth : IEnemy<Scittertooth>
+public sealed class Scittertooth : EnemyBody, IEnemy<Scittertooth>
 {
     // The tuning properties below are set from scittertooth.stats.json (ParseScittertoothStats); the initial values only
     // stand in until it is loaded.
@@ -115,29 +115,8 @@ public sealed class Scittertooth : IEnemy<Scittertooth>
 
     public void Respawn() => Revive();
 
-    /// <summary>Stamina tuning is read from <c>scittertooth.stats.json</c>; until then it has none and every action is free.</summary>
-    public int MaxStamina { get; set; }
-    public int StaminaRecoveryPerSecond { get; set; }
-    public Dictionary<string, int> StaminaCosts { get; } = [];
-    public int Stamina { get; set; }
-    public int StaminaLimit { get; set; }
-    public int StaminaRecoveryProgress { get; set; }
-
-    public int PendingKnockbackDirection { get; set; }
-    public int KnockbackStepsLeft { get; set; }
-    public int AttackCooldownStepsLeft { get; set; }
-    public bool AttackHitRegistered { get; set; }
-    public float SpeedMultiplier { get; set; } = 1;
-    public float SightMultiplier { get; set; } = 1;
-
     /// <summary>Sight multipliers by Dark Level that replace the shared ones; set from <c>scittertooth.stats.json</c>.</summary>
     public Dictionary<int, float> SightMultiplierByLevel { get; } = [];
 
     IReadOnlyDictionary<int, float> IEnemy.SightMultiplierByLevel => SightMultiplierByLevel;
-    public bool FacingLeft { get; set; }
-
-    public ActorSprite Sprite { get; } = new();
-    public IntVector Position { get; } = new();
-    public Motion Motion { get; } = new();
-    public Collision Collision { get; } = new();
 }

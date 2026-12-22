@@ -5,7 +5,7 @@ namespace Beacon.Core.Models.Actors;
 /// hitbox (see <see cref="ActorSprite.BodyBox"/>). It flies: gravity pulls it down and its flaps push it up (<see cref="FlapWings"/>). It chases the
 /// player and bites them, recoils from tiles it flies into and from hits, and dies when its health runs out.
 /// </summary>
-public sealed class JawBat : IEnemy<JawBat>, IFlyer
+public sealed class JawBat : EnemyBody, IEnemy<JawBat>, IFlyer
 {
     // The tuning properties below are set from jawbat.stats.json (ParseJawBatStats); the initial values only stand in until
     // it is loaded. The frame indices stay constants: they belong to the sprite sheet.
@@ -126,18 +126,6 @@ public sealed class JawBat : IEnemy<JawBat>, IFlyer
     // and its stamina tuning comes from jawbat.stats.json.
     int IEnemy.AttackCooldownSteps => 0;
     public double PainChance { get; set; }
-    public int PendingKnockbackDirection { get; set; }
-    public int KnockbackStepsLeft { get; set; }
-    public int AttackCooldownStepsLeft { get; set; }
-    public bool AttackHitRegistered { get; set; }
-    public float SpeedMultiplier { get; set; } = 1;
-    public float SightMultiplier { get; set; } = 1;
-    public int MaxStamina { get; set; }
-    public int StaminaRecoveryPerSecond { get; set; }
-    public Dictionary<string, int> StaminaCosts { get; } = [];
-    public int Stamina { get; set; }
-    public int StaminaLimit { get; set; }
-    public int StaminaRecoveryProgress { get; set; }
 
     /// <summary>It passes through the other actors, and they through it.</summary>
     bool ICollidable.CollidesWithActors => false;
@@ -149,12 +137,4 @@ public sealed class JawBat : IEnemy<JawBat>, IFlyer
     public int Width => Box.Width;
     public int Height => Box.Height;
     public PixelPoint BoxOffset => new(X: Box.X, Y: Box.Y);
-
-    /// <summary>Whether it faces left (its art is drawn facing right, mirrored when this is set).</summary>
-    public bool FacingLeft { get; set; }
-
-    public ActorSprite Sprite { get; } = new();
-    public IntVector Position { get; } = new();
-    public Motion Motion { get; } = new();
-    public Collision Collision { get; } = new();
 }

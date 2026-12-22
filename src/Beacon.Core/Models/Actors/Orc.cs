@@ -4,7 +4,7 @@ namespace Beacon.Core.Models.Actors;
 /// The first enemy. Position is its origin (its sprite frame's origin, between the feet) in pixels; the box is the shown
 /// frame's hitbox (see <see cref="ActorSprite.BodyBox"/>).
 /// </summary>
-public sealed class Orc : IEnemy<Orc>
+public sealed class Orc : EnemyBody, IEnemy<Orc>
 {
     // The tuning properties below are set from orc.stats.json (ParseOrcStats); the initial values only stand in until it is loaded.
 
@@ -64,25 +64,4 @@ public sealed class Orc : IEnemy<Orc>
     }
 
     public void Respawn() => Revive();
-
-    /// <summary>Stamina tuning is read from <c>orc.stats.json</c> (<c>ParseOrcStats</c>); until then it has none and every action is free.</summary>
-    public int MaxStamina { get; set; }
-    public int StaminaRecoveryPerSecond { get; set; }
-    public Dictionary<string, int> StaminaCosts { get; } = [];
-    public int Stamina { get; set; }
-    public int StaminaLimit { get; set; }
-    public int StaminaRecoveryProgress { get; set; }
-
-    public int PendingKnockbackDirection { get; set; }
-    public int KnockbackStepsLeft { get; set; }
-    public int AttackCooldownStepsLeft { get; set; }
-    public bool AttackHitRegistered { get; set; }
-    public float SpeedMultiplier { get; set; } = 1;
-    public float SightMultiplier { get; set; } = 1;
-    public bool FacingLeft { get; set; }
-
-    public ActorSprite Sprite { get; } = new();
-    public IntVector Position { get; } = new();
-    public Motion Motion { get; } = new();
-    public Collision Collision { get; } = new();
 }
