@@ -70,6 +70,36 @@ public sealed class DrawWorldBeaconsTests
         Assert.Equal(expected: Color.Blue.ToArgb(), actual: canvas.GetPixel(x: 165, y: 200).ToArgb());
     }
 
+    [Fact]
+    public void DrawsALaterPartOverAnEarlierOne()
+    {
+        var bands = new DarkLevelBands();
+        new ParseDarkLevelBands(bands).Execute(TestEditing.BandsJson());
+        using var images = TestEditing.BeaconImages();
+        using (var sheet = Graphics.FromImage(images.BeaconSheet!))
+        {
+            sheet.FillRectangle(Brushes.Lime, x: 0, y: 0, width: 16, height: 16);
+        }
+
+        var corner = images.BeaconParts[0].Frame with
+        {
+            Region = new PixelRect(X: 0, Y: 0, Width: 16, Height: 16),
+            Origin = default,
+        };
+        images.BeaconParts = [.. images.BeaconParts, new BeaconArtPart(Frame: corner, FromTileCentre: default)];
+        var state = new EditorState { Mode = EditorMode.Tiles };
+        state.Beacons.Add(new TileCoordinate(X: 12, Y: 10));
+        using var canvas = new Bitmap(width: 400, height: 300);
+        using var graphics = Graphics.FromImage(canvas);
+
+        new DrawWorldBeacons(darkLevelBands: bands, images, new LocateBeaconArt())
+            .Execute(graphics, state, TestEditing.View(scale: 16));
+
+        // The tile's centre is at (200,168), inside the first part, and the second hangs from it.
+        Assert.Equal(expected: Color.Lime.ToArgb(), actual: canvas.GetPixel(x: 204, y: 172).ToArgb());
+        Assert.Equal(expected: Color.Red.ToArgb(), actual: canvas.GetPixel(x: 190, y: 172).ToArgb());
+    }
+
     [Theory]
     [InlineData(EditorMode.Beacons, WorldTiles.Ground)]
     [InlineData(EditorMode.Tiles, WorldTiles.Ground)]

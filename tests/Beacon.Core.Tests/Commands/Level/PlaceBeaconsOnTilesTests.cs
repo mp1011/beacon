@@ -9,12 +9,12 @@ public class PlaceBeaconsOnTilesTests
     );
 
     private readonly TileMap _map = new();
-    private readonly BeaconSheets _sheets = new() { Sheets = [TestSpriteSheets.Of(BeaconAnimations.Idle, Frame)] };
+    private readonly BeaconSheets _sheets = new() { Sheets = [TestSpriteSheets.Of(BeaconAnimations.Base, Frame)] };
 
     private void Place() => new PlaceBeaconsOnTiles(tileMap: _map, beaconSheets: _sheets).Execute();
 
     [Fact]
-    public void EachBeaconsOriginIsOnTheCentreOfItsTile()
+    public void EachBeaconsFootIsAtItsPlaceFromTheCentreOfItsTile()
     {
         _map.SetBeacon(x: 5, y: 3);
         _map.AddBeacon(x: 9, y: 4, active: false);
@@ -23,18 +23,24 @@ public class PlaceBeaconsOnTilesTests
 
         Assert.Equal(
             expected: [(5 * 16 + 8, 3 * 16 + 8), (9 * 16 + 8, 4 * 16 + 8)],
-            actual: _map.Beacons.Select(b => (b.Position.X, b.Position.Y)).ToArray()
+            actual: _map.Beacons.Select(b => (
+                b.Position.X - LevelBeacon.FootFromTileCentre.X,
+                b.Position.Y - LevelBeacon.FootFromTileCentre.Y
+            )).ToArray()
         );
     }
 
     [Fact]
-    public void EachBeaconGetsTheSharedSheets()
+    public void EachPartOfABeaconGetsTheSharedSheets()
     {
         _map.SetBeacon(x: 1, y: 1);
 
         Place();
 
-        Assert.Same(expected: _sheets.Sheets, actual: _map.Beacons[0].Sprite.Sheets);
+        Assert.All(
+            collection: _map.Beacons[0].Parts,
+            action: part => Assert.Same(expected: _sheets.Sheets, actual: part.Sprite.Sheets)
+        );
     }
 
     [Fact]
@@ -56,7 +62,6 @@ public class PlaceBeaconsOnTilesTests
         _map.SetBeacon(x: 1, y: 1);
         Place();
         var beacon = _map.Beacons[0];
-        beacon.Sprite.Animation = BeaconAnimations.Idle;
 
         Assert.Equal(expected: beacon.Position.X - 8, actual: beacon.BoxLeft);
         Assert.Equal(expected: beacon.Position.Y - 6, actual: beacon.BoxTop);

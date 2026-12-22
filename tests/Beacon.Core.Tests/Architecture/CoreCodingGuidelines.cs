@@ -20,6 +20,7 @@ public class CoreCodingGuidelines
         [typeof(SecondaryLayer)] = "Data of a Secondary Region, read from its file and held by WorldRegion.",
         [typeof(SecondaryRegionTiles)] = "Built by ReadSecondaryRegion for the editor to take apart.",
         [typeof(SpriteFrame)] = "Immutable data parsed from a sprite sheet, held by SpriteSheet.",
+        [typeof(SpritePart)] = "Part of a Model built from several sprites, which owns it.",
         [typeof(SpriteSheet)] = "Parsed at load time and held by ActorSprite.Sheets.",
         [typeof(BehaviorTransition<>)] = "Built into an enemy's state machine, owned by the EnemyBehaviorState it leaves.",
         [typeof(DarkLevelBand)] = "Parsed from the Dark Level bands JSON and held by DarkLevelBands.",

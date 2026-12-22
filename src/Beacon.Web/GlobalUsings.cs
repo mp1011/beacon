@@ -9,6 +9,7 @@ global using Beacon.Core.Commands.Simulation;
 global using Beacon.Core.Commands.View;
 global using Beacon.Core.Commands.World;
 global using Beacon.Core.Composition;
+global using Beacon.Core.Interfaces.Animation;
 global using Beacon.Core.Interfaces.Spatial;
 global using Beacon.Core.Models.Actors;
 global using Beacon.Core.Models.Animation;

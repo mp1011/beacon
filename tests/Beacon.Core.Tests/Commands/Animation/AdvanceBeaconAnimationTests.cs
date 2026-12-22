@@ -8,12 +8,11 @@ public class AdvanceBeaconAnimationTests
         TestSpriteSheets.Idle(count).Animations[PlayerAnimations.Idle][0].Select(f => f with { Duration = 2 }).ToArray();
 
     [Fact]
-    public void AGlowingAnimationOfThreeFramesLoopsAtTheFrameDuration()
+    public void AnAnimationOfThreeFramesLoopsAtTheFrameDuration()
     {
         _map.SetBeacon(x: 0, y: 0);
-        var sprite = _map.Beacons[0].Sprite;
-        sprite.Sheets = [TestSpriteSheets.Of(BeaconAnimations.Glowing, Frames(3))];
-        sprite.Animation = BeaconAnimations.Glowing;
+        var sprite = _map.Beacons[0].Crystal.Sprite;
+        sprite.Sheets = [TestSpriteSheets.Of(BeaconAnimations.Crystal, Frames(3))];
         var advance = new AdvanceBeaconAnimation(_map);
 
         var shown = new List<int>();
@@ -33,17 +32,32 @@ public class AdvanceBeaconAnimationTests
         _map.AddBeacon(x: 4, y: 0);
         foreach (var beacon in _map.Beacons)
         {
-            beacon.Sprite.Sheets = [TestSpriteSheets.Of(BeaconAnimations.Glowing, Frames(3))];
-            beacon.Sprite.Animation = BeaconAnimations.Glowing;
+            beacon.Crystal.Sprite.Sheets = [TestSpriteSheets.Of(BeaconAnimations.Crystal, Frames(3))];
         }
 
-        _map.Beacons[1].Sprite.Frame = 1;
+        _map.Beacons[1].Crystal.Sprite.Frame = 1;
         for (var i = 0; i < 3; i++)
         {
             new AdvanceBeaconAnimation(_map).Execute();
         }
 
-        Assert.Equal(expected: [1, 2], actual: _map.Beacons.Select(b => b.Sprite.Frame).ToArray());
+        Assert.Equal(expected: [1, 2], actual: _map.Beacons.Select(b => b.Crystal.Sprite.Frame).ToArray());
+    }
+
+    [Fact]
+    public void EveryPartOfABeaconAdvances()
+    {
+        _map.SetBeacon(x: 0, y: 0);
+        var beacon = _map.Beacons[0];
+        beacon.Base.Sprite.Sheets = [TestSpriteSheets.Of(BeaconAnimations.Base, Frames(2))];
+        beacon.Crystal.Sprite.Sheets = [TestSpriteSheets.Of(BeaconAnimations.Crystal, Frames(3))];
+
+        for (var i = 0; i < 3; i++)
+        {
+            new AdvanceBeaconAnimation(_map).Execute();
+        }
+
+        Assert.Equal(expected: [1, 1], actual: beacon.Parts.Select(part => part.Sprite.Frame).ToArray());
     }
 
     [Fact]
@@ -54,6 +68,6 @@ public class AdvanceBeaconAnimationTests
 
         new AdvanceBeaconAnimation(_map).Execute();
 
-        Assert.Equal(expected: 0, actual: _map.Beacons[0].Sprite.Frame);
+        Assert.Equal(expected: 0, actual: _map.Beacons[0].Crystal.Sprite.Frame);
     }
 }

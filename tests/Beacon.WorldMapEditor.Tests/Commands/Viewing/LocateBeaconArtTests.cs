@@ -17,9 +17,25 @@ public sealed class LocateBeaconArtTests
         var rectangle = new LocateBeaconArt().Execute(
             TestEditing.View(scale),
             beacon: new TileCoordinate(X: 12, Y: 10),
-            frame: images.BeaconFrame!
+            part: images.BeaconParts[0]
         );
 
         Assert.Equal(expected: new RectangleF(x, y, width, height), actual: rectangle);
+    }
+
+    [Fact]
+    public void APartIsMovedByItsPlaceFromTheTileCentreAtTheViewsScale()
+    {
+        using var images = TestEditing.BeaconImages();
+        var centred = images.BeaconParts[0];
+        var moved = centred with { FromTileCentre = new PixelPoint(X: 6, Y: -20) };
+        var view = TestEditing.View(scale: 8);
+        var tile = new TileCoordinate(X: 12, Y: 10);
+
+        var from = new LocateBeaconArt().Execute(view, beacon: tile, part: centred);
+        var to = new LocateBeaconArt().Execute(view, beacon: tile, part: moved);
+
+        // Half size: 8 screen pixels to a tile of 16.
+        Assert.Equal(expected: (3f, -10f), actual: (to.X - from.X, to.Y - from.Y));
     }
 }

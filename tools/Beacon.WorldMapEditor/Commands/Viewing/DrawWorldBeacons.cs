@@ -36,11 +36,12 @@ public sealed class DrawWorldBeacons(DarkLevelBands darkLevelBands, WorldImages 
                 width: 2 * MarkerRadius,
                 height: 2 * MarkerRadius
             );
-            var art = images.BeaconFrame is { } frame ? locateBeaconArt.Execute(view, beacon, frame) : marker;
-            var tooSmall = images.BeaconSheet is null || art.Width < marker.Width;
+            var places = images.BeaconParts.Select(part => locateBeaconArt.Execute(view, beacon, part)).ToList();
+            var art = places.Count > 0 ? places.Aggregate(RectangleF.Union) : marker;
+            var tooSmall = images.BeaconSheet is null || places.Count == 0 || art.Width < marker.Width;
             if (!tooSmall)
             {
-                DrawSprite(graphics, state.World, view, destination: art);
+                DrawSprite(graphics, state.World, view, places, area: art);
             }
 
             // The map is drawn offset by half a pixel, which would blur lines.
@@ -71,23 +72,27 @@ public sealed class DrawWorldBeacons(DarkLevelBands darkLevelBands, WorldImages 
         }
     }
 
-    private void DrawSprite(Graphics graphics, WorldTiles? world, WorldView view, RectangleF destination)
+    private void DrawSprite(Graphics graphics, WorldTiles? world, WorldView view, List<RectangleF> places, RectangleF area)
     {
         var unclipped = graphics.Save();
         if (world is not null)
         {
-            ExcludeSolidTiles(graphics, world, view, area: destination);
+            ExcludeSolidTiles(graphics, world, view, area);
         }
 
-        var region = images.BeaconFrame!.Region;
         graphics.InterpolationMode = InterpolationMode.NearestNeighbor;
         graphics.PixelOffsetMode = PixelOffsetMode.Half;
-        graphics.DrawImage(
-            image: images.BeaconSheet!,
-            destRect: destination,
-            srcRect: new RectangleF(region.X, region.Y, region.Width, region.Height),
-            srcUnit: GraphicsUnit.Pixel
-        );
+        for (var i = 0; i < places.Count; i++)
+        {
+            var region = images.BeaconParts[i].Frame.Region;
+            graphics.DrawImage(
+                image: images.BeaconSheet!,
+                destRect: places[i],
+                srcRect: new RectangleF(region.X, region.Y, region.Width, region.Height),
+                srcUnit: GraphicsUnit.Pixel
+            );
+        }
+
         graphics.Restore(unclipped);
     }
 

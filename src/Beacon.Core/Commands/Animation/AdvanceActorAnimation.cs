@@ -28,7 +28,12 @@ public sealed class AdvanceActorAnimation(ActorSprite sprite)
         if (sprite.StepsOnFrame >= sprite.FrameDuration)
         {
             sprite.StepsOnFrame = 0;
-            sprite.Frame = (sprite.Frame + 1) % frameCount;
+            sprite.Frame++;
+            if (sprite.Frame >= frameCount)
+            {
+                // A sheet with too few frames for the loop's start stays on its last one.
+                sprite.Frame = Math.Min(sprite.LoopStartFrame, frameCount - 1);
+            }
         }
 
         sprite.StepsOnFrame++;

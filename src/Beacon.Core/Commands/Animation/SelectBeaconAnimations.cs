@@ -1,21 +1,27 @@
 namespace Beacon.Core.Commands.Animation;
 
-/// <summary>Makes each Beacon play <c>glowing</c> while active and <c>idle</c> while not, starting an animation from its first frame when it changes.</summary>
+/// <summary>
+/// Makes each active Beacon's crystal loop its bright frames and holds an inactive one's on its dull frame, starting over
+/// when the Beacon changes.
+/// </summary>
 public sealed class SelectBeaconAnimations(TileMap tileMap)
 {
     public void Execute()
     {
         foreach (var beacon in tileMap.Beacons)
         {
-            var animation = beacon.Active ? BeaconAnimations.Glowing : BeaconAnimations.Idle;
-            if (beacon.Sprite.Animation == animation)
+            var crystal = beacon.Crystal.Sprite;
+            var firstFrame = beacon.Active ? BeaconAnimations.FirstLitCrystalFrame : BeaconAnimations.UnlitCrystalFrame;
+            int? holdFrame = beacon.Active ? null : BeaconAnimations.UnlitCrystalFrame;
+            if (crystal.LoopStartFrame == firstFrame && crystal.HoldFrame == holdFrame)
             {
                 continue;
             }
 
-            beacon.Sprite.Animation = animation;
-            beacon.Sprite.Frame = 0;
-            beacon.Sprite.StepsOnFrame = 0;
+            crystal.LoopStartFrame = firstFrame;
+            crystal.HoldFrame = holdFrame;
+            crystal.Frame = firstFrame;
+            crystal.StepsOnFrame = 0;
         }
     }
 }

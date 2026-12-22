@@ -12,9 +12,8 @@ public class FindBeaconToLightTests
             Hitbox: new PixelRect(X: 2, Y: 1, Width: 17, Height: 20),
             Origin: new PixelPoint(X: 10, Y: 7)
         );
-        var sheets = new BeaconSheets { Sheets = [TestSpriteSheets.Of(BeaconAnimations.Idle, frame)] };
+        var sheets = new BeaconSheets { Sheets = [TestSpriteSheets.Of(BeaconAnimations.Base, frame)] };
         new PlaceBeaconsOnTiles(tileMap: map, beaconSheets: sheets).Execute();
-        map.Beacons[0].Sprite.Animation = BeaconAnimations.Idle;
         var player = new Player();
         var find = new FindBeaconToLight(tileMap: map, player, new PlayerVitals());
 

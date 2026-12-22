@@ -57,11 +57,11 @@ public class ShippedSpriteSheetTests
     }
 
     [Fact]
-    public void TheBeaconSheetHasAnIdleFrameAndAGlowingLoop()
+    public void TheBeaconSheetHasFramesForEachPart()
     {
         var sprite = new ActorSprite { Sheets = [LoadHero("beacon")] };
 
-        Assert.Single(sprite.FramesOf(BeaconAnimations.Idle));
-        Assert.True(sprite.FramesOf(BeaconAnimations.Glowing).Count > 1);
+        Assert.NotEmpty(sprite.FramesOf(BeaconAnimations.Base));
+        Assert.NotEmpty(sprite.FramesOf(BeaconAnimations.Crystal));
     }
 }

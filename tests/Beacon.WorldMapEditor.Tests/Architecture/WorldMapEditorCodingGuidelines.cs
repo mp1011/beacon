@@ -18,6 +18,7 @@ public class WorldMapEditorCodingGuidelines() : ToolCodingGuidelines(
         [typeof(RegionDrag)] = "a data record created by BeginRegionDrag",
         [typeof(RegionDragHandle)] = "a value, not a Model",
         [typeof(EnemyArt)] = "a data record created by LoadEnemyArt",
+        [typeof(BeaconArtPart)] = "a data record created by LoadBeaconArt",
         [typeof(BeaconDrag)] = "a data record created by BeginBeaconDrag",
         [typeof(EnemyDrag)] = "a data record created by BeginEnemyDrag",
         [typeof(DeleteTarget)] = "a value, not a Model",

@@ -21,13 +21,8 @@ public class UpdateBeaconLightingTests
         // The lit Beacon is far from the unlit one the player stands at.
         _map.SetBeacon(x: 100, y: 0);
         _map.AddBeacon(x: 3, y: 0, active: false);
-        var sheets = new BeaconSheets { Sheets = [TestSpriteSheets.Of(BeaconAnimations.Idle, Frame)] };
+        var sheets = new BeaconSheets { Sheets = [TestSpriteSheets.Of(BeaconAnimations.Base, Frame)] };
         new PlaceBeaconsOnTiles(tileMap: _map, beaconSheets: sheets).Execute();
-        foreach (var beacon in _map.Beacons)
-        {
-            beacon.Sprite.Animation = BeaconAnimations.Idle;
-        }
-
         StandAtTheUnlitBeacon();
         var lightBeacon = new LightBeacon(_vitals, lightActiveBeacons: _map.Lighter(_light));
         _update = new UpdateBeaconLighting(

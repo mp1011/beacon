@@ -19,8 +19,8 @@ public sealed class FindWorldBeacon(WorldImages images, LocateBeaconArt locateBe
             var x = Math.Abs(view.ScreenX(state.Beacons[i].X + 0.5) - screen.X);
             var y = Math.Abs(view.ScreenY(state.Beacons[i].Y + 0.5) - screen.Y);
             var distance = x * x + y * y;
-            var onSprite = images.BeaconFrame is { } frame
-                && locateBeaconArt.Execute(view, beacon: state.Beacons[i], frame).Contains(screen);
+            var beacon = state.Beacons[i];
+            var onSprite = images.BeaconParts.Any(part => locateBeaconArt.Execute(view, beacon, part).Contains(screen));
             if ((onSprite || (x <= reach && y <= reach)) && distance <= nearest)
             {
                 found = i;

@@ -182,7 +182,7 @@ public sealed class OpenWorldTests : IDisposable
     }
 
     [Fact]
-    public void LoadsTheIdleBeaconArtAndSelectsNoBeacon()
+    public void LoadsTheFirstFrameOfEachBeaconPartAndSelectsNoBeacon()
     {
         WriteContent(regions: null);
         var state = new EditorState { SelectedBeacon = 2 };
@@ -191,7 +191,19 @@ public sealed class OpenWorldTests : IDisposable
         TestEditing.Open(images).Execute(state, contentDirectory: _content);
 
         Assert.Equal(expected: new Size(width: 16, height: 16), actual: images.BeaconSheet!.Size);
-        Assert.Equal(expected: new PixelRect(X: 2, Y: 3, Width: 10, Height: 12), actual: images.BeaconFrame!.Region);
+        Assert.Equal(
+            expected: [(2, 3, 10, 12), (1, 2, 4, 6)],
+            actual: images.BeaconParts.Select(part => part.Frame.Region).Select(r => (r.X, r.Y, r.Width, r.Height))
+        );
+        // Placed as the game places them.
+        var beacon = new LevelBeacon(tile: default, active: false);
+        Assert.Equal(
+            expected: beacon.Parts.Select(part => (
+                LevelBeacon.FootFromTileCentre.X + part.Offset.X,
+                LevelBeacon.FootFromTileCentre.Y + part.Offset.Y
+            )),
+            actual: images.BeaconParts.Select(part => (part.FromTileCentre.X, part.FromTileCentre.Y))
+        );
         Assert.Equal(expected: -1, actual: state.SelectedBeacon);
         File.Delete(Path.Combine(_content, path2: "beacon.pixels.png"));
     }

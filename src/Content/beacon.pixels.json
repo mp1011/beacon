@@ -1,19 +1,45 @@
 {
-    "animations": {
-        "idle": {
-            "cells": [
+    "animations":
+    {
+        "base":
+        {
+            "cells":
+            [
                 [
-                    { "region": "15,43,106,126", "hitbox": "0,0,106,126", "origin": "52,38" }
+                    {
+                        "region": "19,103,106,66",
+                        "hitbox": "0,0,106,66",
+                        "origin": "53,64"
+                    }
                 ]
             ]
         },
-        "glowing": {
+        "crystal":
+        {
             "duration": 12,
-            "cells": [
+            "cells":
+            [
                 [
-                    { "region": "151,43,106,126", "hitbox": "0,0,106,126", "origin": "52,38" },
-                    { "region": "287,43,106,126", "hitbox": "0,0,106,126", "origin": "52,38" },
-                    { "region": "423,43,106,126", "hitbox": "0,0,106,126", "origin": "52,38" }
+                    {
+                        "region": "44,4,34,82",
+                        "hitbox": "0,0,34,82",
+                        "origin": "16,76"
+                    },
+                    {
+                        "region": "180,4,34,82",
+                        "hitbox": "0,0,34,82",
+                        "origin": "16,76"
+                    },
+                    {
+                        "region": "315,4,34,82",
+                        "hitbox": "0,0,34,82",
+                        "origin": "17,76"
+                    },
+                    {
+                        "region": "451,4,34,82",
+                        "hitbox": "0,0,34,82",
+                        "origin": "16,76"
+                    }
                 ]
             ]
         }

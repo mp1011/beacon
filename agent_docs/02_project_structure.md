@@ -99,7 +99,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `HurtPlayerWithOrcAttack.cs` - plays the player's hurt animation when the orc's attack box touches them
         - `PlaceFrameHitbox.cs` - puts one of a frame's optional (damage, weakspot) hitboxes in the world, scaled and mirrored with the art
         - `AdvanceBeaconAnimation.cs` - steps every Beacon's animation
-        - `SelectBeaconAnimations.cs` - plays `glowing` on lit Beacons and `idle` on unlit ones
+        - `SelectBeaconAnimations.cs` - loops the bright crystal frames of lit Beacons and holds unlit ones on the dull frame
         - `HitJawBatWithPlayerAttack.cs` - `HitOrcWithPlayerAttack` for a JawBat: damage, flash and recoil when the player's attack frame touches it
         - `HurtPlayerWithJawBatBite.cs` - `HurtPlayerWithOrcAttack` for a JawBat: its bite hurts the player when its attack frame touches them
         - `AdvanceEnemyAnimations.cs` - one fixed step of every enemy's animation, whatever its kind
@@ -158,6 +158,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `ReadSecondaryRegion.cs` - reads the bytes `WriteSecondaryRegion` writes, rebuilding the tiles over the region's full bounds
         - `WriteSecondaryRegion.cs` - the bytes of a `.secondary` file: a Secondary Region's settings, bounds, trimmed tiles and mask
         - `ListWorldTileSets.cs` - the names of the tile sheets a world needs loaded before it is placed
+        - `SetAsideUnloadedEnemies.cs` - takes enemies touching an unloaded world region out of play, and brings them back when it loads
     - `Composition\`
       - `BeaconCoreRegistration.cs` - `AddBeaconCore()` registers Core Models and Commands as DI singletons
       - `ExceedsDependencyLimitAttribute.cs` - allows a constructor over the four-dependency limit, with a reason
@@ -197,6 +198,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `ScittertoothTemplate.cs` - the loaded Scittertooth stats and sprite sheet; creates each one a level spawns
         - `Projectile.cs` - a straight-flying shot: position, sprite, speed and damage it carries; explodes on impact
         - `EnemyBody.cs` - base class of the enemy kinds: the stamina, timers, sprite and movement state they all carry
+        - `EnemiesSetAside.cs` - the world's enemies out of play because a region they stand in is not loaded
       - `Input\`
         - `InputState.cs` - held walk, down and jump keys, pending jump and attack presses and the world or level warp request, written by the host
       - `Time\`
@@ -209,10 +211,10 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `LayerPiece.cs` - part of a layer tile to draw, and the Main Layer tile that shades it
         - `TileLayer.cs` - a decorative parallax layer: repeating tiles, order and scroll factors
         - `TileSheet.cs` - what each cell of a tile sheet is, and the image rectangle that draws a tile id
-        - `BeaconAnimations.cs` - names of a Beacon's animations in its sheet
+        - `BeaconAnimations.cs` - names of the animations of a Beacon's parts, and which crystal frames are unlit and lit
         - `BeaconLighting.cs` - the Beacon being lit and how long the attack key has been held
         - `BeaconSheets.cs` - the sprite sheets every Beacon draws from
-        - `LevelBeacon.cs` - a Beacon in the level: its tile, lit state, sprite and box
+        - `LevelBeacon.cs` - a Beacon in the level: its tile, lit state, parts (base and crystal) and box
         - `EnemySpawn.cs` - a level's marker for one enemy: its type name and tile
         - `AutoTileRule.cs` - how a tile takes part in auto tiling: its group and the cells allowed on each side
         - `TileId.cs` - the packing of a tile number from a sheet slot and a cell id
@@ -293,7 +295,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `DrawWorld.cs` - draws the level and actors through the camera to the virtual screen
         - `DrawActors.cs` - draws the actor sprites back to front, then the hitbox view
         - `DrawTiles.cs` - draws the visible tiles, solid and empty, shaded by their light
-        - `DrawBeacon.cs` - draws the Beacon as a small unshaded yellow square
+        - `DrawBeacon.cs` - draws every Beacon's parts, unshaded
         - `DrawLevel.cs` - draws the lit tiles, then the Beacon
         - `ShadeColor.cs` - scales a colour's RGB by a 0..1 light brightness
         - `DrawHitboxView.cs` - when on, draws the listed hitboxes translucent, the player's position as a yellow dot, and the listed labels
@@ -377,7 +379,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
     - `hud.pixels.json` - named regions of `hud.pixels.png`, embedded by the web build
     - `hud.pixels.png` - HUD border, block, heart, lighthouse and digit art, embedded by the web build
     - `hud.png` - upscale of the HUD sheet, not used by the game
-    - `beacon.pixels.json` - frame data for `beacon.pixels.png`: idle, glowing
+    - `beacon.pixels.json` - frame data for `beacon.pixels.png`: base, crystal
     - `beacon.pixels.png` - the Beacon sprite sheet at true pixel size, embedded by the web build
     - `beacon.png` - upscale of the Beacon sheet, not used by the game
     - `hud_gem.png` - HUD gem artwork (source image)

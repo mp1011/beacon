@@ -89,7 +89,7 @@ The stored tiles are the smallest rectangle holding the non-empty tiles of the b
 
 ## Beacons
 - **Add Beacon**, in the menu bar in this mode only, puts one on the tile at the centre of the view.
-- Each is drawn as the first idle frame of `beacon.pixels.json` (read at launch), at its size in the game against the tiles, its origin on the centre of its tile. Zoomed out too far to see that, a dot marks it.
+- Each is drawn as the first frame of each of its parts in `beacon.pixels.json` (read at launch), at their size and place in the game against the tiles (`LevelBeacon` holds the offsets). Zoomed out too far to see that, a dot marks it.
 - Left-drag a Beacon by its sprite or tile to move it; this selects it. Where several are under the cursor, the one whose tile is nearest is grabbed.
 - The **Beacons** list below the regions shows them in file order, the first marked as the start, in every mode. Picking one switches to Beacons mode and centres the view on it.
 - **Remove** (the button, or the Delete key from the list or in Beacons mode) deletes the selected one; Escape deselects. Removing the first moves the start to the next. The game needs at least one.

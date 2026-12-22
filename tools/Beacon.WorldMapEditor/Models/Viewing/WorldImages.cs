@@ -25,8 +25,8 @@ public sealed class WorldImages : IDisposable
     /// <summary>The <c>beacon</c> sheet.</summary>
     public Image? BeaconSheet { get; set; }
 
-    /// <summary>The part of <see cref="BeaconSheet"/> drawn for each Beacon.</summary>
-    public SpriteFrame? BeaconFrame { get; set; }
+    /// <summary>The parts of <see cref="BeaconSheet"/> drawn for each Beacon, back to front.</summary>
+    public IReadOnlyList<BeaconArtPart> BeaconParts { get; set; } = [];
 
     /// <summary>The art of each enemy type that has some, by the type's name.</summary>
     public Dictionary<string, EnemyArt> EnemyArt { get; } = [];

@@ -18,6 +18,9 @@ public sealed class ActorSprite
     /// <summary>Whether the animation wraps after its last frame. When false it stops there and sets <see cref="Finished"/>.</summary>
     public bool Loops { get; set; } = true;
 
+    /// <summary>The frame a looping animation wraps to after its last one; the frames before it are not shown again.</summary>
+    public int LoopStartFrame { get; set; }
+
     /// <summary>When set, the animation plays up to this frame and stays on it until a new animation starts.</summary>
     public int? HoldFrame { get; set; }
 

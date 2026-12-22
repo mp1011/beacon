@@ -2,49 +2,63 @@ namespace Beacon.Core.Tests.Commands.Animation;
 
 public class SelectBeaconAnimationsTests
 {
+    private const int FrameCount = 4;
+
     private readonly TileMap _map = new();
 
-    [Fact]
-    public void AnActiveBeaconPlaysGlowingAndAnInactiveOneIdle()
+    /// <summary>The crystal frames the only Beacon shows over this many steps, on a sheet of one step per frame.</summary>
+    private List<int> CrystalFrames(int steps)
     {
-        _map.SetBeacon(x: 0, y: 0);
-        _map.AddBeacon(x: 5, y: 0, active: false);
+        var sprite = _map.Beacons[0].Crystal.Sprite;
+        var frames = TestSpriteSheets.Idle(FrameCount).Animations[PlayerAnimations.Idle][0];
+        var quick = frames.Select(f => f with { Duration = 1 }).ToArray();
+        sprite.Sheets = [TestSpriteSheets.Of(BeaconAnimations.Crystal, frames: quick)];
+        var shown = new List<int>();
+        for (var i = 0; i < steps; i++)
+        {
+            new SelectBeaconAnimations(_map).Execute();
+            new AdvanceBeaconAnimation(_map).Execute();
+            shown.Add(sprite.Frame);
+        }
 
-        new SelectBeaconAnimations(_map).Execute();
-
-        Assert.Equal(
-            expected: [BeaconAnimations.Glowing, BeaconAnimations.Idle],
-            actual: _map.Beacons.Select(b => b.Sprite.Animation).ToArray()
-        );
+        return shown;
     }
 
     [Fact]
-    public void LightingABeaconSwitchesItToGlowingFromItsFirstFrame()
+    public void AnUnlitBeaconsCrystalStaysOnItsFirstFrame()
     {
         _map.SetBeacon(x: 0, y: 0, active: false);
-        var select = new SelectBeaconAnimations(_map);
-        select.Execute();
-        _map.Beacons[0].Sprite.Frame = 2;
-        _map.Beacons[0].Sprite.StepsOnFrame = 4;
 
-        _map.Beacons[0].Active = true;
-        select.Execute();
-
-        Assert.Equal(expected: BeaconAnimations.Glowing, actual: _map.Beacons[0].Sprite.Animation);
-        Assert.Equal(expected: 0, actual: _map.Beacons[0].Sprite.Frame);
-        Assert.Equal(expected: 0, actual: _map.Beacons[0].Sprite.StepsOnFrame);
+        Assert.Equal(expected: [0], actual: CrystalFrames(steps: 3 * FrameCount).Distinct());
     }
 
     [Fact]
-    public void AnAnimationThatAlreadyPlaysIsNotRestarted()
+    public void ALitBeaconsCrystalLoopsItsBrightFramesAndNeverShowsTheDullOne()
     {
         _map.SetBeacon(x: 0, y: 0);
-        var select = new SelectBeaconAnimations(_map);
-        select.Execute();
-        _map.Beacons[0].Sprite.Frame = 2;
 
-        select.Execute();
+        Assert.Equal(expected: [1, 2, 3, 1, 2, 3, 1], actual: CrystalFrames(steps: 7));
+    }
 
-        Assert.Equal(expected: 2, actual: _map.Beacons[0].Sprite.Frame);
+    [Fact]
+    public void LightingABeaconStartsItsCrystalFromTheFirstBrightFrame()
+    {
+        _map.SetBeacon(x: 0, y: 0, active: false);
+        CrystalFrames(steps: 3);
+
+        _map.Beacons[0].Active = true;
+
+        Assert.Equal(expected: [1, 2, 3, 1], actual: CrystalFrames(steps: 4));
+    }
+
+    [Fact]
+    public void ABeaconThatGoesOutReturnsToTheDullFrame()
+    {
+        _map.SetBeacon(x: 0, y: 0);
+        CrystalFrames(steps: 3);
+
+        _map.Beacons[0].Active = false;
+
+        Assert.Equal(expected: [0, 0, 0], actual: CrystalFrames(steps: 3));
     }
 }

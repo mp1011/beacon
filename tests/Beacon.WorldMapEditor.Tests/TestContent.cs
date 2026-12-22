@@ -3,13 +3,16 @@ namespace Beacon.WorldMapEditor.Tests;
 /// <summary>Writes content folders of the tests' own choosing for the editor to open.</summary>
 internal static class TestContent
 {
-    /// <summary>Writes a Beacon sheet whose idle frame is 10 by 12, unlike its glowing one.</summary>
+    /// <summary>Writes a Beacon sheet whose base is 10 by 12 and whose crystal has two frames, the first 4 by 6.</summary>
     public static void WriteBeaconArt(string content)
     {
         const string json = """
             { "animations": {
-                "glowing": { "cells": [[ { "region": "0,0,1,1", "hitbox": "0,0,1,1", "origin": "0,0" } ]] },
-                "idle": { "cells": [[ { "region": "2,3,10,12", "hitbox": "0,0,10,12", "origin": "4,5" } ]] }
+                "crystal": { "cells": [[
+                    { "region": "1,2,4,6", "hitbox": "0,0,4,6", "origin": "2,6" },
+                    { "region": "0,0,1,1", "hitbox": "0,0,1,1", "origin": "0,0" }
+                ]] },
+                "base": { "cells": [[ { "region": "2,3,10,12", "hitbox": "0,0,10,12", "origin": "4,5" } ]] }
             } }
             """;
         File.WriteAllText(path: Path.Combine(content, path2: "beacon.pixels.json"), contents: json);

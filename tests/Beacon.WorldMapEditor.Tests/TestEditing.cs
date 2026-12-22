@@ -168,7 +168,7 @@ internal static class TestEditing
         applyTileMaps: new ApplyRegionTileMaps(SetTile(images)),
         parseBeacons: new ParseWorldBeacons(),
         parseBands: new ParseDarkLevelBands(bands ?? new DarkLevelBands()),
-        loadBeaconArt: new LoadBeaconArt(new ParseSpriteSheet(), images),
+        loadBeaconArt: new LoadBeaconArt(new ParseSpriteSheet(), loadImage: new LoadTileImage(), images),
         loadTileSheet: new LoadTileSheet(tileMap, new ParseTileSheet(tileMap)),
         loadTileImage: new LoadTileImage(),
         loadCatalog: new LoadTileSetCatalog(
@@ -303,11 +303,17 @@ internal static class TestEditing
         return new WorldImages
         {
             BeaconSheet = sheet,
-            BeaconFrame = new SpriteFrame(
-                Region: new PixelRect(X: 0, Y: 0, Width: 64, Height: 96),
-                Hitbox: new PixelRect(X: 0, Y: 0, Width: 64, Height: 96),
-                Origin: new PixelPoint(X: 32, Y: 16)
-            ),
+            BeaconParts =
+            [
+                new BeaconArtPart(
+                    Frame: new SpriteFrame(
+                        Region: new PixelRect(X: 0, Y: 0, Width: 64, Height: 96),
+                        Hitbox: new PixelRect(X: 0, Y: 0, Width: 64, Height: 96),
+                        Origin: new PixelPoint(X: 32, Y: 16)
+                    ),
+                    FromTileCentre: default
+                ),
+            ],
         };
     }
 

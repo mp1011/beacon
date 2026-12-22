@@ -28,7 +28,10 @@ public class StartLevelTests
             .Execute();
 
         Assert.Equal(expected: 2, actual: player.BoxLeft);
-        Assert.Equal(expected: 2 * TileMap.TileSize + TileMap.TileSize / 2, actual: map.Beacons[0].Position.X);
+        Assert.Equal(
+            expected: 2 * TileMap.TileSize + TileMap.TileSize / 2 + LevelBeacon.FootFromTileCentre.X,
+            actual: map.Beacons[0].Position.X
+        );
         Assert.Equal(expected: player.BoxCentreX - Camera.ViewWidth / 2, actual: camera.Position.X);
         Assert.Equal(expected: 0f, actual: light.PathLengthAt(new TileCoordinate(X: 2, Y: 0)));
         Assert.Equal(

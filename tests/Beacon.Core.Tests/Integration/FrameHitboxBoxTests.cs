@@ -60,12 +60,12 @@ public class FrameHitboxBoxTests
     }
 
     [Fact]
-    public void ABeaconsBoxIsTheShownFramesHitbox()
+    public void ABeaconShowingOnlyItsBaseHasTheShownFramesHitbox()
     {
         var beacon = new LevelBeacon(new TileCoordinate(X: 0, Y: 0), active: true) { Position = { X = 100, Y = 50 } };
-        TwoFrames(beacon.Sprite, BeaconAnimations.Glowing);
+        TwoFrames(beacon.Base.Sprite, BeaconAnimations.Base);
 
-        AssertEachFramesBox(body: beacon, beacon.Sprite);
+        AssertEachFramesBox(body: beacon, beacon.Base.Sprite);
     }
 
     [Theory]

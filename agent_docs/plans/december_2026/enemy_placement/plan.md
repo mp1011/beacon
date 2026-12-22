@@ -1,5 +1,5 @@
 ---
-status: Ready for Review
+status: Done
 plan_order:
   - plans/december_2026/enemy_placement/01_place_and_save_enemies.md
   - plans/december_2026/enemy_placement/02_drag_and_delete_enemies.md

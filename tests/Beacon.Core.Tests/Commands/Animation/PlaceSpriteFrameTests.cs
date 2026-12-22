@@ -18,6 +18,24 @@ public class PlaceSpriteFrameTests
         Assert.Equal(expected: new PixelRect(X: 84, Y: 2, Width: 32, Height: 48), actual: target);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AnOffsetMovesTheFrameAwayFromThePosition(bool mirrored)
+    {
+        var frame = TestSpriteSheets.Boxed(width: 10, height: 10);
+
+        var place = new PlaceSpriteFrame().Execute(body: _player, frame, mirrored);
+        var moved = new PlaceSpriteFrame().Execute(
+            body: _player,
+            frame,
+            mirrored,
+            offset: new PixelPoint(X: -3, Y: 7)
+        );
+
+        Assert.Equal(expected: place with { X = place.X - 3, Y = place.Y + 7 }, actual: moved);
+    }
+
     [Fact]
     public void FramesWithTheSameOriginDrawAtTheSamePlaceWhateverTheirHitbox()
     {
