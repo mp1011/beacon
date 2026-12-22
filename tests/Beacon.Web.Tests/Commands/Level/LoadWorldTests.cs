@@ -33,17 +33,19 @@ public class LoadWorldTests
     }
 
     [Fact]
-    public void ReturnsToTheWorldFromALevelWithItsEnemiesAndLayersGone()
+    public void ReturnsToTheWorldFromALevelWithTheWorldsOwnEnemiesAndLayers()
     {
         Get<LoadWorld>().Execute();
         var worldLayerCount = Get<TileMap>().Layers.Count;
+        var worldSpawns = Get<TileMap>().EnemySpawns;
+        var enemiesInPlay = Get<EnemyRoster>().All.Count();
         Get<LoadLevel>().Execute(1);
 
         Get<LoadWorld>().Execute();
 
-        Assert.Empty(Get<TileMap>().EnemySpawns);
+        Assert.Equal(expected: worldSpawns, actual: Get<TileMap>().EnemySpawns);
         Assert.Equal(expected: worldLayerCount, actual: Get<TileMap>().Layers.Count);
-        Assert.Empty(Get<EnemyRoster>().All);
+        Assert.Equal(expected: enemiesInPlay, actual: Get<EnemyRoster>().All.Count());
     }
 
     [Fact]

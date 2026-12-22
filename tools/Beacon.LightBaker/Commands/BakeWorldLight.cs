@@ -10,6 +10,7 @@ namespace Beacon.LightBaker.Commands;
 [ExceedsDependencyLimit("Parses each of the world's files with its own Command, then bakes and writes the cache.")]
 public sealed class BakeWorldLight(
     ParseLightSpreadTuning parseLightSpreadTuning,
+    ParseEnemyTypes parseEnemyTypes,
     ParseTileSheet parseTileSheet,
     ListWorldTileSets listWorldTileSets,
     ParseWorldRegions parseWorldRegions,
@@ -24,6 +25,7 @@ public sealed class BakeWorldLight(
         parseLightSpreadTuning.Execute(
             File.ReadAllText(Path.Combine(contentFolder, path2: "Config", path3: "light_spread.json"))
         );
+        LoadEnemyTypes(contentFolder);
         var folder = Path.Combine(contentFolder, path2: "World");
         var regions = parseWorldRegions.Execute(File.ReadAllText(Path.Combine(folder, path2: "regions.json")));
         var beacons = parseWorldBeacons.Execute(File.ReadAllText(Path.Combine(folder, path2: "beacons.json")));
@@ -50,6 +52,24 @@ public sealed class BakeWorldLight(
         }
 
         return (file, reused, traced, dropped, written, bytes.LongLength);
+    }
+
+    /// <summary>Loads the enemy types, which parsing the world checks its enemies against.</summary>
+    private void LoadEnemyTypes(string contentFolder)
+    {
+        const string Name = "enemies.json";
+        var json = File.ReadAllText(Path.Combine(contentFolder, path2: "Config", path3: Name));
+        try
+        {
+            parseEnemyTypes.Execute(json);
+        }
+        catch (Exception exception) when (exception is FormatException or System.Text.Json.JsonException or KeyNotFoundException)
+        {
+            throw new FormatException(
+                message: $"{Name} cannot be loaded. {exception.Message}",
+                innerException: exception
+            );
+        }
     }
 
     /// <summary>Loads each sheet the world's region files use, naming one that is missing or broken.</summary>

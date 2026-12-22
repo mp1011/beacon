@@ -25,6 +25,7 @@ How the Main Layer stores tiles. Plan: `agent_docs/plans/december_2026/tile_regi
 - `PlaceNearbyRegions` loads a region within L tiles of a tile and unloads it beyond U. The distance is Chebyshev, to the region's rectangle. It places only when the set changes.
 - It runs only while `TileMap.Regions` is the very list in `Loaded`. A level parse places a new list, which turns streaming off with no flag to reset.
 - `StreamWorldRegions` (each step, after the actors move) uses the player's centre tile. It only places regions and never traces light. `StartLevel` places the nearby regions too, since a restart can be far from where the player died.
+- **Enemies follow the regions.** An enemy whose box touches a world region that is not loaded would be stuck in solid, so `SetAsideUnloadedEnemies` moves it out of `EnemyRoster` into `EnemiesSetAside`, untouched, and back once all its regions are loaded. It runs straight after the regions change, in `StartLevel` and in each step, and only while streaming is on. Space outside every region never loads and does not count.
 - `ParseWorld` places every region once before streaming, so a bad region fails at load rather than mid-walk.
 - Light ignores streaming: the light cache is traced against every region in `WorldStreaming.Regions`, loaded or not, so a Beacon's light does not depend on where the player stands. Everything else (collision, drawing, `FindTileType`) sees only the loaded regions.
 

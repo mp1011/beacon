@@ -40,6 +40,9 @@ public sealed class TileRegion
     /// <summary>The names of the <see cref="TileSheet"/>s in <see cref="TileMap.Sheets"/> that the tile slots pick, at least one.</summary>
     public IReadOnlyList<string> Sheets { get; }
 
+    /// <summary>The enemies placed in the region, by world tile, in file order.</summary>
+    public IReadOnlyList<EnemySpawn> Enemies { get; init; } = [];
+
     public int Width => Tiles.GetLength(0);
 
     public int Height => Tiles.GetLength(1);

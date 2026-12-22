@@ -13,6 +13,17 @@ internal static class TestWorlds
         tileAt: (x, y) => solid.Contains(new TileCoordinate(x, y)) ? TileSheet.WallTile : 0
     );
 
+    /// <summary>The bytes of a region file with the given world tiles solid and the given enemies.</summary>
+    public static byte[] FileWithEnemies(
+        WorldRegion region,
+        IReadOnlyCollection<TileCoordinate> solid,
+        params EnemySpawn[] enemies) => new WriteRegionTileMap().Execute(
+        region.Bounds,
+        sheets: [TileSheet.DefaultName],
+        tileAt: (x, y) => solid.Contains(new TileCoordinate(x, y)) ? TileSheet.WallTile : 0,
+        enemies: enemies
+    );
+
     public static ParseWorld Parser(TileMap map, WorldStreaming? world = null)
     {
         var streaming = world ?? new WorldStreaming();
@@ -22,6 +33,7 @@ internal static class TestWorlds
             new ReadRegionTileMap(),
             placeTileRegions: place,
             world: streaming,
+            enemyTypes: TestEnemyTypes.Registry(),
             new PlaceNearbyRegions(tileMap: map, world: streaming, placeTileRegions: place)
         );
     }

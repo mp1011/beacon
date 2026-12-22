@@ -3,6 +3,7 @@ namespace Beacon.Core.Tests.Commands.Level;
 public class SpawnActorsTests
 {
     private readonly EnemyRoster _roster = new();
+    private readonly EnemiesSetAside _setAside = new();
     private readonly OrcTemplate _template = new();
     private readonly JawBatTemplate _jawBatTemplate = new();
 
@@ -11,6 +12,7 @@ public class SpawnActorsTests
             tileMap: map,
             player: player ?? new Player(),
             _roster,
+            _setAside,
             templates: TestEnemyTypes.Templates(orc: _template, jawBat: _jawBatTemplate),
             new PlaceOnTile()
         ).Execute();
@@ -95,6 +97,20 @@ public class SpawnActorsTests
             collection: _roster.Orcs,
             action: orc => Assert.Equal(expected: (orc.MaxHealth, orc.MaxStamina), actual: (orc.Health, orc.Stamina))
         );
+    }
+
+    [Fact]
+    public void ForgetsTheEnemiesSetAside()
+    {
+        _setAside.Orcs.Add(new Orc());
+        _setAside.JawBats.Add(new JawBat());
+        _setAside.Scittertooths.Add(new Scittertooth());
+
+        Spawn(new TileMap());
+
+        Assert.Empty(_setAside.Orcs);
+        Assert.Empty(_setAside.JawBats);
+        Assert.Empty(_setAside.Scittertooths);
     }
 
     [Fact]
@@ -218,7 +234,7 @@ public class SpawnActorsTests
             ],
         };
 
-        new SpawnActors(tileMap: map, new Player(), _roster, templates, new PlaceOnTile()).Execute();
+        new SpawnActors(tileMap: map, new Player(), _roster, _setAside, templates, new PlaceOnTile()).Execute();
 
         Assert.Equal(expected: [30, 90], actual: _roster.Orcs.Select(orc => orc.Health));
         Assert.Equal(expected: [7 * 16 + 8, 12 * 16 + 8], actual: _roster.Orcs.Select(orc => orc.Position.X));

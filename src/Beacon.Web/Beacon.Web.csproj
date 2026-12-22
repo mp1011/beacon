@@ -63,6 +63,8 @@
     <LightCacheInput Include="..\Content\World\*.json;..\Content\World\Regions\*.region" />
     <LightCacheInput Include="..\Content\*.pixels.json" />
     <LightCacheInput Include="..\Content\Config\light_spread.json" />
+    <!-- The tool checks the regions' enemies against it. -->
+    <LightCacheInput Include="..\Content\Config\enemies.json" />
     <!-- Listed by name, so that a deleted file also reruns the tool. -->
     <LightCacheInput Include="$(LightCacheFile)" />
   </ItemGroup>

@@ -10,7 +10,7 @@ public sealed class NarrowSelectionToOne
     public void Execute(EditorState state)
     {
         var keepSecondary = state.Mode == EditorMode.SecondaryRegions
-            || (state.Mode != EditorMode.Regions && state.SelectedRegion < 0);
+            || (state.Mode is not (EditorMode.Regions or EditorMode.ObjectPlacement) && state.SelectedRegion < 0);
         if (keepSecondary)
         {
             state.SelectedRegion = -1;

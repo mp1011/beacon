@@ -1,17 +1,22 @@
 namespace Beacon.Core.Commands.World;
 
 /// <summary>
-/// The bytes of a <c>.region</c> file: the tiles of a rectangle of the world, little-endian. The layout is documented in
+/// The bytes of a <c>.region</c> file: the tiles and enemies of a rectangle of the world, little-endian. The layout is documented in
 /// <c>agent_docs/deep_dives/world_map_editor.md</c>; <see cref="ReadRegionTileMap"/> reads it back.
 /// </summary>
 public sealed class WriteRegionTileMap
 {
-    /// <summary>The version this writes: a list of tile sheet names where version 1 had one.</summary>
-    public const ushort Version = 2;
+    /// <summary>The version this writes: version 2, a list of tile sheet names where version 1 had one, then the enemies.</summary>
+    public const ushort Version = 3;
 
     /// <param name="sheets">The tile sheets the slots of the tile numbers pick, in order; at least one.</param>
     /// <param name="tileAt">The tile number (see <see cref="TileId"/>) at a world x and y.</param>
-    public byte[] Execute(Rectangle bounds, IReadOnlyList<string> sheets, Func<int, int, int> tileAt)
+    /// <param name="enemies">The enemies, by world tile, each in the bounds; none if null.</param>
+    public byte[] Execute(
+        Rectangle bounds,
+        IReadOnlyList<string> sheets,
+        Func<int, int, int> tileAt,
+        IReadOnlyList<EnemySpawn>? enemies = null)
     {
         using var stream = new MemoryStream();
         using var writer = new BinaryWriter(stream);
@@ -31,7 +36,32 @@ public sealed class WriteRegionTileMap
             }
         }
 
+        WriteEnemies(writer, bounds, enemies: enemies ?? []);
         return stream.ToArray();
+    }
+
+    /// <summary>A u16 count, then each enemy as its type's name (u8 length and UTF-8 bytes) and u16 x and y from the origin.</summary>
+    private static void WriteEnemies(BinaryWriter writer, Rectangle bounds, IReadOnlyList<EnemySpawn> enemies)
+    {
+        writer.Write(checked((ushort)enemies.Count));
+        foreach (var (type, tile) in enemies)
+        {
+            if (!bounds.Contains(x: tile.X, y: tile.Y))
+            {
+                throw new ArgumentException($"The enemy '{type}' at {tile.X}, {tile.Y} is outside the region.");
+            }
+
+            WriteName(writer, name: type);
+            writer.Write((ushort)(tile.X - bounds.X));
+            writer.Write((ushort)(tile.Y - bounds.Y));
+        }
+    }
+
+    private static void WriteName(BinaryWriter writer, string name)
+    {
+        var bytes = Encoding.UTF8.GetBytes(name);
+        writer.Write(checked((byte)bytes.Length));
+        writer.Write(bytes);
     }
 
     /// <summary>A u8 count, then each name as a u8 length and UTF-8 bytes. Shared with <see cref="WriteSecondaryRegion"/>.</summary>
@@ -40,9 +70,7 @@ public sealed class WriteRegionTileMap
         writer.Write(checked((byte)sheets.Count));
         foreach (var sheet in sheets)
         {
-            var name = Encoding.UTF8.GetBytes(sheet);
-            writer.Write(checked((byte)name.Length));
-            writer.Write(name);
+            WriteName(writer, name: sheet);
         }
     }
 

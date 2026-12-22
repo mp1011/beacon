@@ -2,7 +2,7 @@ namespace Beacon.WorldMapEditor.Commands.Files;
 
 /// <summary>
 /// Makes a folder's <c>.region</c> files match the regions: writes <c>&lt;name&gt;.region</c> for each from the world,
-/// with tiles outside it empty, and removes those of no region. Other files are left alone. A file that cannot be written
+/// with tiles outside it empty, and the enemies on its tiles, and removes those of no region. Other files are left alone. A file that cannot be written
 /// or removed throws <see cref="IOException"/> naming it.
 /// </summary>
 public sealed class ExportRegionTileMaps(WriteRegionTileMap write)
@@ -10,11 +10,13 @@ public sealed class ExportRegionTileMaps(WriteRegionTileMap write)
     private const string Extension = ".region";
 
     /// <param name="catalog">The tile sets the tile numbers of the world pick from, by slot; just <c>tiles</c> if null.</param>
+    /// <param name="enemies">Every placed enemy; each goes in the file of the region covering its tile, if any.</param>
     public (int Written, int Removed) Execute(
         IReadOnlyList<WorldRegion> regions,
         WorldTiles world,
         string folder,
-        IReadOnlyList<string>? catalog = null)
+        IReadOnlyList<string>? catalog = null,
+        IReadOnlyList<EnemySpawn>? enemies = null)
     {
         catalog ??= [TileSheet.DefaultName];
         Naming(path: folder, action: () => Directory.CreateDirectory(folder));
@@ -36,7 +38,12 @@ public sealed class ExportRegionTileMaps(WriteRegionTileMap write)
             }
 
             var (sheets, toFile) = TileSlots.ForFile(regionSets: region.Sets, catalog, numbers);
-            var bytes = write.Execute(region.Bounds, sheets, tileAt: (x, y) => toFile(TileIn(x, y)));
+            var bytes = write.Execute(
+                region.Bounds,
+                sheets,
+                tileAt: (x, y) => toFile(TileIn(x, y)),
+                enemies: enemies?.Where(enemy => region.Bounds.Contains(x: enemy.Tile.X, y: enemy.Tile.Y)).ToList()
+            );
             Naming(path, action: () => Replace(path, bytes));
             kept.Add(path);
         }

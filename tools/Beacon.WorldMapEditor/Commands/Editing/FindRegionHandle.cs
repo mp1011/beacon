@@ -3,7 +3,7 @@ namespace Beacon.WorldMapEditor.Commands.Editing;
 /// <summary>
 /// What a drag from a screen point would change, and on which region. The selected region's corners come first (within
 /// <see cref="GrabDistance"/>); then the region under the point, to move; otherwise a new region, if the point is on the
-/// world.
+/// world. In Object Placement mode, whose map does not edit regions, nothing.
 /// </summary>
 public sealed class FindRegionHandle
 {
@@ -12,6 +12,11 @@ public sealed class FindRegionHandle
 
     public (RegionDragHandle Handle, int Index) Execute(EditorState state, WorldView view, Point screen)
     {
+        if (state.Mode == EditorMode.ObjectPlacement)
+        {
+            return (RegionDragHandle.None, -1);
+        }
+
         var regions = state.ActiveRegions;
         var selected = state.ActiveSelected;
         if (selected >= 0 && selected < regions.Count)

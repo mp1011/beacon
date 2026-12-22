@@ -1,3 +1,4 @@
+global using Beacon.Core.Commands.Behavior;
 global using Beacon.Core.Commands.Level;
 global using Beacon.Core.Commands.Light;
 global using Beacon.Core.Commands.World;

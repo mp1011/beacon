@@ -19,6 +19,12 @@ public sealed class WorldView
 
     public double WorldY(double screenY) => Top + screenY / Scale;
 
+    /// <summary>The tile at the centre of a canvas showing this view.</summary>
+    public TileCoordinate CenterTile(Size canvas) => new(
+        X: (int)Math.Floor(WorldX(canvas.Width / 2.0)),
+        Y: (int)Math.Floor(WorldY(canvas.Height / 2.0))
+    );
+
     public double ScreenX(double worldX) => (worldX - Left) * Scale;
 
     public double ScreenY(double worldY) => (worldY - Top) * Scale;

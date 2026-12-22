@@ -26,6 +26,33 @@ public sealed class ReadRegionTileMapsTests : IDisposable
     }
 
     [Fact]
+    public void RefusesAnEnemyOfAnUnknownTypeNamingTheFileAndTheType()
+    {
+        var region = TestEditing.Region(name: "a", x: 2, y: 3);
+        var path = Path.Combine(_folder, path2: "a.region");
+        File.WriteAllBytes(
+            path,
+            bytes: new WriteRegionTileMap().Execute(
+                region.Bounds,
+                sheets: [TileSheet.DefaultName],
+                tileAt: (_, _) => WorldTiles.Ground,
+                enemies: [TestEditing.Enemy(type: "grub", x: 2, y: 3), TestEditing.Enemy(type: "ghost", x: 2, y: 3)]
+            )
+        );
+
+        var error = Assert.Throws<FormatException>(
+            () => Read().Execute(regions: [region], _folder, enemyTypes: ["grub", "moth"])
+        );
+
+        Assert.Contains(expectedSubstring: path, actualString: error.Message);
+        Assert.Contains(expectedSubstring: "'ghost'", actualString: error.Message);
+        Assert.Equal(
+            expected: 2,
+            actual: Read().Execute(regions: [region], _folder, enemyTypes: ["grub", "ghost"])[0].Enemies.Count
+        );
+    }
+
+    [Fact]
     public void RefusesABrokenFileNamingIt()
     {
         var path = Path.Combine(_folder, path2: "a.region");

@@ -104,6 +104,21 @@ public sealed class EditorState
     /// </summary>
     public HashSet<TileCoordinate> LitBeacons { get; } = [];
 
+    /// <summary>
+    /// The placed enemies, by world tile, in the order they are saved. They are split among the main regions only when saving.
+    /// </summary>
+    public List<EnemySpawn> Enemies { get; } = [];
+
+    /// <summary>Index into <see cref="Enemies"/>, or -1 for none.</summary>
+    public int SelectedEnemy { get; set; } = -1;
+
+    public EnemyDrag? EnemyDrag { get; set; }
+
+    /// <summary>
+    /// Whether an enemy falls to the floor below when it is added or dropped; a setting of the editor, never saved.
+    /// </summary>
+    public bool SnapToFloor { get; set; }
+
     /// <summary>The file the Dark Level bands were read from and are saved to.</summary>
     public string DarkBandsPath { get; set; } = "";
 
@@ -149,7 +164,7 @@ public sealed class EditorState
     /// <summary>The tiles that differ from the generated world, each with the id that was generated there.</summary>
     public Dictionary<TileCoordinate, int> Painted { get; } = [];
 
-    /// <summary>True when the settings, regions, tiles, Beacons or Dark Level bounds have changes not yet saved.</summary>
+    /// <summary>True when the settings, regions, tiles, Beacons, enemies or Dark Level bounds have changes not yet saved.</summary>
     public bool Dirty { get; set; }
 
     /// <summary>Edits waiting to become valid, by setting name.</summary>

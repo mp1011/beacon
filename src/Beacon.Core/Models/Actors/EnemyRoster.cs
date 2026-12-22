@@ -1,7 +1,7 @@
 namespace Beacon.Core.Models.Actors;
 
 /// <summary>
-/// The enemies in the level now, filled by <see cref="SpawnActors"/> from the level's spawn markers. Every command that
+/// The enemies in play now, filled by <see cref="SpawnActors"/> from the level's or world's spawns; the world's others are in <see cref="EnemiesSetAside"/>. Every command that
 /// acts on enemies goes through it, so a level can hold any number of each kind.
 /// </summary>
 public sealed class EnemyRoster

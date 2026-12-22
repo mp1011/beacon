@@ -3,9 +3,9 @@ namespace Beacon.Core.Commands.World;
 /// <summary>
 /// Replaces the tile map with the world the World Map Editor saved: the tiles of the regions near the spawn (every region
 /// is kept in <see cref="WorldStreaming"/>), the player's spawn on the first Beacon, and every Beacon with only that first
-/// one active. The world has no enemies and no tile layers. Throws
-/// <see cref="FormatException"/> for no Beacons, or for a region whose file is missing, broken or does not cover the
-/// region's bounds, and <see cref="ArgumentException"/> for tiles <see cref="PlaceTileRegions"/> refuses. The map is
+/// one active, and the enemies of every region, loaded or not. The world has no tile layers. The
+/// <see cref="EnemyTypeRegistry"/> must be filled. Throws <see cref="FormatException"/> for no Beacons, or for a region
+/// whose file is missing, broken, does not cover the region's bounds or holds an enemy of an unknown type, and <see cref="ArgumentException"/> for tiles <see cref="PlaceTileRegions"/> refuses. The map is
 /// unchanged when it throws.
 /// </summary>
 [ExceedsDependencyLimit("Reads the regions, checks them, then hands them to streaming to place those near the spawn.")]
@@ -14,6 +14,7 @@ public sealed class ParseWorld(
     ReadRegionTileMap readRegionTileMap,
     PlaceTileRegions placeTileRegions,
     WorldStreaming world,
+    EnemyTypeRegistry enemyTypes,
     PlaceNearbyRegions placeNearbyRegions)
 {
     /// <param name="regionFiles">The bytes of each region's <c>.region</c> file, by region name.</param>
@@ -41,9 +42,11 @@ public sealed class ParseWorld(
 
         tileMap.Spawn = beacons[0];
         tileMap.Beacons = beacons.Select((tile, index) => new LevelBeacon(tile, active: index == 0)).ToList();
-        tileMap.EnemySpawns = [];
+        tileMap.EnemySpawns = all.SelectMany(region => region.Enemies).ToList();
         tileMap.Layers = [];
     }
+
+    private bool IsKnown(string type) => enemyTypes.Types.Any(known => known.Name == type);
 
     private TileRegion Read(WorldRegion region, IReadOnlyDictionary<string, byte[]> regionFiles)
     {
@@ -57,6 +60,10 @@ public sealed class ParseWorld(
         try
         {
             tiles = readRegionTileMap.Execute(bytes);
+            if (tiles.Enemies.FirstOrDefault(enemy => !IsKnown(enemy.Type)) is { } unknown)
+            {
+                throw new FormatException($"It holds an enemy of type '{unknown.Type}', which enemies.json does not have.");
+            }
         }
         catch (FormatException exception)
         {

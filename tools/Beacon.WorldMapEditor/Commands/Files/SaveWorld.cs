@@ -1,7 +1,7 @@
 namespace Beacon.WorldMapEditor.Commands.Files;
 
 /// <summary>
-/// Writes the regions, the Beacons, the edited Dark Level bounds, the generation settings and each region's tile map and Secondary Region file, and clears the unsaved-changes flag. Returns
+/// Writes the regions, the Beacons, the edited Dark Level bounds, the generation settings and each region's tile map (with its enemies) and Secondary Region file, and clears the unsaved-changes flag. Returns
 /// how many tile map and Secondary Region files were written and removed.
 /// </summary>
 [ExceedsDependencyLimit("each file the save writes has its own Command")]
@@ -28,7 +28,13 @@ public sealed class SaveWorld(
         // Unsaved until the tile maps match too.
         state.Dirty = true;
         var folder = Path.Combine(Path.GetDirectoryName(state.RegionsPath)!, path2: "Regions");
-        var (written, removed) = export.Execute(state.Regions, world, folder, catalog: state.TileSetNames);
+        var (written, removed) = export.Execute(
+            state.Regions,
+            world,
+            folder,
+            catalog: state.TileSetNames,
+            state.Enemies
+        );
         var (secondaryWritten, secondaryRemoved) = exportSecondary.Execute(
             state.SecondaryRegions,
             state.SecondaryTiles,

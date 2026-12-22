@@ -15,6 +15,14 @@ public sealed class BakeWorldLightTests : IDisposable
             name: "Config/light_spread.json",
             text: """{ "absorption": 0.01, "distanceScale": 10, "tolerance": 0.0001, "maxIterations": 200 }"""
         );
+        Write(
+            name: "Config/enemies.json",
+            text: """
+            { "types": [
+              { "name": "orc", "kind": "orc", "stats": "o.json", "sheet": "o.json", "image": "o.png", "marker": "N", "colour": "000080" }
+            ] }
+            """
+        );
         Write(name: "tiles.pixels.json", text: """{ "AH": { "type": "solid" } }""");
         Write(name: "World/regions.json", text: """{ "regions": { "home": "0,0,20,20" } }""");
         Write(name: "World/beacons.json", text: """{ "beacons": [ "5,5", "12,5" ] }""");
@@ -51,6 +59,45 @@ public sealed class BakeWorldLightTests : IDisposable
         Assert.Equal(expected: bytes.LongLength, actual: result.Bytes);
         Get<LoadLightCache>().Execute(bytes);
         Assert.Equal(expected: 2, actual: Get<LightCache>().Windows.Count);
+    }
+
+    private void WriteHomeWithEnemy(string type) => File.WriteAllBytes(
+        path: Path.Combine(_content, path2: "World", path3: "Regions/home.region"),
+        bytes: new WriteRegionTileMap().Execute(
+            bounds: new Rectangle(x: 0, y: 0, width: 20, height: 20),
+            sheets: [TileSheet.DefaultName],
+            tileAt: (_, _) => 0,
+            enemies: [new EnemySpawn(type, Tile: new TileCoordinate(X: 3, Y: 3))]
+        )
+    );
+
+    [Fact]
+    public void BakesAWorldThatHoldsEnemies()
+    {
+        WriteHomeWithEnemy("orc");
+
+        Assert.Equal(expected: 2, actual: Get<BakeWorldLight>().Execute(_content).Traced);
+    }
+
+    [Fact]
+    public void AnUnknownEnemyTypeFailsNamingTheRegionFileAndTheType()
+    {
+        WriteHomeWithEnemy("ghost");
+
+        var exception = Assert.Throws<FormatException>(() => Get<BakeWorldLight>().Execute(_content));
+
+        Assert.Contains(expectedSubstring: "home.region", actualString: exception.Message);
+        Assert.Contains(expectedSubstring: "'ghost'", actualString: exception.Message);
+    }
+
+    [Fact]
+    public void ABrokenEnemyTypeFileFailsNamingIt()
+    {
+        Write(name: "Config/enemies.json", text: "{");
+
+        var exception = Assert.Throws<FormatException>(() => Get<BakeWorldLight>().Execute(_content));
+
+        Assert.Contains(expectedSubstring: "enemies.json", actualString: exception.Message);
     }
 
     [Fact]

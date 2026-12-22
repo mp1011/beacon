@@ -34,6 +34,7 @@ public class JawBatFlightTests
             tileMap: _map,
             new Player(),
             roster,
+            new EnemiesSetAside(),
             TestEnemyTypes.Templates(jawBat: template),
             new PlaceOnTile()
         ).Execute();

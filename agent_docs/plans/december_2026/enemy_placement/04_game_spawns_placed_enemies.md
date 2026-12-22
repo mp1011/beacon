@@ -1,5 +1,5 @@
 ---
-status: Not Started
+status: Ready for Review
 subtask_of: plans/december_2026/enemy_placement/plan.md
 ---
 

@@ -151,6 +151,14 @@ internal static class TestEditing
         TileMap tileMap,
         DarkLevelBands? bands = null,
         LightSpreadTuning? tuning = null
+    ) => Open(images, tileMap, enemyTypes: new EnemyTypeRegistry(), bands, tuning);
+
+    private static OpenWorld Open(
+        WorldImages images,
+        TileMap tileMap,
+        EnemyTypeRegistry enemyTypes,
+        DarkLevelBands? bands,
+        LightSpreadTuning? tuning
     ) => new(
         parseSettings: new ParseWorldGenerationSettings(new ValidateWorldGenerationSettings()),
         generateWorld: GenerateWorld(images),
@@ -170,8 +178,48 @@ internal static class TestEditing
             loadImage: new LoadTileImage()
         ),
         readSecondary: new ReadSecondaryRegions(new ReadSecondaryRegion()),
-        parseLightSpread: new ParseLightSpreadTuning(tuning ?? new LightSpreadTuning())
+        parseLightSpread: new ParseLightSpreadTuning(tuning ?? new LightSpreadTuning()),
+        parseEnemyTypes: new ParseEnemyTypes(enemyTypes),
+        enemyTypes: enemyTypes,
+        loadEnemyArt: new LoadEnemyArt(
+            registry: enemyTypes,
+            new ParseSpriteSheet(),
+            loadImage: new LoadTileImage(),
+            images
+        )
     );
+
+    public static EnemySpawn Enemy(string type, int x, int y) => new(type, Tile: new TileCoordinate(x, y));
+
+    /// <summary>
+    /// Red art for the type <c>grub</c>, 48 by 40 pixels, whose hitbox is 20 wide and 30 high from (10, 6), so that nothing
+    /// is centred by accident.
+    /// </summary>
+    public static WorldImages EnemyImages()
+    {
+        var sheet = new Bitmap(width: 48, height: 40);
+        using var graphics = Graphics.FromImage(sheet);
+        graphics.Clear(Color.Red);
+        return new WorldImages
+        {
+            EnemyArt =
+            {
+                ["grub"] = new EnemyArt(
+                    sheet,
+                    Frame: new SpriteFrame(
+                        Region: new PixelRect(X: 0, Y: 0, Width: 48, Height: 40),
+                        Hitbox: new PixelRect(X: 10, Y: 6, Width: 20, Height: 30),
+                        Origin: new PixelPoint(X: 21, Y: 36)
+                    )
+                ),
+            },
+        };
+    }
+
+    public static FindFloorTile FindFloor() => new(new FindWorldTileType());
+
+    public static FindWorldEnemy FindEnemy(WorldImages? images = null) =>
+        new(images: images ?? new WorldImages(), new LocateEnemyArt());
 
     public static LoadTileSheet LoadTileSheet()
     {

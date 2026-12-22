@@ -19,4 +19,15 @@ public sealed class NarrowSelectionToOneTests
         Assert.Equal(expected: secondary, actual: state.SelectedSecondary);
         Assert.False(state.Dirty);
     }
+
+    [Fact]
+    public void LeavingObjectPlacementWithNothingSelectedDoesNotBringBackASecondaryRegion()
+    {
+        var state = State(EditorMode.ObjectPlacement);
+        state.SelectedSecondary = 0;
+
+        new NarrowSelectionToOne().Execute(state);
+
+        Assert.Equal(expected: -1, actual: state.SelectedSecondary);
+    }
 }

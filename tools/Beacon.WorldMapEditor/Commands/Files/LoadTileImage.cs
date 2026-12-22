@@ -1,7 +1,7 @@
 namespace Beacon.WorldMapEditor.Commands.Files;
 
 /// <summary>
-/// Reads a tile set's picture, with <see cref="TileSheet.TransparentColor"/> made transparent as in the game. The file is not
+/// Reads a tile set's or sprite sheet's picture, with <see cref="TileSheet.TransparentColor"/> made transparent as in the game. The file is not
 /// held open.
 /// </summary>
 public sealed class LoadTileImage

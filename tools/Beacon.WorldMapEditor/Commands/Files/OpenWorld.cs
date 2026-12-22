@@ -1,10 +1,10 @@
 namespace Beacon.WorldMapEditor.Commands.Files;
 
 /// <summary>
-/// Loads the tile sheet and Beacon art, the Dark Level bands, and the regions of <c>World/regions.json</c> and Beacons of
+/// Loads the tile sheet, Beacon and enemy art, the enemy types, the Dark Level bands, and the regions of <c>World/regions.json</c> and Beacons of
 /// <c>World/beacons.json</c>, if there are any, and the light spread tuning of <c>Config/light_spread.json</c>, if there is
 /// one, generates the world from <c>Config/world_generation.json</c> and lays the
-/// regions' saved tile maps over it.
+/// regions' saved tile maps over it, with their enemies.
 /// </summary>
 [ExceedsDependencyLimit("each file the editor opens is read by its own Command")]
 public sealed class OpenWorld(
@@ -21,7 +21,10 @@ public sealed class OpenWorld(
     LoadTileImage loadTileImage,
     LoadTileSetCatalog loadCatalog,
     ReadSecondaryRegions readSecondary,
-    ParseLightSpreadTuning parseLightSpread)
+    ParseLightSpreadTuning parseLightSpread,
+    ParseEnemyTypes parseEnemyTypes,
+    EnemyTypeRegistry enemyTypes,
+    LoadEnemyArt loadEnemyArt)
 {
     public void Execute(EditorState state, string contentDirectory)
     {
@@ -40,6 +43,15 @@ public sealed class OpenWorld(
             parse: json =>
             {
                 parseBands.Execute(json);
+                return true;
+            }
+        );
+
+        Read(
+            path: Path.Combine(contentDirectory, path2: "Config", path3: "enemies.json"),
+            parse: json =>
+            {
+                parseEnemyTypes.Execute(json);
                 return true;
             }
         );
@@ -63,12 +75,18 @@ public sealed class OpenWorld(
         images.TileSheet = tileImage;
 
         loadBeaconArt.Execute(contentDirectory);
+        loadEnemyArt.Execute(contentDirectory);
         state.TileSheet = loadTileSheet.Execute(contentDirectory);
         loadCatalog.Execute(state, contentDirectory);
 
-        // A region file listing a set that is not in the catalog stops the load.
+        // A region file listing a set that is not in the catalog, or an enemy of an unknown type, stops the load.
         var tileMapsFolder = Path.Combine(contentDirectory, path2: "World", path3: "Regions");
-        var tileMaps = readTileMaps.Execute(regions, tileMapsFolder, catalog: state.TileSetNames);
+        var tileMaps = readTileMaps.Execute(
+            regions,
+            tileMapsFolder,
+            catalog: state.TileSetNames,
+            enemyTypes: enemyTypes.Types.Select(type => type.Name).ToList()
+        );
         var secondary = readSecondary.Execute(tileMapsFolder, catalog: state.TileSetNames);
         regions = WithListedSets(regions, tileMaps);
 
@@ -95,6 +113,11 @@ public sealed class OpenWorld(
         {
             state.LitBeacons.Add(beacons[0]);
         }
+
+        state.Enemies.Clear();
+        state.SelectedEnemy = -1;
+        state.EnemyDrag = null;
+        state.Enemies.AddRange(tileMaps.SelectMany(map => map.Enemies));
 
         state.SecondaryRegions.Clear();
         state.SecondaryTiles.Clear();

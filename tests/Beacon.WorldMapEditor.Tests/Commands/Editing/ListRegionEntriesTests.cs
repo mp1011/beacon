@@ -16,6 +16,7 @@ public sealed class ListRegionEntriesTests
     [Theory]
     [InlineData(EditorMode.Regions, 2, false)]
     [InlineData(EditorMode.SecondaryRegions, 1, true)]
+    [InlineData(EditorMode.ObjectPlacement, 2, false)]
     public void OtherModesListOnlyTheirOwn(EditorMode mode, int count, bool secondary)
     {
         var entries = new ListRegionEntries().Execute(State(mode)).Entries;

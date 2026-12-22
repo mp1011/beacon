@@ -60,6 +60,32 @@ public class ParseWorldTests
     }
 
     [Fact]
+    public void TakesTheEnemiesOfEveryRegionLoadedOrNot()
+    {
+        _world.LoadDistance = 4;
+        var west = TestEnemyTypes.OrcAt(x: -35, y: 2);
+        var east = TestEnemyTypes.JawBatAt(x: 110, y: 9);
+        var files = Files();
+        files[West.Name] = TestWorlds.FileWithEnemies(West, solid: [], west);
+        files[East.Name] = TestWorlds.FileWithEnemies(East, solid: [], east);
+
+        Parse(files, First);
+
+        Assert.Single(_map.Regions);
+        Assert.Equal(expected: [west, east], actual: _map.EnemySpawns);
+    }
+
+    [Fact]
+    public void RefusesAnEnemyTypeTheGameDoesNotKnow()
+    {
+        var files = Files();
+        files[East.Name] = TestWorlds.FileWithEnemies(East, solid: [], TestEnemyTypes.GhostAt(x: 110, y: 9));
+
+        RefusesAndKeepsTheMap(problem: "east.region", files, First);
+        RefusesAndKeepsTheMap(problem: "'ghost'", files, First);
+    }
+
+    [Fact]
     public void ATileOutsideEveryRegionIsSolid()
     {
         Parse(beacons: First);

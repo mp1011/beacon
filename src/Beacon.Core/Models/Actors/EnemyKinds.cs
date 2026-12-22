@@ -11,4 +11,7 @@ public static class EnemyKinds
     public const string Scittertooth = "scittertooth";
 
     public static IReadOnlyList<string> All { get; } = [Orc, JawBat, Scittertooth];
+
+    /// <summary>The animation an enemy of the kind starts in: a JawBat is always in the air.</summary>
+    public static string StartAnimation(string kind) => kind == JawBat ? EnemyAnimations.Flying : EnemyAnimations.Idle;
 }

@@ -1,16 +1,16 @@
 # World Map Editor
 
-`tools/Beacon.WorldMapEditor` is a WinForms tool (Windows only, `net10.0-windows`) that generates the whole world from `src/Content/Config/world_generation.json`, shows it, marks out named regions of it, draws or erases its tiles and places Beacons. Run it with `dotnet run --project tools/Beacon.WorldMapEditor`; it finds `src/Content` by walking up from the build output to `Beacon.slnx`. Plan: `agent_docs/plans/december_2026/initial_world_map/plan.md`. The game starts in the saved world (see "Loading in the game").
+`tools/Beacon.WorldMapEditor` is a WinForms tool (Windows only, `net10.0-windows`) that generates the whole world from `src/Content/Config/world_generation.json`, shows it, marks out named regions of it, draws or erases its tiles and places Beacons and enemies. Run it with `dotnet run --project tools/Beacon.WorldMapEditor`; it finds `src/Content` by walking up from the build output to `Beacon.slnx`. Plan: `agent_docs/plans/december_2026/initial_world_map/plan.md`. The game starts in the saved world (see "Loading in the game").
 
 ## Using it
 - The world opens fitted to the window, and stays fitted on resize until you pan or zoom.
-- Drag with the middle button (or, in Regions and Beacons modes, the right), or use the arrow keys, to pan.
+- Drag with the middle button (or, in Regions, Beacons and Object Placement modes, the right), or use the arrow keys, to pan.
 - The mouse wheel zooms about the cursor, from the whole-world fit to 64 px per tile. Zooming all the way out re-centres the world, which is the way back after panning it off screen.
 - A dotted rectangle in the middle of the map marks what one gameplay screen holds (`Camera.ViewWidth` x `ViewHeight`, the view below the HUD), in every mode.
 - The status line shows the tile under the cursor (x from 0, y down with sea level at 0) and the zoom.
 
 ## Modes
-The **Mode** menu chooses what the left and right buttons edit: **Regions** (the default), **SecondaryRegions**, **Tiles** or **Beacons**; **View Light Levels** edits only the Dark Level bounds (see below). `NameEditorMode` gives each menu label.
+The **Mode** menu chooses what the left and right buttons edit: **Regions** (the default), **SecondaryRegions**, **Tiles** or **Beacons**; **Object Placement** adds, moves and deletes enemies (see below); **View Light Levels** edits only the Dark Level bounds (see below). `NameEditorMode` gives each menu label.
 
 ## Tiles
 - **Invariant:** a region lists every set its tiles use. `AddUsedTileSets` appends the missing sets (marking the document unsaved) when a region drag ends, a region is added, the world is rebuilt (`GenerateWorld`) and a paint stroke ends (so erasing to water in a region without `tiles` adds `tiles`).
@@ -97,6 +97,19 @@ The stored tiles are the smallest rectangle holding the non-empty tiles of the b
 - Beacons also show in Tiles mode, without circles or the selection outline; Regions mode hides them. In both modes the solid tiles (ground and water) are drawn in front of the sprite, as in the game. Rebuilding the world keeps them.
 - They are saved to `src/Content/World/beacons.json`: `{ "beacons": [ "X,Y" ] }` in tiles, one a line, in the order they were added. A missing file means none; a broken one is refused at launch like a broken `regions.json`. The game places them all and starts the player at the first one, the only one lit; test levels 1-3 keep the Beacons of their level files.
 
+## Object Placement
+Plan: `agent_docs/plans/december_2026/enemy_placement/plan.md`.
+
+- The region list holds the main regions only. Picking one, also when it is already selected, selects it and centres the view on it (`CenterViewOnRegion`), keeping the zoom. The map does not edit regions in this mode (`FindRegionHandle` finds nothing), and the Delete key removes the selected region only while the region list has focus.
+- The panel on the right, in this mode only (`ObjectsPanel`), has a dropdown of the enemy types in the order of `Config/enemies.json`, read at launch into Core's `EnemyTypeRegistry`, and **Add**, which puts one on the tile at the centre of the view (`AddWorldEnemy`), selects it and marks the document unsaved.
+- Click an enemy, by its sprite or tile, to select it, which outlines it; a click on empty map deselects. Left-drag it to move it by whole tiles, across region borders too. Where several are under the cursor, the one whose tile is nearest is taken (`FindWorldEnemy`, `BeginEnemyDrag`, `ContinueEnemyDrag`).
+- **Snap to floor** (`EditorState.SnapToFloor`, off at launch, never saved) makes an enemy fall when it is added or when a drag ends (`EndEnemyDrag`), whatever its type. A click, ticking the box or editing tiles moves none. `FindFloorTile` finds the first tile at or below its own that does not collide solidly and has ground (solid, window or platform) directly beneath. Outside the main regions counts as solid, so an enemy lands on a region's bottom row unless another region continues there. With no such tile, or outside every region, it stays where it was put.
+- **Delete** removes the selected enemy (`DeleteWorldEnemy`) while the map or the right panel has focus, and does nothing with none selected. Escape deselects; while the dropdown is open it closes that instead.
+- `EditorState.Enemies` is one list of Core's `EnemySpawn` in world tiles. Enemies belong to no region until `ExportRegionTileMaps` writes each into the file of the main region covering its tile, so moving, resizing or deleting a region, or rebuilding the world, leaves them in place. **Those outside every region are not saved**; the status line counts them (`DescribeUnsavedEnemies`).
+- Each is drawn in this mode only, in front of the tiles, as the first frame of the animation its kind starts in (`EnemyKinds.StartAnimation`; art loaded by `LoadEnemyArt`), at game size and standing where the game's `PlaceOnTile` stands it (`LocateEnemyArt`). Zoomed out too far to see that, a dot marks it. Beacons show as in Tiles mode.
+- A region file with an enemy type that `enemies.json` does not have stops the launch, naming the file and the type.
+- The game spawns them once it is rebuilt (see "Loading in the game").
+
 ## View Light Levels
 Plan: `agent_docs/plans/december_2026/light_viewer/plan.md`.
 
@@ -147,13 +160,13 @@ At launch the editor generates the world and lays each region's file over it, so
 - Each file is written under a temporary `.tmp` name and moved into place, so a failed save leaves no half-written `.region`.
 - A file that cannot be written or removed stops the save with an error naming it, and the document stays unsaved. Files handled before it keep their new content; saving again finishes the job.
 
-### Format (version 2)
-Little-endian. `c` is the number of tile sheets, `n` the total size of their names with their length bytes, `w` and `h` the size in tiles. **Version 1** (still read; one sheet name, a u8 length then UTF-8, where version 2 has the list) was written before a region could list several sets; writers write only version 2.
+### Format (version 3)
+Little-endian. `c` is the number of tile sheets, `n` the total size of their names with their length bytes, `w` and `h` the size in tiles. Writers write only version 3. Older files are still read, with no enemies: **version 2** ends after the tiles, and **version 1** also has one sheet name (a u8 length then UTF-8) where version 2 has the list.
 
 | Offset | Bytes | Type | Content |
 |---|---|---|---|
 | 0 | 4 | ASCII | magic `BWRG` |
-| 4 | 2 | u16 | format version, `2` |
+| 4 | 2 | u16 | format version, `3` |
 | 6 | 1 | u8 | `c`, 1 to 64 |
 | 7 | `n` | u8 length + UTF-8, `c` times | tile sheet names, different, in slot order |
 | 7 + `n` | 4 | i32 | origin x, in tiles |
@@ -161,15 +174,17 @@ Little-endian. `c` is the number of tile sheets, `n` the total size of their nam
 | 15 + `n` | 2 | u16 | `w` |
 | 17 + `n` | 2 | u16 | `h` |
 | 19 + `n` | `w` x `h` x 2 | u16 each | tile numbers, row-major: the tile `x` right and `y` down of the origin is number `y * w + x` |
+| then | 2 | u16 | the number of enemies |
+| then | varies | u8 length + UTF-8, u16, u16, for each enemy | its type's name in `enemies.json`, and its tile's x and y from the origin (less than `w` and `h`) |
 
 - A **tile number** is `slot * 1024 + cell` (`TileId`, the only place that does the arithmetic): the cell is the id in the sheet (1 to 676; 0 is empty) and the slot indexes the file's own list of sheets. Slot 0 keeps the old ids, 1 is ground (AA) and 18 water (CB) of `tiles`. A sheet may be listed without any tile using it; `ReadRegionTileMap` rejects a tile whose slot is past the list and an empty cell in a slot above 0.
 - Tiles of a region that reach outside the generated world are empty.
-- `WriteRegionTileMap` and `ReadRegionTileMap` are the whole format and are in `Beacon.Core/Commands/World/`. `ReadRegionTileMap` returns a `TileRegion` (indexed `[x, y]`) and rejects another magic or version, and a file shorter or longer than its header says.
+- `WriteRegionTileMap` and `ReadRegionTileMap` are the whole format and are in `Beacon.Core/Commands/World/`. `ReadRegionTileMap` returns a `TileRegion` (indexed `[x, y]`) and rejects another magic or version, a file shorter or longer than its header and enemy count say, and an enemy outside the region. It checks that the tiles fit in the file before allocating them, as a damaged header can ask for billions. `TileRegion.Enemies` holds the enemies in world tiles, in file order.
 
 ## Loading in the game
 - The game loads `tiles` and every other tile set a region file's tiles use (`ListWorldTileSets` in Core collects the names from the `.region` and `.secondary` files; `LoadTileSheet` in the web host and `BakeWorldLight` in the baker load them). `Beacon.Web.csproj` embeds every `src/Content/*.pixels.json` and `*.pixels.png` by pattern, so a set made in Tile Maker works after a rebuild with no project edit. A set that is used but missing or broken fails the load (and the bake), naming it.
 - `Beacon.Web.csproj` embeds `src/Content/World/*.json` `Regions/*.region` `Regions/*.secondary` and `beacons.light`, so a save shows up in the game after the game is rebuilt; the build first rebakes the light of the Beacons the edit changed (see "Light cache" in `beacon_light.md`).
-- `LoadWorld` (at launch, and on key 0) reads them; `ParseWorld` reads every region, places those near the spawn (see "Streaming" in `tile_regions.md`) and places every Beacon; `LoadLightCache` then takes each Beacon's light from `beacons.light` (see "Light cache" in `beacon_light.md`). The player spawns on the first Beacon's tile and falls to the ground below. `ParseWorldSecondaryRegions` then turns every embedded `.secondary` file into a tile layer (see "Secondary Regions" in `tile_layers.md`). There are no enemies.
+- `LoadWorld` (at launch, and on key 0) reads them; `ParseWorld` reads every region, places those near the spawn (see "Streaming" in `tile_regions.md`) and places every Beacon; `LoadLightCache` then takes each Beacon's light from `beacons.light` (see "Light cache" in `beacon_light.md`). The player spawns on the first Beacon's tile and falls to the ground below. `ParseWorldSecondaryRegions` then turns every embedded `.secondary` file into a tile layer (see "Secondary Regions" in `tile_layers.md`). The enemies in the region files spawn on their tiles, each in play only while its regions are loaded (see "Streaming the world" in `tile_regions.md`); a type that `enemies.json` does not have fails the load, and the build's light bake before it, naming the file and the type.
 - The load fails, naming the file, for a missing or broken file, a `beacons.json` with no Beacons, a `.region` file that does not cover its `regions.json` bounds, or a `beacons.light` that lacks a Beacon or is out of date for one (the editor does not rebake it; building the game does).
 - The editor does not check where the first Beacon is: outside every region, or inside ground, the player starts stuck in solid.
 - The readers and region rules (`ParseWorldRegions`, `ParseWorldBeacons`, `ReadRegionTileMap`, `WriteRegionTileMap`, `CheckWorldRegionName`, `CheckWorldRegionPlacement`) and `WorldRegion` live in Core, shared by the game and the editor.
@@ -187,5 +202,6 @@ Little-endian. `c` is the number of tile sheets, `n` the total size of their nam
 - Zoomed out, every tile but water has the ground's flat color.
 - Below 8 px per tile `DrawWorldView` scales a one-pixel-per-tile overview bitmap. From 8 up it draws each tile with `DrawImage` and nearest-neighbor scaling. Do not go back to a scaled `TextureBrush`: it ignores `InterpolationMode` and blurs the art. `LoadTileImage` makes the sheets premultiplied, which roughly halves the time (about 65 ms for a full 1920x1080 at 8 px, 6 ms at 16).
 - Magenta (`TileSheet.TransparentColor`) in a tile picture is transparent: `LoadTileImage` clears it here, `HideTransparentColor` in the game.
+- `ChooseDeleteTarget` decides whether the Delete key acts on a region, a Beacon or an enemy, by the focused list and then the mode. In Object Placement mode a region is normally selected, so a wrong choice there deletes it.
 - `Views/` only wires input to Commands and is not unit tested.
-- `DrawWorldView`, `DrawWorldBeacons` and `WorldCanvas` branch on `EditorMode.ViewLightLevels`; a new mode must decide what each of them does.
+- `DrawWorldView`, `DrawWorldBeacons` and `WorldCanvas` branch on `EditorMode.ViewLightLevels`, and `FindRegionHandle`, `NarrowSelectionToOne`, `ChooseDeleteTarget` and `WorldCanvas` on `ObjectPlacement`; a new mode must decide what each of them does.

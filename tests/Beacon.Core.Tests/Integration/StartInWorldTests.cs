@@ -12,6 +12,7 @@ public class StartInWorldTests
         var player = new Player();
         var light = new LightMap();
         var roster = new EnemyRoster();
+        var setAside = new EnemiesSetAside();
         var world = new WorldStreaming();
 
         TestWorlds.Parser(map: map, world: world).Execute(
@@ -34,9 +35,10 @@ public class StartInWorldTests
         };
         new StartLevel(
             new ResetActors(player, new PlayerVitals(), playerSprite: new ActorSprite(), roster),
-            new SpawnActors(tileMap: map, player, roster, TestEnemyTypes.Templates(), new PlaceOnTile()),
+            new SpawnActors(tileMap: map, player, roster, setAside, TestEnemyTypes.Templates(), new PlaceOnTile()),
             new CenterCameraOnPlayer(new Camera(), player),
             new PlaceNearbyRegions(tileMap: map, world, new PlaceTileRegions(map)),
+            new SetAsideUnloadedEnemies(tileMap: map, world, roster, setAside),
             new PlaceBeaconsOnTiles(tileMap: map, beaconSheets: new BeaconSheets()),
             lightActiveBeacons: map.Lighter(light, world, cache),
             player

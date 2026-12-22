@@ -12,14 +12,14 @@ public class WriteRegionTileMapTests
         new WriteRegionTileMap().Execute(bounds, sheets: ["tiles"], tileAt: TileAt);
 
     [Fact]
-    public void WritesTheHeaderThenTwoBytesATile()
+    public void WritesTheHeaderThenTwoBytesATileThenTheEnemyCount()
     {
         var bytes = Write(new Rectangle(x: 3, y: 5, width: 16, height: 16));
 
         byte[] header =
         [
             (byte)'B', (byte)'W', (byte)'R', (byte)'G',
-            2, 0,
+            3, 0,
             1,
             5, (byte)'t', (byte)'i', (byte)'l', (byte)'e', (byte)'s',
             3, 0, 0, 0,
@@ -28,8 +28,35 @@ public class WriteRegionTileMapTests
             16, 0,
         ];
         Assert.Equal(expected: header, actual: bytes[..HeaderBytes]);
-        Assert.Equal(expected: HeaderBytes + 16 * 16 * 2, actual: bytes.Length);
+        Assert.Equal(expected: HeaderBytes + 16 * 16 * 2 + 2, actual: bytes.Length);
+        Assert.Equal(expected: [0, 0], actual: bytes[^2..]);
     }
+
+    [Fact]
+    public void WritesEachEnemyAsItsTypeAndItsPlaceInTheRegion()
+    {
+        var bytes = new WriteRegionTileMap().Execute(
+            bounds: new Rectangle(x: 100, y: -50, width: 300, height: 16),
+            sheets: ["tiles"],
+            tileAt: (_, _) => 0,
+            enemies: [new EnemySpawn(Type: "orc", Tile: new TileCoordinate(X: 100 + 258, Y: -45))]
+        );
+
+        byte[] enemies = [1, 0, 3, (byte)'o', (byte)'r', (byte)'c', 2, 1, 5, 0];
+        Assert.Equal(expected: enemies, actual: bytes[^enemies.Length..]);
+    }
+
+    [Theory]
+    [InlineData(-1, 0)]
+    [InlineData(16, 0)]
+    [InlineData(0, 16)]
+    public void RefusesAnEnemyOutsideTheBounds(int x, int y) =>
+        Assert.Throws<ArgumentException>(() => new WriteRegionTileMap().Execute(
+            bounds: new Rectangle(x: 0, y: 0, width: 16, height: 16),
+            sheets: ["tiles"],
+            tileAt: (_, _) => 0,
+            enemies: [new EnemySpawn(Type: "orc", Tile: new TileCoordinate(x, y))]
+        ));
 
     [Theory]
     [InlineData(0, 0)]

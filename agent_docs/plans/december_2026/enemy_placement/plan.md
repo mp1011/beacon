@@ -1,5 +1,10 @@
 ---
-status: In Progress
+status: Ready for Review
+plan_order:
+  - plans/december_2026/enemy_placement/01_place_and_save_enemies.md
+  - plans/december_2026/enemy_placement/02_drag_and_delete_enemies.md
+  - plans/december_2026/enemy_placement/03_snap_to_floor.md
+  - plans/december_2026/enemy_placement/04_game_spawns_placed_enemies.md
 ---
 
 # GOAL

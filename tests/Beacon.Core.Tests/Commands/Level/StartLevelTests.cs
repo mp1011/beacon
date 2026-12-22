@@ -8,6 +8,7 @@ public class StartLevelTests
         var map = new TileMap();
         var player = new Player();
         var roster = new EnemyRoster();
+        var setAside = new EnemiesSetAside();
         var camera = new Camera();
         var light = new LightMap();
         var placeOnTile = new PlaceOnTile();
@@ -16,9 +17,10 @@ public class StartLevelTests
 
         new StartLevel(
             new ResetActors(player, new PlayerVitals(), playerSprite: new ActorSprite(), roster),
-            new SpawnActors(tileMap: map, player, roster, TestEnemyTypes.Templates(), placeOnTile),
+            new SpawnActors(tileMap: map, player, roster, setAside, TestEnemyTypes.Templates(), placeOnTile),
             new CenterCameraOnPlayer(camera, player),
             new PlaceNearbyRegions(tileMap: map, new WorldStreaming(), new PlaceTileRegions(map)),
+            new SetAsideUnloadedEnemies(tileMap: map, new WorldStreaming(), roster, setAside),
             new PlaceBeaconsOnTiles(tileMap: map, beaconSheets: new BeaconSheets()),
             lightActiveBeacons: map.Lighter(light),
             player

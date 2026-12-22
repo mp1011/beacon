@@ -4,7 +4,7 @@ namespace Beacon.WorldMapEditor.Views;
 /// Shows the world, its regions and, in Beacons and Tiles modes, its Beacons. In Beacons mode the left button drags a Beacon and the
 /// right button pans. In Regions mode dragging with the left button draws, moves or resizes a region and
 /// with the right button pans; in Tiles mode the left button draws the selected tile and the right erases; while a Secondary Region's mask is edited the left button masks tiles and the right unmasks them. In all the middle
-/// button pans and the wheel zooms about the cursor. In View Light Levels mode every button pans and nothing is edited. The view stays fitted to the window until the first pan or zoom.
+/// button pans and the wheel zooms about the cursor. In Object Placement mode the enemies show, the left button selects and drags one and the right button pans. In View Light Levels mode every button pans and nothing is edited. The view stays fitted to the window until the first pan or zoom.
 /// </summary>
 [ExceedsDependencyLimit("the canvas wires each action to its own Command; grouping them would be artificial")]
 public sealed class WorldCanvas : Panel
@@ -34,6 +34,13 @@ public sealed class WorldCanvas : Panel
     private readonly ContinueBeaconDrag _continueBeaconDrag;
     private readonly DrawScreenOutline _drawScreenOutline;
     private readonly SelectWorldBeacon _selectWorldBeacon;
+    private readonly DrawWorldEnemies _drawWorldEnemies;
+    private readonly AddWorldEnemy _addWorldEnemy;
+    private readonly FindWorldEnemy _findWorldEnemy;
+    private readonly BeginEnemyDrag _beginEnemyDrag;
+    private readonly ContinueEnemyDrag _continueEnemyDrag;
+    private readonly EndEnemyDrag _endEnemyDrag;
+    private readonly CenterViewOnRegion _centerViewOnRegion;
     private Point? _dragFrom;
 
     /// <summary>The button drawing or erasing tiles, or <see cref="MouseButtons.None"/>.</summary>
@@ -63,7 +70,14 @@ public sealed class WorldCanvas : Panel
         BeginBeaconDrag beginBeaconDrag,
         ContinueBeaconDrag continueBeaconDrag,
         DrawScreenOutline drawScreenOutline,
-        SelectWorldBeacon selectWorldBeacon)
+        SelectWorldBeacon selectWorldBeacon,
+        DrawWorldEnemies drawWorldEnemies,
+        AddWorldEnemy addWorldEnemy,
+        FindWorldEnemy findWorldEnemy,
+        BeginEnemyDrag beginEnemyDrag,
+        ContinueEnemyDrag continueEnemyDrag,
+        EndEnemyDrag endEnemyDrag,
+        CenterViewOnRegion centerViewOnRegion)
     {
         _state = state;
         _view = view;
@@ -88,6 +102,13 @@ public sealed class WorldCanvas : Panel
         _continueBeaconDrag = continueBeaconDrag;
         _drawScreenOutline = drawScreenOutline;
         _selectWorldBeacon = selectWorldBeacon;
+        _drawWorldEnemies = drawWorldEnemies;
+        _addWorldEnemy = addWorldEnemy;
+        _findWorldEnemy = findWorldEnemy;
+        _beginEnemyDrag = beginEnemyDrag;
+        _continueEnemyDrag = continueEnemyDrag;
+        _endEnemyDrag = endEnemyDrag;
+        _centerViewOnRegion = centerViewOnRegion;
         DoubleBuffered = true;
         ResizeRedraw = true;
         Dock = DockStyle.Fill;
@@ -97,7 +118,7 @@ public sealed class WorldCanvas : Panel
     /// <summary>Raised when the cursor or the view under it moved.</summary>
     public event EventHandler? Moved;
 
-    /// <summary>Raised when a drag changed the selection, a region, the ghost, a Beacon or the tiles.</summary>
+    /// <summary>Raised when a drag changed the selection, a region, the ghost, a Beacon, an enemy or the tiles.</summary>
     public event EventHandler? Edited;
 
     /// <summary>Raised when a new region has been drawn out and needs a name.</summary>
@@ -126,6 +147,20 @@ public sealed class WorldCanvas : Panel
         Changed();
     }
 
+    /// <summary>Adds an enemy at the centre of what is shown.</summary>
+    public void AddEnemy(string type)
+    {
+        _addWorldEnemy.Execute(_state, _view, canvas: ClientSize, type);
+        MapEdited();
+    }
+
+    /// <summary>Looks at the selected region, in the mode that does so.</summary>
+    public void ShowPickedRegion()
+    {
+        _centerViewOnRegion.Execute(_state, _view, canvas: ClientSize);
+        Changed();
+    }
+
     protected override void OnPaint(PaintEventArgs e)
     {
         if (_state.World is not { } world)
@@ -144,6 +179,7 @@ public sealed class WorldCanvas : Panel
         _drawSecondaryMask.Execute(e.Graphics, canvas: ClientSize, _state, _view);
         _drawWorldRegions.Execute(e.Graphics, _state, _view);
         _drawWorldBeacons.Execute(e.Graphics, _state, _view);
+        _drawWorldEnemies.Execute(e.Graphics, _state, _view);
         _drawScreenOutline.Execute(e.Graphics, canvas: ClientSize, _view);
     }
 
@@ -215,6 +251,16 @@ public sealed class WorldCanvas : Panel
                 MapEdited();
             }
         }
+        else if (_state.Mode == EditorMode.ObjectPlacement)
+        {
+            if (e.Button == MouseButtons.Left)
+            {
+                // Delete is for this enemy now, not for the region of a list that still has focus.
+                Focus();
+                _beginEnemyDrag.Execute(_state, _view, screen: e.Location);
+                MapEdited();
+            }
+        }
         else if (!tiles && e.Button == MouseButtons.Left && _beginRegionDrag.Execute(_state, _view, screen: e.Location))
         {
             MapEdited();
@@ -259,6 +305,19 @@ public sealed class WorldCanvas : Panel
                 Cursor = over ? Cursors.SizeAll : Cursors.Default;
             }
         }
+        else if (_state.EnemyDrag is not null)
+        {
+            _continueEnemyDrag.Execute(_state, _view, screen: e.Location);
+            MapEdited();
+        }
+        else if (_state.Mode == EditorMode.ObjectPlacement)
+        {
+            if (_dragFrom is null)
+            {
+                var over = _findWorldEnemy.Execute(_state, _view, screen: e.Location) >= 0;
+                Cursor = over ? Cursors.SizeAll : Cursors.Default;
+            }
+        }
         else if (_state.Mode == EditorMode.ViewLightLevels)
         {
             // Nothing to grab.
@@ -295,6 +354,11 @@ public sealed class WorldCanvas : Panel
             _state.BeaconDrag = null;
             MapEdited();
         }
+        else if (e.Button == MouseButtons.Left && _state.EnemyDrag is not null)
+        {
+            _endEnemyDrag.Execute(_state);
+            MapEdited();
+        }
         else if (e.Button == MouseButtons.Left && _state.Drag is not null)
         {
             var drawn = _endRegionDrag.Execute(_state);
@@ -318,6 +382,12 @@ public sealed class WorldCanvas : Panel
         if (!Capture && !MouseButtons.HasFlag(MouseButtons.Left))
         {
             _state.BeaconDrag = null;
+            if (_state.EnemyDrag is not null)
+            {
+                // Released while panning or over another window: the enemy stays where it was dragged, so it is dropped there.
+                _endEnemyDrag.Execute(_state);
+                MapEdited();
+            }
         }
 
         if (!Capture && _state.Drag is not null && !MouseButtons.HasFlag(MouseButtons.Left))

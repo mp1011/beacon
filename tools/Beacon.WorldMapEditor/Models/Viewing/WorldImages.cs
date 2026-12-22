@@ -28,6 +28,9 @@ public sealed class WorldImages : IDisposable
     /// <summary>The part of <see cref="BeaconSheet"/> drawn for each Beacon.</summary>
     public SpriteFrame? BeaconFrame { get; set; }
 
+    /// <summary>The art of each enemy type that has some, by the type's name.</summary>
+    public Dictionary<string, EnemyArt> EnemyArt { get; } = [];
+
     public void Dispose()
     {
         Overview?.Dispose();
@@ -39,5 +42,9 @@ public sealed class WorldImages : IDisposable
         }
 
         BeaconSheet?.Dispose();
+        foreach (var art in EnemyArt.Values)
+        {
+            art.Sheet.Dispose();
+        }
     }
 }

@@ -31,13 +31,21 @@ public sealed class RegionsPanel : Panel
                 Picked?.Invoke(_list.SelectedIndex);
             }
         };
+        _list.MouseClick += (_, e) =>
+        {
+            // Clicking the region already selected changes nothing in the list, but must still look at it.
+            if (_list.SelectedIndex >= 0 && _list.IndexFromPoint(e.Location) == _list.SelectedIndex)
+            {
+                Picked?.Invoke(_list.SelectedIndex);
+            }
+        };
         _list.DoubleClick += (_, _) => RenameAsked?.Invoke(sender: this, e: EventArgs.Empty);
         _rename.Click += (_, _) => RenameAsked?.Invoke(sender: this, e: EventArgs.Empty);
         _delete.Click += (_, _) => DeleteAsked?.Invoke(sender: this, e: EventArgs.Empty);
         ShowRegions();
     }
 
-    /// <summary>Raised with the row the user chose in the list.</summary>
+    /// <summary>Raised with the row the user chose in the list, also when it was selected already.</summary>
     public event Action<int>? Picked;
 
     public event EventHandler? RenameAsked;

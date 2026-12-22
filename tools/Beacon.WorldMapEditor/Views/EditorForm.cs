@@ -1,12 +1,12 @@
 namespace Beacon.WorldMapEditor.Views;
 
 /// <summary>
-/// The editor window: the menu bar (Save, the Regions, Secondary Regions, Tiles, Beacons or View Light Levels mode and, in
-/// Beacons mode, Add Beacon), the region
-/// and Beacon lists, the world canvas, the settings panel (the tile palette in Tiles mode; the Dark Level sliders beside it in
-/// View Light Levels mode) and a status line. The arrow keys pan unless a setting, a slider or a list
-/// has focus; F2 renames the selected region, Delete removes it (or, from the Beacon list or in Beacons mode, the selected
-/// Beacon), Escape deselects both and Ctrl+S saves, saying in the status line how many region files it wrote and removed.
+/// The editor window: the menu bar (Save, the Regions, Secondary Regions, Tiles, Beacons, Object Placement or View Light Levels mode
+/// and, in Beacons mode, Add Beacon), the region
+/// and Beacon lists, the world canvas, the settings panel (the tile palette in Tiles mode; beside it the Dark Level sliders in
+/// View Light Levels mode and the enemy types in Object Placement mode) and a status line. The arrow keys pan unless a setting, a slider or a list
+/// has focus; F2 renames the selected region, Delete removes it (or the selected Beacon or enemy, see
+/// <see cref="ChooseDeleteTarget"/>), Escape deselects all three and Ctrl+S saves, saying in the status line how many region files it wrote and removed.
 /// </summary>
 [ExceedsDependencyLimit("the window wires each action to its own Command; grouping them would be artificial")]
 public sealed class EditorForm : Form
@@ -25,6 +25,8 @@ public sealed class EditorForm : Form
     private readonly BeaconsPanel _beacons;
     private readonly RegionPropertiesPanel _properties;
     private readonly DeleteWorldBeacon _deleteBeacon;
+    private readonly DeleteWorldEnemy _deleteEnemy;
+    private readonly ChooseDeleteTarget _chooseDeleteTarget;
     private readonly ToolStripMenuItem _modeMenu = new("&Mode");
     private readonly AddWorldRegion _addRegion;
     private readonly RenameWorldRegion _renameRegion;
@@ -42,6 +44,9 @@ public sealed class EditorForm : Form
     private readonly SetBeaconLit _setBeaconLit;
     private readonly RefreshLightLevels _refreshLightLevels;
     private readonly DarkBandsPanel _darkBands;
+    private readonly ObjectsPanel _objects;
+    private readonly DescribeUnsavedEnemies _describeUnsavedEnemies;
+    private readonly ToolStripStatusLabel _unsavedEnemies = new() { ForeColor = Color.Firebrick };
 
     public EditorForm(
         EditorState state,
@@ -67,8 +72,16 @@ public sealed class EditorForm : Form
         NameEditorMode nameMode,
         SetBeaconLit setBeaconLit,
         RefreshLightLevels refreshLightLevels,
-        DarkBandsPanel darkBands)
+        DarkBandsPanel darkBands,
+        ObjectsPanel objects,
+        DescribeUnsavedEnemies describeUnsavedEnemies,
+        DeleteWorldEnemy deleteEnemy,
+        ChooseDeleteTarget chooseDeleteTarget)
     {
+        _deleteEnemy = deleteEnemy;
+        _chooseDeleteTarget = chooseDeleteTarget;
+        _objects = objects;
+        _describeUnsavedEnemies = describeUnsavedEnemies;
         _nameMode = nameMode;
         _setBeaconLit = setBeaconLit;
         _refreshLightLevels = refreshLightLevels;
@@ -106,6 +119,7 @@ public sealed class EditorForm : Form
         statusBar.Items.Add(_status);
         statusBar.Items.Add(_saved);
         statusBar.Items.Add(_unsavedTiles);
+        statusBar.Items.Add(_unsavedEnemies);
         _canvas.Moved += (_, _) => ShowStatus();
 
         _settings.Edited += (_, _) =>
@@ -117,11 +131,13 @@ public sealed class EditorForm : Form
         _canvas.Edited += (_, _) => ShowState();
         _properties.Edited += (_, _) => ShowState();
         _darkBands.Edited += (_, _) => ShowState();
+        _objects.AddAsked += type => _canvas.AddEnemy(type);
         _palette.Edited += (_, _) => _canvas.Invalidate();
         _canvas.RegionDrawn += Add;
         _regions.Picked += row =>
         {
             _pickRegion.Execute(_state, row);
+            _canvas.ShowPickedRegion();
             ShowState();
         };
         _regions.RenameAsked += (_, _) => Rename();
@@ -151,10 +167,12 @@ public sealed class EditorForm : Form
         Controls.Add(lists);
         Controls.Add(_properties);
         Controls.Add(_darkBands);
+        Controls.Add(_objects);
         Controls.Add(_settings);
         _palette.Visible = _state.Mode == EditorMode.Tiles;
         _properties.Visible = _state.Mode is EditorMode.Regions or EditorMode.SecondaryRegions;
         _darkBands.Visible = _state.Mode == EditorMode.ViewLightLevels;
+        _objects.Visible = _state.Mode == EditorMode.ObjectPlacement;
         Controls.Add(_palette);
         Controls.Add(statusBar);
         Controls.Add(menu);
@@ -183,36 +201,29 @@ public sealed class EditorForm : Form
             return true;
         }
 
-        // In a setting Delete and the arrows edit the text; on a slider the arrows move it.
-        if (_settings.ContainsFocus || _darkBands.ContainsFocus)
+        // In a setting Delete and the arrows edit the text; on a slider the arrows move it. Escape closes an open enemy list.
+        if (_settings.ContainsFocus || _darkBands.ContainsFocus || _objects.IsListOpen)
         {
             return base.ProcessCmdKey(ref msg, keyData);
         }
 
         if (keyData == Keys.Delete)
         {
-            if (_beacons.ContainsFocus || (_state.Mode == EditorMode.Beacons && !_regions.ContainsFocus))
-            {
-                DeleteBeacon();
-            }
-            else
-            {
-                Delete();
-            }
-
+            DeleteSelected();
             return true;
         }
 
-        if (keyData == Keys.Escape && _state.Drag is null)
+        if (keyData == Keys.Escape && _state.Drag is null && _state.EnemyDrag is null)
         {
             _selectRegion.Execute(_state, index: -1);
             _state.SelectedBeacon = -1;
+            _state.SelectedEnemy = -1;
             ShowState();
             return true;
         }
 
         // In a list the arrows choose from it.
-        if (_regions.ContainsFocus || _beacons.ContainsFocus)
+        if (_regions.ContainsFocus || _beacons.ContainsFocus || _objects.ContainsFocus)
         {
             return base.ProcessCmdKey(ref msg, keyData);
         }
@@ -274,6 +285,7 @@ public sealed class EditorForm : Form
         _settings.Visible = choice != EditorMode.Tiles;
         _properties.Visible = choice is EditorMode.Regions or EditorMode.SecondaryRegions;
         _darkBands.Visible = choice == EditorMode.ViewLightLevels;
+        _objects.Visible = choice == EditorMode.ObjectPlacement;
         ShowState();
     }
 
@@ -356,6 +368,29 @@ public sealed class EditorForm : Form
         ShowState();
     }
 
+    /// <summary>Acts on the Delete key.</summary>
+    private void DeleteSelected()
+    {
+        var target = _chooseDeleteTarget.Execute(
+            _state.Mode,
+            regionListFocused: _regions.ContainsFocus,
+            beaconListFocused: _beacons.ContainsFocus
+        );
+        switch (target)
+        {
+            case DeleteTarget.Enemy:
+                _deleteEnemy.Execute(_state);
+                ShowState();
+                break;
+            case DeleteTarget.Beacon:
+                DeleteBeacon();
+                break;
+            default:
+                Delete();
+                break;
+        }
+    }
+
     private void DeleteBeacon()
     {
         _deleteBeacon.Execute(_state);
@@ -409,6 +444,7 @@ public sealed class EditorForm : Form
         Text = $"Beacon World Map Editor{(_state.Dirty ? " *" : "")}";
         ShowStatus();
         _unsavedTiles.Text = _describeUnsavedTiles.Execute(_state);
+        _unsavedEnemies.Text = _describeUnsavedEnemies.Execute(_state);
         _regions.ShowRegions();
         _palette.ShowSelection();
         _properties.ShowProperties();

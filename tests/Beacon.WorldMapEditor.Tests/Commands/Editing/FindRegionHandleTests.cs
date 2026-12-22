@@ -41,6 +41,26 @@ public sealed class FindRegionHandleTests : IDisposable
     public void DoesNothingOffTheWorld() =>
         Assert.Equal(expected: (RegionDragHandle.None, -1), actual: Find(x: 500, y: 30));
 
+    [Theory]
+    [InlineData(10, 10)] // the selected region's corner
+    [InlineData(60, 30)] // inside a region
+    [InlineData(150, 30)] // empty world
+    public void GrabsNothingInObjectPlacementMode(int x, int y)
+    {
+        var state = TestEditing.Regions(
+            _images,
+            TestEditing.Region(name: "a", x: 10, y: 10, width: 100, height: 40)
+        );
+        state.SelectedRegion = 0;
+        state.Mode = EditorMode.ObjectPlacement;
+
+        var found = new FindRegionHandle().Execute(state, TestEditing.View(), screen: new Point(x, y));
+
+        Assert.Equal(expected: RegionDragHandle.None, actual: found.Handle);
+        Assert.False(TestEditing.BeginDrag().Execute(state, TestEditing.View(), screen: new Point(x, y)));
+        Assert.Equal(expected: 0, actual: state.SelectedRegion);
+    }
+
     /// <summary>Zoomed out, the corners' reach must not cover the whole region.</summary>
     [Fact]
     public void LeavesTheMiddleOfASmallRegionForMoving()

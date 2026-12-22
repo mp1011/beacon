@@ -3,7 +3,7 @@ namespace Beacon.WorldMapEditor.Tests.Commands.Generation;
 public class GenerateWorldTests
 {
     [Fact]
-    public void StoresTheSettingsTheirWorldAndItsOverview()
+    public void StoresTheSettingsTheirWorldAndItsOverviewAndKeepsTheEnemies()
     {
         var state = new EditorState();
         using var images = new WorldImages();

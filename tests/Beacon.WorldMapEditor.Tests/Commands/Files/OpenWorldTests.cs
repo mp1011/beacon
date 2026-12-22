@@ -6,51 +6,8 @@ public sealed class OpenWorldTests : IDisposable
 
     public void Dispose() => Directory.Delete(path: _content, recursive: true);
 
-    /// <summary>Writes a Beacon sheet whose idle frame is 10 by 12, unlike its glowing one.</summary>
-    private void WriteBeaconArt()
-    {
-        const string json = """
-            { "animations": {
-                "glowing": { "cells": [[ { "region": "0,0,1,1", "hitbox": "0,0,1,1", "origin": "0,0" } ]] },
-                "idle": { "cells": [[ { "region": "2,3,10,12", "hitbox": "0,0,10,12", "origin": "4,5" } ]] }
-            } }
-            """;
-        File.WriteAllText(path: Path.Combine(_content, path2: "beacon.pixels.json"), contents: json);
-        using var sheet = new Bitmap(width: 16, height: 16);
-        sheet.Save(filename: Path.Combine(_content, path2: "beacon.pixels.png"), format: ImageFormat.Png);
-    }
-
-    /// <summary>Writes a tile sheet description of one solid tile and one platform.</summary>
-    private void WriteTileSheet() => File.WriteAllText(
-        path: Path.Combine(_content, path2: "tiles.pixels.json"),
-        contents: """{ "AA": { "type": "solid" }, "AB": { "type": "platform" } }"""
-    );
-
-    /// <summary>Writes the files the editor opens, with no regions file unless given one.</summary>
-    private void WriteContent(string? regions, string? beacons = null)
-    {
-        var config = Directory.CreateDirectory(Path.Combine(_content, path2: "Config")).FullName;
-        File.WriteAllText(path: Path.Combine(config, "dark_level_bands.json"), contents: TestEditing.BandsJson());
-        WriteBeaconArt();
-        WriteTileSheet();
-        if (beacons is not null)
-        {
-            var folder = Directory.CreateDirectory(Path.Combine(_content, path2: "World")).FullName;
-            File.WriteAllText(path: Path.Combine(folder, "beacons.json"), contents: beacons);
-        }
-
-        File.WriteAllText(
-            path: Path.Combine(config, "world_generation.json"),
-            contents: new FormatWorldGenerationSettings().Execute(TestWorlds.Settings())
-        );
-        using var sheet = new Bitmap(width: 128, height: 32);
-        sheet.Save(filename: Path.Combine(_content, path2: "tiles.pixels.png"), format: ImageFormat.Png);
-        if (regions is not null)
-        {
-            var world = Directory.CreateDirectory(Path.Combine(_content, path2: "World")).FullName;
-            File.WriteAllText(path: Path.Combine(world, "regions.json"), contents: regions);
-        }
-    }
+    private void WriteContent(string? regions, string? beacons = null) =>
+        TestContent.Write(_content, regions, beacons);
 
     [Theory]
     [InlineData(null, 0)]
@@ -200,8 +157,9 @@ public sealed class OpenWorldTests : IDisposable
             )
         );
         File.WriteAllText(path: Path.Combine(config, "dark_level_bands.json"), contents: TestEditing.BandsJson());
-        WriteBeaconArt();
-        WriteTileSheet();
+        TestContent.WriteBeaconArt(_content);
+        TestContent.WriteTileSheet(_content);
+        TestContent.WriteEnemies(_content);
         var sheetPath = Path.Combine(_content, "tiles.pixels.png");
         using (var sheet = new Bitmap(width: 128, height: 32))
         {
@@ -288,6 +246,24 @@ public sealed class OpenWorldTests : IDisposable
 
         Assert.Equal(expected: state.SecondaryTiles["sky"], actual: reopened.SecondaryTiles["sky"]);
         Assert.Empty(reopened.SecondaryTiles["empty"]);
+    }
+
+    [Fact]
+    public void RefusesABrokenEnemiesFileNamingIt()
+    {
+        WriteContent(regions: null);
+        File.WriteAllText(
+            path: Path.Combine(_content, path2: "Config", path3: "enemies.json"),
+            contents: """{ "types": [ { "name": "grub" } ] }"""
+        );
+
+        using var images = new WorldImages();
+
+        var error = Assert.Throws<FormatException>(
+            () => TestEditing.Open(images).Execute(new EditorState(), contentDirectory: _content)
+        );
+
+        Assert.Contains(expectedSubstring: "enemies.json", actualString: error.Message);
     }
 
     /// <summary>Writes a tile set of its own beside the tiles, as Tile Maker does.</summary>
