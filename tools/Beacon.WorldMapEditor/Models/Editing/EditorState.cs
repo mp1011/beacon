@@ -104,6 +104,12 @@ public sealed class EditorState
     /// </summary>
     public HashSet<TileCoordinate> LitBeacons { get; } = [];
 
+    /// <summary>The file the Dark Level bands were read from and are saved to.</summary>
+    public string DarkBandsPath { get; set; } = "";
+
+    /// <summary>True when a Dark Level's bound was changed since the bands were last read or saved.</summary>
+    public bool DarkBandsEdited { get; set; }
+
     public EditorMode Mode { get; set; } = EditorMode.Regions;
 
     /// <summary>The description of the <c>tiles</c> sheet, whose tiles are offered for drawing.</summary>
@@ -143,7 +149,7 @@ public sealed class EditorState
     /// <summary>The tiles that differ from the generated world, each with the id that was generated there.</summary>
     public Dictionary<TileCoordinate, int> Painted { get; } = [];
 
-    /// <summary>True when the settings, regions, tiles or Beacons have changes not yet saved.</summary>
+    /// <summary>True when the settings, regions, tiles, Beacons or Dark Level bounds have changes not yet saved.</summary>
     public bool Dirty { get; set; }
 
     /// <summary>Edits waiting to become valid, by setting name.</summary>

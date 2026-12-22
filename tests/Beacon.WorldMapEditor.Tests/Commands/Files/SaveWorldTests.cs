@@ -50,6 +50,35 @@ public sealed class SaveWorldTests : IDisposable
     }
 
     [Fact]
+    public void WritesTheEditedDarkLevelBounds()
+    {
+        var state = State();
+        var bands = TestEditing.Bands();
+        File.WriteAllText(state.DarkBandsPath, contents: TestEditing.BandsJson());
+        new SetDarkBandBound(bands).Execute(state, level: 1, distance: 7);
+
+        TestEditing.Save(bands).Execute(state);
+
+        var saved = new DarkLevelBands();
+        new ParseDarkLevelBands(saved).Execute(File.ReadAllText(state.DarkBandsPath));
+        Assert.Equal(expected: 7, actual: saved.Bands[1].UpToDistance);
+        Assert.False(state.Dirty);
+    }
+
+    [Fact]
+    public void StaysDirtyWhenTheDarkLevelBoundsCannotBeWritten()
+    {
+        var state = State();
+        var bands = TestEditing.Bands();
+        File.WriteAllText(state.DarkBandsPath, contents: "{");
+        new SetDarkBandBound(bands).Execute(state, level: 1, distance: 7);
+
+        Assert.Throws<IOException>(() => TestEditing.Save(bands).Execute(state));
+
+        Assert.True(state.Dirty);
+    }
+
+    [Fact]
     public void StaysDirtyWhenTheRegionsCannotBeWritten()
     {
         var state = State();

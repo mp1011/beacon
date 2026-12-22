@@ -1,13 +1,14 @@
 namespace Beacon.WorldMapEditor.Commands.Files;
 
 /// <summary>
-/// Writes the regions, the Beacons, the generation settings and each region's tile map and Secondary Region file, and clears the unsaved-changes flag. Returns
+/// Writes the regions, the Beacons, the edited Dark Level bounds, the generation settings and each region's tile map and Secondary Region file, and clears the unsaved-changes flag. Returns
 /// how many tile map and Secondary Region files were written and removed.
 /// </summary>
 [ExceedsDependencyLimit("each file the save writes has its own Command")]
 public sealed class SaveWorld(
     SaveWorldRegions saveRegions,
     SaveWorldBeacons saveBeacons,
+    SaveDarkLevelBands saveBands,
     SaveWorldGenerationSettings saveSettings,
     ExportRegionTileMaps export,
     ExportSecondaryRegions exportSecondary)
@@ -17,6 +18,7 @@ public sealed class SaveWorld(
         // The settings last: saving them clears the flag, which must stay set if any of these cannot be written.
         saveRegions.Execute(state);
         saveBeacons.Execute(state);
+        saveBands.Execute(state);
         saveSettings.Execute(state);
         if (state.World is not { } world)
         {

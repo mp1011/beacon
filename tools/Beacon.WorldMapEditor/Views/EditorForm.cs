@@ -3,7 +3,8 @@ namespace Beacon.WorldMapEditor.Views;
 /// <summary>
 /// The editor window: the menu bar (Save, the Regions, Secondary Regions, Tiles, Beacons or View Light Levels mode and, in
 /// Beacons mode, Add Beacon), the region
-/// and Beacon lists, the world canvas, the settings panel (the tile palette in Tiles mode) and a status line. The arrow keys pan unless a setting or a list
+/// and Beacon lists, the world canvas, the settings panel (the tile palette in Tiles mode; the Dark Level sliders beside it in
+/// View Light Levels mode) and a status line. The arrow keys pan unless a setting, a slider or a list
 /// has focus; F2 renames the selected region, Delete removes it (or, from the Beacon list or in Beacons mode, the selected
 /// Beacon), Escape deselects both and Ctrl+S saves, saying in the status line how many region files it wrote and removed.
 /// </summary>
@@ -40,6 +41,7 @@ public sealed class EditorForm : Form
     private readonly NameEditorMode _nameMode;
     private readonly SetBeaconLit _setBeaconLit;
     private readonly RefreshLightLevels _refreshLightLevels;
+    private readonly DarkBandsPanel _darkBands;
 
     public EditorForm(
         EditorState state,
@@ -64,11 +66,13 @@ public sealed class EditorForm : Form
         RegionPropertiesPanel properties,
         NameEditorMode nameMode,
         SetBeaconLit setBeaconLit,
-        RefreshLightLevels refreshLightLevels)
+        RefreshLightLevels refreshLightLevels,
+        DarkBandsPanel darkBands)
     {
         _nameMode = nameMode;
         _setBeaconLit = setBeaconLit;
         _refreshLightLevels = refreshLightLevels;
+        _darkBands = darkBands;
         _state = state;
         _view = view;
         _canvas = canvas;
@@ -112,6 +116,7 @@ public sealed class EditorForm : Form
 
         _canvas.Edited += (_, _) => ShowState();
         _properties.Edited += (_, _) => ShowState();
+        _darkBands.Edited += (_, _) => ShowState();
         _palette.Edited += (_, _) => _canvas.Invalidate();
         _canvas.RegionDrawn += Add;
         _regions.Picked += row =>
@@ -145,9 +150,11 @@ public sealed class EditorForm : Form
         Controls.Add(_canvas);
         Controls.Add(lists);
         Controls.Add(_properties);
+        Controls.Add(_darkBands);
         Controls.Add(_settings);
         _palette.Visible = _state.Mode == EditorMode.Tiles;
         _properties.Visible = _state.Mode is EditorMode.Regions or EditorMode.SecondaryRegions;
+        _darkBands.Visible = _state.Mode == EditorMode.ViewLightLevels;
         Controls.Add(_palette);
         Controls.Add(statusBar);
         Controls.Add(menu);
@@ -176,8 +183,8 @@ public sealed class EditorForm : Form
             return true;
         }
 
-        // In a setting Delete and the arrows edit the text.
-        if (_settings.ContainsFocus)
+        // In a setting Delete and the arrows edit the text; on a slider the arrows move it.
+        if (_settings.ContainsFocus || _darkBands.ContainsFocus)
         {
             return base.ProcessCmdKey(ref msg, keyData);
         }
@@ -266,6 +273,7 @@ public sealed class EditorForm : Form
         _palette.Visible = choice == EditorMode.Tiles;
         _settings.Visible = choice != EditorMode.Tiles;
         _properties.Visible = choice is EditorMode.Regions or EditorMode.SecondaryRegions;
+        _darkBands.Visible = choice == EditorMode.ViewLightLevels;
         ShowState();
     }
 
@@ -404,6 +412,7 @@ public sealed class EditorForm : Form
         _regions.ShowRegions();
         _palette.ShowSelection();
         _properties.ShowProperties();
+        _darkBands.ShowBands();
         _beacons.ShowBeacons();
         if (_state.Mode == EditorMode.ViewLightLevels)
         {

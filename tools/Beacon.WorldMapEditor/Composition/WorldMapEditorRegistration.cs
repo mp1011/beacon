@@ -72,6 +72,8 @@ public static class WorldMapEditorRegistration
             .AddSingleton<DrawWorldRegions>()
             .AddSingleton<DarkLevelBands>()
             .AddSingleton<ParseDarkLevelBands>()
+            .AddSingleton<SetDarkBandBound>()
+            .AddSingleton<SaveDarkLevelBands>()
             .AddSingleton<ParseWorldBeacons>()
             .AddSingleton<FormatWorldBeacons>()
             .AddSingleton<SaveWorldBeacons>()
@@ -120,6 +122,7 @@ public static class WorldMapEditorRegistration
             .AddTransient<RegionsPanel>()
             .AddTransient<BeaconsPanel>()
             .AddTransient<RegionPropertiesPanel>()
+            .AddTransient<DarkBandsPanel>()
             .AddTransient<LayerControls>()
             .AddTransient<TilePalettePanel>()
             .AddTransient<EditorForm>();

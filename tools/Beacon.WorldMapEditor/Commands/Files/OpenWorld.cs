@@ -34,8 +34,9 @@ public sealed class OpenWorld(
         var beaconsPath = Path.Combine(contentDirectory, path2: "World", path3: "beacons.json");
         var beacons = File.Exists(beaconsPath) ? Read(beaconsPath, parse: parseBeacons.Execute) : [];
 
+        var bandsPath = Path.Combine(contentDirectory, path2: "Config", path3: "dark_level_bands.json");
         Read(
-            path: Path.Combine(contentDirectory, path2: "Config", path3: "dark_level_bands.json"),
+            path: bandsPath,
             parse: json =>
             {
                 parseBands.Execute(json);
@@ -75,6 +76,8 @@ public sealed class OpenWorld(
         state.ConfigPath = configPath;
         state.Dirty = false;
         state.Rejected.Clear();
+        state.DarkBandsPath = bandsPath;
+        state.DarkBandsEdited = false;
         state.RegionsPath = regionsPath;
         state.Regions.Clear();
         state.Regions.AddRange(regions);

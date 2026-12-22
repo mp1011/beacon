@@ -107,6 +107,7 @@ internal static class TestEditing
             ConfigPath = Path.Combine(folder, path2: "world_generation.json"),
             RegionsPath = Path.Combine(folder, path2: "World", path3: "regions.json"),
             BeaconsPath = Path.Combine(folder, path2: "World", path3: "beacons.json"),
+            DarkBandsPath = Path.Combine(folder, path2: "dark_level_bands.json"),
             Settings = TestWorlds.Settings(),
             Dirty = true,
         };
@@ -130,9 +131,10 @@ internal static class TestEditing
         checkPlacement: new CheckWorldRegionPlacement()
     );
 
-    public static SaveWorld Save() => new(
+    public static SaveWorld Save(DarkLevelBands? bands = null) => new(
         saveRegions: new SaveWorldRegions(new FormatWorldRegions()),
         saveBeacons: new SaveWorldBeacons(new FormatWorldBeacons()),
+        saveBands: new SaveDarkLevelBands(bands ?? new DarkLevelBands()),
         saveSettings: new SaveWorldGenerationSettings(new FormatWorldGenerationSettings()),
         export: Export(),
         exportSecondary: new ExportSecondaryRegions(new WriteSecondaryRegion())
@@ -230,9 +232,9 @@ internal static class TestEditing
         traced: traced ?? new EditorBeaconLight()
     );
 
-    public static RenderLightLevels RenderLight(LightMap lightMap) => new(
+    public static RenderLightLevels RenderLight(LightMap lightMap, DarkLevelBands? bands = null) => new(
         findDarkLevel: new FindDarkLevel(
-            darkLevelBands: Bands(),
+            darkLevelBands: bands ?? Bands(),
             measureLightDistance: new MeasureLightDistance(lightMap)
         ),
         findTileType: new FindWorldTileType()

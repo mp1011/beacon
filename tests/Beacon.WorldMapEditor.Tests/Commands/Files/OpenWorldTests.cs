@@ -122,6 +122,7 @@ public sealed class OpenWorldTests : IDisposable
         WriteContent(regions: null, beacons);
         var state = new EditorState();
         state.Beacons.Add(new TileCoordinate(X: 1, Y: 1));
+        state.DarkBandsEdited = true;
         var bands = new DarkLevelBands();
         using var images = new WorldImages();
 
@@ -133,6 +134,11 @@ public sealed class OpenWorldTests : IDisposable
             actual: state.BeaconsPath
         );
         Assert.Equal(expected: DarkLevelBands.BandCount, actual: bands.Bands.Count);
+        Assert.Equal(
+            expected: Path.Combine(_content, path2: "Config", path3: "dark_level_bands.json"),
+            actual: state.DarkBandsPath
+        );
+        Assert.False(state.DarkBandsEdited);
     }
 
     [Theory]
