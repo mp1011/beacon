@@ -7,6 +7,7 @@ public sealed class ScittertoothBiteTests : StepSimulationFixture
     private const int Height = 28;
     private const int FrameSteps = SpriteSheet.DefaultFrameDuration;
     private const int BiteFrames = 5;
+    private const int OpenJawFrame = 2;
     private const int BiteSteps = BiteFrames * FrameSteps;
     private const int VeryLong = 100_000;
 
@@ -28,6 +29,7 @@ public sealed class ScittertoothBiteTests : StepSimulationFixture
         _scittertooth.StandStepsMax = VeryLong;
         _scittertooth.BiteCooldownSteps = 30;
         _scittertooth.BiteDamage = 5;
+        _scittertooth.FireballMaxDistance = 0; // it only bites
         _scittertooth.MaxStamina = 200;
         _scittertooth.Stamina = 200;
         _scittertooth.StaminaRecoveryPerSecond = 20;
@@ -210,6 +212,77 @@ public sealed class ScittertoothBiteTests : StepSimulationFixture
             Step();
             Assert.Equal(expected: start, actual: _scittertooth.Position.X);
         }
+    }
+
+    [Theory]
+    [InlineData(false, 0, false)]
+    [InlineData(false, 512, true)]
+    [InlineData(true, 512, true)]
+    public void ALungeReachesAPlayerJustBeyondItsJaws(bool playerOnTheLeft, int lungeSpeed, bool hurts)
+    {
+        _scittertooth.BiteLungeSpeed = lungeSpeed;
+        _scittertooth.BiteCooldownSteps = VeryLong;
+        const int Gap = 6; // its jaws reach 2 px past its body
+        _player.BoxLeft = playerOnTheLeft
+            ? _scittertooth.BoxLeft - Gap - _player.Width
+            : _scittertooth.BoxRight + Gap;
+
+        Step(BiteSteps + 20);
+
+        Assert.Equal(expected: hurts, actual: HealthLost > 0);
+    }
+
+    [Fact]
+    public void ALungeReachesAsFarWhereTheDarkLevelSlowsIt()
+    {
+        _provider.GetRequiredService<DarkLevelBands>().Bands =
+            [new DarkLevelBand(UpToDistance: null, StaminaLimit: VeryLong) { SpeedMultiplier = 0.5f }];
+        _scittertooth.BiteLungeSpeed = 128; // 5 px over the frame, and it needs more than 4
+        _scittertooth.BiteCooldownSteps = VeryLong;
+        _player.BoxLeft = _scittertooth.BoxRight + 6;
+
+        Step(BiteSteps + 20);
+
+        Assert.True(HealthLost > 0);
+    }
+
+    [Fact]
+    public void ItLungesOnlyWhileItsJawsFirstOpen()
+    {
+        _scittertooth.BiteLungeSpeed = 256;
+        _scittertooth.BiteCooldownSteps = VeryLong;
+        _player.BoxLeft = _scittertooth.BoxRight + 6;
+        Assert.True(StepUntilBiting());
+        var start = _scittertooth.Position.X;
+
+        while (Biting)
+        {
+            var frame = _scittertooth.Sprite.Frame;
+            var before = _scittertooth.Position.X;
+            Step();
+            if (frame != OpenJawFrame && Biting)
+            {
+                Assert.Equal(expected: before, actual: _scittertooth.Position.X);
+            }
+        }
+
+        Assert.InRange(actual: _scittertooth.Position.X - start, low: 1, high: FrameSteps);
+    }
+
+    [Fact]
+    public void ItsLungeStopsShortOfALedge()
+    {
+        const int Ledge = 20 * TileMap.TileSize;
+        _scittertooth.BiteLungeSpeed = 512;
+        _scittertooth.BiteCooldownSteps = VeryLong;
+        _scittertooth.BoxLeft = Ledge - 3 - Width;
+        _player.BoxLeft = Ledge; // falling past the edge
+        Assert.True(StepUntilBiting());
+
+        Step(BiteSteps);
+
+        Assert.False(_scittertooth.FacingLeft);
+        Assert.InRange(actual: _scittertooth.BoxRight, low: Ledge - 3, high: Ledge);
     }
 
     [Fact]

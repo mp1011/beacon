@@ -16,7 +16,7 @@ try {
     exports.Beacon.Web.Program.RequestEnemyTest(decodeURIComponent(enemyTest[1]));
   }
 
-  status.textContent = 'Arrow keys move. Space jumps. 1 and 2 warp to a level.';
+  status.textContent = 'Arrow keys move. S jumps. 1 and 2 warp to a level.';
   canvas.focus();
 
   // The canvas backing store matches device pixels, so the browser never resamples the already-scaled image.

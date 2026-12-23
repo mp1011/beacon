@@ -2,38 +2,37 @@ namespace Beacon.Core.Commands.Behavior;
 
 /// <summary>
 /// A Scittertooth shoots a fireball: a <see cref="Projectile"/> carrying its damage, speed and sheet, flying the way it
-/// faces from the front of its mouth (the open-jaw frame's damage hitbox, else the front of its body), at
-/// <see cref="Scittertooth.FireballHeight"/> above its feet. It is added to <see cref="EnemyRoster.Projectiles"/>.
+/// faces from the front of its open jaws, <see cref="Scittertooth.FireballRise"/> above their middle (the shown frame's damage hitbox, else its body). It is added
+/// to <see cref="EnemyRoster.Projectiles"/>.
 /// </summary>
 public sealed class ShootFireball(EnemyRoster roster, PlaceFrameHitbox placeFrameHitbox)
 {
     public void Execute(Scittertooth shooter)
     {
+        var jaws = Jaws(shooter);
         var fireball = new Projectile { Damage = shooter.FireballDamage, FacingLeft = shooter.FacingLeft };
         fireball.Sprite.Sheets = shooter.FireballSheets;
         fireball.Launch(shooter.FireballSpeed);
-        fireball.Position.X = MouthX(shooter);
-        fireball.Position.Y = shooter.BoxBottom - shooter.FireballHeight;
+        fireball.Position.X = shooter.FacingLeft ? jaws.X : jaws.X + jaws.Width;
+        fireball.Position.Y = jaws.Y + jaws.Height / 2 - shooter.FireballRise;
         roster.Projectiles.Add(fireball);
     }
 
-    private int MouthX(Scittertooth shooter)
+    private PixelRect Jaws(Scittertooth shooter)
     {
+        var body = new PixelRect(X: shooter.BoxLeft, Y: shooter.BoxTop, shooter.Width, shooter.Height);
         var frames = shooter.Sprite.Frames;
-        var mouth = shooter.Sprite.Frame < frames.Count
-            ? placeFrameHitbox.Execute(
-                body: shooter,
-                frames[shooter.Sprite.Frame],
-                hitbox: frames[shooter.Sprite.Frame].DamageHitbox,
-                mirrored: shooter.FacingLeft
-            )
-            : null;
-        return (mouth, shooter.FacingLeft) switch
+        if (shooter.Sprite.Frame >= frames.Count)
         {
-            ({ } box, true) => box.X,
-            ({ } box, false) => box.X + box.Width,
-            (null, true) => shooter.BoxLeft,
-            (null, false) => shooter.BoxRight,
-        };
+            return body;
+        }
+
+        var frame = frames[shooter.Sprite.Frame];
+        return placeFrameHitbox.Execute(
+            body: shooter,
+            frame,
+            hitbox: frame.DamageHitbox,
+            mirrored: shooter.FacingLeft
+        ) ?? body;
     }
 }

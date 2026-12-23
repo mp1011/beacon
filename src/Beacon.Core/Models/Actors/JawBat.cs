@@ -3,7 +3,7 @@ namespace Beacon.Core.Models.Actors;
 /// <summary>
 /// A flying enemy. Position is its origin, the centre of its body, in pixels; the box is the shown frame's
 /// hitbox (see <see cref="ActorSprite.BodyBox"/>). It flies: gravity pulls it down and its flaps push it up (<see cref="FlapWings"/>). It chases the
-/// player and bites them, recoils from tiles it flies into and from hits, and dies when its health runs out.
+/// player and bites them, recoils from tiles it dives into and from hits, and dies when its health runs out.
 /// </summary>
 public sealed class JawBat : EnemyBody, IEnemy<JawBat>, IFlyer
 {
@@ -56,7 +56,7 @@ public sealed class JawBat : EnemyBody, IEnemy<JawBat>, IFlyer
     /// <summary>The upward speed it starts a bite with, in subpixels per fixed step: it hops about 8 px.</summary>
     public int BiteHop { get; set; } = 512;
 
-    /// <summary>Its sideways speed while biting, in subpixels per fixed step (90 px per second).</summary>
+    /// <summary>Its fastest sideways speed while biting, in subpixels per fixed step (90 px per second).</summary>
     public int BitingSpeed { get; set; } = 384;
 
     /// <summary>Fixed steps per Attack frame, short so that the jaws are open early in the dive.</summary>

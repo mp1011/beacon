@@ -277,6 +277,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
       - `FireballBehavior.cs` - the Scittertooth's shot: stands still, plays attack with a held windup and releases the fireball on the open-jaw frame
       - `PaceBehavior.cs` - a Scittertooth left alone stands and paces for random times, turning at walls and ledges
       - `ScittertoothChaseBehavior.cs` - walks a Scittertooth toward the player, waiting short of a ledge
+      - `ScittertoothBiteBehavior.cs` - a Scittertooth's bite: the shared melee swing plus a short forward lunge as its jaws open
   - `Beacon.Web\`
     - `Beacon.Web.csproj` - browser-wasm host project: Raylib-cs and native link settings
     - `Commands\`
@@ -428,4 +429,12 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
     - `hero.pixels.stabilize.json` - sprite stabilizer recipe for the hero sheet
     - `hero2.pixels.original.png` - copy of the hero2 sheet from before stabilizing
     - `hero2.pixels.stabilize.json` - sprite stabilizer recipe for the hero2 sheet
+    - `hero-crouch-slash-draft.png` - draft art for the hero's crouch attack; not used by the game
+    - `hero-crouch-slash.pixels.json` - frame data for `hero-crouch-slash.pixels.png`: crouch_attack
+    - `hero-crouch-slash.pixels.png` - the hero's crouch attack at true pixel size, embedded by the web build
+    - `hero-slash.grid.png` - grid view of the hero's attack art; not used by the game
+    - `hero-slash.pixels.json` - frame data for `hero-slash.pixels.png`: attack
+    - `hero-slash.pixels.original.png` - copy of the hero's attack sheet from before editing
+    - `hero-slash.pixels.png` - the hero's attack at true pixel size, embedded by the web build
+    - `hero-slash.png` - source art for `hero-slash.pixels.png`, not used by the game
 <!-- END GENERATED FILE LISTING -->

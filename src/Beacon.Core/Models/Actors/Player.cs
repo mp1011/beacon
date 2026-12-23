@@ -53,6 +53,9 @@ public sealed class Player : IWalker, IJumper, IAnimated
     /// <summary>Crouching players cannot walk or jump, but can turn.</summary>
     public bool IsCrouching { get; set; }
 
+    /// <summary>Whether the latest attack started on the ground: the player brakes for the swing.</summary>
+    public bool AttackedFromGround { get; set; }
+
     /// <summary>The enemies, of any kind, the current attack has already hurt, so one swing hits each once. Cleared when an attack starts.</summary>
     public HashSet<IEnemy> EnemiesHitBySwing { get; } = [];
 

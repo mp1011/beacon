@@ -82,13 +82,14 @@ A stomp takes `Player.StompDamage` and starts the hurt flash, never the hurt sta
 The NPC has none of this: it walks at full speed at once and jumps only when grounded (`StartJump`). The tuning values are constants on `Player`.
 
 - **Acceleration:** velocity gains `Acceleration` per step up to `MoveSpeed`. With no direction held, or one against the current motion, it loses `Deceleration` per step and stops at zero before setting off. Ground and air are the same.
+- **Attacking:** while a swing that started on the ground plays (`Player.AttackedFromGround`), a grounded player brakes as if no direction were held. A jump out of it steers normally, and a swing started in the air never brakes, even after landing.
 - **Variable height:** while the jump key is up, `CutPlayerJump` caps the rising speed at `ReleasedJumpSpeed`. A tap rises about 17 px, so it still clears one tile; `JumpHeight` needs the key held.
 - **Early press:** remembered for `JumpBufferSteps` steps before landing. If the key is already up by then, the jump is the short one.
 - **Late press (coyote time):** accepted for `CoyoteSteps` steps after leaving the ground, rising `JumpHeight` from wherever the player has fallen to. A jump uses the allowance up.
 - `SpawnActors` clears both timers, so neither carries into another level.
 
 ## Jump input
-`ReadMovementKeys` sets `InputState.JumpHeld` each frame but ORs the Space press into `JumpPressed`, which `StartPlayerJump` clears. A frame can run zero fixed steps (displays above 60 Hz), so assigning the press per frame would drop presses.
+`ReadMovementKeys` sets `InputState.JumpHeld` each frame but ORs the S press into `JumpPressed`, which `StartPlayerJump` clears. A frame can run zero fixed steps (displays above 60 Hz), so assigning the press per frame would drop presses.
 
 ## Level files
 - `src/Beacon.Web/Levels/`, embedded in the web assembly; the test project links the same files (`ShippedLevelTests`). Both formats need exactly one player spawn and at most one NPC (orc) spawn and one JawBat spawn (each defaults to the player's), and reject anything unrecognised.

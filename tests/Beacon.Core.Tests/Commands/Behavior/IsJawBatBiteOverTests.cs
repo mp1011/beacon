@@ -27,10 +27,12 @@ public class IsJawBatBiteOverTests
     }
 
     [Theory]
-    [InlineData(0, false)]
-    [InlineData(JawBat.BiteHoldFrame, true)]
-    public void EndsOnRunningIntoThePlayerOnlyOnceItsJawsAreOpen(int frame, bool over)
+    [InlineData(0, true, false)]
+    [InlineData(JawBat.BiteHoldFrame, true, true)]
+    [InlineData(JawBat.BiteHoldFrame, false, false)] // its body touches them before its jaws do
+    public void TouchingThePlayerEndsItOnlyWithOpenJawsAndAPlayerWhoStillFlashes(int frame, bool flashing, bool over)
     {
+        _player.Sprite.HurtFlashStepsLeft = flashing ? 10 : 0;
         _jawBat.Position.X = _player.Position.X;
         _jawBat.Position.Y = _player.BoxTop;
         _jawBat.Sprite.Frame = frame;

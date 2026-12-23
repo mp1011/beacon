@@ -10,35 +10,35 @@
                     {
                         "region": "0,29,37,30",
                         "hitbox": "9,6,12,24",
-                        "origin": "15,30"
+                        "origin": "12,30"
                     },
                     {
                         "region": "37,29,33,30",
                         "hitbox": "13,6,12,24",
-                        "origin": "18,30"
+                        "origin": "15,30"
                     },
                     {
                         "region": "70,29,53,30",
                         "hitbox": "16,6,12,24",
                         "damage_hitbox": "28,14,24,12",
-                        "origin": "20,30"
+                        "origin": "17,30"
                     },
                     {
                         "region": "123,29,45,30",
                         "hitbox": "9,6,12,24",
                         "damage_hitbox": "21,12,22,12",
-                        "origin": "13,30"
+                        "origin": "9,30"
                     },
                     {
                         "region": "168,29,35,30",
                         "hitbox": "14,6,12,24",
                         "damage_hitbox": "0,14,14,9",
-                        "origin": "17,30"
+                        "origin": "14,30"
                     },
                     {
                         "region": "203,29,45,30",
                         "hitbox": "24,6,12,24",
-                        "origin": "27,30"
+                        "origin": "24,30"
                     }
                 ]
             ]

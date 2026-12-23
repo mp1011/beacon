@@ -28,20 +28,26 @@ public sealed class Scittertooth : EnemyBody, IEnemy<Scittertooth>
     /// <summary>It bites when the player's centre is this close (pixels, centre to centre); set from <c>scittertooth.stats.json</c>.</summary>
     public int BiteDistance { get; set; } = 28;
 
+    /// <summary>Subpixels per fixed step it lunges forward at while its jaws first open in a bite; set from <c>scittertooth.stats.json</c>.</summary>
+    public int BiteLungeSpeed { get; set; }
+
     /// <summary>Fixed steps it waits between the end of one bite and the start of the next; set from <c>scittertooth.stats.json</c>.</summary>
     public int BiteCooldownSteps { get; set; } = 60;
 
     /// <summary>Subpixels per fixed step its fireball flies at; set from <c>scittertooth.stats.json</c>.</summary>
     public int FireballSpeed { get; set; } = 1;
 
-    /// <summary>Pixels above its feet the fireball flies at (its origin); set from <c>scittertooth.stats.json</c>.</summary>
-    public int FireballHeight { get; set; }
-
-    /// <summary>It shoots only when the player's centre is at least this far away (pixels, centre to centre); not scaled by the Dark Level.</summary>
+    /// <summary>It shoots a player on its own level only when their centre is at least this far away (pixels, centre to centre); not scaled by the Dark Level.</summary>
     public int FireballMinDistance { get; set; } = 5 * TileMap.TileSize;
 
     /// <summary>It shoots only when the player's centre is at most this far away (pixels); not scaled by the Dark Level.</summary>
     public int FireballMaxDistance { get; set; } = 10 * TileMap.TileSize;
+
+    /// <summary>It shoots only when the player's feet are at most this far above or below its own (pixels); not scaled by the Dark Level.</summary>
+    public int FireballRangeY { get; set; } = 6 * TileMap.TileSize;
+
+    /// <summary>Pixels above the middle of its open jaws the fireball leaves from; set from <c>scittertooth.stats.json</c>.</summary>
+    public int FireballRise { get; set; }
 
     /// <summary>Extra fixed steps it holds on the last frame before the open jaw, before the fireball leaves.</summary>
     public int FireballWindupSteps { get; set; }
@@ -57,6 +63,17 @@ public sealed class Scittertooth : EnemyBody, IEnemy<Scittertooth>
 
     /// <summary>Whether the current shot has already left its mouth, so a shot is shot once.</summary>
     public bool FireballReleased { get; set; }
+
+    /// <summary>The index of the <c>attack</c> frame on which its jaws open: the first with a damage hitbox, else the last.</summary>
+    public int OpenJawFrame
+    {
+        get
+        {
+            var frames = Sprite.FramesOf(EnemyAnimations.Attack);
+            var open = frames.ToList().FindIndex(frame => frame.DamageHitbox is not null);
+            return open >= 0 ? open : Math.Max(frames.Count - 1, 0);
+        }
+    }
 
     bool ICollidable.CollidesWithActors => !this.IsDead();
 

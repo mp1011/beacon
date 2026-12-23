@@ -137,6 +137,7 @@ public static class BeaconCoreRegistration
             .AddSingleton<IdleBehavior>()
             .AddSingleton<ChaseBehavior>()
             .AddSingleton<MeleeAttackBehavior>()
+            .AddSingleton<ScittertoothBiteBehavior>()
             .AddSingleton<KnockbackBehavior>()
             .AddSingleton<PaceBehavior>()
             .AddSingleton<ScittertoothChaseBehavior>()

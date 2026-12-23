@@ -27,6 +27,7 @@ public sealed class JawBatBiteTests : StepSimulationFixture
     [InlineData(1, 24)]
     [InlineData(-1, 24)]
     [InlineData(1, 0)]
+    [InlineData(1, 36)]
     public void ABiteFromAboveHurtsAStandingPlayerOnce(int side, int pixelsBeside)
     {
         BatStarts(side * pixelsBeside);
@@ -72,6 +73,29 @@ public sealed class JawBatBiteTests : StepSimulationFixture
 
         var slack = TileMap.TileSize / 2;
         Assert.InRange(actual: _jawBat.Position.Y, low: target.Y - slack, high: target.Y + slack);
+    }
+
+    [Fact]
+    public void APlayerWhoStepsAsideIsMissedAndItKeepsBitingUntilTheGround()
+    {
+        BatStarts(pixelsRight: 24);
+        StepUntil<JawBatBiteBehavior>();
+        _player.Position.X -= 3 * TileMap.TileSize; // still well within its sight
+
+        var highest = _jawBat.Position.Y;
+        var start = highest;
+        while (_jawBat.CurrentState?.Behavior is JawBatBiteBehavior)
+        {
+            Assert.Equal(expected: EnemyAnimations.Attack, actual: _jawBat.Sprite.Animation);
+            Assert.True(_jawBat.Sprite.Frame <= JawBat.BiteHoldFrame);
+            highest = Math.Min(highest, _jawBat.Position.Y);
+            Step();
+        }
+
+        Assert.IsType<BumpBehavior>(_jawBat.CurrentState?.Behavior);
+        Assert.True(condition: highest < start, userMessage: "it did not thrust upward first");
+        Assert.Equal(expected: _vitals.MaxHealth, actual: _vitals.Health);
+        Assert.Equal(expected: _jawBat.MaxHealth, actual: _jawBat.Health);
     }
 
     private void StepUntil<TBehavior>()

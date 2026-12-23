@@ -1,11 +1,11 @@
 namespace Beacon.Core.Commands.Behavior;
 
 /// <summary>
-/// Reads the Scittertooth's stats JSON (<c>{ "hitpoints": 40, "biteDamage": 5, "fireballDamage": 4, "biteDistance": 28, "biteCooldownSteps": 60, "sightRangeX": 160,
-/// "sightRangeY": 48, "fireballSpeed": 600, "fireballHeight": 15, "fireballMinDistance": 80, "fireballMaxDistance": 160, "fireballWindupSteps": 30, "fireballCooldownSteps": 60, "walkSpeed": 150,
+/// Reads the Scittertooth's stats JSON (<c>{ "hitpoints": 40, "biteDamage": 5, "fireballDamage": 4, "biteDistance": 28, "biteLungeSpeed": 512, "biteCooldownSteps": 60, "sightRangeX": 160,
+/// "sightRangeY": 48, "fireballSpeed": 600, "fireballMinDistance": 80, "fireballMaxDistance": 160, "fireballRangeY": 96, "fireballRise": 6, "fireballWindupSteps": 30, "fireballCooldownSteps": 60, "walkSpeed": 150,
 /// "acceleration": 8, "standStepsMin": 60, "standStepsMax": 150, "paceStepsMin": 90, "paceStepsMax": 240, "stamina": { ... } }</c>, and optionally <c>"sightMultipliers": { "1": 0.1 }</c>, a sight multiplier per Dark Level that replaces the shared one) onto it: full health, its damage, its sight in pixels, its pacing (speed and acceleration in subpixels per step, the stand and pace lengths in steps) and the stamina
 /// section through <see cref="ParseEnemyStamina"/>. Throws <see cref="FormatException"/> for a hitpoints value below 1 or
-/// a negative damage, bite distance or cooldown, a fireball speed below 1, a negative fireball height, range, windup or cooldown or a longest range shorter than its shortest, sight or walk speed, an acceleration or step count below 1, a negative or unknown-level sight multiplier, or a longest stand or pace shorter than its shortest.
+/// a negative damage, bite distance, lunge speed or cooldown, a fireball speed below 1, a negative fireball range, rise, windup or cooldown or a longest range shorter than its shortest, sight or walk speed, an acceleration or step count below 1, a negative or unknown-level sight multiplier, or a longest stand or pace shorter than its shortest.
 /// </summary>
 public sealed class ParseScittertoothStats(ParseEnemyStamina parseEnemyStamina)
 {
@@ -17,6 +17,7 @@ public sealed class ParseScittertoothStats(ParseEnemyStamina parseEnemyStamina)
         var biteDamage = StatsJson.ReadInt(root: root, owner: "Scittertooth", name: "biteDamage", min: 0);
         var fireballDamage = StatsJson.ReadInt(root: root, owner: "Scittertooth", name: "fireballDamage", min: 0);
         var biteDistance = StatsJson.ReadInt(root: root, owner: "Scittertooth", name: "biteDistance", min: 0);
+        var biteLungeSpeed = StatsJson.ReadInt(root: root, owner: "Scittertooth", name: "biteLungeSpeed", min: 0);
         var biteCooldownSteps = StatsJson.ReadInt(root: root, owner: "Scittertooth", name: "biteCooldownSteps", min: 0);
         var sightRangeX = StatsJson.ReadInt(root: root, owner: "Scittertooth", name: "sightRangeX", min: 0);
         var sightRangeY = StatsJson.ReadInt(root: root, owner: "Scittertooth", name: "sightRangeY", min: 0);
@@ -39,7 +40,6 @@ public sealed class ParseScittertoothStats(ParseEnemyStamina parseEnemyStamina)
         );
 
         var fireballSpeed = StatsJson.ReadInt(root: root, owner: "Scittertooth", name: "fireballSpeed", min: 1);
-        var fireballHeight = StatsJson.ReadInt(root: root, owner: "Scittertooth", name: "fireballHeight", min: 0);
         var fireballMinDistance = StatsJson.ReadInt(
             root: root,
             owner: "Scittertooth",
@@ -52,6 +52,8 @@ public sealed class ParseScittertoothStats(ParseEnemyStamina parseEnemyStamina)
             name: "fireballMaxDistance",
             min: fireballMinDistance
         );
+        var fireballRangeY = StatsJson.ReadInt(root: root, owner: "Scittertooth", name: "fireballRangeY", min: 0);
+        var fireballRise = StatsJson.ReadInt(root: root, owner: "Scittertooth", name: "fireballRise", min: 0);
         var fireballWindupSteps = StatsJson.ReadInt(
             root: root,
             owner: "Scittertooth",
@@ -74,12 +76,14 @@ public sealed class ParseScittertoothStats(ParseEnemyStamina parseEnemyStamina)
         scittertooth.BiteDamage = biteDamage;
         scittertooth.FireballDamage = fireballDamage;
         scittertooth.FireballSpeed = fireballSpeed;
-        scittertooth.FireballHeight = fireballHeight;
         scittertooth.FireballMinDistance = fireballMinDistance;
         scittertooth.FireballMaxDistance = fireballMaxDistance;
+        scittertooth.FireballRangeY = fireballRangeY;
+        scittertooth.FireballRise = fireballRise;
         scittertooth.FireballWindupSteps = fireballWindupSteps;
         scittertooth.FireballCooldownSteps = fireballCooldownSteps;
         scittertooth.BiteDistance = biteDistance;
+        scittertooth.BiteLungeSpeed = biteLungeSpeed;
         scittertooth.BiteCooldownSteps = biteCooldownSteps;
         scittertooth.SightRangeX = sightRangeX;
         scittertooth.SightRangeY = sightRangeY;

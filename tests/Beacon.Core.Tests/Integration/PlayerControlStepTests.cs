@@ -230,6 +230,73 @@ public sealed class PlayerControlStepTests : StepSimulationFixture
     }
 
     [Fact]
+    public void AttackingOnTheGroundBrakesARunningPlayerUntilTheSwingEnds()
+    {
+        var sprite = RunRightAndSwing();
+        var start = _player.BoxLeft;
+
+        Step(_player.MoveSpeed / _player.Deceleration + 1);
+        Assert.Equal(expected: (PlayerAnimations.Attack, 0), actual: (sprite.Animation, _player.Velocity.X));
+        Assert.True(condition: _player.BoxLeft > start, userMessage: "it stopped dead instead of braking");
+
+        var stopped = _player.BoxLeft;
+        while (sprite.Animation == PlayerAnimations.Attack)
+        {
+            Assert.Equal(expected: stopped, actual: _player.BoxLeft);
+            Step();
+        }
+
+        Step(10);
+        Assert.True(_player.Velocity.X > 0);
+    }
+
+    [Fact]
+    public void AttackingInTheAirDoesNotBrakeEvenOnLandingMidSwing()
+    {
+        _player.BoxTop = FloorTop - _player.Height - 40;
+        var sprite = RunRightAndSwing(runFor: 10);
+        Assert.False(_player.Collision.IsGrounded);
+
+        var landed = false;
+        while (sprite.Animation == PlayerAnimations.Attack)
+        {
+            Assert.Equal(expected: _player.MoveSpeed, actual: _player.Velocity.X);
+            landed |= _player.Collision.IsGrounded;
+            Step();
+        }
+
+        Assert.True(condition: landed, userMessage: "the swing ended in the air");
+    }
+
+    [Fact]
+    public void ThePlayerCanJumpAndSteerOutOfAGroundSwing()
+    {
+        var sprite = RunRightAndSwing();
+        Step(6);
+        _input.JumpPressed = true;
+        _input.JumpHeld = true;
+
+        Step(5);
+
+        Assert.Equal(expected: PlayerAnimations.Attack, actual: sprite.Animation);
+        Assert.False(_player.Collision.IsGrounded);
+        Assert.True(_player.Velocity.X > 0);
+    }
+
+    /// <summary>Runs right for a while, then starts a swing with right still held. Returns the player's sprite.</summary>
+    private ActorSprite RunRightAndSwing(int runFor = 30)
+    {
+        var sprite = _provider.GetRequiredService<ActorSprite>();
+        sprite.Sheets = [TestSpriteSheets.Swinging()];
+        _input.RightHeld = true;
+        Step(runFor);
+        _input.AttackPressed = true;
+        Step();
+        Assert.Equal(expected: PlayerAnimations.Attack, actual: sprite.Animation);
+        return sprite;
+    }
+
+    [Fact]
     public void AJumpClimbsAFourTileStepWhileAcceleratingIntoIt()
     {
         for (var y = 6; y < 10; y++)

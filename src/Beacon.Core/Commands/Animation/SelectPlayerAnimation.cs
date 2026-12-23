@@ -45,6 +45,7 @@ public sealed class SelectPlayerAnimation(Player player, ActorSprite sprite, Inp
         else if (attackPressed)
         {
             player.EnemiesHitBySwing.Clear();
+            player.AttackedFromGround = player.Collision.IsGrounded;
             Play(animation: player.IsCrouching ? PlayerAnimations.CrouchAttack : PlayerAnimations.Attack, loops: false);
             return;
         }

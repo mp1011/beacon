@@ -115,10 +115,10 @@ public class BuildJawBatBehaviorTests
     public enum Contact { Floor, Wall, Ceiling }
 
     [Theory]
-    [InlineData(Contact.Floor, true)]
-    [InlineData(Contact.Wall, false)]
-    [InlineData(Contact.Ceiling, false)]
-    public void OnlyTheFloorBumpsItWhileHovering(Contact contact, bool bumps)
+    [InlineData(Contact.Floor)]
+    [InlineData(Contact.Wall)]
+    [InlineData(Contact.Ceiling)]
+    public void TouchingATileWhileHoveringDoesNothing(Contact contact)
     {
         var jawBat = new JawBat();
         jawBat.Sprite.Sheets = [TestSpriteSheets.Flying()];
@@ -128,14 +128,14 @@ public class BuildJawBatBehaviorTests
 
         behavior.Execute();
 
-        Assert.Equal(expected: bumps, actual: jawBat.CurrentState?.Behavior is BumpBehavior);
+        Assert.IsType<HoverBehavior>(jawBat.CurrentState?.Behavior);
     }
 
     [Theory]
-    [InlineData(Contact.Floor, true)]
-    [InlineData(Contact.Wall, false)]
-    [InlineData(Contact.Ceiling, false)]
-    public void OnlyTheFloorBumpsItWhileChasing(Contact contact, bool bumps)
+    [InlineData(Contact.Floor)]
+    [InlineData(Contact.Wall)]
+    [InlineData(Contact.Ceiling)]
+    public void TouchingATileWhileChasingDoesNothing(Contact contact)
     {
         var map = TestTileMaps.Open();
         map.SetSolid(x: 0, y: -1); // no line of sight, so it does not bite
@@ -144,14 +144,13 @@ public class BuildJawBatBehaviorTests
 
         behavior.Execute();
 
-        Assert.Equal(expected: bumps, actual: jawBat.CurrentState?.Behavior is BumpBehavior);
+        Assert.IsType<FlyingChaseBehavior>(jawBat.CurrentState?.Behavior);
     }
 
     [Theory]
     [InlineData(Contact.Floor)]
     [InlineData(Contact.Wall)]
-    [InlineData(Contact.Ceiling)]
-    public void ADiveIntoAnyTileBumpsIt(Contact contact)
+    public void ADiveIntoTheFloorOrAWallBumpsIt(Contact contact)
     {
         var (jawBat, _, behavior) = ChasingCloseAbove(TestTileMaps.Open());
         behavior.Execute();
@@ -164,12 +163,24 @@ public class BuildJawBatBehaviorTests
     }
 
     [Fact]
+    public void ADiveThatTouchesACeilingGoesOn()
+    {
+        var (jawBat, _, behavior) = ChasingCloseAbove(TestTileMaps.Open());
+        behavior.Execute();
+        Touch(jawBat, Contact.Ceiling);
+
+        behavior.Execute();
+
+        Assert.IsType<JawBatBiteBehavior>(jawBat.CurrentState?.Behavior);
+    }
+
+    [Fact]
     public void RecoversOnceTheBumpAnimationEndsAndIdlesAtTheRecoverHeight()
     {
-        var jawBat = new JawBat();
-        jawBat.Sprite.Sheets = [TestSpriteSheets.Flying(), HurtSheet()];
-        var behavior = TestJawBatBehaviors.Build(jawBat);
+        var (jawBat, player, behavior) = ChasingCloseAbove(TestTileMaps.Open());
+        jawBat.Sprite.Sheets = [TestSpriteSheets.FlyingAndBiting(), HurtSheet()];
         behavior.Execute();
+        player.Position.X = 2 * JawBatTuning.AggroRangeX;
         Touch(jawBat, Contact.Floor);
         behavior.Execute();
         jawBat.Collision.IsGrounded = false;

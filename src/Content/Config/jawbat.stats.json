@@ -14,7 +14,7 @@
   "aggroRangeX": 112,
   "aggroRangeY": 80,
   "biteRange": 48,
-  "biteHop": 512,
+  "biteHop": 768,
   "bitingSpeed": 384,
   "bumpBounce": 768,
   "recoverHeight": 48,

@@ -2,16 +2,16 @@ namespace Beacon.Core.Commands.Behavior;
 
 /// <summary>
 /// The Scittertooth's state machine; returns its initial state. Idle stands and paces (see <see cref="PaceBehavior"/>) until the player is in sight, then chases them (see <see cref="ScittertoothChaseBehavior"/>) until they are not.
-/// From either it bites (standing still, see <see cref="MeleeAttackBehavior"/>) when the player is in bite range (see <see cref="IsPlayerInBiteRange"/>, which
+/// From either it bites (standing still but for a short lunge, see <see cref="ScittertoothBiteBehavior"/>) when the player is in bite range (see <see cref="IsPlayerInBiteRange"/>, which
 /// needs no sight) and it has the stamina for <see cref="EnemyActions.Attack"/>. After a bite played to its end it goes on pacing or chasing in cooling states, which cannot bite until the cooldown runs out.
 /// It is hurt (recoils) when a hit on its weak spot leaves a pending knockback, which interrupts anything, a bite included,
-/// goes back to Idle once recovered, and dies, from any state and for good, with no health left. From Chase, and from the cooling states once cooled down, it shoots a fireball (standing still, see <see cref="FireballBehavior"/>) when <see cref="CanFireball"/> holds and it has the stamina for <see cref="EnemyActions.Fireball"/>; a shot played to its end goes on in the cooling states too, and a hit on the weak spot interrupts it as it does a bite.
+/// goes back to Idle once recovered, and dies, from any state and for good, with no health left. From Idle and Chase, and from the cooling states once cooled down, it shoots a fireball (standing still, see <see cref="FireballBehavior"/>) when <see cref="CanFireball"/> holds and it has the stamina for <see cref="EnemyActions.Fireball"/>; a shot played to its end goes on in the cooling states too, and a hit on the weak spot interrupts it as it does a bite.
 /// </summary>
 [ExceedsDependencyLimit("One per state of the machine.")]
 public sealed class BuildScittertoothBehavior(
     PaceBehavior paceBehavior,
     ScittertoothChaseBehavior chaseBehavior,
-    MeleeAttackBehavior biteBehavior,
+    ScittertoothBiteBehavior biteBehavior,
     SensePlayer sensePlayer,
     IsPlayerInBiteRange isPlayerInBiteRange,
     FireballBehavior fireballBehavior,
@@ -38,6 +38,7 @@ public sealed class BuildScittertoothBehavior(
         var dead = new EnemyBehaviorState<Scittertooth>(deathBehavior);
 
         Add(from: idle, to: bite, condition: CanBite, BitePriority);
+        Add(from: idle, to: fireball, condition: canFireball.Execute, FireballPriority);
         Add(from: idle, to: chase, condition: PlayerInSight, ChasePriority);
 
         Add(from: chase, to: bite, condition: CanBite, BitePriority);

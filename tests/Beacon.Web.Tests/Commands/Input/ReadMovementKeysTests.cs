@@ -10,7 +10,7 @@ public class ReadMovementKeysTests
     [Fact]
     public void CopiesTheHeldKeys()
     {
-        Frame([KeyboardKey.Left, KeyboardKey.Space]);
+        Frame([KeyboardKey.Left, KeyboardKey.S]);
         Assert.Equal(expected: (true, false, true), actual: (_input.LeftHeld, _input.RightHeld, _input.JumpHeld));
 
         Frame([KeyboardKey.Right]);
@@ -30,10 +30,18 @@ public class ReadMovementKeysTests
     [Fact]
     public void AJumpPressStaysPendingUntilAStepConsumesIt()
     {
-        Frame([KeyboardKey.Space], KeyboardKey.Space);
+        Frame([KeyboardKey.S], KeyboardKey.S);
         Frame([]);
 
         Assert.True(_input.JumpPressed);
+    }
+
+    [Fact]
+    public void SpaceDoesNotJump()
+    {
+        Frame([KeyboardKey.Space], KeyboardKey.Space);
+
+        Assert.False(_input.JumpHeld || _input.JumpPressed);
     }
 
     [Fact]

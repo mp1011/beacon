@@ -19,7 +19,7 @@ internal static class TestJawBatBehaviors
         return new BuildJawBatBehavior(
             new HoverBehavior(flap),
             new FlyingChaseBehavior(sensePlayer: sense, new TargetBesidePlayer(player), flapWings: flap),
-            new JawBatBiteBehavior(sense),
+            new JawBatBiteBehavior(sensePlayer: sense, player),
             new BumpBehavior(),
             new RecoverBehavior(new FindGroundBelow(tiles), flapWings: flap),
             new RestBehavior(),

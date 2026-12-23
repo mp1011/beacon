@@ -55,7 +55,7 @@ public class DarkLevelSpeedAndSightTests
         _jawBat.SpeedMultiplier = multiplier;
         _player.Position.X = _jawBat.BiteRange;
 
-        new JawBatBiteBehavior(new SensePlayer(_player)).OnStateEnter(_jawBat);
+        new JawBatBiteBehavior(new SensePlayer(_player), _player).OnStateEnter(_jawBat);
 
         Assert.Equal(expected, actual: _jawBat.Velocity.X);
     }

@@ -21,7 +21,7 @@ public class CreateEnemyTemplateTests
 
     private const string ScittertoothStats =
         $$"""
-        { "hitpoints": 33, "biteDamage": 2, "fireballDamage": 3, "fireballSpeed": 5, "fireballHeight": 6, "fireballMinDistance": 7, "fireballMaxDistance": 8, "fireballWindupSteps": 9, "fireballCooldownSteps": 10, "biteDistance": 24, "biteCooldownSteps": 30, "sightRangeX": 90, "sightRangeY": 30,
+        { "hitpoints": 33, "biteDamage": 2, "fireballDamage": 3, "fireballSpeed": 5, "fireballMinDistance": 7, "fireballMaxDistance": 8, "fireballRangeY": 13, "fireballRise": 14, "fireballWindupSteps": 9, "fireballCooldownSteps": 10, "biteDistance": 24, "biteLungeSpeed": 12, "biteCooldownSteps": 30, "sightRangeX": 90, "sightRangeY": 30,
           "walkSpeed": 10, "acceleration": 2, "standStepsMin": 3, "standStepsMax": 4, "paceStepsMin": 5, "paceStepsMax": 6,
           "stamina": {{Stamina}} }
         """;

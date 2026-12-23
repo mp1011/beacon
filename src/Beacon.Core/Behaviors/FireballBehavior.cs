@@ -23,7 +23,7 @@ public sealed class FireballBehavior(SensePlayer sensePlayer, ShootFireball shoo
         enemy.FireballReleased = false;
         enemy.Play(EnemyAnimations.Attack, loops: false);
 
-        var release = ReleaseFrame(enemy);
+        var release = enemy.OpenJawFrame;
         if (release > 0 && enemy.FireballWindupSteps > 0)
         {
             enemy.Sprite.HoldFrame = release - 1;
@@ -59,7 +59,7 @@ public sealed class FireballBehavior(SensePlayer sensePlayer, ShootFireball shoo
             }
         }
 
-        if (sprite.Frame >= ReleaseFrame(enemy))
+        if (sprite.Frame >= enemy.OpenJawFrame)
         {
             enemy.FireballReleased = true;
             shootFireball.Execute(enemy);
@@ -73,13 +73,5 @@ public sealed class FireballBehavior(SensePlayer sensePlayer, ShootFireball shoo
         {
             enemy.AttackCooldownStepsLeft = enemy.FireballCooldownSteps;
         }
-    }
-
-    /// <summary>The index of the open-jaw frame of <c>attack</c>.</summary>
-    private static int ReleaseFrame(Scittertooth enemy)
-    {
-        var frames = enemy.Sprite.FramesOf(EnemyAnimations.Attack);
-        var open = frames.ToList().FindIndex(frame => frame.DamageHitbox is not null);
-        return open >= 0 ? open : Math.Max(frames.Count - 1, 0);
     }
 }

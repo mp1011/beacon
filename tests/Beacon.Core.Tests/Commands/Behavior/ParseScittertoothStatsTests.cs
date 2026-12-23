@@ -9,7 +9,7 @@ public class ParseScittertoothStatsTests
     private void Parse(string pacing) => new ParseScittertoothStats(new ParseEnemyStamina()).Execute(
         scittertooth: _scittertooth,
         json: $$"""
-            { "hitpoints": 9, "biteDamage": 2, "fireballDamage": 3, "fireballSpeed": 5, "fireballHeight": 6, "fireballMinDistance": 7, "fireballMaxDistance": 8, "fireballWindupSteps": 9, "fireballCooldownSteps": 10, "biteDistance": 24, "biteCooldownSteps": 30, "sightRangeX": 40, "sightRangeY": 20,
+            { "hitpoints": 9, "biteDamage": 2, "fireballDamage": 3, "fireballSpeed": 5, "fireballMinDistance": 7, "fireballMaxDistance": 8, "fireballRangeY": 13, "fireballRise": 14, "fireballWindupSteps": 9, "fireballCooldownSteps": 10, "biteDistance": 24, "biteLungeSpeed": 12, "biteCooldownSteps": 30, "sightRangeX": 40, "sightRangeY": 20,
               {{pacing}}, "stamina": {{Stamina}} }
             """
     );
@@ -20,9 +20,22 @@ public class ParseScittertoothStatsTests
         Parse(ValidPacing);
 
         Assert.Equal(
-            expected: (2, 24, 30),
-            actual: (_scittertooth.BiteDamage, _scittertooth.BiteDistance, _scittertooth.BiteCooldownSteps)
+            expected: (2, 24, 12, 30),
+            actual: (
+                _scittertooth.BiteDamage,
+                _scittertooth.BiteDistance,
+                _scittertooth.BiteLungeSpeed,
+                _scittertooth.BiteCooldownSteps
+            )
         );
+    }
+
+    [Fact]
+    public void SetsWhereTheFireballGoes()
+    {
+        Parse(ValidPacing);
+
+        Assert.Equal(expected: (13, 14), actual: (_scittertooth.FireballRangeY, _scittertooth.FireballRise));
     }
 
     [Fact]
@@ -56,7 +69,7 @@ public class ParseScittertoothStatsTests
     private void ParseWith(string overrides) => new ParseScittertoothStats(new ParseEnemyStamina()).Execute(
         scittertooth: _scittertooth,
         json: $$"""
-            { "hitpoints": 9, "biteDamage": 2, "fireballDamage": 3, "fireballSpeed": 5, "fireballHeight": 6, "fireballMinDistance": 7, "fireballMaxDistance": 8, "fireballWindupSteps": 9, "fireballCooldownSteps": 10, "biteDistance": 24, "biteCooldownSteps": 30, "sightRangeX": 40, "sightRangeY": 20,
+            { "hitpoints": 9, "biteDamage": 2, "fireballDamage": 3, "fireballSpeed": 5, "fireballMinDistance": 7, "fireballMaxDistance": 8, "fireballRangeY": 13, "fireballRise": 14, "fireballWindupSteps": 9, "fireballCooldownSteps": 10, "biteDistance": 24, "biteLungeSpeed": 12, "biteCooldownSteps": 30, "sightRangeX": 40, "sightRangeY": 20,
               {{ValidPacing}}, {{overrides}} "stamina": { "maxStamina": 70, "recoveryPerSecond": 12, "costs": {} } }
             """
     );
