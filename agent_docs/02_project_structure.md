@@ -2,7 +2,7 @@
 
 This is a practical map of the repository. Summaries are intentionally brief.
 
-The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, see `deep_dives/pixel_snap.md`), `tools/Beacon.AnimationEditor/` (WinForms tool, see `deep_dives/animation_editor.md`), `tools/Beacon.RegionEditor/` (WinForms tool, see `deep_dives/region_editor.md`), `tools/Beacon.WorldMapEditor/` (WinForms tool, see `deep_dives/world_map_editor.md`), `tools/Beacon.LightBaker/` (console tool that rebuilds the world's light cache, see `deep_dives/beacon_light.md`), `tools/Beacon.TileMaker/` (WinForms tool, see `deep_dives/tile_maker.md`), `tools/Beacon.Analyzers/` (build-time coding rules, see `deep_dives/architecture_tests.md`) and `tests/` (`Beacon.Core.Tests`, `Beacon.Web.Tests`, `Beacon.PixelSnap.Tests`, `Beacon.AnimationEditor.Tests`, `Beacon.RegionEditor.Tests`, `Beacon.WorldMapEditor.Tests`, `Beacon.TileMaker.Tests`, `Beacon.LightBaker.Tests`, `Beacon.Analyzers.Tests`) are not listed.
+The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, see `deep_dives/pixel_snap.md`), `tools/Beacon.SpriteStabilizer/` (console tool, see `deep_dives/sprite_stabilizer.md`), `tools/Beacon.AnimationEditor/` (WinForms tool, see `deep_dives/animation_editor.md`), `tools/Beacon.RegionEditor/` (WinForms tool, see `deep_dives/region_editor.md`), `tools/Beacon.WorldMapEditor/` (WinForms tool, see `deep_dives/world_map_editor.md`), `tools/Beacon.LightBaker/` (console tool that rebuilds the world's light cache, see `deep_dives/beacon_light.md`), `tools/Beacon.TileMaker/` (WinForms tool, see `deep_dives/tile_maker.md`), `tools/Beacon.Analyzers/` (build-time coding rules, see `deep_dives/architecture_tests.md`) and `tests/` (`Beacon.Core.Tests`, `Beacon.Web.Tests`, `Beacon.PixelSnap.Tests`, `Beacon.SpriteStabilizer.Tests`, `Beacon.AnimationEditor.Tests`, `Beacon.RegionEditor.Tests`, `Beacon.WorldMapEditor.Tests`, `Beacon.TileMaker.Tests`, `Beacon.LightBaker.Tests`, `Beacon.Analyzers.Tests`) are not listed.
 
 <!-- BEGIN GENERATED FILE LISTING - do not edit by hand; run scripts/work_dot_bat/update-project-structure.sh -->
 
@@ -179,6 +179,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `IHitpoints.cs` - health and its maximum, with a clamped change and `IsDead`
       - `Animation\`
         - `IAnimated.cs` - something drawn from an animated sprite it owns, which `AdvanceActorAnimation` steps
+        - `IMultiPart.cs` - an actor drawn from several sprites, back to front, and the box around its parts
     - `Models\`
       - `Actors\`
         - `Player.cs` - player state: position (sprite origin), box offset, velocity, grounded, hitbox size, move speed and jump height
@@ -243,6 +244,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `PlayerAnimations.cs` - the names of the Player's animations
         - `EnemyAnimations.cs` - the names of an enemy's animations
         - `ProjectileAnimations.cs` - names of a projectile's animations in its sheet
+        - `SpritePart.cs` - one sprite of such an actor: its own animation and its offset from the position
       - `Behavior\`
         - `BehaviorTransition.cs` - a transition to a next state, with a condition and a priority
         - `EnemyBehaviorState.cs` - a state machine node: its behavior, the action whose stamina cost entering spends, and outgoing transitions
@@ -316,6 +318,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `DrawEnemyTestHelp.cs` - draws the restart help text along the bottom while an enemy test map is loaded
         - `DrawScittertoothSprite.cs` - draws a Scittertooth's current animation frame
         - `DrawProjectileSprite.cs` - draws a projectile's current animation frame 1:1, mirrored while it flies left
+        - `DrawSpriteParts.cs` - draws an `IMultiPart`'s parts, back to front
       - `Level\`
         - `LoadLevel.cs` - loads a numbered embedded level, then runs `StartLevel`
         - `WarpToRequestedLevel.cs` - loads the requested world, level or enemy test map, if any, and consumes the request

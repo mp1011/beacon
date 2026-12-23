@@ -109,16 +109,17 @@
                     },
                     {
                         "region": "84,84,42,42",
-                        "hitbox": "8,5,29,35",
-                        "weakspot_hitbox": "23,5,8,12",
+                        "hitbox": "8,5,23,35",
+                        "damage_hitbox": "19,1,18,21",
+                        "weakspot_hitbox": "19,1,18,21",
                         "origin": "23,40",
                         "duration": 12
                     },
                     {
                         "region": "126,84,42,42",
-                        "hitbox": "6,5,24,34",
+                        "hitbox": "6,5,21,34",
                         "damage_hitbox": "19,10,14,17",
-                        "weakspot_hitbox": "22,13,9,9",
+                        "weakspot_hitbox": "17,8,17,20",
                         "origin": "19,39"
                     },
                     {

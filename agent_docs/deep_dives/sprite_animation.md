@@ -60,6 +60,7 @@
 
 ## Editing
 - `tools/Beacon.AnimationEditor` edits a sheet's JSON by eye (region, hitbox, damage hitbox, weakspot hitbox, origin); see `animation_editor.md`. Run the tests after saving: it enforces none of the rules above, and the tests do not check hitbox size.
+- `tools/Beacon.SpriteStabilizer` edits the image: it makes the parts of a generated animation that flicker the same pixels in every frame. The hero's `walk` and `idle` were done with it, from `hero.pixels.original.png`; see `sprite_stabilizer.md` before editing those frames by hand.
 
 ## The JawBat
 - `jaw_bat.pixels` (`flying`, `attack`, `hurt`, `dead`) is read by `LoadJawBatSprite`. It mirrors the orc: `JawBat` owns its `ActorSprite`, its box is the shown frame's hitbox, `AdvanceEnemyAnimations` steps it and `DrawJawBatSprite` draws it. Its origin is the centre of its body, not its feet.

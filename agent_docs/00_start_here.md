@@ -30,8 +30,9 @@ Start every session by reading **only**:
 - `src/Beacon.Web/`: browser-wasm host (input, main loop, rendering).
 - `tests/Beacon.Core.Tests/`: xUnit tests, mirroring Core's folder structure.
 - `tests/Beacon.Web.Tests/`: xUnit tests for the web host that need no browser (needs `wasm-tools`).
-- `tools/`: developer tools (`Beacon.PixelSnap`, see `deep_dives/pixel_snap.md`; `Beacon.AnimationEditor`, see `deep_dives/animation_editor.md`; `Beacon.RegionEditor`, see `deep_dives/region_editor.md`; `Beacon.WorldMapEditor`, see `deep_dives/world_map_editor.md`; `Beacon.LightBaker`, which rebuilds the world's light cache, see `deep_dives/beacon_light.md`; `Beacon.TileMaker`, generates tile art and edits tile sheets and their auto tile rules, see `deep_dives/tile_maker.md`; `Beacon.Analyzers`, build-time coding rules, see `deep_dives/architecture_tests.md`).
+- `tools/`: developer tools (`Beacon.PixelSnap`, see `deep_dives/pixel_snap.md`; `Beacon.SpriteStabilizer`, see `deep_dives/sprite_stabilizer.md`; `Beacon.AnimationEditor`, see `deep_dives/animation_editor.md`; `Beacon.RegionEditor`, see `deep_dives/region_editor.md`; `Beacon.WorldMapEditor`, see `deep_dives/world_map_editor.md`; `Beacon.LightBaker`, which rebuilds the world's light cache, see `deep_dives/beacon_light.md`; `Beacon.TileMaker`, generates tile art and edits tile sheets and their auto tile rules, see `deep_dives/tile_maker.md`; `Beacon.Analyzers`, build-time coding rules, see `deep_dives/architecture_tests.md`).
 - `tests/Beacon.PixelSnap.Tests/`: xUnit tests for PixelSnap.
+- `tests/Beacon.SpriteStabilizer.Tests/`: xUnit tests for the sprite stabilizer.
 - `tests/Beacon.Analyzers.Tests/`: xUnit tests for the analyzer.
 - `tests/Beacon.AnimationEditor.Tests/`: xUnit tests for the animation editor (Windows only).
 - `tests/Beacon.RegionEditor.Tests/`: xUnit tests for the region editor (Windows only).
@@ -70,6 +71,7 @@ Start every session by reading **only**:
 | Generate and view the world map, mark regions (World Map Editor) | `agent_docs/deep_dives/world_map_editor.md` |
 | Generate tile art, edit a tile sheet and its auto tile rules (TileMaker) | `agent_docs/deep_dives/tile_maker.md` |
 | Turn AI-generated "pixel art" into true pixel art (PixelSnap tool) | `agent_docs/deep_dives/pixel_snap.md` |
+| Stop a generated animation flickering ("stabilize the orc's idle") | `agent_docs/instructions/high_trust/stabilize-animation.md` |
 | Constructor dependencies, DI registration | `agent_docs/deep_dives/dependency_injection.md` |
 | Game design (world, tiles, light, monsters) | `agent_docs/documentation/design_documents/readme.md` and its subfolders |
 

@@ -5,7 +5,7 @@ The mechanically checkable rules of `agent_docs/03_coding_guidelines.md`, run as
 ## Where
 - `tests/Beacon.Core.Tests/Architecture/ArchitectureRules.cs`: the rule logic, link-compiled into `Beacon.Web.Tests` and `Beacon.PixelSnap.Tests`. Plain reflection and file scans; no library.
 - `CoreCodingGuidelines.cs` / `WebCodingGuidelines.cs` / `PixelSnapCodingGuidelines.cs`: one test per rule, and the exclusion lists with their reasons.
-- `ToolCodingGuidelines.cs`: the rule tests shared by the editors, link-compiled into `Beacon.AnimationEditor.Tests`, `Beacon.RegionEditor.Tests` and `Beacon.TileMaker.Tests`; each derives from it with its own exclusion lists.
+- `ToolCodingGuidelines.cs`: the rule tests shared by the editors, link-compiled into `Beacon.AnimationEditor.Tests`, `Beacon.RegionEditor.Tests`, `Beacon.TileMaker.Tests` and `Beacon.SpriteStabilizer.Tests`; each derives from it with its own exclusion lists.
 - `ArchitectureRuleDetection.cs`: hand-built offenders for the detection that is easy to get wrong.
 - Folder and namespace: not a test. The root `.editorconfig` makes IDE0130 an error and the root `Directory.Build.props` turns on `EnforceCodeStyleInBuild`, so every project in `Beacon.slnx` (src, tools and tests) fails `dotnet build`.
 
