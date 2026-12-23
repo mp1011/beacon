@@ -30,36 +30,6 @@
                 ]
             ]
         },
-        "crouch_attack":
-        {
-            "duration": 3,
-            "cells":
-            [
-                [
-                    {
-                        "region": "0,48,32,48",
-                        "hitbox": "10,18,12,24",
-                        "origin": "16,42"
-                    },
-                    {
-                        "region": "32,48,32,48",
-                        "hitbox": "9,18,12,24",
-                        "origin": "15,42"
-                    },
-                    {
-                        "region": "64,48,34,48",
-                        "hitbox": "6,18,12,24",
-                        "damage_hitbox": "24,27,9,8",
-                        "origin": "12,42"
-                    },
-                    {
-                        "region": "98,48,30,48",
-                        "hitbox": "8,18,12,24",
-                        "origin": "14,42"
-                    }
-                ]
-            ]
-        },
         "turn":
         {
             "duration": 2,

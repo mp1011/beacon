@@ -1,5 +1,5 @@
 ---
-status: In Progress
+status: Done
 ---
 
 # Make the static checks pass again

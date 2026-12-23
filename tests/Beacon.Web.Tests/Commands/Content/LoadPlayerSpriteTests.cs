@@ -16,14 +16,17 @@ public class LoadPlayerSpriteTests
     }
 
     [Fact]
-    public void ThePlayerLoadsBothHeroSheetsWithTheirImagesEmbedded()
+    public void ThePlayerLoadsEveryHeroSheetWithItsImageEmbedded()
     {
         using var provider = new ServiceCollection().AddBeaconCore().AddBeaconWeb().BuildServiceProvider();
 
         provider.GetRequiredService<LoadPlayerSprite>().Execute();
 
         var images = provider.GetRequiredService<ActorSprite>().Sheets.Select(sheet => sheet.Image).ToList();
-        Assert.Equal(expected: ["hero.pixels.png", "hero2.pixels.png"], actual: images);
+        Assert.Equal(
+            expected: ["hero.pixels.png", "hero2.pixels.png", "hero-slash.pixels.png", "hero-crouch-slash.pixels.png"],
+            actual: images
+        );
         var open = provider.GetRequiredService<OpenEmbeddedResource>();
         Assert.All(
             collection: images,
@@ -33,6 +36,19 @@ public class LoadPlayerSpriteTests
                 Assert.True(stream.Length > 0);
             }
         );
+    }
+
+    [Theory]
+    [InlineData(PlayerAnimations.Attack, "hero-slash.pixels.png")]
+    [InlineData(PlayerAnimations.CrouchAttack, "hero-crouch-slash.pixels.png")]
+    public void ThePlayersAttacksAreDrawnFromTheSlashSheets(string animation, string image)
+    {
+        using var provider = new ServiceCollection().AddBeaconCore().AddBeaconWeb().BuildServiceProvider();
+
+        provider.GetRequiredService<LoadPlayerSprite>().Execute();
+
+        var sheet = provider.GetRequiredService<ActorSprite>().SheetOf(animation);
+        Assert.Equal(expected: image, actual: sheet?.Image);
     }
 
     [Fact]

@@ -31,6 +31,12 @@ public sealed record PixelSnapOptions(string InputPath)
     /// <summary>Art pixels per tile side in the output.</summary>
     public int TileSize { get; init; } = DefaultTileSize;
 
+    /// <summary>
+    /// A frame of the same character in the same pose, already at the right size: the art pixel size is chosen so the
+    /// image's first sprite comes out as tall. Null uses <see cref="PixelSize"/> or detects the grid.
+    /// </summary>
+    public SizeReference? Match { get; init; }
+
     /// <summary>Also write the source with the grid drawn over it.</summary>
     public bool Debug { get; init; }
 }

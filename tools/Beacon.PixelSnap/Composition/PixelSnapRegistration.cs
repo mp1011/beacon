@@ -22,6 +22,8 @@ public static class PixelSnapRegistration
             .AddSingleton<FindTileInteriors>()
             .AddSingleton<SnapTileSheet>()
             .AddSingleton<ConvertImage>()
+            .AddSingleton<FindFirstSprite>()
+            .AddSingleton<ConvertMatchedImage>()
             .AddSingleton<ConvertTileSheet>()
             .AddSingleton<FormatTileReport>()
             .AddSingleton<DrawTileOverlay>()

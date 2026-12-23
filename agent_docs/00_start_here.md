@@ -70,7 +70,7 @@ Start every session by reading **only**:
 | Edit a sheet of named regions such as the HUD (Region Editor) | `agent_docs/deep_dives/region_editor.md` |
 | Generate and view the world map, mark regions (World Map Editor) | `agent_docs/deep_dives/world_map_editor.md` |
 | Generate tile art, edit a tile sheet and its auto tile rules (TileMaker) | `agent_docs/deep_dives/tile_maker.md` |
-| Turn AI-generated "pixel art" into true pixel art (PixelSnap tool) | `agent_docs/deep_dives/pixel_snap.md` |
+| Turn AI-generated "pixel art" into true pixel art, or add animations to a character at its size (PixelSnap tool) | `agent_docs/deep_dives/pixel_snap.md` |
 | Stop a generated animation flickering ("stabilize the orc's idle") | `agent_docs/instructions/high_trust/stabilize-animation.md` |
 | Constructor dependencies, DI registration | `agent_docs/deep_dives/dependency_injection.md` |
 | Game design (world, tiles, light, monsters) | `agent_docs/documentation/design_documents/readme.md` and its subfolders |

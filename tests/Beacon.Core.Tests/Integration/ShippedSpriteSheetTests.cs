@@ -9,12 +9,19 @@ public class ShippedSpriteSheetTests
     private static SpriteSheet LoadHero(string name = "hero") =>
         new ParseSpriteSheet().Execute(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, $"{name}.pixels.json")));
 
+    private static SpriteSheet[] HeroSheets() =>
+        [LoadHero(), LoadHero("hero2"), LoadHero("hero-slash"), LoadHero("hero-crouch-slash")];
+
     private static IEnumerable<SpriteFrame> EveryFrame() =>
-        new[] { LoadHero(), LoadHero("hero2") }.SelectMany(sheet => sheet.Animations.Values).SelectMany(v => v[0]);
+        HeroSheets().SelectMany(sheet => sheet.Animations.Values).SelectMany(v => v[0]);
 
     [Fact]
-    public void TheTwoSheetsNeverRepeatAnAnimationName() =>
-        Assert.Empty(LoadHero("hero2").Animations.Keys.Intersect(LoadHero().Animations.Keys));
+    public void TheHeroSheetsNeverRepeatAnAnimationName()
+    {
+        var names = HeroSheets().SelectMany(sheet => sheet.Animations.Keys).ToList();
+
+        Assert.Equal(expected: names.Distinct(), actual: names);
+    }
 
     [Theory]
     [InlineData(PlayerAnimations.Idle)]
@@ -23,7 +30,7 @@ public class ShippedSpriteSheetTests
     [InlineData(PlayerAnimations.CrouchAttack)]
     [InlineData(PlayerAnimations.Turn)]
     public void TheSheetsHaveFramesForEachAnimationThePlayerPlays(string animation) =>
-        Assert.NotEmpty(new ActorSprite { Sheets = [LoadHero(), LoadHero("hero2")] }.FramesOf(animation));
+        Assert.NotEmpty(new ActorSprite { Sheets = HeroSheets() }.FramesOf(animation));
 
     [Fact]
     public void EveryHeroFrameHasAHitboxInsideItsRegion()
@@ -40,7 +47,7 @@ public class ShippedSpriteSheetTests
     [InlineData(PlayerAnimations.CrouchAttack)]
     public void AnAttackHasASwordHitboxInsideItsRegion(string animation)
     {
-        var frames = new ActorSprite { Sheets = [LoadHero(), LoadHero("hero2")] }.FramesOf(animation);
+        var frames = new ActorSprite { Sheets = HeroSheets() }.FramesOf(animation);
 
         var swords = frames.Where(f => f.DamageHitbox is not null).ToList();
 

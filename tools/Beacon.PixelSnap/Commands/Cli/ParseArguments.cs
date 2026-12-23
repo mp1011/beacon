@@ -12,6 +12,12 @@ public sealed class ParseArguments
         Options:
           --pixel-size <n>       Art pixel size in source pixels (2..64, may be fractional). Default: detected.
           --offset <x>,<y>       Grid offset in source pixels. Default: detected.
+          --match <image>        A finished sheet of the same character: picks the pixel size that draws the first
+                                 sprite as tall as the one in --match-region. Use it to add animations to an existing
+                                 character. Not with --pixel-size or --tiles.
+          --match-region <x>,<y>,<w>,<h>
+                                 The frame of that sheet to match. It must hold the pose of the image's first sprite:
+                                 match a crouch with a crouch, not with a standing frame.
           --colors <auto|0|n>    Palette size (n up to 256). auto (default): smallest within --tolerance;
                                  0: no palette reduction.
           --tolerance <n>        RMS color error allowed by --colors auto (0..255). Default: 8.
@@ -32,6 +38,8 @@ public sealed class ParseArguments
     public ParsedArguments Execute(IReadOnlyList<string> args)
     {
         string? path = null;
+        string? matchPath = null;
+        PixelRegion? matchRegion = null;
         var hasTileSize = false;
         var options = new PixelSnapOptions("");
         for (var i = 0; i < args.Count; i++)
@@ -73,6 +81,12 @@ public sealed class ParseArguments
                 case "--offset" when value.Split(',') is [var x, var y] && Number(x) is >= 0 and var ox && Number(y) is >= 0 and var oy:
                     options = options with { OffsetX = ox, OffsetY = oy };
                     break;
+                case "--match":
+                    matchPath = value;
+                    break;
+                case "--match-region" when Region(value) is { } region:
+                    matchRegion = region;
+                    break;
                 case "--colors" when value == "auto":
                     options = options with { Colors = null };
                     break;
@@ -104,7 +118,7 @@ public sealed class ParseArguments
                     hasTileSize = true;
                     break;
                 case "--pixel-size" or "--offset" or "--colors" or "--tolerance" or "--alpha-threshold"
-                    or "--tiles" or "--tile-size":
+                    or "--tiles" or "--tile-size" or "--match-region":
                     return Fail($"Bad value for {arg}: '{value}'.");
                 default:
                     return Fail($"Unknown option {arg}.");
@@ -114,6 +128,21 @@ public sealed class ParseArguments
         if (options.Tiles is not null && (options.PixelSize is not null || options.OffsetX is not null))
         {
             return Fail("--tiles finds each tile's grid itself; drop --pixel-size and --offset.");
+        }
+
+        if (matchPath is not null && (options.PixelSize is not null || options.Tiles is not null))
+        {
+            return Fail("--match finds the pixel size itself; drop --pixel-size and --tiles.");
+        }
+
+        if (matchPath is null != matchRegion is null)
+        {
+            return Fail("--match and --match-region go together: name the frame that holds the same pose.");
+        }
+
+        if (matchPath is not null && matchRegion is not null)
+        {
+            options = options with { Match = new SizeReference(matchPath, matchRegion) };
         }
 
         if (options.Tiles is null && hasTileSize)
@@ -126,6 +155,25 @@ public sealed class ParseArguments
             Error: null
         );
     }
+
+    /// <summary>A region of at least one pixel, written <c>x,y,width,height</c>, or null.</summary>
+    private static PixelRegion? Region(string text) =>
+        text.Split(',') is [var x, var y, var width, var height]
+        && Coordinate(x) is { } left && Coordinate(y) is { } top
+        && Coordinate(width) is > 0 and var across && Coordinate(height) is > 0 and var down
+            ? new PixelRegion(X: left, Y: top, Width: across, Height: down)
+            : null;
+
+    /// <summary>A whole number from 0 to <see cref="ushort.MaxValue"/>, or null.</summary>
+    private static int? Coordinate(string text) =>
+        ushort.TryParse(
+            s: text,
+            NumberStyles.None,
+            provider: CultureInfo.InvariantCulture,
+            result: out var value
+        )
+            ? value
+            : null;
 
     /// <summary>A whole number from 1 to <see cref="MaxTiles"/>, or null.</summary>
     private static int? Count(string text) =>

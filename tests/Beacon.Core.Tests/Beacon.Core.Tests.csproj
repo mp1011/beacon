@@ -29,6 +29,8 @@
     <Content Include="..\..\src\Content\beacon.pixels.json" Link="beacon.pixels.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\src\Content\scittertooth.pixels.json" Link="scittertooth.pixels.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\src\Content\hero2.pixels.json" Link="hero2.pixels.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\src\Content\hero-slash.pixels.json" Link="hero-slash.pixels.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\src\Content\hero-crouch-slash.pixels.json" Link="hero-crouch-slash.pixels.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

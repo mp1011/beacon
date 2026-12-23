@@ -325,7 +325,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `LoadWorld.cs` - loads the tile sheets and the embedded world with its precomputed light, then starts it at the first Beacon
         - `LoadEnemyTestMap.cs` - loads the enemy test map of a named enemy type, then runs `StartLevel`
       - `Content\`
-        - `LoadPlayerSprite.cs` - reads the embedded `hero` and `hero2` sheet JSON into the player's `ActorSprite`
+        - `LoadPlayerSprite.cs` - reads the embedded hero sheets' JSON into the player's `ActorSprite`
         - `OpenEmbeddedResource.cs` - opens a file embedded in the web build (levels, sprite sheets)
         - `LoadHudSheet.cs` - reads the embedded `hud.pixels.json` into the HUD sheet
         - `LoadBeaconSprite.cs` - reads the embedded Beacon sheet's JSON
@@ -368,7 +368,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
     - `hero.png` - 8x upscaled hero sheet (1024x1536); source for `hero.pixels.png`, not used by the game
     - `hero.pixels.json` - frame data (region, hitboxes, origin) for `hero.pixels.png`, by animation
     - `hero.pixels.png` - the hero sprite sheet at true pixel size (4x4 grid of 32x48 cells), embedded by the web build
-    - `hero2.pixels.json` - frame data for `hero2.pixels.png`: crouch, crouch_attack, turn, hurt
+    - `hero2.pixels.json` - frame data for `hero2.pixels.png`: crouch, turn, hurt
     - `hero2.pixels.png` - the second hero sprite sheet at true pixel size, embedded by the web build
     - `hero2.png` - upscale of the second hero sheet, not used by the game
     - `orc.pixels.json` - frame data for `orc.pixels.png`: idle, walk, attack, hurt
@@ -422,4 +422,10 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
     - `scittertooth.pixels.png` - scittertooth enemy pixel source sheet
     - `sky.pixels.json` - sky tile descriptions (per-cell JSON)
     - `sky.pixels.png` - sky pixel source sheet
+    - `beacon.pixels.original.png` - copy of the beacon sheet from before stabilizing
+    - `beacon.pixels.stabilize.json` - sprite stabilizer recipe for the beacon sheet
+    - `hero.pixels.original.png` - copy of the hero sheet from before stabilizing
+    - `hero.pixels.stabilize.json` - sprite stabilizer recipe for the hero sheet
+    - `hero2.pixels.original.png` - copy of the hero2 sheet from before stabilizing
+    - `hero2.pixels.stabilize.json` - sprite stabilizer recipe for the hero2 sheet
 <!-- END GENERATED FILE LISTING -->

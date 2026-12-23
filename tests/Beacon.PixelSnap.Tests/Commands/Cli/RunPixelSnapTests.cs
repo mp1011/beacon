@@ -126,6 +126,96 @@ public class RunPixelSnapTests : IDisposable
         Assert.False(File.Exists(Path.Combine(_directory, "sheet.pixels.png")));
     }
 
+    private static readonly PixelRegion StandingFrame = new(X: 0, Y: 0, Width: 16, Height: 30);
+    private static readonly PixelRegion CrouchingFrame = new(X: 16, Y: 0, Width: 16, Height: 30);
+
+    /// <summary>A sheet with a standing and a crouching frame, and a source image of a new crouch on a finer grid.</summary>
+    private (string Source, string Sheet) WriteCharacter()
+    {
+        var sheet = new RgbaImage(width: 32, height: 30);
+        Paste(sheet, frame: SyntheticArt.Art(width: 16, height: 30, seed: 1), region: StandingFrame);
+        Paste(sheet, frame: SyntheticArt.Art(width: 16, height: 22, seed: 2), region: CrouchingFrame);
+        var sheetPath = Path.Combine(_directory, "hero.pixels.png");
+        new SaveRgbaImage().Execute(image: sheet, path: sheetPath);
+
+        var source = Path.Combine(_directory, "slash.png");
+        var crouch = SyntheticArt.Art(width: 40, height: 46, seed: 3);
+        new SaveRgbaImage().Execute(image: SyntheticArt.Upscale(art: crouch, pixelSize: 5), path: source);
+        return (source, sheetPath);
+    }
+
+    private static void Paste(RgbaImage sheet, RgbaImage frame, PixelRegion region)
+    {
+        for (var y = 0; y < frame.Height; y++)
+        {
+            for (var x = 0; x < frame.Width; x++)
+            {
+                sheet[region.X + x, region.Y + y] = frame[x, y];
+            }
+        }
+    }
+
+    private int WrittenSpriteHeight()
+    {
+        var written = new LoadRgbaImage().Execute(Path.Combine(_directory, "slash.pixels.png"));
+        return Enumerable.Range(start: 0, count: written.Height)
+            .Count(y => Enumerable.Range(start: 0, count: written.Width).Any(x => written[x, y].A != 0));
+    }
+
+    [Fact]
+    public void Matching_draws_the_sprite_as_tall_as_the_frame_with_the_same_pose()
+    {
+        var (source, sheet) = WriteCharacter();
+
+        Run(new PixelSnapOptions(source));
+        var unmatched = WrittenSpriteHeight();
+        var (code, output, _) = Run(
+            new PixelSnapOptions(source) { Match = new SizeReference(Path: sheet, Region: CrouchingFrame) });
+
+        // The border around the art is transparent, so a sprite is 2 shorter than its frame.
+        Assert.Equal(expected: 44, actual: unmatched);
+        Assert.Equal(expected: 0, actual: code);
+        Assert.Equal(expected: 20, actual: WrittenSpriteHeight());
+        Assert.Contains(expectedSubstring: "16,0,16,30", actualString: output);
+    }
+
+    [Fact]
+    public void A_missing_sheet_to_match_returns_1_and_writes_nothing()
+    {
+        var gone = Path.Combine(_directory, "gone.png");
+
+        AssertNotMatched(match: new SizeReference(Path: gone, Region: CrouchingFrame), because: "gone.png");
+    }
+
+    [Fact]
+    public void A_match_region_outside_the_sheet_returns_1_and_writes_nothing() => AssertNotMatched(
+        match: new SizeReference(
+            Path: WriteCharacter().Sheet,
+            Region: new PixelRegion(X: 0, Y: 0, Width: 500, Height: 8)
+        ),
+        because: "0,0,500,8"
+    );
+
+    [Fact]
+    public void An_empty_match_region_returns_1_and_writes_nothing() => AssertNotMatched(
+        match: new SizeReference(
+            Path: WriteCharacter().Sheet,
+            Region: new PixelRegion(X: 17, Y: 23, Width: 8, Height: 6)
+        ),
+        because: "empty"
+    );
+
+    private void AssertNotMatched(SizeReference match, string because)
+    {
+        var (source, _) = WriteCharacter();
+
+        var (code, _, error) = Run(new PixelSnapOptions(source) { Match = match });
+
+        Assert.Equal(expected: 1, actual: code);
+        Assert.Contains(expectedSubstring: because, actualString: error);
+        Assert.False(File.Exists(Path.Combine(_directory, "slash.pixels.png")));
+    }
+
     [Fact]
     public void A_missing_image_returns_1_with_a_message()
     {

@@ -110,7 +110,6 @@
                     {
                         "region": "84,84,42,42",
                         "hitbox": "8,5,23,35",
-                        "damage_hitbox": "19,1,18,21",
                         "weakspot_hitbox": "19,1,18,21",
                         "origin": "23,40",
                         "duration": 12

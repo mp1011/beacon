@@ -45,6 +45,23 @@ public class ParseArgumentsTests
         );
     }
 
+    [Fact]
+    public void Reads_the_size_matching_options()
+    {
+        var parsed = _sut.Execute(["slash.png", "--match", "hero.pixels.png", "--match-region", "2,11,28,20"]);
+
+        Assert.Equal(
+            expected: new PixelSnapOptions("slash.png")
+            {
+                Match = new SizeReference(
+                    Path: "hero.pixels.png",
+                    Region: new PixelRegion(X: 2, Y: 11, Width: 28, Height: 20)
+                ),
+            },
+            actual: parsed.Options
+        );
+    }
+
     [Theory]
     [InlineData("auto", null)]
     [InlineData("0", 0)]
@@ -82,6 +99,14 @@ public class ParseArgumentsTests
     [InlineData("hero.png --tile-size 16")]
     [InlineData("hero.png --tiles 8x8 --pixel-size 8")]
     [InlineData("hero.png --offset 1,1 --tiles 8x8")]
+    [InlineData("hero.png --match")]
+    [InlineData("hero.png --match idle.png")]
+    [InlineData("hero.png --match idle.png --match-region 0,0,8,8 --pixel-size 8")]
+    [InlineData("hero.png --match idle.png --match-region 0,0,8,8 --tiles 8x8")]
+    [InlineData("hero.png --match-region 0,0,8,8")]
+    [InlineData("hero.png --match idle.png --match-region 0,0,8")]
+    [InlineData("hero.png --match idle.png --match-region 0,0,0,8")]
+    [InlineData("hero.png --match idle.png --match-region -1,0,8,8")]
     public void Bad_arguments_give_an_error(string args)
     {
         var parsed = _sut.Execute(args.Split(separator: ' ', StringSplitOptions.RemoveEmptyEntries));

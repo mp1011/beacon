@@ -1,12 +1,13 @@
 namespace Beacon.PixelSnap.Commands.Cli;
 
 /// <summary>
-/// One run: load, convert, report. Returns the exit code: 0, or 1 when the image cannot be read or written, or does
-/// not hold the requested tile layout.
+/// One run: load, convert, report. Returns the exit code: 0, or 1 when the image cannot be read or written, does
+/// not hold the requested tile layout, or cannot be matched to the reference sheet.
 /// </summary>
 public sealed class RunPixelSnap(
     LoadRgbaImage loadRgbaImage,
     ConvertImage convertImage,
+    ConvertMatchedImage convertMatchedImage,
     ConvertTileSheet convertTileSheet)
 {
     public int Execute(PixelSnapOptions options, TextWriter output, TextWriter error)
@@ -26,9 +27,12 @@ public sealed class RunPixelSnap(
         Conversion conversion;
         try
         {
-            conversion = options.Tiles is null
-                ? convertImage.Execute(source, options)
-                : convertTileSheet.Execute(source, options);
+            conversion = options switch
+            {
+                { Tiles: not null } => convertTileSheet.Execute(source, options),
+                { Match: { } match } => convertMatchedImage.Execute(source, match, options),
+                _ => convertImage.Execute(source, options),
+            };
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {

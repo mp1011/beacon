@@ -1,12 +1,14 @@
 global using Beacon.PixelSnap.Commands.Cli;
 global using Beacon.PixelSnap.Commands.Grid;
 global using Beacon.PixelSnap.Commands.Images;
+global using Beacon.PixelSnap.Commands.Matching;
 global using Beacon.PixelSnap.Commands.Palette;
 global using Beacon.PixelSnap.Commands.Sampling;
 global using Beacon.PixelSnap.Commands.Tiles;
 global using Beacon.PixelSnap.Composition;
 global using Beacon.PixelSnap.Models.Grid;
 global using Beacon.PixelSnap.Models.Images;
+global using Beacon.PixelSnap.Models.Matching;
 global using Beacon.PixelSnap.Models.Options;
 global using Beacon.PixelSnap.Models.Snapping;
 global using Beacon.PixelSnap.Models.Tiles;
