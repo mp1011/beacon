@@ -1,6 +1,6 @@
 ---
 status: Done
-subtask_of: plans/december_2026/editor_secondary_regions/plan.md
+subtask_of: plans/december_2026/tools/editor_secondary_regions/plan.md
 ---
 
 # Secondary Regions mode: draw, edit and save

@@ -1,6 +1,6 @@
 ---
 status: Done
-subtask_of: plans/december_2026/light_viewer/plan.md
+subtask_of: plans/december_2026/tools/light_viewer/plan.md
 ---
 
 # GOAL

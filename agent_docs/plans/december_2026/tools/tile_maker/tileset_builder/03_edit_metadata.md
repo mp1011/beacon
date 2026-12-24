@@ -1,6 +1,6 @@
 ---
 status: Done
-subtask_of: plans/december_2026/tile_maker/tileset_builder/plan.md
+subtask_of: plans/december_2026/tools/tile_maker/tileset_builder/plan.md
 ---
 
 # Edit selected tile metadata
