@@ -38,7 +38,11 @@ public sealed class OpenWorldTests : IDisposable
         var region = new WorldRegion(Name: "sky", Bounds: bounds, Layer: layer);
         File.WriteAllBytes(
             path: Path.Combine(folder, "sky.secondary"),
-            bytes: new WriteSecondaryRegion().Execute(region, sheets: ["tiles"], tileAt: (_, _) => 0)
+            bytes: new WriteSecondaryRegion().Execute(
+                region,
+                sheets: ["tiles"],
+                tiles: new Dictionary<TileCoordinate, int>()
+            )
         );
         var state = new EditorState();
         using var images = new WorldImages();
@@ -396,7 +400,7 @@ public sealed class OpenWorldTests : IDisposable
             bytes: new WriteSecondaryRegion().Execute(
                 new WorldRegion(Name: "sky", Bounds: bounds, Layer: new SecondaryLayer()),
                 sheets: file == "sky.secondary" ? ["gone"] : ["tiles"],
-                tileAt: (_, _) => 0
+                tiles: new Dictionary<TileCoordinate, int>()
             )
         );
         using var images = new WorldImages();

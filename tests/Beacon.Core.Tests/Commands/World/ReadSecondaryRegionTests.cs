@@ -4,18 +4,17 @@ public class ReadSecondaryRegionTests
 {
     private static readonly Rectangle Square = new(x: 0, y: 0, width: 16, height: 16);
 
-    private static int Sparse(int x, int y) => (x, y) switch
+    private static readonly Dictionary<TileCoordinate, int> Sparse = new()
     {
-        (3, 2) => 7,
-        (5, 4) => 9,
-        _ => 0,
+        [new(X: 3, Y: 2)] = 7,
+        [new(X: 5, Y: 4)] = 9,
     };
 
     private static byte[] Write(Rectangle bounds, SecondaryLayer? layer = null) =>
         new WriteSecondaryRegion().Execute(
             new WorldRegion(Name: "hills", Bounds: bounds, Layer: layer ?? new SecondaryLayer()),
             sheets: ["tiles"],
-            tileAt: Sparse
+            tiles: Sparse
         );
 
     private static SecondaryRegionTiles Read(byte[] bytes) => new ReadSecondaryRegion().Execute(bytes);
@@ -34,38 +33,28 @@ public class ReadSecondaryRegionTests
         Assert.Equal(expected: "tiles", actual: read.Sheets[0]);
     }
 
-    [Fact]
-    public void ReadsBackAMaskOverTheFullBounds()
-    {
-        var bounds = new Rectangle(x: -3, y: 2, width: 9, height: 5);
-        var bytes = new WriteSecondaryRegion().Execute(
+    private static byte[] Masked(Rectangle bounds, params TileCoordinate[] mask) =>
+        new WriteSecondaryRegion().Execute(
             new WorldRegion(Name: "hills", Bounds: bounds, Layer: new SecondaryLayer()),
             sheets: ["tiles"],
-            tileAt: Sparse,
-            maskAt: (x, y) => (x + y) % 3 == 0
+            tiles: Sparse,
+            mask: mask.ToHashSet()
         );
 
-        var read = Read(bytes);
+    [Fact]
+    public void ReadsBackTheMaskedTilesInsideTheBounds()
+    {
+        var bounds = new Rectangle(x: -3, y: 2, width: 9, height: 5);
 
-        Assert.NotNull(read.Mask);
-        for (var x = 0; x < bounds.Width; x++)
-        {
-            for (var y = 0; y < bounds.Height; y++)
-            {
-                Assert.Equal(expected: (x + bounds.X + y + bounds.Y) % 3 == 0, actual: read.Mask[x, y]);
-            }
-        }
+        var read = Read(Masked(bounds, new(X: -3, Y: 2), new(X: 5, Y: 6), new(X: 6, Y: 6)));
+
+        Assert.Equal(expected: [new(X: -3, Y: 2), new(X: 5, Y: 6)], actual: read.Mask!.OrderBy(tile => tile.X));
     }
 
     [Fact]
     public void AMaskOfNothingIsNotSavedAndReadsBackAsNone()
     {
-        var withNone = new WriteSecondaryRegion().Execute(
-            new WorldRegion(Name: "hills", Bounds: Square, Layer: new SecondaryLayer()),
-            sheets: ["tiles"],
-            tileAt: Sparse,
-            maskAt: (_, _) => false
-        );
+        var withNone = Masked(Square);
 
         Assert.Equal(expected: Write(Square), actual: withNone);
         Assert.Null(Read(withNone).Mask);
@@ -74,30 +63,61 @@ public class ReadSecondaryRegionTests
     [Fact]
     public void RefusesAMaskCutShort()
     {
-        var bytes = new WriteSecondaryRegion().Execute(
-            new WorldRegion(Name: "hills", Bounds: Square, Layer: new SecondaryLayer()),
-            sheets: ["tiles"],
-            tileAt: Sparse,
-            maskAt: (_, _) => true
-        );
+        var bytes = Masked(Square, new TileCoordinate(X: 1, Y: 1));
 
         Assert.Throws<FormatException>(() => Read(bytes[..^1]));
     }
 
     [Fact]
-    public void RebuildsTheFullMapWithTilesWhereTheyWere()
+    public void RefusesAMaskedTileOutsideTheBounds()
+    {
+        var bytes = Masked(Square, new TileCoordinate(X: 1, Y: 1));
+        bytes[^2] = (byte)Square.Height;
+
+        Assert.Throws<FormatException>(() => Read(bytes));
+    }
+
+    [Fact]
+    public void StoresOnlyTheRectangleOfPaintedTiles()
     {
         var read = Read(Write(new Rectangle(x: 0, y: 0, width: 10, height: 8)));
 
-        Assert.Equal(expected: 10, actual: read.Tiles.GetLength(0));
-        Assert.Equal(expected: 8, actual: read.Tiles.GetLength(1));
-        for (var x = 0; x < 10; x++)
-        {
-            for (var y = 0; y < 8; y++)
-            {
-                Assert.Equal(expected: Sparse(x: x, y: y), actual: read.Tiles[x, y]);
-            }
-        }
+        Assert.Equal(expected: new TileCoordinate(X: 3, Y: 2), actual: read.TileOrigin);
+        Assert.Equal(expected: (3, 3), actual: (read.Tiles.GetLength(0), read.Tiles.GetLength(1)));
+        Assert.Equal(expected: 7, actual: read.Tiles[0, 0]);
+        Assert.Equal(expected: 9, actual: read.Tiles[2, 2]);
+    }
+
+    [Fact]
+    public void ReadsBackTheLargestRegionWithoutStoringItsArea()
+    {
+        const int size = CheckWorldRegionPlacement.MaxSecondarySize;
+        var bounds = new Rectangle(x: -100, y: -100, width: size, height: size);
+        var corner = new TileCoordinate(X: size - 101, Y: size - 101);
+
+        var bytes = Masked(bounds, corner);
+        var read = Read(bytes);
+
+        Assert.True(bytes.Length < 100);
+        Assert.Equal(expected: bounds, actual: read.Region.Bounds);
+        Assert.Equal(expected: [corner], actual: read.Mask!);
+    }
+
+    [Fact]
+    public void RefusesStoredTilesWiderThanAMainRegion()
+    {
+        var bounds = new Rectangle(x: 0, y: 0, width: 1000, height: 16);
+        var bytes = new WriteSecondaryRegion().Execute(
+            new WorldRegion(Name: "hills", Bounds: bounds, Layer: new SecondaryLayer()),
+            sheets: ["tiles"],
+            tiles: new Dictionary<TileCoordinate, int> { [new(X: 0, Y: 0)] = 7 }
+        );
+        // The stored width sits before the stored height and the one tile.
+        BitConverter.GetBytes((ushort)(TileRegion.MaxSize + 1)).CopyTo(array: bytes, index: bytes.Length - 6);
+
+        var error = Assert.Throws<FormatException>(() => Read([.. bytes, .. new byte[TileRegion.MaxSize * 2]]));
+
+        Assert.Contains(expectedSubstring: "on a side", actualString: error.Message);
     }
 
     [Fact]
@@ -130,13 +150,6 @@ public class ReadSecondaryRegionTests
     [Fact]
     public void RejectsAnOverlongFile() => Assert.Throws<FormatException>(() => Read([.. Write(Square), 0]));
 
-    private static int Mixed(int x, int y) => (x, y) switch
-    {
-        (3, 2) => TileId.Pack(slot: 0, cell: 7),
-        (5, 4) => TileId.Pack(slot: 2, cell: 9),
-        _ => 0,
-    };
-
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -146,17 +159,21 @@ public class ReadSecondaryRegionTests
         var bytes = new WriteSecondaryRegion().Execute(
             new WorldRegion(Name: "hills", Bounds: bounds, Layer: new SecondaryLayer()),
             sheets: ["tiles", "unused", "temple"],
-            tileAt: (x, y) => Mixed(x: x - bounds.X, y: y - bounds.Y),
-            maskAt: masked ? (x, y) => (x + y) % 2 == 0 : null
+            tiles: new Dictionary<TileCoordinate, int>
+            {
+                [new(X: 0, Y: 4)] = TileId.Pack(slot: 0, cell: 7),
+                [new(X: 2, Y: 6)] = TileId.Pack(slot: 2, cell: 9),
+            },
+            mask: masked ? new HashSet<TileCoordinate> { new(X: -2, Y: 2) } : null
         );
 
         var read = Read(bytes);
 
         Assert.Equal(expected: ["tiles", "unused", "temple"], actual: read.Sheets);
         Assert.Equal(expected: ["tiles", "unused", "temple"], actual: read.Region.TileSets);
-        Assert.Equal(expected: TileId.Pack(slot: 2, cell: 9), actual: read.Tiles[5, 4]);
+        Assert.Equal(expected: TileId.Pack(slot: 2, cell: 9), actual: read.Tiles[2, 2]);
         Assert.Equal(expected: masked, actual: read.Mask is not null);
-        Assert.True(!masked || read.Mask![1, 0]);
+        Assert.True(!masked || read.Mask!.Contains(new TileCoordinate(X: -2, Y: 2)));
     }
 
     /// <summary>The layout of versions 1 and 2, whose one sheet name sits before the stored rectangle.</summary>
@@ -203,10 +220,27 @@ public class ReadSecondaryRegionTests
         var read = Read(Old((ushort)version, mask));
 
         Assert.Equal(expected: ["rock"], actual: read.Sheets);
-        Assert.Equal(expected: 3, actual: read.Tiles[1, 1]);
-        Assert.Equal(expected: 4, actual: read.Tiles[2, 1]);
-        Assert.Equal(expected: mask, actual: read.Mask is not null);
-        Assert.Equal(expected: mask, actual: read.Mask?[0, 0] ?? mask);
+        Assert.Equal(expected: new TileCoordinate(X: 1, Y: 1), actual: read.TileOrigin);
+        Assert.Equal(expected: 3, actual: read.Tiles[0, 0]);
+        Assert.Equal(expected: 4, actual: read.Tiles[1, 0]);
+        TileCoordinate[] expected = mask ? [new(X: 0, Y: 0), new(X: 2, Y: 0)] : [];
+        Assert.Equal(expected: expected, actual: (read.Mask ?? new HashSet<TileCoordinate>()).OrderBy(tile => tile.X));
+    }
+
+    [Fact]
+    public void ReadsVersionThreeWithItsMaskOfOneBitPerTile()
+    {
+        // Without a mask, version 3 has the layout of version 4. The flag follows the bounds and the one sheet name.
+        var bytes = Write(Square);
+        bytes[4] = 3;
+        bytes[4 + 2 + 6 + 4 + 16 + 1 + 12 + 1 + 6] = 1;
+        var bitmap = new byte[Square.Width * Square.Height / 8];
+        bitmap[0] = 0b101;
+
+        var read = Read([.. bytes, .. bitmap]);
+
+        Assert.Equal(expected: 7, actual: read.Tiles[0, 0]);
+        Assert.Equal(expected: [new(X: 0, Y: 0), new(X: 2, Y: 0)], actual: read.Mask!.OrderBy(tile => tile.X));
     }
 
     [Fact]
@@ -216,7 +250,7 @@ public class ReadSecondaryRegionTests
         var past = new WriteSecondaryRegion().Execute(
             region,
             sheets: ["tiles"],
-            tileAt: (x, y) => (x, y) == (1, 1) ? TileId.Pack(slot: 1, cell: 1) : 0
+            tiles: new Dictionary<TileCoordinate, int> { [new(X: 1, Y: 1)] = TileId.Pack(slot: 1, cell: 1) }
         );
         var unknown = Write(Square);
         unknown[4] = 9;

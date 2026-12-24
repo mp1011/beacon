@@ -1,12 +1,12 @@
 {
-  "seed": 523027464,
+  "seed": 1421128438,
   "width": 2048,
   "topY": -320,
   "bottomY": 512,
   "highestY": -260,
-  "lowestY": 160,
+  "lowestY": 360,
   "mountainWidthMin": 80,
-  "mountainWidthMax": 500,
+  "mountainWidthMax": 1000,
   "peakSharpness": 1.0,
   "roughness": 0.5,
   "maxStep": 4

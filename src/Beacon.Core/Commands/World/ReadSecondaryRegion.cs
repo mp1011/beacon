@@ -1,8 +1,9 @@
 namespace Beacon.Core.Commands.World;
 
 /// <summary>
-/// Reads the bytes <see cref="WriteSecondaryRegion"/> writes, rebuilding the tiles over the region's full bounds. Throws
-/// <see cref="FormatException"/> for another magic or version, a layer Order of 0, stored tiles outside the bounds, and a
+/// Reads the bytes <see cref="WriteSecondaryRegion"/> writes, and the older versions. Throws
+/// <see cref="FormatException"/> for another magic or version, a layer Order of 0, stored tiles outside the bounds or
+/// more than <see cref="TileRegion.MaxSize"/> on a side, a masked tile outside the bounds, and a
 /// file shorter or longer than its header says.
 /// </summary>
 public sealed class ReadSecondaryRegion
@@ -21,7 +22,7 @@ public sealed class ReadSecondaryRegion
             }
 
             var version = reader.ReadUInt16();
-            if (version is not (WriteSecondaryRegion.Version or WriteSecondaryRegion.MaskVersion or WriteSecondaryRegion.SheetsVersion))
+            if (version is < WriteSecondaryRegion.Version or > WriteSecondaryRegion.MaskListVersion)
             {
                 throw new FormatException($"Secondary region version {version} is not supported.");
             }
@@ -37,11 +38,11 @@ public sealed class ReadSecondaryRegion
                 width: reader.ReadUInt16(),
                 height: reader.ReadUInt16()
             );
-            List<string> sheets = version == WriteSecondaryRegion.SheetsVersion
+            List<string> sheets = version >= WriteSecondaryRegion.SheetsVersion
                 ? WriteRegionTileMap.ReadSheets(reader)
                 : [Encoding.UTF8.GetString(reader.ReadBytes(reader.ReadByte()))];
 
-            // Versions 1 and 2 tell by the version whether a mask follows; version 3 says so.
+            // Versions 1 and 2 tell by the version whether a mask follows; later ones say so.
             var hasMask = version switch
             {
                 WriteSecondaryRegion.Version => false,
@@ -73,38 +74,38 @@ public sealed class ReadSecondaryRegion
                 throw new FormatException("The stored tiles are not inside the region's bounds.");
             }
 
-            // Checked before the tiles are allocated, as a damaged header can ask for billions.
-            var maskBytes = hasMask ? (bounds.Width * bounds.Height + 7) / 8 : 0;
-            if (stream.Length - stream.Position != 2L * stored.Width * stored.Height + maskBytes)
+            if (stored.Width > TileRegion.MaxSize || stored.Height > TileRegion.MaxSize)
+            {
+                throw new FormatException(
+                    $"The stored tiles are {stored.Width}x{stored.Height}, more than {TileRegion.MaxSize} on a side."
+                );
+            }
+
+            // Lengths are checked before anything is allocated, as a damaged header can ask for billions.
+            var listsMask = version >= WriteSecondaryRegion.MaskListVersion;
+            var bitmapBytes = hasMask && !listsMask ? ((long)bounds.Width * bounds.Height + 7) / 8 : 0;
+            var rest = stream.Length - stream.Position - 2L * stored.Width * stored.Height;
+            if (hasMask && listsMask ? rest < 4 : rest != bitmapBytes)
             {
                 throw new FormatException($"The file does not hold exactly {stored.Width} x {stored.Height} tiles.");
             }
 
-            var tiles = new int[bounds.Width, bounds.Height];
+            var tiles = new int[stored.Width, stored.Height];
             for (var y = 0; y < stored.Height; y++)
             {
                 for (var x = 0; x < stored.Width; x++)
                 {
                     var number = (int)reader.ReadUInt16();
                     WriteRegionTileMap.CheckTile(number, sheetCount: sheets.Count);
-                    tiles[stored.X - bounds.X + x, stored.Y - bounds.Y + y] = number;
+                    tiles[x, y] = number;
                 }
             }
 
-            bool[,]? mask = null;
-            if (maskBytes > 0)
-            {
-                var packed = reader.ReadBytes(maskBytes);
-                mask = new bool[bounds.Width, bounds.Height];
-                for (var y = 0; y < bounds.Height; y++)
-                {
-                    for (var x = 0; x < bounds.Width; x++)
-                    {
-                        var bit = y * bounds.Width + x;
-                        mask[x, y] = (packed[bit / 8] & (1 << (bit % 8))) != 0;
-                    }
-                }
-            }
+            var mask = !hasMask
+                ? null
+                : listsMask
+                    ? ReadMaskList(reader, bounds)
+                    : ReadMaskBitmap(reader, bounds, length: (int)bitmapBytes);
 
             var layer = new SecondaryLayer(
                 Order: order,
@@ -116,6 +117,7 @@ public sealed class ReadSecondaryRegion
             return new SecondaryRegionTiles(
                 Region: new WorldRegion(name, bounds, layer, TileSets: sheets),
                 Sheets: sheets,
+                TileOrigin: new TileCoordinate(X: stored.X, Y: stored.Y),
                 Tiles: tiles,
                 Mask: mask
             );
@@ -124,5 +126,50 @@ public sealed class ReadSecondaryRegion
         {
             throw new FormatException(message: "The file ends inside its header.", innerException: exception);
         }
+    }
+
+    private static HashSet<TileCoordinate> ReadMaskList(BinaryReader reader, Rectangle bounds)
+    {
+        var count = reader.ReadInt32();
+        var left = reader.BaseStream.Length - reader.BaseStream.Position;
+        if (count < 0 || left != 4L * count)
+        {
+            throw new FormatException("The file does not hold exactly the masked tiles it counts.");
+        }
+
+        var mask = new HashSet<TileCoordinate>(count);
+        for (var i = 0; i < count; i++)
+        {
+            var x = reader.ReadUInt16();
+            var y = reader.ReadUInt16();
+            if (x >= bounds.Width || y >= bounds.Height)
+            {
+                throw new FormatException("A masked tile is outside the region's bounds.");
+            }
+
+            mask.Add(new TileCoordinate(X: bounds.X + x, Y: bounds.Y + y));
+        }
+
+        return mask;
+    }
+
+    /// <summary>The mask of versions 2 and 3: one bit per tile of the bounds, row by row, low bit first.</summary>
+    private static HashSet<TileCoordinate> ReadMaskBitmap(BinaryReader reader, Rectangle bounds, int length)
+    {
+        var packed = reader.ReadBytes(length);
+        var mask = new HashSet<TileCoordinate>();
+        for (var y = 0; y < bounds.Height; y++)
+        {
+            for (var x = 0; x < bounds.Width; x++)
+            {
+                var bit = y * bounds.Width + x;
+                if ((packed[bit / 8] & (1 << (bit % 8))) != 0)
+                {
+                    mask.Add(new TileCoordinate(X: bounds.X + x, Y: bounds.Y + y));
+                }
+            }
+        }
+
+        return mask;
     }
 }

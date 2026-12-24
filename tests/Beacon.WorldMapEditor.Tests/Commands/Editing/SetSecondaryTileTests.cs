@@ -54,4 +54,26 @@ public sealed class SetSecondaryTileTests
 
         Assert.False(state.Dirty);
     }
+
+    [Theory]
+    [InlineData(TileRegion.MaxSize - 1, 0, true)]
+    [InlineData(0, TileRegion.MaxSize - 1, true)]
+    [InlineData(TileRegion.MaxSize, 0, false)]
+    [InlineData(0, TileRegion.MaxSize, false)]
+    [InlineData(-TileRegion.MaxSize, 0, false)]
+    public void KeepsThePaintedTilesWithinTheSizeOfAMainRegion(int dx, int dy, bool painted)
+    {
+        var state = State();
+        state.SecondaryRegions[0] = state.SecondaryRegions[0] with
+        {
+            Bounds = new Rectangle(x: -1000, y: -1000, width: 2000, height: 2000),
+        };
+        var set = new SetSecondaryTile();
+        set.Execute(state, region: "sky", tile: new TileCoordinate(X: 0, Y: 0), id: 3);
+        var tile = new TileCoordinate(X: dx, Y: dy);
+
+        set.Execute(state, region: "sky", tile, id: 4);
+
+        Assert.Equal(expected: painted, actual: state.SecondaryTiles["sky"].ContainsKey(tile));
+    }
 }

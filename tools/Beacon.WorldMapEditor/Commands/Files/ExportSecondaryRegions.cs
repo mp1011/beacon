@@ -9,9 +9,6 @@ public sealed class ExportSecondaryRegions(WriteSecondaryRegion write)
 {
     public const string Extension = ".secondary";
 
-    private static int TileAt(Dictionary<TileCoordinate, int>? own, int x, int y) =>
-        own is not null && own.TryGetValue(key: new TileCoordinate(X: x, Y: y), value: out var id) ? id : 0;
-
     public (int Written, int Removed) Execute(
         IReadOnlyList<WorldRegion> regions,
         IReadOnlyDictionary<string, Dictionary<TileCoordinate, int>> tiles,
@@ -37,8 +34,9 @@ public sealed class ExportSecondaryRegions(WriteSecondaryRegion write)
             var bytes = write.Execute(
                 region,
                 sheets,
-                tileAt: (x, y) => toFile(TileAt(own, x, y)),
-                maskAt: masked is null ? null : (x, y) => masked.Contains(new TileCoordinate(X: x, Y: y))
+                tiles: own?.ToDictionary(keySelector: tile => tile.Key, elementSelector: tile => toFile(tile.Value))
+                    ?? [],
+                mask: masked
             );
             ExportRegionTileMaps.Naming(path, action: () => ExportRegionTileMaps.Replace(path, bytes));
             kept.Add(path);

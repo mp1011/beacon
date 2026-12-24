@@ -128,9 +128,9 @@ public sealed class OpenWorld(
         {
             state.SecondaryRegions.Add(loaded.Region);
             state.SecondaryTiles[loaded.Region.Name] = SparseTiles(loaded, catalog: state.TileSetNames);
-            if (SparseMask(loaded) is { } mask)
+            if (loaded.Mask is { Count: > 0 } mask)
             {
-                state.SecondaryMasks[loaded.Region.Name] = mask;
+                state.SecondaryMasks[loaded.Region.Name] = [.. mask];
             }
         }
 
@@ -146,7 +146,7 @@ public sealed class OpenWorld(
             {
                 if (loaded.Tiles[x, y] != 0)
                 {
-                    var tile = new TileCoordinate(X: loaded.Region.Bounds.X + x, Y: loaded.Region.Bounds.Y + y);
+                    var tile = new TileCoordinate(X: loaded.TileOrigin.X + x, Y: loaded.TileOrigin.Y + y);
                     tiles[tile] = TileSlots.ToCatalog(
                         catalog: catalog,
                         fileSheets: loaded.Sheets,
@@ -169,28 +169,6 @@ public sealed class OpenWorld(
             return map is null ? region : region with { TileSets = map.Sheets };
         }),
     ];
-
-    private static HashSet<TileCoordinate>? SparseMask(SecondaryRegionTiles loaded)
-    {
-        if (loaded.Mask is not { } mask)
-        {
-            return null;
-        }
-
-        var tiles = new HashSet<TileCoordinate>();
-        for (var x = 0; x < mask.GetLength(0); x++)
-        {
-            for (var y = 0; y < mask.GetLength(1); y++)
-            {
-                if (mask[x, y])
-                {
-                    tiles.Add(new TileCoordinate(X: loaded.Region.Bounds.X + x, Y: loaded.Region.Bounds.Y + y));
-                }
-            }
-        }
-
-        return tiles.Count == 0 ? null : tiles;
-    }
 
     /// <summary>Parses a file, naming it in the error if it breaks a rule.</summary>
     private static T Read<T>(string path, Func<string, T> parse)

@@ -2,7 +2,7 @@ namespace Beacon.WorldMapEditor.Commands.Editing;
 
 /// <summary>
 /// Applies the drag in progress for the mouse's position, in whole tiles. A new or resized region's sides are kept
-/// within the size limits. A move or resize into an overlap (not allowed for Secondary Regions) leaves the region at its last valid bounds and shows the
+/// within the size limits of its kind. A move or resize into an overlap (not allowed for Secondary Regions) leaves the region at its last valid bounds and shows the
 /// refused ones as a ghost; a new region is only a ghost until it is named.
 /// </summary>
 public sealed class ContinueRegionDrag(CheckWorldRegionPlacement checkPlacement)
@@ -53,7 +53,8 @@ public sealed class ContinueRegionDrag(CheckWorldRegionPlacement checkPlacement)
             directionX: endX < anchorX ? -1 : 1,
             directionY: endY < anchorY ? -1 : 1,
             width: Math.Abs(endX - anchorX),
-            height: Math.Abs(endY - anchorY)
+            height: Math.Abs(endY - anchorY),
+            secondary: IsSecondary(state)
         );
         var valid = Placement(state, bounds, index: -1) is null;
         state.Ghost = new RegionGhost(bounds, valid);
@@ -68,7 +69,7 @@ public sealed class ContinueRegionDrag(CheckWorldRegionPlacement checkPlacement)
             return;
         }
 
-        var bounds = Dragged(drag, dx, dy);
+        var bounds = Dragged(drag, dx, dy, secondary: IsSecondary(state));
         if (Placement(state, bounds, index) is not null)
         {
             state.Ghost = new RegionGhost(bounds, Valid: false);
@@ -88,11 +89,13 @@ public sealed class ContinueRegionDrag(CheckWorldRegionPlacement checkPlacement)
             state.ActiveRegions,
             bounds,
             index,
-            allowOverlap: state.Mode == EditorMode.SecondaryRegions
+            secondary: IsSecondary(state)
         );
 
+    private static bool IsSecondary(EditorState state) => state.Mode == EditorMode.SecondaryRegions;
+
     /// <summary>Where the drag puts the region it began on. A corner is resized against the opposite one.</summary>
-    private static Rectangle Dragged(RegionDrag drag, int dx, int dy)
+    private static Rectangle Dragged(RegionDrag drag, int dx, int dy, bool secondary)
     {
         var start = drag.Start;
         if (drag.Handle == RegionDragHandle.Move)
@@ -108,15 +111,25 @@ public sealed class ContinueRegionDrag(CheckWorldRegionPlacement checkPlacement)
             directionX: isLeft ? -1 : 1,
             directionY: isTop ? -1 : 1,
             width: start.Width + (isLeft ? -dx : dx),
-            height: start.Height + (isTop ? -dy : dy)
+            height: start.Height + (isTop ? -dy : dy),
+            secondary: secondary
         );
     }
 
     /// <summary>The rectangle reaching from a fixed corner in the given directions, its sides within the limits.</summary>
-    private static Rectangle FromCorner(int anchorX, int anchorY, int directionX, int directionY, int width, int height)
+    private static Rectangle FromCorner(
+        int anchorX,
+        int anchorY,
+        int directionX,
+        int directionY,
+        int width,
+        int height,
+        bool secondary)
     {
-        width = Math.Clamp(value: width, min: TileRegion.MinSize, max: TileRegion.MaxSize);
-        height = Math.Clamp(value: height, min: TileRegion.MinSize, max: TileRegion.MaxSize);
+        var min = secondary ? 1 : TileRegion.MinSize;
+        var max = secondary ? CheckWorldRegionPlacement.MaxSecondarySize : TileRegion.MaxSize;
+        width = Math.Clamp(value: width, min: min, max: max);
+        height = Math.Clamp(value: height, min: min, max: max);
         return new Rectangle(
             x: directionX < 0 ? anchorX - width : anchorX,
             y: directionY < 0 ? anchorY - height : anchorY,

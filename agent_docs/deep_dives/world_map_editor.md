@@ -44,19 +44,19 @@ These apply in Regions mode, apart from the list and its buttons, which always w
 ## Secondary Regions
 Plan: `agent_docs/plans/december_2026/editor_secondary_regions/plan.md`.
 
-- In Secondary Regions mode the rectangle gestures of Regions work on a second list, the Secondary Regions: draw, select, move, resize, rename (F2) and delete. They are drawn dashed and light blue, in every mode, and they **may overlap** each other and the main regions, never shown red. `TileRegion.MinSize`/`MaxSize` and the name rules still apply; names are unique within the list (a main region may share one, as the files differ).
+- In Secondary Regions mode the rectangle gestures of Regions work on a second list, the Secondary Regions: draw, select, move, resize, rename (F2) and delete. They are drawn dashed and light blue, in every mode, and they **may overlap** each other and the main regions, never shown red. The name rules apply, but not the size limits: each side is 1 to 65535 tiles (`CheckWorldRegionPlacement.MaxSecondarySize`), so a small repeating pattern can cover a huge area. Instead the rectangle around a region's **painted tiles** is at most `TileRegion.MaxSize` (256) on a side; names are unique within the list (a main region may share one, as the files differ).
 - The panel on the right (Regions and Secondary Regions modes) shows the selected region's name. For a Secondary Region it also holds Order (never 0, default -1: negative is behind the Main Layer), Parallax X and Y (default 1) and Repeat X and Y. A parallax that is not a number is marked and not applied. Edits apply at once and mark the document unsaved.
 - State: `EditorState.SecondaryRegions` / `SelectedSecondary`; `ActiveRegions` / `ActiveSelected` pick the list for the mode, so the region Commands serve both. A Secondary Region is a `WorldRegion` whose `Layer` (`SecondaryLayer`) is set. `SetRegionLayer` applies the panel's edits. `SecondaryTiles` keeps each region's tiles by world position, so that saving writes back what was read (drawing them is a later subtask).
 
 ### Secondary region files
 `src/Content/World/Regions/<name>.secondary`, one per Secondary Region, beside the `.region` files and following the same folder rules (a `.secondary` file that matches no region is removed, others are left alone; temp file then move). A broken file is refused at launch with its path. Files are read in file-name order.
 
-Format (version 3), little-endian; `n` is the length of the name. **Versions 1 and 2** (still read) have one sheet name (u8 length, UTF-8) where version 3 has the list and no mask flag: the version tells whether a mask follows (2) or not (1). Writers write only version 3:
+Format (version 4), little-endian; `n` is the length of the name. **Versions 1 to 3** are still read. Version 3 differs only in its mask (below). Versions 1 and 2 have one sheet name (u8 length, UTF-8) where later ones have the list and no mask flag: the version tells whether a mask follows (2) or not (1). Writers write only version 4:
 
 | Content | Type |
 |---|---|
 | magic `BWSR` | 4 ASCII |
-| format version, `3` | u16 |
+| format version, `4` | u16 |
 | `n`, then the region name | u8, UTF-8 |
 | Order (never 0) | i32 |
 | Parallax X, Parallax Y | f64, f64 |
@@ -69,18 +69,18 @@ Format (version 3), little-endian; `n` is the length of the name. **Versions 1 a
 | stored tiles' width and height | u16, u16 |
 | the stored tile numbers, row-major | u16 each |
 
-The stored tiles are the smallest rectangle holding the non-empty tiles of the bounds (0 x 0, at the bounds' corner, when all are empty), so a mostly empty region is small. `ReadSecondaryRegion` rebuilds a full-size map and rejects another magic or version, Order 0, stored tiles outside the bounds, and a short or overlong file. `WriteSecondaryRegion` and `ReadSecondaryRegion` are in `Beacon.Core/Commands/World/`, for the game to read.
+The stored tiles are the smallest rectangle holding the painted tiles of the bounds (0 x 0, at the bounds' corner, when there are none), at most 256 on a side. `ReadSecondaryRegion` returns that rectangle and its `TileOrigin`, never a map of the whole bounds, and rejects another magic or version, Order 0, stored tiles outside the bounds or over 256 on a side, a masked tile outside the bounds, and a short or overlong file. `WriteSecondaryRegion` and `ReadSecondaryRegion` are in `Beacon.Core/Commands/World/`, for the game to read.
 
-**Mask.** A region may have a binary mask over its full bounds, to keep its tiles from showing "outside" (an interior). A file whose mask flag is 1 (a region with at least one masked tile) appends, after the stored tiles, `ceil(width * height / 8)` bytes: one bit per tile of the bounds, row-major, low bit first, set = masked. Nothing is saved for a region with no masked tile. **Every tile outside the region's bounds is always masked**; that is implied, never stored.
+**Mask.** A region may have a binary mask, to keep its tiles from showing "outside" (an interior). A file whose mask flag is 1 (a region with at least one masked tile) appends, after the stored tiles, an i32 count and that many masked tiles, each a u16 x and u16 y from the bounds' corner, ordered by row then column. Versions 2 and 3 instead hold one bit per tile of the bounds, row-major, low bit first. Nothing is saved for a region with no masked tile. **Every tile outside the region's bounds is always masked**; that is implied, never stored.
 
-**In the game** `ParseWorldSecondaryRegions` passes the mask to `TileLayer.Mask` (anchored at the bounds' corner; a region with no stored mask gets an all-clear one, so its outside is still hidden). `PlaceLayerTiles` already cuts a layer's tiles at the Main Layer's tile borders, so it drops the pieces whose Main Layer tile (`LightTile`) is masked or outside the mask's extent: the mask scrolls with the Main Layer while the tiles scroll with their parallax.
+**In the game** `ParseWorldSecondaryRegions` gives each layer a `LayerMask` (the region's bounds and its masked tiles, so its outside is hidden even with none). `PlaceLayerTiles` already cuts a layer's tiles at the Main Layer's tile borders, so it drops the pieces whose Main Layer tile (`LightTile`) is masked or outside the mask's extent: the mask scrolls with the Main Layer while the tiles scroll with their parallax.
 
 **In the editor**, Secondary Regions mode has an **Edit Mask** button in the properties panel (it toggles `EditorState.EditingMask`; leaving the mode ends it). While editing, masked tiles of the selected region, and everything outside its bounds, show purple (`DrawSecondaryMask`), left-drag masks and right-drag unmasks (`PaintTiles` -> `SetSecondaryMask`, the single mutator of `EditorState.SecondaryMasks`); middle-drag pans. Renaming and deleting a region carry its mask along.
 
 ## Drawing into Secondary Regions
 - In Tiles mode the region list holds the main regions, then the Secondary Regions (labelled "(secondary)", so equal names differ), from `ListRegionEntries`; `PickRegionEntry` applies a pick and keeps at most one selected. The selected region is the one drawn in: `EditorState.DrawTarget` is derived from it (the selected Secondary Region's name, else null for the Main Layer), so there is no Draw on dropdown. Entering Tiles mode runs `NarrowSelectionToOne`, keeping the selection of the mode just left. Selecting never modifies the document.
 - `PaintTiles` changes only tiles inside the selected region's bounds (main or secondary); with nothing selected it does nothing and the palette panel says to select a region. `ActiveIsSecondary` / `ActiveRegions` / `ActiveSelected` follow the selected kind in Tiles mode, so Rename, Delete and Escape work on either kind.
-- With a Secondary Region as the target, `PaintTiles` sends left-drag (selected tile) and right-drag (erase to 0) to `SetSecondaryTile`, the single mutator of `EditorState.SecondaryTiles` while painting; tiles outside the region's bounds are ignored. `DrawSecondaryTiles` shows the Secondary Regions' tiles on the map (see Layer visibility).
+- With a Secondary Region as the target, `PaintTiles` sends left-drag (selected tile) and right-drag (erase to 0) to `SetSecondaryTile`, the single mutator of `EditorState.SecondaryTiles` while painting; tiles outside the region's bounds are ignored, as is a new tile that would stretch the painted rectangle past 256 on a side. `DrawSecondaryTiles` shows the Secondary Regions' tiles on the map (see Layer visibility).
 - Tiles are kept at world positions, so moving or resizing a region leaves them in place; `EndRegionDrag` drops those that no longer fit inside. Renaming a Secondary Region carries its tiles and target along. Saving trims them as in the file format above.
 
 ## Layer visibility

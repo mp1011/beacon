@@ -11,7 +11,7 @@ public sealed class AddWorldRegion(
         var trimmed = name.Trim();
         var secondary = state.Mode == EditorMode.SecondaryRegions;
         var error = checkName.Execute(state.ActiveRegions, name: trimmed, index: -1)
-            ?? checkPlacement.Execute(state.ActiveRegions, bounds, index: -1, allowOverlap: secondary);
+            ?? checkPlacement.Execute(state.ActiveRegions, bounds, index: -1, secondary: secondary);
         if (error is null)
         {
             state.ActiveRegions.Add(

@@ -39,9 +39,12 @@ public sealed class ParseWorldSecondaryRegions(TileMap tileMap, ReadSecondaryReg
                 }
             }
 
-            var painted = WriteSecondaryRegion.Trim(
-                bounds,
-                tileAt: (x, y) => secondary.Tiles[x - bounds.X, y - bounds.Y]
+            var origin = secondary.TileOrigin;
+            var painted = WriteSecondaryRegion.Enclose(
+                from column in Enumerable.Range(start: 0, count: secondary.Tiles.GetLength(0))
+                from row in Enumerable.Range(start: 0, count: secondary.Tiles.GetLength(1))
+                where secondary.Tiles[column, row] != 0
+                select new TileCoordinate(X: origin.X + column, Y: origin.Y + row)
             );
             if (painted.Width == 0)
             {
@@ -67,7 +70,13 @@ public sealed class ParseWorldSecondaryRegions(TileMap tileMap, ReadSecondaryReg
             {
                 for (var column = 0; column < x.Source.Length; column++)
                 {
-                    tiles[column, row] = secondary.Tiles[x.Source[column], y.Source[row]];
+                    // The sources count from the region's corner, the stored tiles from their origin.
+                    var storedX = bounds.X + x.Source[column] - origin.X;
+                    var storedY = bounds.Y + y.Source[row] - origin.Y;
+                    tiles[column, row] = storedX >= 0 && storedX < secondary.Tiles.GetLength(0)
+                        && storedY >= 0 && storedY < secondary.Tiles.GetLength(1)
+                            ? secondary.Tiles[storedX, storedY]
+                            : 0;
                 }
             }
 
@@ -83,7 +92,7 @@ public sealed class ParseWorldSecondaryRegions(TileMap tileMap, ReadSecondaryReg
                 Sheets: secondary.Sheets,
                 Anchor: new TileCoordinate(X: bounds.X, Y: bounds.Y),
                 // A region without a stored mask still hides everything outside its bounds.
-                Mask: secondary.Mask ?? new bool[bounds.Width, bounds.Height]
+                Mask: new LayerMask(Extent: bounds, Hidden: secondary.Mask ?? new HashSet<TileCoordinate>())
             );
         }
         catch (FormatException exception)

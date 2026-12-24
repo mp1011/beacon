@@ -82,7 +82,7 @@ public sealed class PlaceLayerTiles(TileMap tileMap, Camera camera)
             {
                 var pieceLeft = Math.Max(left, x * Size);
                 var width = Math.Min(left + Size, (x + 1) * Size) - pieceLeft;
-                if (IsMasked(layer, x: x, y: y))
+                if (layer.Mask?.Hides(x: x, y: y) == true)
                 {
                     continue;
                 }
@@ -95,24 +95,6 @@ public sealed class PlaceLayerTiles(TileMap tileMap, Camera camera)
                 ));
             }
         }
-    }
-
-    /// <summary>
-    /// Whether the layer's mask hides the tiles over a Main Layer tile. A layer with a mask hides every tile outside the
-    /// mask's extent too; one without a mask hides nothing.
-    /// </summary>
-    private static bool IsMasked(TileLayer layer, int x, int y)
-    {
-        if (layer.Mask is not { } mask)
-        {
-            return false;
-        }
-
-        var column = x - layer.Anchor.X;
-        var row = y - layer.Anchor.Y;
-        return column < 0 || column >= mask.GetLength(0)
-            || row < 0 || row >= mask.GetLength(1)
-            || mask[column, row];
     }
 
     /// <summary>The tile holding a pixel, rounding down for negative pixels too.</summary>

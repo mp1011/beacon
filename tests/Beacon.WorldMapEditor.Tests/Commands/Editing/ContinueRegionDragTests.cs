@@ -148,6 +148,20 @@ public sealed class ContinueRegionDragTests : IDisposable
         Assert.False(state.Dirty);
     }
 
+    [Theory]
+    [InlineData(201, -19, 200, -20, 1, 1)]
+    [InlineData(900, 500, 200, -20, 700, 520)]
+    public void DrawsANewSecondaryRegionOfAnySize(int toX, int toY, int x, int y, int width, int height)
+    {
+        var state = State();
+        state.Mode = EditorMode.SecondaryRegions;
+
+        Drag(state, from: At(x: 200, y: -20), At(x: 210, y: -10), At(toX, y: toY));
+
+        var bounds = new Rectangle(x, y, width, height);
+        Assert.Equal(expected: new RegionGhost(bounds, Valid: true), actual: state.Ghost);
+    }
+
     [Fact]
     public void ShowsAnOverlappingNewRegionAsInvalid()
     {

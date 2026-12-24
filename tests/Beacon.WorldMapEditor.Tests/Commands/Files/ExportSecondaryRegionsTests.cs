@@ -29,7 +29,8 @@ public sealed class ExportSecondaryRegionsTests : IDisposable
         Assert.Equal(expected: (3, 0), actual: (written, removed));
         var read = Read().Execute(RegionsFolder);
         Assert.Equal(expected: state.SecondaryRegions, actual: read.Select(file => file.Region));
-        Assert.Equal(expected: 4, actual: read[0].Tiles[3, 5]);
+        Assert.Equal(expected: new TileCoordinate(X: 3, Y: 0), actual: read[0].TileOrigin);
+        Assert.Equal(expected: 4, actual: read[0].Tiles[0, 0]);
         Assert.False(state.Dirty);
     }
 
@@ -46,10 +47,29 @@ public sealed class ExportSecondaryRegionsTests : IDisposable
 
         var read = Read().Execute(RegionsFolder);
         var house = read.Single(file => file.Region.Name == "house");
-        Assert.True(house.Mask![3, 5]);
-        Assert.True(house.Mask[19, 19]);
-        Assert.False(house.Mask[4, 5]);
+        Assert.Contains(expected: new TileCoordinate(X: 3, Y: 0), collection: house.Mask!);
+        Assert.Contains(expected: new TileCoordinate(X: 19, Y: 14), collection: house.Mask!);
+        Assert.Equal(expected: 2, actual: house.Mask!.Count);
         Assert.Null(read.Single(file => file.Region.Name == "yard").Mask);
+    }
+
+    [Fact]
+    public void ARegionOfTheLargestSizeSavesOnlyWhatIsPainted()
+    {
+        const int size = CheckWorldRegionPlacement.MaxSecondarySize;
+        var bounds = new Rectangle(x: 0, y: 0, width: size, height: size);
+        var painted = new TileCoordinate(X: size - 1, Y: size - 1);
+
+        Export().Execute(
+            regions: [new WorldRegion(Name: "sky", Bounds: bounds, Layer: new SecondaryLayer())],
+            tiles: new Dictionary<string, Dictionary<TileCoordinate, int>> { ["sky"] = new() { [painted] = 4 } },
+            RegionsFolder
+        );
+
+        var read = Assert.Single(Read().Execute(RegionsFolder));
+        Assert.Equal(expected: bounds, actual: read.Region.Bounds);
+        Assert.Equal(expected: painted, actual: read.TileOrigin);
+        Assert.True(new FileInfo(Path.Combine(RegionsFolder, "sky.secondary")).Length < 100);
     }
 
     [Fact]

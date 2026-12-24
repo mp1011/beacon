@@ -30,7 +30,7 @@
       "respawnHpLimit": 25
     },
     {
-      "upToDistance": 197,
+      "upToDistance": 191,
       "staminaLimit": 120,
       "staminaRecoveryMultiplier": 1.5,
       "damageTakenMultiplier": 0.75,

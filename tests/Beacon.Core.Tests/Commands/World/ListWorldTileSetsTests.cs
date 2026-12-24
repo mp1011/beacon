@@ -11,7 +11,11 @@ public class ListWorldTileSetsTests
         new WriteSecondaryRegion().Execute(
             new WorldRegion(Name: "bg", Bounds: Square, Layer: new SecondaryLayer()),
             sheets,
-            tileAt
+            tiles: (
+                from x in Enumerable.Range(start: 0, count: Square.Width)
+                from y in Enumerable.Range(start: 0, count: Square.Height)
+                select new TileCoordinate(x, y)
+            ).ToDictionary(keySelector: tile => tile, elementSelector: tile => tileAt(arg1: tile.X, arg2: tile.Y))
         );
 
     private static IReadOnlyList<string> List(byte[][] main, byte[][] secondary) =>

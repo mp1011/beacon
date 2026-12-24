@@ -27,15 +27,25 @@ public class ParseWorldSecondaryRegionsTests
             value: new WriteSecondaryRegion().Execute(
                 new WorldRegion(Name: name, Bounds: bounds, Layer: layer ?? new SecondaryLayer()),
                 sheets: [sheet],
-                tileAt: (x, y) =>
-                {
-                    var column = x - bounds.X - paintX;
-                    var row = y - bounds.Y - paintY;
-                    return column >= 0 && row >= 0 && column < cells.GetLength(0) && row < cells.GetLength(1)
-                        ? cells[column, row]
-                        : 0;
-                },
-                maskAt
+                tiles: (
+                    from column in Enumerable.Range(start: 0, count: cells.GetLength(0))
+                    from row in Enumerable.Range(start: 0, count: cells.GetLength(1))
+                    select (Column: column, Row: row)
+                ).ToDictionary(
+                    keySelector: cell => new TileCoordinate(
+                        X: bounds.X + paintX + cell.Column,
+                        Y: bounds.Y + paintY + cell.Row
+                    ),
+                    elementSelector: cell => cells[cell.Column, cell.Row]
+                ),
+                mask: maskAt is null
+                    ? null
+                    : (
+                        from x in Enumerable.Range(start: bounds.X, count: bounds.Width)
+                        from y in Enumerable.Range(start: bounds.Y, count: bounds.Height)
+                        where maskAt(arg1: x, arg2: y)
+                        select new TileCoordinate(x, y)
+                    ).ToHashSet()
             )
         );
     }
@@ -235,6 +245,20 @@ public class ParseWorldSecondaryRegionsTests
         var pieces = Place(cameraX: 500 * 16 + 16, cameraY: -40 * 16);
 
         Assert.Equal(expected: 502 * 16 + 8, actual: pieces.Min(piece => piece.Destination.X));
+    }
+
+    [Fact]
+    public void ASmallPatternFillsTheLargestRegion()
+    {
+        const int size = CheckWorldRegionPlacement.MaxSecondarySize;
+        var region = Box(x: 0, y: 0, width: size, height: size);
+        var layer = new SecondaryLayer(Order: -1, RepeatX: true, RepeatY: true);
+        Parse(File(name: "sky", bounds: region, layer: layer));
+
+        var far = (size - 100) * 16;
+
+        Assert.NotEmpty(Place(cameraX: far, cameraY: far));
+        Assert.Equal(expected: (1, 1), actual: (_map.Layers[0].Width, _map.Layers[0].Height));
     }
 
     [Fact]

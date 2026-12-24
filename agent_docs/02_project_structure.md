@@ -218,6 +218,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `LevelBeacon.cs` - a Beacon in the level: its tile, lit state, parts (base and crystal) and box
         - `EnemySpawn.cs` - a level's marker for one enemy: its type name and tile
         - `TileId.cs` - the packing of a tile number from a sheet slot and a cell id
+        - `AutoTileRegion.cs` - a rectangle of a tile sheet's cells that repeats as one pattern in auto tiling
       - `View\`
         - `Camera.cs` - whole-pixel view position, and world view, deadzone and follow constants
         - `ViewPlacement.cs` - size and window offset of the scaled view
@@ -400,14 +401,6 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
       - `scittertooth.stats.json` - the Scittertooth's tunable hitpoints, damages, sight, pacing, fireball and stamina (native max, recovery per second, cost per action)
     - `hud_gem.pixels.png` - HUD gem artwork, as pixel art
     - `World\`
-      - `Regions\`
-        - `start_island.region` - the Main Layer tiles of the start island region of the world
-        - `first_area_bg.secondary` - a Secondary Region: the background layer of the first area
-        - `sky_1.secondary` - a Secondary Region: a sky layer
-        - `left_test.region` - the Main Layer tiles of the left test region of the world
-        - `mountains_1.secondary` - a Secondary Region: the first mountains layer
-        - `mountains_2.secondary` - a Secondary Region: the second mountains layer
-        - `bridge.region` - the Main Layer tiles of the bridge region of the world
       - `regions.json` - named rectangles of the world map, written by the World Map Editor
       - `beacons.json` - the tiles of the world's Beacons, written by the World Map Editor
       - `beacons.light` - the world's precomputed Beacon light, rebuilt by `Beacon.LightBaker`

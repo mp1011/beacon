@@ -26,6 +26,7 @@ public class CoreCodingGuidelines
         [typeof(DarkLevelBand)] = "Parsed from the Dark Level bands JSON and held by DarkLevelBands.",
         [typeof(EnemyBehaviorState<>)] = "A state machine node, created by the Command that builds the machine.",
         [typeof(TileCoordinate)] = "Value type created wherever a tile is addressed.",
+        [typeof(LayerMask)] = "Part of a TileLayer.",
         [typeof(TileLayer)] = "Parsed from a level's layer file and held by TileMap.Layers.",
         [typeof(LayerPiece)] = "Value type returned by PlaceLayerTiles each frame.",
         [typeof(LevelBeacon)] = "Built by the level parsers and held by TileMap.Beacons.",

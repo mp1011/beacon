@@ -54,16 +54,16 @@ public sealed class AddWorldRegionTests : IDisposable
     }
 
     [Fact]
-    public void ASecondaryRegionStillObeysTheSizeLimits()
+    public void ASecondaryRegionMayBeSmallerOrLargerThanAMainRegion()
     {
         var state = TestEditing.Secondary(_images);
-
         var tiny = new Rectangle(x: 0, y: 0, width: 4, height: 4);
+        var huge = new Rectangle(x: 0, y: 0, width: TileRegion.MaxSize * 10, height: 4);
 
-        var error = TestEditing.Add().Execute(state, name: "tiny", bounds: tiny);
+        Assert.Null(TestEditing.Add().Execute(state, name: "tiny", bounds: tiny));
+        Assert.Null(TestEditing.Add().Execute(state, name: "huge", bounds: huge));
 
-        Assert.NotNull(error);
-        Assert.Empty(state.SecondaryRegions);
+        Assert.Equal(expected: [tiny, huge], actual: state.SecondaryRegions.Select(region => region.Bounds));
     }
 
     [Fact]

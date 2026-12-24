@@ -6,9 +6,8 @@ namespace Beacon.Core.Models.Level;
 /// <see cref="WorldWidth"/> by <see cref="WorldHeight"/> tiles from <see cref="Origin"/>.
 /// The parallax factors are how far the layer scrolls for each pixel the camera moves; with the camera at (0,0) the
 /// layer lines up with the Main Layer. A layer with an <see cref="Anchor" /> lines up when the camera is at that tile
-/// instead. A <see cref="Mask"/>, indexed <c>[x, y]</c> from the Anchor over the Main Layer, hides the layer's pieces on
-/// the Main Layer tiles it marks, and every Main Layer tile outside the mask's extent; it scrolls with the Main Layer, not
-/// with the layer. A layer with no mask hides nothing.
+/// instead. A <see cref="Mask"/> hides the layer's pieces on
+/// some Main Layer tiles (see <see cref="LayerMask"/>); it scrolls with the Main Layer, not with the layer. A layer with no mask hides nothing.
 /// </summary>
 [ExceedsDependencyLimit("Plain data read from a layer file, not dependencies.")]
 public sealed record TileLayer(
@@ -21,7 +20,7 @@ public sealed record TileLayer(
     int[,] Tiles,
     string Sheet = TileSheet.DefaultName,
     TileCoordinate Anchor = default,
-    bool[,]? Mask = null,
+    LayerMask? Mask = null,
     IReadOnlyList<string>? Sheets = null)
 {
     /// <summary>The names of the sheets the slots of the tile numbers pick (see <see cref="TileId"/>); just <see cref="Sheet"/> if not listed.</summary>

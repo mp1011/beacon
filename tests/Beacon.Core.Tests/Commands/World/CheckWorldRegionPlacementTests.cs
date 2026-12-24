@@ -36,15 +36,23 @@ public class CheckWorldRegionPlacementTests
         Assert.Null(Check(bounds: new Rectangle(x: 1, y: 1, width: 20, height: 20), index: 0));
 
     [Fact]
-    public void AllowsOverlapWhenAskedButKeepsTheSizeLimits()
-    {
-        var others = new[] { new WorldRegion(Name: "a", Bounds: new Rectangle(x: 0, y: 0, width: 20, height: 20)) };
-        var overlapping = new Rectangle(x: 5, y: 5, width: 20, height: 20);
-        var tiny = new Rectangle(x: 5, y: 5, width: 4, height: 4);
-        var check = new CheckWorldRegionPlacement();
+    public void ASecondaryRegionMayOverlap() =>
+        Assert.Null(CheckSecondary(new Rectangle(x: 5, y: 5, width: 20, height: 20)));
 
-        Assert.NotNull(check.Execute(regions: others, bounds: overlapping, index: -1));
-        Assert.Null(check.Execute(regions: others, bounds: overlapping, index: -1, allowOverlap: true));
-        Assert.NotNull(check.Execute(regions: others, bounds: tiny, index: -1, allowOverlap: true));
-    }
+    [Theory]
+    [InlineData(1, 1, true)]
+    [InlineData(TileRegion.MaxSize + 1, 4, true)]
+    [InlineData(CheckWorldRegionPlacement.MaxSecondarySize, CheckWorldRegionPlacement.MaxSecondarySize, true)]
+    [InlineData(0, 20, false)]
+    [InlineData(20, 0, false)]
+    [InlineData(CheckWorldRegionPlacement.MaxSecondarySize + 1, 20, false)]
+    [InlineData(20, CheckWorldRegionPlacement.MaxSecondarySize + 1, false)]
+    public void ASecondaryRegionMayBeAlmostAnySize(int width, int height, bool accepted) =>
+        Assert.Equal(
+            expected: accepted,
+            actual: CheckSecondary(new Rectangle(x: 500, y: -500, width: width, height: height)) is null
+        );
+
+    private static string? CheckSecondary(Rectangle bounds) =>
+        new CheckWorldRegionPlacement().Execute(regions: Taken, bounds, index: -1, secondary: true);
 }
