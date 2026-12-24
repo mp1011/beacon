@@ -8,20 +8,20 @@ internal sealed class TileMakerForm : Form
     private readonly SaveTileset saveTileset;
     private readonly FindInsertArea findInsertArea;
     private readonly ExtractTiles extractTiles;
-    private readonly FindOccupiedCells findOccupiedCells;
+    private readonly FindOverwrittenCells findOverwrittenCells;
     private readonly InsertArtwork insertArtwork;
     private readonly SetTileMetadata setTileMetadata;
-    private readonly SetAutoGroup setAutoGroup;
     private readonly SetAutoTiles setAutoTiles;
-    private readonly ValidateAutoTileFields validateAutoTileFields;
+    private readonly ValidateAutoRegion validateAutoRegion;
+    private readonly OpenTile openTile;
+    private readonly CollectPalette collectPalette;
+    private readonly TileEditor editor;
     private readonly TextBox prompt = new() { Multiline = true, Dock = DockStyle.Fill, PlaceholderText = "Describe the seamless pattern" };
     private readonly NumericUpDown columns = TileCount();
     private readonly NumericUpDown rows = TileCount();
     private readonly Button generate = new() { Text = "Generate", AutoSize = true, Enabled = false };
     private readonly Button insert = new() { Text = "Insert into Tile Set", AutoSize = true, Enabled = false };
     private readonly Label status = new() { Text = "Enter a prompt", Dock = DockStyle.Fill, AutoEllipsis = true };
-    private readonly PatternPreview single = new(repeats: 1);
-    private readonly PatternPreview repeated = new(repeats: 3);
     private readonly CancellationTokenSource closing = new();
     private readonly Button editReferences = new() { Text = "Edit Reference Images", AutoSize = true };
     private readonly TilesetPanel tilesetPanel = new();
@@ -34,26 +34,12 @@ internal sealed class TileMakerForm : Form
     private readonly TextBox tileTags = new() { Width = 200, PlaceholderText = "comma-separated tags" };
     private readonly Label tileLabel = new() { Text = "No tile selected", AutoSize = true };
     private readonly FlowLayoutPanel tileMetadata = new() { Dock = DockStyle.Fill, AutoSize = true, Enabled = false };
-    private readonly TextBox autoGroup = new() { Width = 100 };
-    private readonly Dictionary<AutoSide, TextBox> autoTiles =
-        Enum.GetValues<AutoSide>().ToDictionary(keySelector: side => side, elementSelector: _ => AutoTileNames());
-    private readonly FlowLayoutPanel autoFields = new() { Dock = DockStyle.Fill, AutoSize = true, Enabled = false };
+    private readonly AutoTileFields autoFields = new() { Enabled = false };
     private bool updatingSheetControls;
     private readonly List<string> contextFiles = [];
     private bool busy;
 
     private static NumericUpDown TileCount() => new() { Minimum = 1, Maximum = TilesetSheet.MaxTiles, Value = 1, Width = 60 };
-
-    private static TextBox AutoTileNames() => new() { Width = 100, PlaceholderText = "AA, AB" };
-
-    /// <summary>A label and its field, kept together when the row wraps.</summary>
-    private static FlowLayoutPanel Labelled(string label, Control field)
-    {
-        var pair = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = Padding.Empty };
-        var title = new Label { Text = label, AutoSize = true, MinimumSize = new Size(width: 75, height: 0) };
-        pair.Controls.AddRange([title, field]);
-        return pair;
-    }
 
     public TileMakerForm(
         RunGenerateWorkflow generateWorkflow,
@@ -61,24 +47,28 @@ internal sealed class TileMakerForm : Form
         SaveTileset saveTileset,
         FindInsertArea findInsertArea,
         ExtractTiles extractTiles,
-        FindOccupiedCells findOccupiedCells,
+        FindOverwrittenCells findOverwrittenCells,
         InsertArtwork insertArtwork,
         SetTileMetadata setTileMetadata,
-        SetAutoGroup setAutoGroup,
         SetAutoTiles setAutoTiles,
-        ValidateAutoTileFields validateAutoTileFields)
+        ValidateAutoRegion validateAutoRegion,
+        OpenTile openTile,
+        CollectPalette collectPalette,
+        TileEditor editor)
     {
         this.generateWorkflow = generateWorkflow;
         this.loadTileset = loadTileset;
         this.saveTileset = saveTileset;
         this.findInsertArea = findInsertArea;
         this.extractTiles = extractTiles;
-        this.findOccupiedCells = findOccupiedCells;
+        this.findOverwrittenCells = findOverwrittenCells;
         this.insertArtwork = insertArtwork;
         this.setTileMetadata = setTileMetadata;
-        this.setAutoGroup = setAutoGroup;
         this.setAutoTiles = setAutoTiles;
-        this.validateAutoTileFields = validateAutoTileFields;
+        this.validateAutoRegion = validateAutoRegion;
+        this.openTile = openTile;
+        this.collectPalette = collectPalette;
+        this.editor = editor;
         Text = "Beacon Tile Maker";
         ClientSize = new Size(width: 1200, height: 660);
         MinimumSize = new Size(width: 700, height: 400);
@@ -87,15 +77,10 @@ internal sealed class TileMakerForm : Form
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, height: 64));
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, height: 44));
-        var previews = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
-        previews.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, width: 50));
-        previews.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, width: 50));
-        previews.Controls.Add(single);
-        previews.Controls.Add(repeated);
         var actions = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true };
         actions.Controls.AddRange([new Label { Text = "Tiles X", AutoSize = true }, columns,
             new Label { Text = "Tiles Y", AutoSize = true }, rows, generate, insert, editReferences]);
-        layout.Controls.Add(previews);
+        layout.Controls.Add(editor);
         layout.Controls.Add(prompt);
         layout.Controls.Add(actions);
         layout.Controls.Add(status);
@@ -112,15 +97,10 @@ internal sealed class TileMakerForm : Form
         tileMetadata.Controls.AddRange([tileLabel, new Label { Text = "Type", AutoSize = true }, tileType,
             new Label { Text = "Tags", AutoSize = true }, tileTags]);
         tileset.Controls.Add(tileMetadata);
-        autoFields.Controls.Add(Labelled(label: "Auto Group", field: autoGroup));
-        foreach (var (side, names) in autoTiles)
-        {
-            autoFields.Controls.Add(Labelled(label: $"Auto {side}", field: names));
-            names.TextChanged += (_, _) => CommitAutoTiles();
-        }
-        autoGroup.TextChanged += (_, _) => CommitAutoTiles();
+        autoFields.CountsChanged += (_, _) => CommitAutoTiles();
         tileset.Controls.Add(autoFields);
-        tilesetPanel.SelectionChanged += (_, _) => { ShowTileMetadata(); UpdateInsert(); };
+        tilesetPanel.SelectionChanged += (_, _) => { OpenSelectedTile(); ShowTileMetadata(); UpdateInsert(); };
+        editor.CanvasChanged += (_, _) => UpdateInsert();
         tileType.SelectedIndexChanged += (_, _) => CommitTileMetadata();
         tileTags.TextChanged += (_, _) => CommitTileMetadata();
         var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
@@ -151,11 +131,11 @@ internal sealed class TileMakerForm : Form
         editReferences.Click += (_, _) =>
         {
             using var selectedTiles = ExtractSelectedTiles();
-            using var editor = new ReferenceImageForm(slots: references, selectedTiles);
-            var result = editor.ShowDialog(this);
-            contextFiles.AddRange(editor.ContextFiles);
+            using var referenceEditor = new ReferenceImageForm(slots: references, selectedTiles);
+            var result = referenceEditor.ShowDialog(this);
+            contextFiles.AddRange(referenceEditor.ContextFiles);
             if (result != DialogResult.OK) return;
-            references = editor.Slots;
+            references = referenceEditor.Slots;
             var count = references.Count(slot => slot != null);
             editReferences.Text = count == 0 ? "Edit Reference Images" : $"Edit Reference Images ({count})";
         };
@@ -164,7 +144,6 @@ internal sealed class TileMakerForm : Form
         {
             closing.Cancel();
             foreach (var file in contextFiles) { try { File.Delete(file); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
-            single.Pattern?.Dispose();
             tilesetPanel.Sheet?.Dispose();
             closing.Dispose();
         };
@@ -241,6 +220,13 @@ internal sealed class TileMakerForm : Form
         }
     }
 
+    /// <summary>Shows the selected tile for editing, unless something is shown already: then a click only selects.</summary>
+    private void OpenSelectedTile()
+    {
+        if (editor.Canvas != null || tilesetPanel.Sheet is not { } sheet) return;
+        if (openTile.Execute(sheet) is { } canvas) editor.ShowCanvas(canvas);
+    }
+
     private void ShowTileMetadata()
     {
         updatingSheetControls = true;
@@ -249,9 +235,7 @@ internal sealed class TileMakerForm : Form
             tileLabel.Text = TilesetSheet.TileKey(cell.X, cell.Y);
             ShowTileType(sheet.TypeAt(cell.X, cell.Y));
             tileTags.Text = string.Join(separator: ", ", values: sheet.TagsAt(cell.X, cell.Y));
-            autoGroup.Text = sheet.AutoGroupAt(cell.X, cell.Y) ?? "";
-            foreach (var (side, names) in autoTiles)
-                names.Text = string.Join(separator: ", ", values: sheet.AutoTilesAt(cell.X, cell.Y, side));
+            autoFields.ShowCounts(sheet.AutoTilesAt(cell.X, cell.Y));
             tileMetadata.Enabled = true;
         }
         else
@@ -259,8 +243,7 @@ internal sealed class TileMakerForm : Form
             tileLabel.Text = "No tile selected";
             ShowTileType(null);
             tileTags.Text = "";
-            autoGroup.Text = "";
-            foreach (var names in autoTiles.Values) names.Text = "";
+            autoFields.ShowCounts(null);
             tileMetadata.Enabled = false;
         }
         ShowAutoFieldState();
@@ -292,37 +275,30 @@ internal sealed class TileMakerForm : Form
     {
         if (updatingSheetControls || tilesetPanel.Sheet is not { Selected: { } cell } sheet) return;
         if (sheet.MetadataAt(cell.X, cell.Y) == null) return;
-        setAutoGroup.Execute(sheet, cell.X, cell.Y, group: autoGroup.Text);
-        foreach (var (side, names) in autoTiles)
-        {
-            setAutoTiles.Execute(sheet, cell.X, cell.Y, side, names: names.Text.Split(','));
-        }
+        setAutoTiles.Execute(
+            sheet: sheet,
+            x: cell.X,
+            y: cell.Y,
+            tilesX: autoFields.TilesX.Count,
+            tilesY: autoFields.TilesY.Count
+        );
         ShowAutoFieldState();
     }
 
-    /// <summary>Allows the auto fields only on a tile with a type, and shades a list that names a cell the sheet lacks.</summary>
+    /// <summary>Allows the auto fields only on a tile with a type, and shades them when the region has a problem.</summary>
     private void ShowAutoFieldState()
     {
-        var sheet = tilesetPanel.Sheet;
-        autoFields.Enabled = sheet is { Selected: { } cell } && sheet.MetadataAt(cell.X, cell.Y) != null;
-        if (sheet is not { Selected: { } selected })
+        IReadOnlyList<string> problems = [];
+        if (tilesetPanel.Sheet is { Selected: { } cell } sheet)
         {
-            foreach (var names in autoTiles.Values) names.BackColor = SystemColors.Window;
-            return;
+            autoFields.Enabled = sheet.MetadataAt(cell.X, cell.Y) != null;
+            problems = validateAutoRegion.Execute(sheet, cell.X, cell.Y);
         }
-        var texts = autoTiles.ToDictionary(keySelector: pair => pair.Key, elementSelector: pair => pair.Value.Text);
-        var problems = validateAutoTileFields.Execute(
-            sheet: sheet,
-            x: selected.X,
-            y: selected.Y,
-            group: autoGroup.Text,
-            sides: texts
-        );
-        foreach (var (side, names) in autoTiles)
+        else
         {
-            var bad = problems.Any(problem => problem.StartsWith($"Auto {side}:"));
-            names.BackColor = bad ? Color.MistyRose : SystemColors.Window;
+            autoFields.Enabled = false;
         }
+        autoFields.ShowProblem(problems.Count > 0);
         if (problems.Count > 0) status.Text = string.Join(separator: "; ", values: problems);
     }
 
@@ -342,15 +318,14 @@ internal sealed class TileMakerForm : Form
     private void UpdateInsert()
     {
         var sheet = tilesetPanel.Sheet;
-        var pattern = single.Pattern;
-        insert.Enabled = sheet != null && CanInsert(sheet, pattern);
+        insert.Enabled = sheet != null && CanInsert(sheet, pattern: editor.Canvas?.Image);
     }
 
     private void InsertArtwork()
     {
-        if (tilesetPanel.Sheet is not { } sheet || single.Pattern is not { } artwork) return;
-        if (!CanInsert(sheet, pattern: artwork)) return;
-        var occupied = findOccupiedCells.Execute(sheet, artwork);
+        if (tilesetPanel.Sheet is not { } sheet || editor.Canvas is not { } canvas) return;
+        if (!CanInsert(sheet, pattern: canvas.Image)) return;
+        var occupied = findOverwrittenCells.Execute(sheet, canvas);
         if (occupied.Count > 0)
         {
             var keys = occupied.Select(cell => CellKey(cell));
@@ -364,7 +339,7 @@ internal sealed class TileMakerForm : Form
             );
             if (answer != DialogResult.OK) return;
         }
-        insertArtwork.Execute(sheet, artwork: artwork);
+        insertArtwork.Execute(sheet, artwork: canvas.Image);
         tilesetPanel.Invalidate();
         status.Text = "Inserted into tile set";
     }
@@ -388,12 +363,7 @@ internal sealed class TileMakerForm : Form
             if (IsDisposed) { outcome.Image?.Dispose(); return; }
             if (outcome.Image is { } result)
             {
-                var previous = single.Pattern;
-                single.Pattern = repeated.Pattern = result;
-                single.Invalidate();
-                repeated.Invalidate();
-                previous?.Dispose();
-                UpdateInsert();
+                editor.ShowCanvas(new TileCanvas(image: result, palette: collectPalette.Execute(result)));
                 status.Text = $"Ready · {size.Width}×{size.Height} pixels";
             }
             else if (outcome.Failure != null)

@@ -99,18 +99,10 @@ public sealed class PaintTilesTests : IDisposable
         Assert.Equal(expected, actual: _state.World!.At(x: 3, y));
     }
 
-    /// <summary>Tile 2 may go right of 1 and 3, and 3 right of 2, all in one auto group.</summary>
+    /// <summary>Tiles 1, 2 and 3, then 5, 6 and 7 below them, repeat as one auto region.</summary>
     private void UseAutoTiles()
     {
-        _state.TileSheet = TestEditing.PaletteSheet() with
-        {
-            AutoTiles = new Dictionary<int, AutoTileRule>
-            {
-                [1] = TestEditing.AutoRule(right: [2]),
-                [2] = TestEditing.AutoRule(right: [3]),
-                [3] = TestEditing.AutoRule(right: [2]),
-            },
-        };
+        _state.TileSheet = TestEditing.AutoSheet(new AutoTileRegion(Column: 0, Row: 0, TilesX: 3, TilesY: 2));
         _state.SelectedTile = 1;
         _state.AutoTiles = true;
     }
@@ -128,11 +120,11 @@ public sealed class PaintTilesTests : IDisposable
     }
 
     [Fact]
-    public void AStrokeWithAutoTilesFollowsTheRulesFromTileToTile()
+    public void AStrokeWithAutoTilesRepeatsTheRegionFromTileToTile()
     {
         UseAutoTiles();
 
-        Assert.Equal(expected: [1, 2, 3, 2], actual: DrawRow(from: 0, to: 3));
+        Assert.Equal(expected: [1, 2, 3, 1], actual: DrawRow(from: 0, to: 3));
     }
 
     [Fact]
@@ -145,7 +137,7 @@ public sealed class PaintTilesTests : IDisposable
     }
 
     [Fact]
-    public void AStrokeWithAutoTilesFollowsTheRulesInASecondaryRegion()
+    public void AStrokeWithAutoTilesRepeatsTheRegionInASecondaryRegion()
     {
         SelectSky();
         UseAutoTiles();
@@ -160,17 +152,9 @@ public sealed class PaintTilesTests : IDisposable
     public void OnlyThePressRerollsATileThatIsAlreadyAValidChoice()
     {
         UseAutoTiles();
-        _state.TileSheet = _state.TileSheet! with
-        {
-            AutoTiles = new Dictionary<int, AutoTileRule>
-            {
-                [1] = TestEditing.AutoRule(right: [2, 3]),
-                [2] = TestEditing.AutoRule(),
-                [3] = TestEditing.AutoRule(),
-            },
-        };
         var set = TestEditing.SetTile(_images);
         set.Execute(_state, tile: new TileCoordinate(X: 0, Y: -100), id: 1);
+        set.Execute(_state, tile: new TileCoordinate(X: 1, Y: -99), id: 1);
         set.Execute(_state, tile: new TileCoordinate(X: 1, Y: -100), id: 2);
         var target = new TileCoordinate(X: 1, Y: -100);
 
@@ -181,7 +165,7 @@ public sealed class PaintTilesTests : IDisposable
         }
 
         _paint.Execute(_state, View(), screen: new Point(x: 1, y: 0), previous: null, erase: false);
-        Assert.Equal(expected: 3, actual: _state.World!.At(x: 1, y: -100));
+        Assert.Equal(expected: 5, actual: _state.World!.At(x: 1, y: -100));
     }
 
     private void SelectSky()

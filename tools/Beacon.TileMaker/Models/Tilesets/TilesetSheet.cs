@@ -6,6 +6,10 @@ public sealed class TilesetSheet : IDisposable
     public const int CellSize = 16;
     public const int MaxTiles = 64;
 
+    /// <summary>The sidecar fields holding the size of the auto region a cell is the upper left of.</summary>
+    public const string AutoTilesXKey = "auto_tiles_x";
+    public const string AutoTilesYKey = "auto_tiles_y";
+
     public static readonly IReadOnlyList<string> KnownTypes = ["background", "solid", "water", "platform", "window"];
 
     public string Name { get; }
@@ -72,10 +76,6 @@ public sealed class TilesetSheet : IDisposable
     /// <summary>Sidecar entry key for a cell: row letter then column letter (AA, AB, ... BA).</summary>
     public static string TileKey(int x, int y) => $"{(char)('A' + y)}{(char)('A' + x)}";
 
-    /// <summary>Whether a name such as AB is a cell of this sheet.</summary>
-    public bool HasCell(string name) =>
-        name.Length == 2 && name[0] >= 'A' && name[0] - 'A' < TilesY && name[1] >= 'A' && name[1] - 'A' < TilesX;
-
     public JsonObject? MetadataAt(int x, int y) => Metadata.GetValueOrDefault(TileKey(x, y));
 
     public string? TypeAt(int x, int y) => MetadataAt(x, y)?["type"]?.GetValue<string>();
@@ -85,16 +85,13 @@ public sealed class TilesetSheet : IDisposable
             ? [.. tags.Select(tag => tag?.GetValue<string>()).OfType<string>()]
             : [];
 
-    public string? AutoGroupAt(int x, int y) => MetadataAt(x, y)?["auto_group"]?.GetValue<string>();
-
-    /// <summary>The names of the cells auto tiling may place on a side of this one.</summary>
-    public IReadOnlyList<string> AutoTilesAt(int x, int y, AutoSide side) =>
-        MetadataAt(x, y)?[AutoKey(side)] is JsonArray names
-            ? [.. names.Select(name => name?.GetValue<string>()).OfType<string>()]
-            : [];
-
-    /// <summary>The sidecar field holding the cells auto tiling may place on a side.</summary>
-    public static string AutoKey(AutoSide side) => $"auto_{side.ToString().ToLowerInvariant()}";
+    /// <summary>The size in cells of the auto region a cell is the upper left of; null if it starts none.</summary>
+    public Size? AutoTilesAt(int x, int y) =>
+        MetadataAt(x, y) is { } entry
+        && entry[AutoTilesXKey] is JsonValue countX && countX.TryGetValue(out int tilesX) && tilesX > 0
+        && entry[AutoTilesYKey] is JsonValue countY && countY.TryGetValue(out int tilesY) && tilesY > 0
+            ? new Size(width: tilesX, height: tilesY)
+            : null;
 
     public void Dispose() => Image.Dispose();
 }

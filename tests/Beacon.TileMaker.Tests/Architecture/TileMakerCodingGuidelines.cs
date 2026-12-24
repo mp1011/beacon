@@ -7,7 +7,8 @@ public class TileMakerCodingGuidelines() : ToolCodingGuidelines(
     unregistered: new Dictionary<Type, string>
     {
         [typeof(TilesetSheet)] = "created by New and LoadTileset and held by the window",
-        [typeof(AutoSide)] = "an enum",
+        [typeof(TileCanvas)] = "created by OpenTile and the window, and held by TileEditor",
+        [typeof(TileSource)] = "a data record held by TileCanvas",
         [typeof(GenerateOutcome)] = "a data record returned by the Generate workflow",
         [typeof(ReferenceImage)] = "a data record created from the reference dialog",
     },

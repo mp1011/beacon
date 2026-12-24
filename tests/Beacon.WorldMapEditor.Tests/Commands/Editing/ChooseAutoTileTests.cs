@@ -1,5 +1,6 @@
 namespace Beacon.WorldMapEditor.Tests.Commands.Editing;
 
+/// <summary>The sheet's cells are numbered 1 2 3 4 / 5 6 7 8 / 9 10 11 12.</summary>
 public sealed class ChooseAutoTileTests
 {
     private static readonly TileCoordinate Target = new(X: 1, Y: 1);
@@ -16,11 +17,7 @@ public sealed class ChooseAutoTileTests
         SelectedTile = 1,
     };
 
-    private void Rules(params (int Id, AutoTileRule Rule)[] rules) =>
-        _state.TileSheet = TestEditing.PaletteSheet() with
-        {
-            AutoTiles = rules.ToDictionary(keySelector: entry => entry.Id, elementSelector: entry => entry.Rule),
-        };
+    private void Regions(params AutoTileRegion[] regions) => _state.TileSheet = TestEditing.AutoSheet(regions);
 
     private void Put(TileCoordinate tile, int id) => _state.World!.Tiles[tile.X, tile.Y] = id;
 
@@ -34,106 +31,122 @@ public sealed class ChooseAutoTileTests
     ];
 
     [Fact]
-    public void ATileWithoutAGroupIsDrawnAsSelected()
+    public void ATileOutsideEveryRegionIsDrawnAsSelected()
     {
-        Rules((2, TestEditing.AutoRule(right: [3])), (3, TestEditing.AutoRule()));
+        Regions(new AutoTileRegion(Column: 1, Row: 0, TilesX: 2, TilesY: 2));
         Put(tile: LeftOf, id: 2);
 
         Assert.Equal(expected: [1], actual: Choices());
     }
 
     [Fact]
-    public void WithoutNeighborsOfTheGroupTheSelectedTileIsDrawn()
+    public void WithoutNeighborsOfTheRegionTheSelectedTileIsDrawn()
     {
-        Rules(
-            (1, TestEditing.AutoRule()),
-            (2, TestEditing.AutoRule(right: [3], group: "other")),
-            (3, TestEditing.AutoRule())
+        Regions(
+            new AutoTileRegion(Column: 0, Row: 0, TilesX: 2, TilesY: 2),
+            new AutoTileRegion(Column: 2, Row: 0, TilesX: 2, TilesY: 2)
         );
-        Put(tile: LeftOf, id: 2);
+        _state.SelectedTile = 6;
+        Put(tile: LeftOf, id: 3);
+        Put(tile: Above, id: 12);
 
-        Assert.Equal(expected: [1], actual: Choices());
+        Assert.Equal(expected: [6], actual: Choices());
     }
 
     [Fact]
-    public void ANeighborWithABlankListSetsNoRestriction()
+    public void EachNeighborIsContinuedInItsDirection()
     {
-        Rules((1, TestEditing.AutoRule()), (2, TestEditing.AutoRule(left: [3])), (3, TestEditing.AutoRule()));
-        Put(tile: LeftOf, id: 2);
+        Regions(new AutoTileRegion(Column: 1, Row: 0, TilesX: 3, TilesY: 3));
+        _state.SelectedTile = 2;
 
-        Assert.Equal(expected: [1], actual: Choices());
-    }
-
-    [Fact]
-    public void EachNeighborUsesItsListFacingTheTile()
-    {
-        Rules(
-            (1, TestEditing.AutoRule()),
-            (2, TestEditing.AutoRule(left: [1], top: [3], right: [4], bottom: [5])),
-            (3, TestEditing.AutoRule()),
-            (4, TestEditing.AutoRule()),
-            (5, TestEditing.AutoRule())
-        );
-
-        foreach (var (neighbor, expected) in new[] { (LeftOf, 4), (Above, 5), (RightOf, 1), (Below, 3) })
+        foreach (var (neighbor, expected) in new[] { (LeftOf, 8), (RightOf, 6), (Above, 11), (Below, 3) })
         {
-            Put(tile: neighbor, id: 2);
+            Put(tile: neighbor, id: 7);
             Assert.Equal(expected: [expected], actual: Choices());
             Put(tile: neighbor, id: 0);
         }
     }
 
     [Fact]
-    public void ChoosesAmongAllTheListedTilesOfTheGroup()
+    public void ThePatternWrapsAroundAtEveryEdgeOfTheRegion()
     {
-        Rules(
-            (1, TestEditing.AutoRule(right: [2, 3, 4, 5])),
-            (2, TestEditing.AutoRule()),
-            (3, TestEditing.AutoRule()),
-            (4, TestEditing.AutoRule(group: "other"))
-        );
-        Put(tile: LeftOf, id: 1);
+        Regions(new AutoTileRegion(Column: 1, Row: 0, TilesX: 3, TilesY: 3));
+        _state.SelectedTile = 2;
 
-        Assert.Equal(expected: [2, 3], actual: Choices());
+        foreach (var (neighbor, id, expected) in new[] { (LeftOf, 8, 6), (RightOf, 6, 8), (Above, 11, 3), (Below, 3, 11) })
+        {
+            Put(tile: neighbor, id);
+            Assert.Equal(expected: [expected], actual: Choices());
+            Put(tile: neighbor, id: 0);
+        }
     }
 
     [Fact]
-    public void TakesTheTilesAllowedByTheMostNeighbors()
+    public void AnyTileOfTheRegionCanBeTheSelectedOne()
     {
-        Rules(
-            (1, TestEditing.AutoRule(right: [2, 3], bottom: [3, 4], left: [5])),
-            (2, TestEditing.AutoRule()),
-            (3, TestEditing.AutoRule()),
-            (4, TestEditing.AutoRule()),
-            (5, TestEditing.AutoRule())
-        );
+        Regions(new AutoTileRegion(Column: 0, Row: 0, TilesX: 2, TilesY: 2));
+        Put(tile: LeftOf, id: 1);
+
+        foreach (var selected in new[] { 1, 2, 5, 6 })
+        {
+            _state.SelectedTile = selected;
+            Assert.Equal(expected: [2], actual: Choices());
+        }
+    }
+
+    [Fact]
+    public void ARegionOneTileHighIsNotContinuedVertically()
+    {
+        Regions(new AutoTileRegion(Column: 0, Row: 0, TilesX: 2, TilesY: 1));
+        Put(tile: Above, id: 2);
+        Put(tile: Below, id: 2);
+        Assert.Equal(expected: [1], actual: Choices());
+
+        Put(tile: LeftOf, id: 2);
+        _state.SelectedTile = 2;
+        Assert.Equal(expected: [1], actual: Choices());
+    }
+
+    [Fact]
+    public void ARegionOneTileWideIsNotContinuedHorizontally()
+    {
+        Regions(new AutoTileRegion(Column: 0, Row: 0, TilesX: 1, TilesY: 2));
+        Put(tile: LeftOf, id: 5);
+        Put(tile: RightOf, id: 5);
+        Assert.Equal(expected: [1], actual: Choices());
+
+        Put(tile: Above, id: 1);
+        Assert.Equal(expected: [5], actual: Choices());
+    }
+
+    [Fact]
+    public void TakesTheTileMostNeighborsContinueTo()
+    {
+        Regions(new AutoTileRegion(Column: 0, Row: 0, TilesX: 2, TilesY: 2));
+        Put(tile: LeftOf, id: 1);
+        Put(tile: RightOf, id: 1);
+        Put(tile: Above, id: 1);
+
+        Assert.Equal(expected: [2], actual: Choices());
+    }
+
+    [Fact]
+    public void ATieIsPickedAtRandomAndAPressSwapsIt()
+    {
+        Regions(new AutoTileRegion(Column: 0, Row: 0, TilesX: 2, TilesY: 2));
         Put(tile: LeftOf, id: 1);
         Put(tile: Above, id: 1);
-        Put(tile: RightOf, id: 1);
+        Assert.Equal(expected: [2, 5], actual: Choices());
 
-        Assert.Equal(expected: [3], actual: Choices());
-    }
-
-    [Fact]
-    public void ARerollNeverRepeatsTheTileThereAndOtherwiseItIsKept()
-    {
-        Rules(
-            (1, TestEditing.AutoRule(right: [2, 3, 4])),
-            (2, TestEditing.AutoRule()),
-            (3, TestEditing.AutoRule()),
-            (4, TestEditing.AutoRule())
-        );
-        Put(tile: LeftOf, id: 1);
-        Put(tile: Target, id: 3);
-
-        Assert.Equal(expected: [2, 4], actual: Choices(reroll: true));
-        Assert.Equal(expected: [3], actual: Choices(reroll: false));
+        Put(tile: Target, id: 2);
+        Assert.Equal(expected: [5], actual: Choices(reroll: true));
+        Assert.Equal(expected: [2], actual: Choices(reroll: false));
     }
 
     [Fact]
     public void ARerollKeepsTheOnlyChoice()
     {
-        Rules((1, TestEditing.AutoRule(right: [2])), (2, TestEditing.AutoRule()));
+        Regions(new AutoTileRegion(Column: 0, Row: 0, TilesX: 2, TilesY: 2));
         Put(tile: LeftOf, id: 1);
         Put(tile: Target, id: 2);
 
@@ -143,37 +156,27 @@ public sealed class ChooseAutoTileTests
     [Fact]
     public void ChoosesTilesOfTheSelectedSetAndIgnoresNeighborsOfAnother()
     {
-        Rules((1, TestEditing.AutoRule(right: [4])), (4, TestEditing.AutoRule()));
+        var region = new AutoTileRegion(Column: 0, Row: 0, TilesX: 2, TilesY: 2);
+        Regions(region);
         _state.TileSetNames.Add("rock");
-        _state.TileSets["rock"] = TestEditing.PaletteSheet() with
-        {
-            AutoTiles = new Dictionary<int, AutoTileRule>
-            {
-                [1] = TestEditing.AutoRule(right: [2], bottom: [2]),
-                [2] = TestEditing.AutoRule(),
-            },
-        };
+        _state.TileSets["rock"] = TestEditing.AutoSheet(region);
         _state.SelectedTile = TileId.Pack(slot: 1, cell: 1);
         Put(tile: LeftOf, id: 1);
 
         Assert.Equal(expected: [_state.SelectedTile], actual: Choices());
 
         Put(tile: Above, id: TileId.Pack(slot: 1, cell: 1));
-        Assert.Equal(expected: [TileId.Pack(slot: 1, cell: 2)], actual: Choices());
+        Assert.Equal(expected: [TileId.Pack(slot: 1, cell: 5)], actual: Choices());
     }
 
     [Fact]
     public void TheEdgeOfTheWorldHasNoNeighbors()
     {
-        Rules((1, TestEditing.AutoRule()));
+        Regions(new AutoTileRegion(Column: 0, Row: 0, TilesX: 2, TilesY: 2));
 
-        Assert.Equal(
-            expected: 1,
-            actual: _choose.Execute(_state, tile: new TileCoordinate(X: 0, Y: 0), reroll: true)
-        );
-        Assert.Equal(
-            expected: 1,
-            actual: _choose.Execute(_state, tile: new TileCoordinate(X: 2, Y: 2), reroll: true)
-        );
+        foreach (var corner in new[] { new TileCoordinate(X: 0, Y: 0), new TileCoordinate(X: 2, Y: 2) })
+        {
+            Assert.Equal(expected: 1, actual: _choose.Execute(_state, tile: corner, reroll: true));
+        }
     }
 }

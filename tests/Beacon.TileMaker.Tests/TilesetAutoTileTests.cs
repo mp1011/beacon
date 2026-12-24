@@ -24,40 +24,33 @@ public class TilesetAutoTileTests : IDisposable
     }
 
     [Fact]
-    public void FieldsAreSavedAndReopened()
+    public void CountsAreSavedAndReopened()
     {
         using var sheet = NewSheet();
-        TileCommands.SetAutoGroup(sheet: sheet, x: 0, y: 0, group: " grass ");
-        TileCommands.SetAutoTiles(sheet: sheet, x: 0, y: 0, side: AutoSide.Left, names: ["ab", " BC ", "", "AB"]);
-        TileCommands.SetAutoTiles(sheet: sheet, x: 0, y: 0, side: AutoSide.Top, names: ["AA"]);
-        TileCommands.SetAutoTiles(sheet: sheet, x: 0, y: 0, side: AutoSide.Right, names: ["BA"]);
-        TileCommands.SetAutoTiles(sheet: sheet, x: 0, y: 0, side: AutoSide.Bottom, names: ["BB"]);
+        TileCommands.SetAutoTiles(sheet: sheet, x: 0, y: 0, tilesX: 3, tilesY: 2);
 
         var entry = SavedEntry(sheet);
-        Assert.Equal(expected: "grass", actual: (string?)entry["auto_group"]);
-        Assert.Equal(expected: """["AB","BC"]""", actual: entry["auto_left"]!.ToJsonString());
-        Assert.Equal(expected: """["AA"]""", actual: entry["auto_top"]!.ToJsonString());
-        Assert.Equal(expected: """["BA"]""", actual: entry["auto_right"]!.ToJsonString());
-        Assert.Equal(expected: """["BB"]""", actual: entry["auto_bottom"]!.ToJsonString());
+        Assert.Equal(expected: "3", actual: entry["auto_tiles_x"]?.ToJsonString());
+        Assert.Equal(expected: "2", actual: entry["auto_tiles_y"]?.ToJsonString());
 
         using var reopened = TileCommands.Load(PngPath);
-        Assert.Equal(expected: "grass", actual: reopened.AutoGroupAt(x: 0, y: 0));
-        Assert.Equal(expected: ["AB", "BC"], actual: reopened.AutoTilesAt(x: 0, y: 0, side: AutoSide.Left));
+        Assert.Equal(expected: new Size(width: 3, height: 2), actual: reopened.AutoTilesAt(x: 0, y: 0));
     }
 
-    [Fact]
-    public void BlankFieldsAreNotWritten()
+    [Theory]
+    [InlineData(null, null)]
+    [InlineData(2, null)]
+    [InlineData(null, 2)]
+    public void WithEitherCountBlankNeitherIsWritten(int? tilesX, int? tilesY)
     {
         using var sheet = NewSheet();
-        TileCommands.SetAutoGroup(sheet: sheet, x: 0, y: 0, group: "grass");
-        TileCommands.SetAutoTiles(sheet: sheet, x: 0, y: 0, side: AutoSide.Left, names: ["AB"]);
+        TileCommands.SetAutoTiles(sheet: sheet, x: 0, y: 0, tilesX: 2, tilesY: 2);
+        Assert.NotNull(sheet.AutoTilesAt(x: 0, y: 0));
 
-        TileCommands.SetAutoGroup(sheet: sheet, x: 0, y: 0, group: " ");
-        TileCommands.SetAutoTiles(sheet: sheet, x: 0, y: 0, side: AutoSide.Left, names: [" "]);
+        TileCommands.SetAutoTiles(sheet: sheet, x: 0, y: 0, tilesX, tilesY);
 
         Assert.Equal(expected: ["type", "tags"], actual: SavedEntry(sheet).Select(field => field.Key));
-        Assert.Null(sheet.AutoGroupAt(x: 0, y: 0));
-        Assert.Empty(sheet.AutoTilesAt(x: 0, y: 0, side: AutoSide.Left));
+        Assert.Null(sheet.AutoTilesAt(x: 0, y: 0));
     }
 
     [Fact]
@@ -65,22 +58,20 @@ public class TilesetAutoTileTests : IDisposable
     {
         using var sheet = NewSheet();
         Assert.Throws<InvalidOperationException>(
-            () => TileCommands.SetAutoGroup(sheet: sheet, x: 1, y: 0, group: "grass")
+            () => TileCommands.SetAutoTiles(sheet: sheet, x: 1, y: 0, tilesX: 1, tilesY: 1)
         );
         Assert.Null(sheet.MetadataAt(x: 1, y: 0));
     }
 
     [Theory]
-    [InlineData("AA", true)]
-    [InlineData("BC", true)]
-    [InlineData("AD", false)]
-    [InlineData("CA", false)]
-    [InlineData("A", false)]
-    [InlineData("A1", false)]
-    public void KnowsWhichNamesAreCells(string name, bool expected)
+    [InlineData(0, 1)]
+    [InlineData(1, -1)]
+    public void ACountThatIsNotPositiveIsRejected(int tilesX, int tilesY)
     {
         using var sheet = NewSheet();
-        Assert.Equal(expected, actual: sheet.HasCell(name));
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => TileCommands.SetAutoTiles(sheet: sheet, x: 0, y: 0, tilesX, tilesY)
+        );
     }
 
     [Fact]

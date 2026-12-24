@@ -3,16 +3,18 @@ namespace Beacon.TileMaker.Commands.Tilesets;
 public sealed class SetAutoTiles
 {
     /// <summary>
-    /// Sets the cells auto tiling may place on a side of this one, in capitals and without blanks or repeats; with none left
-    /// the field is removed. The cell needs a type first.
+    /// Makes a cell the upper left of an auto region of tilesX × tilesY cells. The two counts only mean something together, so
+    /// with either blank both fields are removed. The cell needs a type first.
     /// </summary>
-    public void Execute(TilesetSheet sheet, int x, int y, AutoSide side, IEnumerable<string> names)
+    public void Execute(TilesetSheet sheet, int x, int y, int? tilesX, int? tilesY)
     {
         if (sheet.MetadataAt(x, y) is not { } entry) throw new InvalidOperationException("The tile needs a type first");
-        var list = new JsonArray();
-        var cells = names.Select(name => name.Trim().ToUpperInvariant()).Where(name => name.Length > 0);
-        foreach (var name in cells.Distinct()) list.Add(name);
-        if (list.Count > 0) entry[TilesetSheet.AutoKey(side)] = list;
-        else entry.Remove(TilesetSheet.AutoKey(side));
+        if (tilesX < 1) throw new ArgumentOutOfRangeException(nameof(tilesX));
+        if (tilesY < 1) throw new ArgumentOutOfRangeException(nameof(tilesY));
+        entry.Remove(TilesetSheet.AutoTilesXKey);
+        entry.Remove(TilesetSheet.AutoTilesYKey);
+        if (tilesX is not { } countX || tilesY is not { } countY) return;
+        entry[TilesetSheet.AutoTilesXKey] = countX;
+        entry[TilesetSheet.AutoTilesYKey] = countY;
     }
 }

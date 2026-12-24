@@ -1,3 +1,4 @@
+global using System.ComponentModel;
 global using System.Diagnostics;
 global using System.Drawing.Drawing2D;
 global using Beacon.PixelSnap.Commands.Images;
@@ -11,9 +12,11 @@ global using System.Text.Json.Nodes;
 global using System.Drawing.Imaging;
 global using System.Text.Json;
 global using Beacon.Core.Composition;
+global using Beacon.TileMaker.Commands.Drawing;
 global using Beacon.TileMaker.Commands.Generation;
 global using Beacon.TileMaker.Commands.Tilesets;
 global using Beacon.TileMaker.Interfaces;
+global using Beacon.TileMaker.Models.Drawing;
 global using Beacon.TileMaker.Models.Generation;
 global using Beacon.TileMaker.Composition;
 global using Beacon.TileMaker.Models.References;

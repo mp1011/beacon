@@ -2,133 +2,75 @@
   "AA": {
     "type": "solid",
     "tags": [],
-    "auto_right": [
-      "AB"
-    ],
-    "auto_left": [
-      "AB"
-    ],
-    "auto_top": [
-      "BA"
-    ],
-    "auto_bottom": [
-      "BA"
-    ],
-    "auto_group": "ROCK"
+    "auto_tiles_x": 2,
+    "auto_tiles_y": 2
   },
   "AB": {
     "type": "solid",
-    "tags": [],
-    "auto_left": [
-      "AA"
-    ],
-    "auto_right": [
-      "AA"
-    ],
-    "auto_top": [
-      "BB"
-    ],
-    "auto_bottom": [
-      "BB"
-    ],
-    "auto_group": "ROCK"
+    "tags": []
   },
   "BA": {
     "type": "solid",
-    "tags": [],
-    "auto_group": "ROCK",
-    "auto_top": [
-      "AA"
-    ],
-    "auto_bottom": [
-      "AA"
-    ]
+    "tags": []
   },
   "BB": {
     "type": "solid",
-    "tags": [],
-    "auto_group": "ROCK",
-    "auto_top": [
-      "AB"
-    ],
-    "auto_bottom": [
-      "AB"
-    ],
-    "auto_left": [
-      "BA"
-    ],
-    "auto_right": [
-      "BA"
-    ]
+    "tags": []
   },
   "AC": {
     "type": "solid",
     "tags": [],
-    "auto_right": [
-      "AD"
-    ],
-    "auto_group": "GRASS"
+    "auto_tiles_x": 2,
+    "auto_tiles_y": 1
   },
   "AD": {
     "type": "solid",
-    "tags": [],
-    "auto_right": [
-      "AC"
-    ],
-    "auto_group": "GRASS"
+    "tags": []
   },
   "BC": {
     "type": "solid",
-    "tags": [],
-    "auto_group": "GRASS"
+    "tags": []
   },
   "BD": {
     "type": "solid",
-    "tags": [],
-    "auto_group": "GRASS"
+    "tags": []
   },
   "CA": {
     "type": "solid",
     "tags": [],
-    "auto_bottom": [
-      "DA"
-    ],
-    "auto_top": [
-      "DA"
-    ],
-    "auto_group": "ROCK LEFT"
+    "auto_tiles_x": 1,
+    "auto_tiles_y": 2
   },
   "CB": {
     "type": "solid",
     "tags": [],
-    "auto_top": [
-      "DB"
-    ],
-    "auto_bottom": [
-      "DB"
-    ],
-    "auto_group": "ROCK RIGHT"
+    "auto_tiles_x": 1,
+    "auto_tiles_y": 2
   },
   "DA": {
     "type": "solid",
-    "tags": [],
-    "auto_bottom": [
-      "CA"
-    ],
-    "auto_top": [
-      "CA"
-    ],
-    "auto_group": "ROCK LEFT"
+    "tags": []
   },
   "DB": {
     "type": "solid",
+    "tags": []
+  },
+  "AE": {
+    "type": "background",
     "tags": [],
-    "auto_top": [
-      "CB"
-    ],
-    "auto_bottom": [
-      "CB"
-    ],
-    "auto_group": "ROCK RIGHT"
+    "auto_tiles_x": 2,
+    "auto_tiles_y": 2
+  },
+  "AF": {
+    "type": "background",
+    "tags": []
+  },
+  "BF": {
+    "type": "background",
+    "tags": []
+  },
+  "BE": {
+    "type": "background",
+    "tags": []
   }
 }

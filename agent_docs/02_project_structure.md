@@ -217,7 +217,6 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `BeaconSheets.cs` - the sprite sheets every Beacon draws from
         - `LevelBeacon.cs` - a Beacon in the level: its tile, lit state, parts (base and crystal) and box
         - `EnemySpawn.cs` - a level's marker for one enemy: its type name and tile
-        - `AutoTileRule.cs` - how a tile takes part in auto tiling: its group and the cells allowed on each side
         - `TileId.cs` - the packing of a tile number from a sheet slot and a cell id
       - `View\`
         - `Camera.cs` - whole-pixel view position, and world view, deadzone and follow constants
@@ -408,13 +407,13 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `left_test.region` - the Main Layer tiles of the left test region of the world
         - `mountains_1.secondary` - a Secondary Region: the first mountains layer
         - `mountains_2.secondary` - a Secondary Region: the second mountains layer
-        - `right_test.region` - the Main Layer tiles of the right test region of the world
+        - `bridge.region` - the Main Layer tiles of the bridge region of the world
       - `regions.json` - named rectangles of the world map, written by the World Map Editor
       - `beacons.json` - the tiles of the world's Beacons, written by the World Map Editor
       - `beacons.light` - the world's precomputed Beacon light, rebuilt by `Beacon.LightBaker`
-    - `temple.pixels.json` - the temple tile sheet's tile types and auto tile rules
+    - `temple.pixels.json` - the temple tile sheet's tile types and auto regions
     - `temple.pixels.png` - the temple tile sheet image
-    - `ground.pixels.json` - the ground tile sheet's tile types and auto tile rules
+    - `ground.pixels.json` - the ground tile sheet's tile types and auto regions
     - `ground.pixels.png` - the ground tile sheet image
     - `fireball.pixels.json` - fireball sprite tile descriptions (per-cell JSON)
     - `fireball.pixels.png` - fireball sprite pixel source sheet

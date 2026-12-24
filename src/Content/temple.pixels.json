@@ -2,160 +2,48 @@
   "AA": {
     "type": "solid",
     "tags": [],
-    "auto_group": "brick",
-    "auto_left": [
-      "AB"
-    ],
-    "auto_right": [
-      "AB"
-    ],
-    "auto_top": [
-      "BA"
-    ],
-    "auto_bottom": [
-      "BA"
-    ]
+    "auto_tiles_x": 2,
+    "auto_tiles_y": 2
   },
   "AB": {
     "type": "solid",
-    "tags": [],
-    "auto_group": "brick",
-    "auto_left": [
-      "AA"
-    ],
-    "auto_right": [
-      "AA"
-    ],
-    "auto_top": [
-      "BB"
-    ],
-    "auto_bottom": [
-      "BB"
-    ]
+    "tags": []
   },
   "BA": {
     "type": "solid",
-    "tags": [],
-    "auto_group": "brick",
-    "auto_top": [
-      "AA"
-    ],
-    "auto_bottom": [
-      "AA"
-    ],
-    "auto_left": [
-      "BB"
-    ],
-    "auto_right": [
-      "BB"
-    ]
+    "tags": []
   },
   "BB": {
     "type": "solid",
-    "tags": [],
-    "auto_group": "brick",
-    "auto_left": [
-      "BA"
-    ],
-    "auto_right": [
-      "BA"
-    ],
-    "auto_top": [
-      "AB"
-    ],
-    "auto_bottom": [
-      "AB"
-    ]
+    "tags": []
   },
   "AC": {
     "type": "background",
     "tags": [],
-    "auto_group": "brick_bg",
-    "auto_left": [
-      "AD"
-    ],
-    "auto_right": [
-      "AD"
-    ],
-    "auto_top": [
-      "BC"
-    ],
-    "auto_bottom": [
-      "BC"
-    ]
+    "auto_tiles_x": 2,
+    "auto_tiles_y": 2
   },
   "AD": {
     "type": "background",
-    "tags": [],
-    "auto_group": "brick_bg",
-    "auto_left": [
-      "AC"
-    ],
-    "auto_right": [
-      "AC"
-    ],
-    "auto_bottom": [
-      "BD"
-    ],
-    "auto_top": [
-      "BD"
-    ]
+    "tags": []
   },
   "BC": {
     "type": "background",
-    "tags": [],
-    "auto_group": "brick_bg",
-    "auto_left": [
-      "BD"
-    ],
-    "auto_right": [
-      "BD"
-    ],
-    "auto_top": [
-      "AC"
-    ],
-    "auto_bottom": [
-      "AC"
-    ]
+    "tags": []
   },
   "BD": {
     "type": "background",
-    "tags": [],
-    "auto_group": "brick_bg",
-    "auto_right": [
-      "BC"
-    ],
-    "auto_left": [
-      "BC"
-    ],
-    "auto_top": [
-      "AD"
-    ],
-    "auto_bottom": [
-      "AD"
-    ]
+    "tags": []
   },
   "AE": {
     "type": "platform",
     "tags": [],
-    "auto_group": "brick_bg_top",
-    "auto_left": [
-      "AF"
-    ],
-    "auto_right": [
-      "AF"
-    ]
+    "auto_tiles_x": 2,
+    "auto_tiles_y": 1
   },
   "AF": {
     "type": "platform",
-    "tags": [],
-    "auto_group": "brick_bg_top",
-    "auto_left": [
-      "AE"
-    ],
-    "auto_right": [
-      "AE"
-    ]
+    "tags": []
   },
   "BE": {
     "type": "solid",

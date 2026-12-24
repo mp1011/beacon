@@ -18,8 +18,14 @@ public static class TileMakerRegistration
             .AddSingleton<FindOccupiedCells>()
             .AddSingleton<InsertArtwork>()
             .AddSingleton<SetTileMetadata>()
-            .AddSingleton<SetAutoGroup>()
             .AddSingleton<SetAutoTiles>()
-            .AddSingleton<ValidateAutoTileFields>()
+            .AddSingleton<ValidateAutoRegion>()
+            .AddSingleton<FindTileGroup>()
+            .AddSingleton<CollectPalette>()
+            .AddSingleton<OpenTile>()
+            .AddSingleton<DrawStroke>()
+            .AddSingleton<PickColor>()
+            .AddSingleton<FindOverwrittenCells>()
+            .AddTransient<TileEditor>()
             .AddTransient<TileMakerForm>();
 }

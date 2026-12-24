@@ -328,20 +328,28 @@ internal static class TestEditing
         )
     );
 
-    /// <summary>An auto tile rule of the group <c>g</c>, unless another is named.</summary>
-    public static AutoTileRule AutoRule(
-        int[]? left = null,
-        int[]? top = null,
-        int[]? right = null,
-        int[]? bottom = null,
-        string group = "g"
-    ) => new(group)
+    /// <summary>A sheet of 4 columns and 3 rows of solid tiles (1 to 12) with the given auto regions.</summary>
+    public static TileSheet AutoSheet(params AutoTileRegion[] regions)
     {
-        Left = left ?? [],
-        Top = top ?? [],
-        Right = right ?? [],
-        Bottom = bottom ?? [],
-    };
+        const int columns = 4;
+        return new TileSheet(
+            Name: TileSheet.DefaultName,
+            Image: "tiles.pixels.png",
+            Columns: columns,
+            Types: Enumerable.Range(start: 1, count: columns * 3).ToDictionary(
+                keySelector: id => id,
+                elementSelector: _ => TileType.Solid
+            )
+        )
+        {
+            AutoTiles = regions
+                .SelectMany(region =>
+                    from row in Enumerable.Range(start: region.Row, count: region.TilesY)
+                    from column in Enumerable.Range(start: region.Column, count: region.TilesX)
+                    select (Id: row * columns + column + 1, Region: region))
+                .ToDictionary(keySelector: entry => entry.Id, elementSelector: entry => entry.Region),
+        };
+    }
 
     public static SettingField Field(string name) => SettingFields.All.Single(field => field.Name == name);
 }

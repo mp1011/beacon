@@ -2,10 +2,10 @@ namespace Beacon.Core.Commands.Level;
 
 /// <summary>
 /// Reads a tile sheet's JSON (an object keyed by letter coordinates, <c>AA</c> top left, <c>AB</c> next right, <c>BA</c>
-/// first of row two, each with a <c>type</c> of <c>solid</c>, <c>empty</c>, <c>platform</c>, <c>background</c>, <c>window</c> or <c>water</c>, and optionally an
-/// <c>auto_group</c> with the cells that may be placed beside it in <c>auto_left</c>, <c>auto_top</c>, <c>auto_right</c> and
-/// <c>auto_bottom</c>; a name there that is not a cell of the sheet is skipped) and adds it to the tile map's sheets under
-/// <paramref name="name"/>. Throws <see cref="FormatException"/> for a bad key or type.
+/// first of row two, each with a <c>type</c> of <c>solid</c>, <c>empty</c>, <c>platform</c>, <c>background</c>, <c>window</c> or <c>water</c>, and optionally
+/// <c>auto_tiles_x</c> and <c>auto_tiles_y</c>, the size of the auto region it is the upper left cell of) and adds it to the
+/// tile map's sheets under <paramref name="name"/>. Throws <see cref="FormatException"/> for a bad key or type, but skips an
+/// auto region that is not a rectangle of described cells or overlaps an earlier one, as only the editor needs them.
 /// </summary>
 public sealed class ParseTileSheet(TileMap tileMap)
 {
@@ -52,34 +52,43 @@ public sealed class ParseTileSheet(TileMap tileMap)
             )
         )
         {
-            AutoTiles = ReadAutoTiles(document.RootElement, ids),
+            AutoTiles = ReadAutoTiles(document.RootElement, ids, columns),
         };
     }
 
-    private static Dictionary<int, AutoTileRule> ReadAutoTiles(JsonElement root, Dictionary<string, int> ids)
+    /// <summary>The auto region of each tile in one, the regions taken in reading order of their upper left cells.</summary>
+    private static Dictionary<int, AutoTileRegion> ReadAutoTiles(JsonElement root, Dictionary<string, int> ids, int columns)
     {
-        var rules = new Dictionary<int, AutoTileRule>();
-        foreach (var cell in root.EnumerateObject())
+        var known = ids.Values.ToHashSet();
+        var tiles = new Dictionary<int, AutoTileRegion>();
+        foreach (var cell in root.EnumerateObject().OrderBy(cell => ids[cell.Name]))
         {
-            if (!cell.Value.TryGetProperty(propertyName: "auto_group", value: out var group)
-                || group.GetString() is not { } groupName || string.IsNullOrWhiteSpace(groupName))
+            var column = cell.Name[1] - 'A';
+            var tilesX = ReadCount(cell.Value, property: "auto_tiles_x");
+            var tilesY = ReadCount(cell.Value, property: "auto_tiles_y");
+            if (tilesX < 1 || tilesY < 1 || tilesX > columns - column || tilesY > known.Count)
             {
                 continue;
             }
 
-            List<int> Side(string property) => cell.Value.TryGetProperty(propertyName: property, value: out var names)
-                ? [.. names.EnumerateArray().Select(tile => ids.GetValueOrDefault(tile.GetString() ?? "")).Where(id => id > 0)]
-                : [];
-
-            rules[ids[cell.Name]] = new AutoTileRule(groupName)
+            var region = new AutoTileRegion(Column: column, Row: cell.Name[0] - 'A', TilesX: tilesX, TilesY: tilesY);
+            var members = Enumerable.Range(start: 0, count: tilesX * tilesY)
+                .Select(index => ids[cell.Name] + index / tilesX * columns + index % tilesX)
+                .ToList();
+            if (members.All(id => known.Contains(id) && !tiles.ContainsKey(id)))
             {
-                Left = Side("auto_left"),
-                Top = Side("auto_top"),
-                Right = Side("auto_right"),
-                Bottom = Side("auto_bottom"),
-            };
+                members.ForEach(id => tiles[id] = region);
+            }
         }
 
-        return rules;
+        return tiles;
     }
+
+    /// <summary>A whole number field of a cell; 0 if it is absent or something else.</summary>
+    private static int ReadCount(JsonElement cell, string property) =>
+        cell.TryGetProperty(propertyName: property, value: out var value)
+        && value.ValueKind == JsonValueKind.Number
+        && value.TryGetInt32(out var count)
+            ? count
+            : 0;
 }

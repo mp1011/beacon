@@ -2,10 +2,10 @@ namespace Beacon.WorldMapEditor.Commands.Editing;
 
 /// <summary>
 /// Chooses what drawing the selected tile puts on a tile of the layer being drawn. Each of the four neighbors that shares the
-/// selected tile's set and auto group allows the tiles its list facing this tile names (the left neighbor's right list, and so
-/// on); a blank list allows anything. One of the tiles allowed by the most neighbors is picked at random, so neighbors that
-/// disagree still give a tile. With no group or no list to follow it is the selected tile. If the tile already there is one of
-/// the choices it is kept, or, on a reroll, replaced by another unless it is the only one.
+/// selected tile's set and auto region asks for the tile that continues the region's pattern from it, wrapping around at the
+/// region's edges. Along a side one tile long there is no pattern, so those neighbors ask for nothing. The tile asked for by the
+/// most neighbors is drawn, one of them at random on a tie. With no region or no neighbor to continue it is the selected tile. If
+/// the tile already there is one of the choices it is kept, or, on a reroll, replaced by another unless it is the only one.
 /// </summary>
 public sealed class ChooseAutoTile(Random random)
 {
@@ -13,36 +13,40 @@ public sealed class ChooseAutoTile(Random random)
     {
         var slot = TileId.Slot(state.SelectedTile);
         if (slot >= state.TileSetNames.Count
-            || state.TileSheetOf(state.TileSetNames[slot])?.AutoTiles is not { } rules
-            || !rules.TryGetValue(key: TileId.Cell(state.SelectedTile), value: out var selected))
+            || state.TileSheetOf(state.TileSetNames[slot]) is not { } sheet
+            || !sheet.AutoTiles.TryGetValue(key: TileId.Cell(state.SelectedTile), value: out var region))
         {
             return state.SelectedTile;
         }
 
-        AutoTileRule? Neighbor(int dx, int dy)
+        int[] ContinuedFrom(int dx, int dy)
         {
             var id = TileAt(state, x: tile.X + dx, y: tile.Y + dy);
-            var rule = TileId.Slot(id) == slot ? rules.GetValueOrDefault(TileId.Cell(id)) : null;
-            return rule?.Group == selected.Group ? rule : null;
+            var side = dx == 0 ? region.TilesY : region.TilesX;
+            if (side == 1 || TileId.Slot(id) != slot || sheet.AutoTiles.GetValueOrDefault(TileId.Cell(id)) != region)
+            {
+                return [];
+            }
+
+            var index = TileId.Cell(id) - 1;
+            var x = (index % sheet.Columns - region.Column - dx + region.TilesX) % region.TilesX;
+            var y = (index / sheet.Columns - region.Row - dy + region.TilesY) % region.TilesY;
+            return [(region.Row + y) * sheet.Columns + region.Column + x + 1];
         }
 
-        IReadOnlyList<int>?[] facing =
+        int[] continued =
         [
-            Neighbor(dx: -1, dy: 0)?.Right,
-            Neighbor(dx: 1, dy: 0)?.Left,
-            Neighbor(dx: 0, dy: -1)?.Bottom,
-            Neighbor(dx: 0, dy: 1)?.Top,
+            .. ContinuedFrom(dx: -1, dy: 0),
+            .. ContinuedFrom(dx: 1, dy: 0),
+            .. ContinuedFrom(dx: 0, dy: -1),
+            .. ContinuedFrom(dx: 0, dy: 1),
         ];
-        var byVotes = facing
-            .SelectMany(allowed => allowed?.Distinct() ?? [])
-            .Where(cell => rules.GetValueOrDefault(cell)?.Group == selected.Group)
-            .CountBy(cell => cell)
-            .ToList();
-        if (byVotes.Count == 0)
+        if (continued.Length == 0)
         {
             return state.SelectedTile;
         }
 
+        var byVotes = continued.CountBy(cell => cell).ToList();
         var most = byVotes.Max(entry => entry.Value);
         var choices = byVotes
             .Where(entry => entry.Value == most)

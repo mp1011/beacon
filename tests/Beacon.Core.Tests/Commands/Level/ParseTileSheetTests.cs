@@ -54,35 +54,68 @@ public class ParseTileSheetTests
         Assert.Equal(expected: TileType.Solid, actual: _map.Sheets["tiles"].Types[TileSheet.WallTile]);
     }
 
+    /// <summary>A solid 3x2 sheet where the named cells also hold the given fields.</summary>
+    private IReadOnlyDictionary<int, AutoTileRegion> AutoTilesOf(params (string Cell, string Fields)[] extra)
+    {
+        var cells = new[] { "AA", "AB", "AC", "BA", "BB", "BC" }.Select(cell =>
+        {
+            var fields = extra.Where(entry => entry.Cell == cell).Select(entry => ", " + entry.Fields);
+            return $$"""  "{{cell}}": {"type": "solid"{{string.Concat(fields)}}}""";
+        });
+        Parse("{" + string.Join(separator: ",", values: cells) + "}");
+        return _map.Sheets["tiles"].AutoTiles;
+    }
+
     [Fact]
-    public void ReadsAutoTileRulesAsCellIds()
+    public void EveryTileOfAnAutoRegionMapsToIt()
+    {
+        var tiles = AutoTilesOf(("AB", """ "auto_tiles_x": 2, "auto_tiles_y": 2 """));
+
+        Assert.Equal(expected: [2, 3, 5, 6], actual: tiles.Keys.Order());
+        Assert.All(
+            collection: tiles.Values,
+            action: region => Assert.Equal(
+                expected: new AutoTileRegion(Column: 1, Row: 0, TilesX: 2, TilesY: 2),
+                actual: region
+            )
+        );
+    }
+
+    [Theory]
+    [InlineData(""" "auto_tiles_x": 2 """)]
+    [InlineData(""" "auto_tiles_y": 2 """)]
+    [InlineData(""" "auto_tiles_x": 0, "auto_tiles_y": 1 """)]
+    [InlineData(""" "auto_tiles_x": -1, "auto_tiles_y": 1 """)]
+    [InlineData(""" "auto_tiles_x": "2", "auto_tiles_y": 1 """)]
+    [InlineData(""" "auto_tiles_x": 4, "auto_tiles_y": 1 """)]
+    [InlineData(""" "auto_tiles_x": 1, "auto_tiles_y": 3 """)]
+    [InlineData(""" "auto_tiles_x": 2147483647, "auto_tiles_y": 2147483647 """)]
+    public void SkipsAnAutoRegionThatIsNotARectangleOfTheSheet(string fields) =>
+        Assert.Empty(AutoTilesOf(("AA", fields)));
+
+    [Fact]
+    public void SkipsAnAutoRegionWithACellTheSheetDoesNotDescribe()
     {
         Parse("""
             {
-              "AA": {"type": "solid", "auto_group": "grass", "auto_right": ["AB", "BB"], "auto_bottom": ["BA"]},
-              "AB": {"type": "solid", "auto_group": "grass", "auto_left": ["AA"], "auto_top": ["BB"]},
-              "BA": {"type": "solid"},
+              "AA": {"type": "solid", "auto_tiles_x": 2, "auto_tiles_y": 2},
+              "AB": {"type": "solid"},
               "BB": {"type": "solid"}
             }
             """);
 
-        var rules = _map.Sheets["tiles"].AutoTiles;
-        Assert.Equal(expected: [1, 2], actual: rules.Keys.Order());
-        Assert.Equal(expected: "grass", actual: rules[1].Group);
-        Assert.Equal(expected: [2, 4], actual: rules[1].Right);
-        Assert.Equal(expected: [3], actual: rules[1].Bottom);
-        Assert.Empty(rules[1].Left);
-        Assert.Empty(rules[1].Top);
-        Assert.Equal(expected: [1], actual: rules[2].Left);
-        Assert.Equal(expected: [4], actual: rules[2].Top);
+        Assert.Empty(_map.Sheets["tiles"].AutoTiles);
     }
 
     [Fact]
-    public void SkipsAutoTilesThatAreNotCellsOfTheSheet()
+    public void OfTwoOverlappingAutoRegionsTheFirstCounts()
     {
-        Parse("""{ "AA": {"type": "solid", "auto_group": "g", "auto_left": ["A", "ZZ", "AA"]} }""");
+        var tiles = AutoTilesOf(
+            ("AB", """ "auto_tiles_x": 2, "auto_tiles_y": 1 """),
+            ("AA", """ "auto_tiles_x": 2, "auto_tiles_y": 1 """)
+        );
 
-        Assert.Equal(expected: [1], actual: _map.Sheets["tiles"].AutoTiles[1].Left);
+        Assert.Equal(expected: [1, 2], actual: tiles.Keys.Order());
     }
 
     [Theory]

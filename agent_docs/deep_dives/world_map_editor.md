@@ -23,13 +23,13 @@ The **Mode** menu chooses what the left and right buttons edit: **Regions** (the
 - Every setting and **New seed** rebuild the world, which erases what was drawn, so the editor asks first. Refusing keeps the old value.
 
 ### Auto tiles
-Plan: `agent_docs/plans/december_2026/auto_tile/plan.md`.
+Plans: `agent_docs/plans/december_2026/tools/auto_tile/plan.md`, reworked in `agent_docs/plans/december_2026/tools/tile_maker/auto_tile_rework/plan.md`.
 
 - **Enable Auto Tiles** in the palette panel (`EditorState.AutoTiles`, off at launch, never saved) lets `ChooseAutoTile` pick each tile drawn, in main and secondary regions. Erasing is unaffected.
-- The rules are optional fields of a cell in the set's JSON, edited in Tile Maker: `auto_group` (a name) and `auto_left`, `auto_top`, `auto_right`, `auto_bottom` (cells of the same sheet that may go on that side). `ParseTileSheet` reads them into `TileSheet.AutoTiles`, skipping names that are not cells. The game ignores them.
-- Each of the four neighbors of the same set and group allows what its list facing the drawn tile names; a blank list allows anything. One of the tiles allowed by the **most** neighbors is picked at random, so neighbors that disagree still give a tile. Only the neighbor's list counts, not the candidate's own.
-- The selected tile is drawn as it is when it has no group, or no neighbor has a list to follow. Neighbors are never changed.
-- Pressing on a tile that is already one of the choices swaps it for another. A drag keeps such tiles: `PaintTiles` repaints the previous tile on every mouse move, so it rerolls only the first tile of a stroke.
+- An **auto region** is a rectangle of a set's cells that repeats as one pattern. Its upper left cell holds its size in the set's JSON, `auto_tiles_x` and `auto_tiles_y`, edited in Tile Maker. `ParseTileSheet` maps every tile of a region to it in `TileSheet.AutoTiles`. It skips a region that leaves the sheet, holds a cell the JSON does not describe, or overlaps an earlier one (reading order of the upper left cells). The game ignores them.
+- Each of the four neighbors of the same set and region asks for the tile that continues the pattern from it, wrapping around at the region's edges. The tile asked for by the **most** neighbors is drawn, one of them at random on a tie. The pattern follows the neighbors, not a fixed world grid, because drawn areas start at any offset.
+- Along a side one tile long there is no pattern, so a 2x1 region ignores the neighbors above and below. The selected tile, which can be any tile of the region, is drawn as it is when it is in no region or no neighbor asks for a tile. Neighbors are never changed.
+- Pressing on a tile that is already one of several tied choices swaps it for another. A drag keeps such tiles: `PaintTiles` repaints the previous tile on every mouse move, so it rerolls only the first tile of a stroke.
 
 ## Regions
 These apply in Regions mode, apart from the list and its buttons, which always work.

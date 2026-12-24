@@ -13,8 +13,8 @@ public sealed record TileSheet(string Name, string Image, int Columns, IReadOnly
     /// <summary>The colour of a tile picture that is shown as transparent.</summary>
     public static readonly (byte Red, byte Green, byte Blue) TransparentColor = (Red: 255, Green: 0, Blue: 255);
 
-    /// <summary>The auto tile rules of the tiles that have an auto group, by id.</summary>
-    public IReadOnlyDictionary<int, AutoTileRule> AutoTiles { get; init; } = new Dictionary<int, AutoTileRule>();
+    /// <summary>The auto region of every tile that is in one, by id.</summary>
+    public IReadOnlyDictionary<int, AutoTileRegion> AutoTiles { get; init; } = new Dictionary<int, AutoTileRegion>();
 
     /// <summary>The id of tile AH, the wall of the text and bitmap levels.</summary>
     public const int WallTile = 8;

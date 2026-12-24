@@ -8,9 +8,8 @@ public static class TileCommands
     private static readonly ExtractTiles ExtractCommand = new(FindArea);
     private static readonly FindOccupiedCells OccupiedCommand = new(FindArea);
     private static readonly SetTileMetadata MetadataCommand = new();
-    private static readonly SetAutoGroup GroupCommand = new();
     private static readonly SetAutoTiles TilesCommand = new();
-    private static readonly ValidateAutoTileFields ValidateCommand = new();
+    private static readonly ValidateAutoRegion ValidateCommand = new();
     private static readonly LoadTileset LoadCommand = new();
     private static readonly SaveTileset SaveCommand = new();
 
@@ -32,13 +31,9 @@ public static class TileCommands
     public static void SetMetadata(TilesetSheet sheet, int x, int y, string type, IEnumerable<string> tags) =>
         MetadataCommand.Execute(sheet, x, y, type, tags);
 
-    public static void SetAutoGroup(TilesetSheet sheet, int x, int y, string group) =>
-        GroupCommand.Execute(sheet, x, y, group);
+    public static void SetAutoTiles(TilesetSheet sheet, int x, int y, int? tilesX, int? tilesY) =>
+        TilesCommand.Execute(sheet, x, y, tilesX, tilesY);
 
-    public static void SetAutoTiles(TilesetSheet sheet, int x, int y, AutoSide side, IEnumerable<string> names) =>
-        TilesCommand.Execute(sheet, x, y, side, names);
-
-    public static IReadOnlyList<string> ValidateAutoFields(
-        TilesetSheet sheet, int x, int y, string group, IReadOnlyDictionary<AutoSide, string> sides) =>
-        ValidateCommand.Execute(sheet, x, y, group, sides);
+    public static IReadOnlyList<string> ValidateAutoRegion(TilesetSheet sheet, int x, int y) =>
+        ValidateCommand.Execute(sheet, x, y);
 }

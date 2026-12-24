@@ -150,7 +150,7 @@ public sealed class EditorState
     /// <summary>The tile number Tiles mode draws: a slot of <see cref="TileSetNames"/> and a cell (see <see cref="TileId"/>).</summary>
     public int SelectedTile { get; set; } = WorldTiles.Ground;
 
-    /// <summary>Whether drawing picks tiles by the rules of the selected tile's auto group; not part of the document.</summary>
+    /// <summary>Whether drawing repeats the pattern of the selected tile's auto region; not part of the document.</summary>
     public bool AutoTiles { get; set; }
 
     /// <summary>The palette label for the selected tile: its type, such as "Type: Window".</summary>
