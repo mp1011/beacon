@@ -166,6 +166,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `WriteRegionTileMap.cs` - the bytes of a `.region` file: the tiles of a rectangle of the world
         - `ParseWorldSecondaryRegions.cs` - replaces the tile map's layers with one per Secondary Region file, back to front
         - `ReadSecondaryRegion.cs` - reads the bytes `WriteSecondaryRegion` writes, rebuilding the tiles over the region's full bounds
+        - `ReadZipArchive.cs` - reads a zip archive's files by their path in it
         - `WriteSecondaryRegion.cs` - the bytes of a `.secondary` file: a Secondary Region's settings, bounds, trimmed tiles and mask
         - `ListWorldTileSets.cs` - the names of the tile sheets a world needs loaded before it is placed
         - `SetAsideUnloadedEnemies.cs` - takes enemies touching an unloaded world region out of play, and brings them back when it loads
@@ -234,6 +235,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `FloorSurface.cs` - <!-- the floor under one pixel column -->
         - `Slant.cs` - <!-- the line across a slanted tile -->
         - `TileShape.cs` - <!-- a tile's type and slant -->
+        - `KeptProgress.cs` - the player's position, lit Beacons and Light Charges, carried across a world reload
       - `View\`
         - `Camera.cs` - whole-pixel view position, and world view, deadzone and follow constants
         - `ViewPlacement.cs` - size and window offset of the scaled view
@@ -303,6 +305,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `ReadMovementKeys.cs` - copies the walk, crouch, jump and attack keys into `InputState`
         - `AdjustVitalsFromKeys.cs` - Alt + minus / plus steps the HUD values
         - `RestartEnemyTestFromKeys.cs` - turns Alt + R into a request to load the loaded enemy test map again
+        - `RequestWorldReloadFromKeys.cs` - turns Alt+M in the world into a reload request, noting what the player has
       - `Loop\`
         - `RunFrame.cs` - one animation frame: read input, warp if asked, run due steps, draw
         - `RunDueSteps.cs` - runs the fixed simulation steps that have come due
@@ -335,11 +338,15 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `DrawScittertoothSprite.cs` - draws a Scittertooth's current animation frame
         - `DrawProjectileSprite.cs` - draws a projectile's current animation frame 1:1, mirrored while it flies left
         - `DrawSpriteParts.cs` - draws an `IMultiPart`'s parts, back to front
+        - `DrawWorldHelp.cs` - draws the world's help lines up from the bottom of the screen
+        - `ListWorldHelpLines.cs` - the help lines shown in the world: the last reload error, wrapped, then the reload key or progress
       - `Level\`
         - `LoadLevel.cs` - loads a numbered embedded level, then runs `StartLevel`
         - `WarpToRequestedLevel.cs` - loads the requested world, level or enemy test map, if any, and consumes the request
         - `LoadWorld.cs` - loads the tile sheets and the embedded world with its precomputed light, then starts it at the first Beacon, or with the progress kept from the world it replaces
         - `LoadEnemyTestMap.cs` - loads the enemy test map of a named enemy type, then runs `StartLevel`
+        - `ApplyWorldReload.cs` - loads a fetched world if one is waiting, recording why when it cannot
+        - `LoadWorldOrKeepOld.cs` - loads a new world keeping the player's progress, putting the old map back if that fails
       - `Content\`
         - `LoadPlayerSprite.cs` - reads the embedded hero sheets' JSON into the player's `ActorSprite`
         - `OpenEmbeddedResource.cs` - opens a file embedded in the web build (levels, sprite sheets)
@@ -377,6 +384,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `DiagnosticsState.cs` - which developer overlays are on (hitbox view)
       - `Level\`
         - `EnemyTestState.cs` - which enemy test map is loaded, for a restart
+        - `WorldReloadState.cs` - where a reload of the world from the dev server stands
     - `GlobalUsings.cs` - every namespace import for the web host project, as global usings
     - `Composition\`
       - `BeaconWebRegistration.cs` - `AddBeaconWeb()` registers web host Models and Commands as DI singletons

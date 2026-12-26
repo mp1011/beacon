@@ -6,21 +6,8 @@ public sealed class PackWorldTests : IDisposable
 
     public void Dispose() => _content.Dispose();
 
-    private Dictionary<string, byte[]> Pack()
-    {
-        var packed = new MemoryStream(new PackWorld().Execute(_content.Folder));
-        using var zip = new ZipArchive(stream: packed, ZipArchiveMode.Read);
-        return zip.Entries.ToDictionary(
-            keySelector: entry => entry.FullName,
-            elementSelector: entry =>
-            {
-                using var stream = entry.Open();
-                using var bytes = new MemoryStream();
-                stream.CopyTo(bytes);
-                return bytes.ToArray();
-            }
-        );
-    }
+    private Dictionary<string, byte[]> Pack() =>
+        new ReadZipArchive().Execute(new PackWorld().Execute(_content.Folder));
 
     /// <summary>Loads the light into the world as it is saved now, which throws unless it is current.</summary>
     private void AssertAccepted(byte[] light)

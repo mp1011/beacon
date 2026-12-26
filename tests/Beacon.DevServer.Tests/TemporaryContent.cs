@@ -30,12 +30,15 @@ public sealed class TemporaryContent : IDisposable
     public void Write(string name, string text) => File.WriteAllText(Path.Combine(Folder, name), contents: text);
 
     /// <summary>The 20x20 home region, empty but for the given world tiles.</summary>
-    public void WriteHome(params Point[] solid) => File.WriteAllBytes(
-        path: Path.Combine(Folder, path2: "World", path3: "Regions/home.region"),
+    public void WriteHome(params Point[] solid) => WriteRegion(name: "home", x: 0, solid);
+
+    /// <summary>A 20x20 region file at the given column, empty but for the given world tiles.</summary>
+    public void WriteRegion(string name, int x, params Point[] solid) => File.WriteAllBytes(
+        path: Path.Combine(Folder, path2: "World", path3: $"Regions/{name}.region"),
         bytes: new WriteRegionTileMap().Execute(
-            bounds: new Rectangle(x: 0, y: 0, width: 20, height: 20),
+            bounds: new Rectangle(x: x, y: 0, width: 20, height: 20),
             sheets: [TileSheet.DefaultName],
-            tileAt: (x, y) => solid.Contains(new Point(x, y)) ? TileSheet.WallTile : 0
+            tileAt: (tileX, tileY) => solid.Contains(new Point(tileX, tileY)) ? TileSheet.WallTile : 0
         )
     );
 

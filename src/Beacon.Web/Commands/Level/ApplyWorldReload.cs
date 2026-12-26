@@ -4,8 +4,10 @@ namespace Beacon.Web.Commands.Level;
 /// Loads the fetched world, if one is waiting and the world is still loaded, and consumes it. A world that cannot be loaded
 /// leaves the old one and records why. Returns whether a new world was loaded, which may use tile sheets without textures.
 /// </summary>
+[ExceedsDependencyLimit("Takes the fetched archive from its state, unpacks it, and loads it over the world it checks for.")]
 public sealed class ApplyWorldReload(
     WorldReloadState state,
+    ReadZipArchive readZipArchive,
     LoadWorldOrKeepOld loadWorldOrKeepOld,
     TileMap tileMap,
     WorldStreaming world)
@@ -26,7 +28,7 @@ public sealed class ApplyWorldReload(
 
         try
         {
-            var files = Unzip(archive);
+            var files = readZipArchive.Execute(archive);
             loadWorldOrKeepOld.Execute(files, keep);
             state.Files = files;
             state.Error = null;
@@ -38,20 +40,5 @@ public sealed class ApplyWorldReload(
             state.Error = exception.Message;
             return false;
         }
-    }
-
-    private static Dictionary<string, byte[]> Unzip(byte[] archive)
-    {
-        using var zip = new ZipArchive(stream: new MemoryStream(archive), ZipArchiveMode.Read);
-        return zip.Entries.ToDictionary(
-            keySelector: entry => entry.FullName,
-            elementSelector: entry =>
-            {
-                using var stream = entry.Open();
-                using var bytes = new MemoryStream();
-                stream.CopyTo(bytes);
-                return bytes.ToArray();
-            }
-        );
     }
 }
