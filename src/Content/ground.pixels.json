@@ -72,5 +72,13 @@
   "BE": {
     "type": "background",
     "tags": []
+  },
+  "CC": {
+    "type": "solid",
+    "tags": []
+  },
+  "CD": {
+    "type": "solid",
+    "tags": []
   }
 }

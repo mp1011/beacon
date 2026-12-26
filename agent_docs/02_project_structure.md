@@ -219,6 +219,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `EnemySpawn.cs` - a level's marker for one enemy: its type name and tile
         - `TileId.cs` - the packing of a tile number from a sheet slot and a cell id
         - `AutoTileRegion.cs` - a rectangle of a tile sheet's cells that repeats as one pattern in auto tiling
+        - `LayerMask.cs` - the Main Layer tiles on which a `TileLayer` is hidden: those outside its extent, and the listed ones
       - `View\`
         - `Camera.cs` - whole-pixel view position, and world view, deadzone and follow constants
         - `ViewPlacement.cs` - size and window offset of the scaled view
@@ -404,6 +405,9 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
       - `regions.json` - named rectangles of the world map, written by the World Map Editor
       - `beacons.json` - the tiles of the world's Beacons, written by the World Map Editor
       - `beacons.light` - the world's precomputed Beacon light, rebuilt by `Beacon.LightBaker`
+      - `Regions\`
+        - `island_temple.region` - the saved tiles of the `island_temple` region of `regions.json`
+        - `sky.secondary` - the `sky` Secondary Region, a layer drawn from the `sky` tile sheet
     - `temple.pixels.json` - the temple tile sheet's tile types and auto regions
     - `temple.pixels.png` - the temple tile sheet image
     - `ground.pixels.json` - the ground tile sheet's tile types and auto regions
