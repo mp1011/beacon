@@ -47,5 +47,13 @@ public static class OverlappedTiles
             overlapped.Any(o => o.Y == tile.Y)
             && tile.Y * TileMap.TileSize <= start.Y
             && (tile.Y + 1) * TileMap.TileSize < start.Y + start.Height;
+
+        /// <summary>
+        /// Whether the tile stops the body going sideways: all do but a ceiling, or an overlapped tile that the move leaves behind.
+        /// </summary>
+        public bool BlocksSideways(TileCoordinate tile, PixelRect start, int direction) =>
+            !overlapped.IsCeiling(tile, start)
+            && (!overlapped.Contains(tile)
+                || direction * ((2 * tile.X + 1) * TileMap.TileSize - (2 * start.X + start.Width)) > 0);
     }
 }

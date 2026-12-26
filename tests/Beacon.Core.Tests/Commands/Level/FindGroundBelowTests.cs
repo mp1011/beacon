@@ -4,7 +4,7 @@ public class FindGroundBelowTests
 {
     private readonly TileMap _map = TestTileMaps.Open(left: 0, top: 0, width: 10, height: 10);
 
-    private int GroundBelow(int x, int y) => new FindGroundBelow(_map.TypeFinder()).Execute(new PixelPoint(x, y));
+    private int GroundBelow(int x, int y) => new FindGroundBelow(_map.ShapeFinder()).Execute(new PixelPoint(x, y));
 
     [Fact]
     public void APlatformCountsAsGround()
@@ -12,6 +12,17 @@ public class FindGroundBelowTests
         _map.SetPlatform(x: 1, y: 3);
 
         Assert.Equal(expected: 3 * TileMap.TileSize, actual: GroundBelow(x: 20, y: 0));
+    }
+
+    [Theory]
+    [InlineData(TileType.SlantFloor)]
+    [InlineData(TileType.SlantFloorPlatform)]
+    public void ASlantedFloorIsGroundAtItsLine(TileType type)
+    {
+        _map.SetSlant(x: 1, y: 3, type, left: 0, right: 1);
+
+        var line = new Slant(LeftY: 0, RightY: 1).FloorAt(4);
+        Assert.Equal(expected: 3 * TileMap.TileSize + line, actual: GroundBelow(x: 20, y: 0));
     }
 
     [Fact]

@@ -21,7 +21,7 @@ internal static class TestJawBatBehaviors
             new FlyingChaseBehavior(sensePlayer: sense, new TargetBesidePlayer(player), flapWings: flap),
             new JawBatBiteBehavior(sensePlayer: sense, player),
             new BumpBehavior(),
-            new RecoverBehavior(new FindGroundBelow(tiles), flapWings: flap),
+            new RecoverBehavior(new FindGroundBelow(map.ShapeFinder()), flapWings: flap),
             new RestBehavior(),
             new DeathBehavior(),
             sensePlayer: sense,

@@ -33,6 +33,7 @@ public sealed class WorldCanvas : Panel
     private readonly BeginBeaconDrag _beginBeaconDrag;
     private readonly ContinueBeaconDrag _continueBeaconDrag;
     private readonly DrawScreenOutline _drawScreenOutline;
+    private readonly DrawBrokenSlants _drawBrokenSlants;
     private readonly SelectWorldBeacon _selectWorldBeacon;
     private readonly DrawWorldEnemies _drawWorldEnemies;
     private readonly AddWorldEnemy _addWorldEnemy;
@@ -70,6 +71,7 @@ public sealed class WorldCanvas : Panel
         BeginBeaconDrag beginBeaconDrag,
         ContinueBeaconDrag continueBeaconDrag,
         DrawScreenOutline drawScreenOutline,
+        DrawBrokenSlants drawBrokenSlants,
         SelectWorldBeacon selectWorldBeacon,
         DrawWorldEnemies drawWorldEnemies,
         AddWorldEnemy addWorldEnemy,
@@ -101,6 +103,7 @@ public sealed class WorldCanvas : Panel
         _beginBeaconDrag = beginBeaconDrag;
         _continueBeaconDrag = continueBeaconDrag;
         _drawScreenOutline = drawScreenOutline;
+        _drawBrokenSlants = drawBrokenSlants;
         _selectWorldBeacon = selectWorldBeacon;
         _drawWorldEnemies = drawWorldEnemies;
         _addWorldEnemy = addWorldEnemy;
@@ -180,6 +183,7 @@ public sealed class WorldCanvas : Panel
         _drawWorldRegions.Execute(e.Graphics, _state, _view);
         _drawWorldBeacons.Execute(e.Graphics, _state, _view);
         _drawWorldEnemies.Execute(e.Graphics, _state, _view);
+        _drawBrokenSlants.Execute(e.Graphics, _state, _view);
         _drawScreenOutline.Execute(e.Graphics, canvas: ClientSize, _view);
     }
 

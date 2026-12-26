@@ -132,6 +132,7 @@ internal static class TestEditing
     );
 
     public static SaveWorld Save(DarkLevelBands? bands = null) => new(
+        refuseBrokenSlants: new RefuseBrokenSlants(findBroken: FindBroken(), describe: new DescribeBrokenSlants()),
         saveRegions: new SaveWorldRegions(new FormatWorldRegions()),
         saveBeacons: new SaveWorldBeacons(new FormatWorldBeacons()),
         saveBands: new SaveDarkLevelBands(bands ?? new DarkLevelBands()),
@@ -139,6 +140,8 @@ internal static class TestEditing
         export: Export(),
         exportSecondary: new ExportSecondaryRegions(new WriteSecondaryRegion())
     );
+
+    public static FindBrokenWorldSlants FindBroken() => new(new IsSlantBroken());
 
     public static ExportRegionTileMaps Export() => new(new WriteRegionTileMap());
 
@@ -268,6 +271,37 @@ internal static class TestEditing
             ),
         };
         state.Regions.Add(Region(name: "all", x: 0, y: 0, width, height));
+        return state;
+    }
+
+    public const int SolidTile = 1;
+
+    /// <summary>A slanted floor rising to halfway up its right side, in the sheet of <see cref="SlantState"/>.</summary>
+    public const int SlantTile = 2;
+
+    /// <summary>The slanted floor that goes on from <see cref="SlantTile"/> to the tile's top.</summary>
+    public const int NextSlantTile = 3;
+
+    /// <summary>An empty world 60 tiles wide with one region over its left part, and a sheet with two slanted tiles.</summary>
+    public static EditorState SlantState()
+    {
+        var state = LightState(width: 60, height: 20);
+        state.Regions.Clear();
+        state.Regions.Add(Region(name: "all", x: 0, y: 0, width: 20, height: 20));
+        state.TileSheet = state.TileSheet! with
+        {
+            Types = new Dictionary<int, TileType>
+            {
+                [SolidTile] = TileType.Solid,
+                [SlantTile] = TileType.SlantFloor,
+                [NextSlantTile] = TileType.SlantFloor,
+            },
+            Slants = new Dictionary<int, Slant>
+            {
+                [SlantTile] = new(LeftY: 0, RightY: 0.5),
+                [NextSlantTile] = new(LeftY: 0.5, RightY: 1),
+            },
+        };
         return state;
     }
 

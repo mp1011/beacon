@@ -19,6 +19,7 @@ public static class TileMakerRegistration
             .AddSingleton<InsertArtwork>()
             .AddSingleton<SetTileMetadata>()
             .AddSingleton<SetAutoTiles>()
+            .AddSingleton<SetSlant>()
             .AddSingleton<ValidateAutoRegion>()
             .AddSingleton<FindTileGroup>()
             .AddSingleton<CollectPalette>()

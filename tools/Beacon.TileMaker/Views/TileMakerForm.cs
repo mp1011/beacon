@@ -12,6 +12,7 @@ internal sealed class TileMakerForm : Form
     private readonly InsertArtwork insertArtwork;
     private readonly SetTileMetadata setTileMetadata;
     private readonly SetAutoTiles setAutoTiles;
+    private readonly SetSlant setSlant;
     private readonly ValidateAutoRegion validateAutoRegion;
     private readonly OpenTile openTile;
     private readonly CollectPalette collectPalette;
@@ -34,6 +35,7 @@ internal sealed class TileMakerForm : Form
     private readonly TextBox tileTags = new() { Width = 200, PlaceholderText = "comma-separated tags" };
     private readonly Label tileLabel = new() { Text = "No tile selected", AutoSize = true };
     private readonly FlowLayoutPanel tileMetadata = new() { Dock = DockStyle.Fill, AutoSize = true, Enabled = false };
+    private readonly SlantFields slantFields = new();
     private readonly AutoTileFields autoFields = new() { Enabled = false };
     private bool updatingSheetControls;
     private readonly List<string> contextFiles = [];
@@ -51,6 +53,7 @@ internal sealed class TileMakerForm : Form
         InsertArtwork insertArtwork,
         SetTileMetadata setTileMetadata,
         SetAutoTiles setAutoTiles,
+        SetSlant setSlant,
         ValidateAutoRegion validateAutoRegion,
         OpenTile openTile,
         CollectPalette collectPalette,
@@ -65,6 +68,7 @@ internal sealed class TileMakerForm : Form
         this.insertArtwork = insertArtwork;
         this.setTileMetadata = setTileMetadata;
         this.setAutoTiles = setAutoTiles;
+        this.setSlant = setSlant;
         this.validateAutoRegion = validateAutoRegion;
         this.openTile = openTile;
         this.collectPalette = collectPalette;
@@ -84,7 +88,7 @@ internal sealed class TileMakerForm : Form
         layout.Controls.Add(prompt);
         layout.Controls.Add(actions);
         layout.Controls.Add(status);
-        var tileset = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 5, Padding = new Padding(8) };
+        var tileset = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 6, Padding = new Padding(8) };
         tileset.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         tileset.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         tileset.RowStyles.Add(new RowStyle(SizeType.Percent, height: 100));
@@ -97,6 +101,8 @@ internal sealed class TileMakerForm : Form
         tileMetadata.Controls.AddRange([tileLabel, new Label { Text = "Type", AutoSize = true }, tileType,
             new Label { Text = "Tags", AutoSize = true }, tileTags]);
         tileset.Controls.Add(tileMetadata);
+        slantFields.SlantChanged += (_, _) => CommitSlant();
+        tileset.Controls.Add(slantFields);
         autoFields.CountsChanged += (_, _) => CommitAutoTiles();
         tileset.Controls.Add(autoFields);
         tilesetPanel.SelectionChanged += (_, _) => { OpenSelectedTile(); ShowTileMetadata(); UpdateInsert(); };
@@ -236,6 +242,7 @@ internal sealed class TileMakerForm : Form
             ShowTileType(sheet.TypeAt(cell.X, cell.Y));
             tileTags.Text = string.Join(separator: ", ", values: sheet.TagsAt(cell.X, cell.Y));
             autoFields.ShowCounts(sheet.AutoTilesAt(cell.X, cell.Y));
+            slantFields.ShowSlant(sheet.SlantAt(cell.X, cell.Y));
             tileMetadata.Enabled = true;
         }
         else
@@ -244,6 +251,7 @@ internal sealed class TileMakerForm : Form
             ShowTileType(null);
             tileTags.Text = "";
             autoFields.ShowCounts(null);
+            slantFields.ShowSlant(null);
             tileMetadata.Enabled = false;
         }
         ShowAutoFieldState();
@@ -268,7 +276,17 @@ internal sealed class TileMakerForm : Form
         if (updatingSheetControls || tilesetPanel.Sheet is not { Selected: { } cell } sheet) return;
         if (string.IsNullOrWhiteSpace(tileType.Text)) return;
         setTileMetadata.Execute(sheet, cell.X, cell.Y, type: tileType.Text, tags: tileTags.Text.Split(','));
+        slantFields.ShowSlant(sheet.SlantAt(cell.X, cell.Y));
+        tilesetPanel.Invalidate();
         ShowAutoFieldState();
+    }
+
+    private void CommitSlant()
+    {
+        if (updatingSheetControls || tilesetPanel.Sheet is not { Selected: { } cell } sheet) return;
+        if (sheet.SlantAt(cell.X, cell.Y) == null || slantFields.Slant is not { } slant) return;
+        setSlant.Execute(sheet, cell.X, cell.Y, slant);
+        tilesetPanel.Invalidate();
     }
 
     private void CommitAutoTiles()

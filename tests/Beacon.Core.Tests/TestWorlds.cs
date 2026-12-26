@@ -34,7 +34,8 @@ internal static class TestWorlds
             placeTileRegions: place,
             world: streaming,
             enemyTypes: TestEnemyTypes.Registry(),
-            new PlaceNearbyRegions(tileMap: map, world: streaming, placeTileRegions: place)
+            new PlaceNearbyRegions(tileMap: map, world: streaming, placeTileRegions: place),
+            new FindBrokenSlants(tileMap: map, findTileShape: map.ShapeFinder(), isSlantBroken: new IsSlantBroken())
         );
     }
 }

@@ -4,9 +4,13 @@ namespace Beacon.Core.Commands.Movement;
 /// Stops two bodies' boxes overlapping after both have moved. Their boxes before the move say which axis they met on
 /// and who was on which side. Sideways, each gives back the overlap in proportion to the other's width, so both move as
 /// one and the wider body wins; velocities are kept. Vertically, the upper body stands on a grounded one, and two
-/// airborne ones take their height-weighted velocity. A body is never pushed into a solid tile, nor down through a platform.
+/// airborne ones take their height-weighted velocity. A body is never pushed into a solid tile, nor down through a platform, and follows a slant.
 /// </summary>
-public sealed class SeparateBodies(FindSolidTiles findSolidTiles, FindPlatformTops findPlatformTops)
+public sealed class SeparateBodies(
+    FindBlockingTiles findBlockingTiles,
+    FindPlatformTops findPlatformTops,
+    IsNearSlant isNearSlant,
+    MoveAlongSlants moveAlongSlants)
 {
     public void Execute(ICollidable first, PixelRect firstBefore, ICollidable second, PixelRect secondBefore)
     {
@@ -99,13 +103,22 @@ public sealed class SeparateBodies(FindSolidTiles findSolidTiles, FindPlatformTo
     /// <summary>Moves a body along one axis by less than a tile, stopping it flush against any solid tile, or on a platform.</summary>
     private void Push(ICollidable body, int x, int y)
     {
-        var start = new PixelRect(X: body.BoxLeft, Y: body.BoxTop, body.Width, body.Height);
-        var overlapped = findSolidTiles.Execute(left: start.X, top: start.Y, start.Width, start.Height);
+        var start = body.WorldBox;
+        var reach = Math.Abs(x) / IMovable.SubpixelsPerPixel + 1;
+        if (x != 0 && isNearSlant.Execute(start with { X = start.X - reach, Width = start.Width + 2 * reach }))
+        {
+            moveAlongSlants.Execute(body, amount: x, body.Collision.IsGrounded);
+            return;
+        }
+
+        var overlapped = findBlockingTiles.Execute(originX: body.Position.X, from: start, area: start)
+            .Select(found => found.Tile)
+            .ToList();
         body.AddSubpixels(amountX: x, amountY: y);
 
         // A body already stuck in a tile is not clamped against it, which would throw it clear.
-        var hits = findSolidTiles.Execute(body.BoxLeft, body.BoxTop, body.Width, body.Height)
-            .Where(t => !overlapped.Contains(t) && !overlapped.IsCeiling(tile: t, start))
+        var hits = findBlockingTiles.Execute(originX: body.Position.X, from: start, area: body.WorldBox)
+            .Where(found => !overlapped.Contains(found.Tile) && !overlapped.IsCeiling(found.Tile, start))
             .ToList();
         if (y > 0)
         {
@@ -114,7 +127,12 @@ public sealed class SeparateBodies(FindSolidTiles findSolidTiles, FindPlatformTo
                 body.Width,
                 fromY: start.Y + start.Height,
                 toY: body.BoxBottom
-            ));
+            ).Select(tile => new BlockingTile(
+                tile,
+                Top: tile.Y * TileMap.TileSize,
+                Bottom: (tile.Y + 1) * TileMap.TileSize,
+                IsPlatform: true
+            )));
         }
 
         if (hits.Count == 0)
@@ -125,15 +143,13 @@ public sealed class SeparateBodies(FindSolidTiles findSolidTiles, FindPlatformTo
         if (x != 0)
         {
             body.BoxLeft = x > 0
-                ? hits.Min(t => t.X) * TileMap.TileSize - body.Width
-                : (hits.Max(t => t.X) + 1) * TileMap.TileSize;
+                ? hits.Min(hit => hit.Tile.X) * TileMap.TileSize - body.Width
+                : (hits.Max(hit => hit.Tile.X) + 1) * TileMap.TileSize;
             body.Subpixel.X = 0;
         }
         else
         {
-            body.BoxTop = y > 0
-                ? hits.Min(t => t.Y) * TileMap.TileSize - body.Height
-                : (hits.Max(t => t.Y) + 1) * TileMap.TileSize;
+            body.BoxTop = y > 0 ? hits.Min(hit => hit.Top) - body.Height : hits.Max(hit => hit.Bottom);
             body.Subpixel.Y = 0;
         }
     }

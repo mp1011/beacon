@@ -15,7 +15,9 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `StepSimulation.cs` - advances the game by exactly one fixed step (input, NPC behavior, physics, camera and animation); entry point for per-step game logic
         - `ResolveAttacks.cs` - resolves a step's attacks, the player's on the orc then the orc's and the JawBat's on the player, and restarts the level on the player's death
       - `Level\`
+        - `FindBrokenSlants.cs` - <!-- the placed slanted tiles whose line breaks off at a side -->
         - `FindSolidTiles.cs` - returns the solid tiles overlapping a rectangle in world pixels
+        - `IsSlantBroken.cs` - <!-- whether a slanted tile's line breaks off partway up a side -->
         - `ParseLevelMap.cs` - loads an ASCII level into `TileMap`, including the player and NPC spawn tiles and the Beacon tile
         - `PlaceOnTile.cs` - places an `ICollidable` at rest on a tile
         - `SpawnActors.cs` - places the player, rebuilds the enemy roster with one orc per orc spawn tile, and resets jump timers
@@ -38,6 +40,12 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `RespawnDeadEnemies.cs` - brings back weak dead enemies once the camera is well away, by the Dark Level band they lie in
         - `FindPlatformTops.cs` - the platform tiles in a horizontal span that a box bottom moving between two heights lands on
         - `BuildEnemyTestMap.cs` - builds the ASCII text of an enemy test map: the Light Test Map hallway, made taller, with one enemy of a named type per Dark Level band, each on a raised platform with a drop to both sides
+        - `FindBlockingTiles.cs` - <!-- the solid and slanted tiles that stop a box, and where -->
+        - `FindFloorSurface.cs` - <!-- the first floor, flat or slanted, in a pixel column -->
+        - `FindJoinedTiles.cs` - <!-- the ground that runs on from a slant without a step, which must not block the box -->
+        - `FindTileShape.cs` - <!-- the type and slant of a Main Layer tile -->
+        - `IsNearSlant.cs` - <!-- whether a slanted tile is close enough to matter -->
+        - `TouchesSlant.cs` - <!-- whether a rectangle reaches into the filled part of a slanted tile -->
       - `Movement\`
         - `ApplyGravity.cs` - accelerates an `IMovable` downward, up to the maximum fall speed
         - `MoveWithTileCollision.cs` - moves an `ICollidable` X then Y, stopping flush on solid tiles (and when resting on a wall or floor) and setting grounded
@@ -66,6 +74,8 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `CalculateStoppingDistance.cs` - pixels a walker travels before it stands still, slowing from a speed
         - `IsLedgeAhead.cs` - whether a body would be over empty space a distance ahead
         - `WalkShortOfLedge.cs` - one step of walking that only slows down when the walker could not stop before a ledge
+        - `MoveAlongSlants.cs` - <!-- moves a body sideways a pixel at a time, following slants -->
+        - `StepAlongFloor.cs` - <!-- one pixel sideways, up or down with a slanted floor -->
       - `View\`
         - `CenterCameraOnPlayer.cs` - jumps the camera to centre the player (used after spawning)
         - `FitViewToWindow.cs` - centred rectangle that fills the window width or height at the view's aspect ratio
@@ -220,6 +230,10 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `TileId.cs` - the packing of a tile number from a sheet slot and a cell id
         - `AutoTileRegion.cs` - a rectangle of a tile sheet's cells that repeats as one pattern in auto tiling
         - `LayerMask.cs` - the Main Layer tiles on which a `TileLayer` is hidden: those outside its extent, and the listed ones
+        - `BlockingTile.cs` - <!-- a tile that stops a body, and the heights at which it does -->
+        - `FloorSurface.cs` - <!-- the floor under one pixel column -->
+        - `Slant.cs` - <!-- the line across a slanted tile -->
+        - `TileShape.cs` - <!-- a tile's type and slant -->
       - `View\`
         - `Camera.cs` - whole-pixel view position, and world view, deadzone and follow constants
         - `ViewPlacement.cs` - size and window offset of the scaled view
@@ -408,6 +422,8 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
       - `Regions\`
         - `island_temple.region` - the saved tiles of the `island_temple` region of `regions.json`
         - `sky.secondary` - the `sky` Secondary Region, a layer drawn from the `sky` tile sheet
+        - `mountains.secondary` - the `mountains` Secondary Region, a layer drawn from the `sky` tile sheet
+        - `mountains_front.secondary` - the `mountains_front` Secondary Region, a layer drawn from the `sky` tile sheet
     - `temple.pixels.json` - the temple tile sheet's tile types and auto regions
     - `temple.pixels.png` - the temple tile sheet image
     - `ground.pixels.json` - the ground tile sheet's tile types and auto regions

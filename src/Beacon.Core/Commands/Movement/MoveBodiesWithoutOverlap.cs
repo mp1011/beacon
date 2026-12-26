@@ -8,8 +8,8 @@ public sealed class MoveBodiesWithoutOverlap(MoveBody moveBody, SeparateBodies s
 {
     public void Execute(ICollidable first, IReadOnlyList<ICollidable> others)
     {
-        var firstBefore = Box(first);
-        var othersBefore = others.Select(Box).ToList();
+        var firstBefore = first.WorldBox;
+        var othersBefore = others.Select(other => other.WorldBox).ToList();
         moveBody.Execute(first);
         foreach (var other in others)
         {
@@ -24,6 +24,4 @@ public sealed class MoveBodiesWithoutOverlap(MoveBody moveBody, SeparateBodies s
             }
         }
     }
-
-    private static PixelRect Box(IBounded body) => new(X: body.BoxLeft, Y: body.BoxTop, body.Width, body.Height);
 }

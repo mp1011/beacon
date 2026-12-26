@@ -16,6 +16,12 @@ public sealed record TileSheet(string Name, string Image, int Columns, IReadOnly
     /// <summary>The auto region of every tile that is in one, by id.</summary>
     public IReadOnlyDictionary<int, AutoTileRegion> AutoTiles { get; init; } = new Dictionary<int, AutoTileRegion>();
 
+    /// <summary>The line of every tile of a slanted type, by id.</summary>
+    public IReadOnlyDictionary<int, Slant> Slants { get; init; } = new Dictionary<int, Slant>();
+
+    /// <summary>The shape of a tile the sheet describes.</summary>
+    public TileShape ShapeOf(int id) => new(Types[id], Slants.GetValueOrDefault(id));
+
     /// <summary>The id of tile AH, the wall of the text and bitmap levels.</summary>
     public const int WallTile = 8;
 

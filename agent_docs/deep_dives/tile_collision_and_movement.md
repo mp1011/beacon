@@ -9,6 +9,20 @@
 ## Tile types
 - Sheet types: `solid`, `empty`, `platform`, `background`, `window`, `water`. `background` never collides. `window` collides like `solid` (`TileType.CollidesSolidly`, used by `FindSolidTiles`; `FindGroundBelow` counts it as ground) but does not block light or sight, which test `TileType.Solid` only. `water` is a placeholder that behaves like `background` until water is implemented.
 
+- `slant_floor`, `slant_ceiling` and `slant_floor_platform` have a line across them; see Slanted tiles.
+
+## Slanted tiles
+- `left_y` and `right_y` (0 bottom, 1 top) give the line's height at the tile's edges. `ParseTileSheet` rejects a slanted cell without both. They become `TileSheet.Slants`; `FindTileShape` gives a tile's type and `Slant` (pixel heights, changing by at most one per column).
+- **The origin's X decides.** On a floor the box's bottom sits on the line at `Position.X` (for ground actors the bottom is the origin's Y too); under a ceiling the box's top stays below it there. The box's corners may dip into the slope.
+- **Joined ground** (`FindJoinedTiles`): tiles the floor or ceiling runs into with no step, next to a slant, do not block the corners. A step, even beside a slant, is still a wall. Without slants nearby (`IsNearSlant`) only the plain box rules run.
+- `FindBlockingTiles` combines solid tiles and slants for everything that asks "what stops this box": it returns `BlockingTile`s, whose `Top` and `Bottom` are where to stop. Pass the box before the move as `from`: it decides which side of a line the body is on.
+- **Sideways** near slants, `MoveAlongSlants` moves a pixel at a time. `StepAlongFloor` lifts a body onto the line, and holds a grounded one to it downhill, so horizontal speed is unchanged and nobody slides.
+- The flat side of a `slant_floor` (underside) and a `slant_ceiling` (top) is solid. A `slant_floor_platform` has none, and drops through like a platform.
+- Slants never block light or sight, which test `TileType.Solid`. A fireball explodes on the filled part (`TouchesSlant`). `IsLedgeAhead` follows a slope instead of calling it a ledge.
+- **Slopes must be continuous** (`IsSlantBroken`). A side at 0 or 1 may have anything beside it, or nothing. Any other height must meet a slant of the same kind at the same height; a solid tile there is an error too. `ParseWorld` refuses a world that breaks this, and the World Map Editor will not save it. Text and bitmap levels are not checked, as they cannot hold slants.
+- **A full-height side** of a `slant_floor` (at 1) or `slant_ceiling` (at 0) is a wall when open: to a body whose origin is beyond it, the slant is a plain solid box (`FindBlockingTiles`), so its tip also holds up a box corner like any solid tile. A `slant_floor_platform` is passable there, and a body drops once its origin passes the end.
+- `TileType.IsGround` leaves slants out, so the World Map Editor's snap to floor does not see them.
+
 ## Platforms
 - A tile sheet type of `platform` is a floor from above only. Everything that asks for `TileType.Solid` (side and ceiling collision, push-out, sight, light) passes through it; `FindGroundBelow` counts it as ground.
 - `FindPlatformTops` finds the platform tops in a span of pixel rows. `MoveWithTileCollision` lands or rests a body on one only when it is not rising and its box bottom was at or above the top; `SeparateBodies` will not push a body down through one. This holds for every actor.

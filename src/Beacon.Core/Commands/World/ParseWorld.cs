@@ -5,7 +5,7 @@ namespace Beacon.Core.Commands.World;
 /// is kept in <see cref="WorldStreaming"/>), the player's spawn on the first Beacon, and every Beacon with only that first
 /// one active, and the enemies of every region, loaded or not. The world has no tile layers. The
 /// <see cref="EnemyTypeRegistry"/> must be filled. Throws <see cref="FormatException"/> for no Beacons, or for a region
-/// whose file is missing, broken, does not cover the region's bounds or holds an enemy of an unknown type, and <see cref="ArgumentException"/> for tiles <see cref="PlaceTileRegions"/> refuses. The map is
+/// whose file is missing, broken, does not cover the region's bounds or holds an enemy of an unknown type, or for a slanted tile whose line breaks off (<see cref="IsSlantBroken"/>), and <see cref="ArgumentException"/> for tiles <see cref="PlaceTileRegions"/> refuses. The map is
 /// unchanged when it throws.
 /// </summary>
 [ExceedsDependencyLimit("Reads the regions, checks them, then hands them to streaming to place those near the spawn.")]
@@ -15,7 +15,8 @@ public sealed class ParseWorld(
     PlaceTileRegions placeTileRegions,
     WorldStreaming world,
     EnemyTypeRegistry enemyTypes,
-    PlaceNearbyRegions placeNearbyRegions)
+    PlaceNearbyRegions placeNearbyRegions,
+    FindBrokenSlants findBrokenSlants)
 {
     /// <param name="regionFiles">The bytes of each region's <c>.region</c> file, by region name.</param>
     /// <param name="beacons">The Beacons' tiles, in the order of <c>beacons.json</c>.</param>
@@ -32,7 +33,16 @@ public sealed class ParseWorld(
         var all = regions.Select(region => Read(region, regionFiles)).ToList();
 
         // Placing them all first refuses a bad region now, not when the player nears it.
+        var previous = tileMap.Regions;
         placeTileRegions.Execute(all);
+        if (findBrokenSlants.Execute() is [var first, ..] broken)
+        {
+            placeTileRegions.Execute(previous);
+            throw new FormatException(
+                $"The slanted tile at ({first.X}, {first.Y}) breaks off partway up a side ({broken.Count} such in all). " +
+                "Put a slant at the same height beside it."
+            );
+        }
 
         // Then from nothing loaded, so only the regions near the spawn are.
         placeTileRegions.Execute([]);

@@ -48,5 +48,25 @@
   "BE": {
     "type": "solid",
     "tags": []
+  },
+  "DA": {
+    "type": "background",
+    "tags": []
+  },
+  "DB": {
+    "type": "background",
+    "tags": []
+  },
+  "CA": {
+    "type": "slant_floor_platform",
+    "tags": [],
+    "left_y": 0,
+    "right_y": 1
+  },
+  "CB": {
+    "type": "slant_floor_platform",
+    "tags": [],
+    "left_y": 1,
+    "right_y": 0
   }
 }

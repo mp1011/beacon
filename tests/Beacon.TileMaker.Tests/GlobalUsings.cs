@@ -4,6 +4,7 @@ global using System.Reflection.Emit;
 global using System.Runtime.CompilerServices;
 global using System.Text.RegularExpressions;
 global using Beacon.Core.Composition;
+global using Beacon.Core.Models.Level;
 global using Beacon.Core.Tests.Architecture;
 global using Beacon.TileMaker.Commands.Drawing;
 global using Beacon.TileMaker.Commands.Generation;

@@ -169,4 +169,7 @@ public sealed class EditorState
 
     /// <summary>Edits waiting to become valid, by setting name.</summary>
     public Dictionary<string, RejectedEdit> Rejected { get; } = [];
+
+    /// <summary>The slanted tiles whose line breaks off, which stop the world being saved; found again after each change.</summary>
+    public IReadOnlyList<TileCoordinate> BrokenSlants { get; set; } = [];
 }

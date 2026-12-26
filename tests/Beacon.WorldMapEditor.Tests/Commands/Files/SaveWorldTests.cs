@@ -24,6 +24,21 @@ public sealed class SaveWorldTests : IDisposable
     }
 
     [Fact]
+    public void WritesNothingWhileASlantBreaksOff()
+    {
+        var state = TestEditing.SlantState();
+        state.RegionsPath = Path.Combine(_folder, path2: "regions.json");
+        state.BeaconsPath = Path.Combine(_folder, path2: "beacons.json");
+        state.Dirty = true;
+        state.World!.Tiles[4, 5] = TestEditing.SlantTile;
+
+        Assert.Throws<FormatException>(() => TestEditing.Save().Execute(state));
+
+        Assert.Empty(Directory.EnumerateFileSystemEntries(_folder));
+        Assert.True(state.Dirty);
+    }
+
+    [Fact]
     public void WritesTheBeacons()
     {
         var state = State();

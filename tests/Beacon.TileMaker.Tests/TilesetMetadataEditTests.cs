@@ -28,6 +28,35 @@ public class TilesetMetadataEditTests : IDisposable
     }
 
     [Fact]
+    public void ASlantedTypeHasALineThatSurvivesSavingAndIsLostWithTheType()
+    {
+        using var sheet = Load("""{"AA":{"type":"solid","tags":[]}}""");
+        Assert.Null(sheet.SlantAt(x: 0, y: 0));
+        TileCommands.SetMetadata(sheet: sheet, x: 0, y: 0, type: "slant_ceiling", tags: []);
+        Assert.Equal(expected: new Slant(LeftY: 0, RightY: 1), actual: sheet.SlantAt(x: 0, y: 0));
+
+        TileCommands.SetSlant(sheet, x: 0, y: 0, left: 0.75, right: 0.25);
+        TileCommands.SetMetadata(sheet: sheet, x: 0, y: 0, type: "slant_floor", tags: ["kept"]);
+        var path = Path.Combine(dir, "saved.pixels.png");
+        TileCommands.Save(sheet, pngPath: path);
+        using var saved = TileCommands.Load(path);
+        Assert.Equal(expected: new Slant(LeftY: 0.75, RightY: 0.25), actual: saved.SlantAt(x: 0, y: 0));
+
+        TileCommands.SetMetadata(sheet: saved, x: 0, y: 0, type: "solid", tags: []);
+        Assert.False(saved.MetadataAt(x: 0, y: 0)!.ContainsKey(TilesetSheet.LeftYKey));
+        Assert.False(saved.MetadataAt(x: 0, y: 0)!.ContainsKey(TilesetSheet.RightYKey));
+    }
+
+    [Fact]
+    public void ALineNeedsASlantedTypeAndHeightsInRange()
+    {
+        using var sheet = Load("""{"AA":{"type":"solid","tags":[]}}""");
+        Assert.Throws<InvalidOperationException>(() => TileCommands.SetSlant(sheet, x: 0, y: 0, left: 0, right: 1));
+        TileCommands.SetMetadata(sheet: sheet, x: 0, y: 0, type: "slant_floor", tags: []);
+        Assert.Throws<ArgumentOutOfRangeException>(() => TileCommands.SetSlant(sheet, x: 0, y: 0, left: 0, right: 1.1));
+    }
+
+    [Fact]
     public void CellWithoutEntryGetsOne()
     {
         using var sheet = Load("{}");

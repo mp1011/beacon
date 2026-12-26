@@ -9,32 +9,56 @@ namespace Beacon.Core.Commands.Movement;
 /// tile blocks as usual.
 /// </para>
 /// <para>A platform blocks only a box moving down or resting, whose bottom is at or above the platform's top.</para>
+/// <para>
+/// On a slant the bottom of the box follows the line at the body's origin (<see cref="MoveAlongSlants"/>), and under a
+/// slanted ceiling its top stays below it there.
+/// </para>
 /// </summary>
-public sealed class MoveWithTileCollision(FindSolidTiles findSolidTiles, FindPlatformTops findPlatformTops)
+[ExceedsDependencyLimit("Boxes and slants are looked up apart, and both decide each axis.")]
+public sealed class MoveWithTileCollision(
+    FindBlockingTiles findBlockingTiles,
+    FindPlatformTops findPlatformTops,
+    FindJoinedTiles findJoinedTiles,
+    FindFloorSurface findFloorSurface,
+    IsNearSlant isNearSlant,
+    MoveAlongSlants moveAlongSlants)
 {
     public void Execute(ICollidable body)
     {
-        var start = new PixelRect(X: body.BoxLeft, Y: body.BoxTop, body.Width, body.Height);
-        var overlapped = findSolidTiles.Execute(left: start.X, top: start.Y, start.Width, start.Height);
-        MoveHorizontally(body, start, overlapped);
-        MoveVertically(body, start, overlapped);
+        MoveHorizontally(body);
+        LeaveSlant(body);
+        MoveVertically(body);
     }
 
-    private void MoveHorizontally(ICollidable body, PixelRect start, IReadOnlyList<TileCoordinate> overlapped)
+    private void MoveHorizontally(ICollidable body)
     {
-        var direction = Math.Sign(body.Velocity.X);
-
-        // Passable: a ceiling, or an overlapped tile that this move leaves behind.
-        bool Blocks(TileCoordinate tile) =>
-            !overlapped.IsCeiling(tile, start)
-            && (!overlapped.Contains(tile)
-                || direction * ((2 * tile.X + 1) * TileMap.TileSize - (2 * start.X + start.Width)) > 0);
-
         body.Collision.HitWall = false;
+        if (body.Velocity.X == 0)
+        {
+            return;
+        }
+
+        var start = body.WorldBox;
+        var reach = Math.Abs(body.Velocity.X) / IMovable.SubpixelsPerPixel + 1;
+        if (isNearSlant.Execute(start with { X = start.X - reach, Width = start.Width + 2 * reach }))
+        {
+            var grounded = body.Collision.IsGrounded && body.Velocity.Y >= 0;
+            if (moveAlongSlants.Execute(body, amount: body.Velocity.X, grounded))
+            {
+                StopAtWall(body);
+            }
+
+            return;
+        }
+
+        var overlapped = Overlapped(body, start);
+        var direction = Math.Sign(body.Velocity.X);
+        bool Blocks(BlockingTile found) => overlapped.BlocksSideways(found.Tile, start, direction);
+
         var (x, subpixel) = (body.Position.X, body.Subpixel.X);
         body.AddSubpixels(amountX: body.Velocity.X, amountY: 0);
-        var hits = findSolidTiles.Execute(body.BoxLeft, body.BoxTop, body.Width, body.Height).Where(Blocks).ToList();
-        if (hits.Count > 0 && body.Velocity.X != 0)
+        var hits = Find(body, from: start, area: body.WorldBox).Where(Blocks).Select(found => found.Tile).ToList();
+        if (hits.Count > 0)
         {
             if (hits.Any(overlapped.Contains))
             {
@@ -50,7 +74,7 @@ public sealed class MoveWithTileCollision(FindSolidTiles findSolidTiles, FindPla
 
             StopAtWall(body);
         }
-        else if (body.Velocity.X != 0 && IsAgainstWall(body, Blocks))
+        else if (Find(body, from: start, area: Beside(body)).Any(Blocks))
         {
             // A speed too low to change pixel would otherwise build up into a wall the body is already touching.
             StopAtWall(body);
@@ -64,31 +88,44 @@ public sealed class MoveWithTileCollision(FindSolidTiles findSolidTiles, FindPla
         body.Collision.HitWall = true;
     }
 
-    private bool IsAgainstWall(ICollidable body, Func<TileCoordinate, bool> blocks)
+    /// <summary>The column of pixels next to the box on the side it is moving to.</summary>
+    private static PixelRect Beside(ICollidable body) =>
+        body.WorldBox with { X = body.Velocity.X > 0 ? body.BoxRight : body.BoxLeft - 1, Width = 1 };
+
+    /// <summary>
+    /// A body put inside a slanted floor, by spawning on its tile or being pushed, goes up to its line. Nothing gets in
+    /// by moving: its full-height sides and its underside are solid, and its line has no breaks.
+    /// </summary>
+    private void LeaveSlant(ICollidable body)
     {
-        var column = body.Velocity.X > 0 ? body.BoxRight : body.BoxLeft - 1;
-        return findSolidTiles.Execute(left: column, body.BoxTop, width: 1, body.Height).Any(blocks);
+        if (findFloorSurface.Execute(x: body.Position.X, bottom: body.BoxBottom, rows: 0) is { } floor
+            && floor.Shape.Type == TileType.SlantFloor
+            && floor.Y < body.BoxBottom)
+        {
+            body.BoxTop = floor.Y - body.Height;
+        }
     }
 
-    private void MoveVertically(ICollidable body, PixelRect start, IReadOnlyList<TileCoordinate> overlapped)
+    private void MoveVertically(ICollidable body)
     {
         // Rising further into an overlapped tile is stopped; falling leaves them, and the ceiling, behind.
+        var start = body.WorldBox;
+        var overlapped = Overlapped(body, start);
         var rising = body.Velocity.Y < 0;
 
-        bool Blocks(TileCoordinate tile) => rising
-            ? !overlapped.Contains(tile) || (2 * tile.Y + 1) * TileMap.TileSize < 2 * start.Y + start.Height
-            : !overlapped.Contains(tile) && !overlapped.IsCeiling(tile, start);
+        bool Blocks(BlockingTile found) => rising
+            ? !overlapped.Contains(found.Tile) || (2 * found.Tile.Y + 1) * TileMap.TileSize < 2 * start.Y + start.Height
+            : !overlapped.Contains(found.Tile) && !overlapped.IsCeiling(found.Tile, start);
 
         body.Collision.IsGrounded = false;
         body.Collision.HitCeiling = false;
         body.Collision.OnPlatform = false;
         var (y, subpixel) = (body.Position.Y, body.Subpixel.Y);
         body.AddSubpixels(amountX: 0, amountY: body.Velocity.Y);
-        var hits = findSolidTiles.Execute(body.BoxLeft, body.BoxTop, body.Width, body.Height).Where(Blocks).ToList();
+        var hits = Find(body, from: start, area: body.WorldBox).Where(Blocks).ToList();
         if (!rising)
         {
-            // Sideways movement does not change the box's bottom, so the start of the step's still holds.
-            hits.AddRange(PlatformsCrossed(body, fromY: start.Y + start.Height));
+            hits.AddRange(PlatformsIn(body, from: start, toY: body.BoxBottom));
         }
 
         if (hits.Count > 0 && body.Velocity.Y != 0)
@@ -96,22 +133,22 @@ public sealed class MoveWithTileCollision(FindSolidTiles findSolidTiles, FindPla
             body.Collision.IsGrounded = body.Velocity.Y > 0;
             body.Collision.HitCeiling = rising;
             // Clamping against a tile the box was already in, or under, would throw it downward.
-            if (hits.Any(t => overlapped.Contains(t) || overlapped.IsCeiling(tile: t, start)))
+            if (hits.Any(hit => overlapped.Contains(hit.Tile) || overlapped.IsCeiling(hit.Tile, start)))
             {
                 body.Position.Y = y;
                 body.Subpixel.Y = subpixel;
             }
             else
             {
-                body.BoxTop = rising
-                    ? (hits.Max(t => t.Y) + 1) * TileMap.TileSize
-                    : hits.Min(t => t.Y) * TileMap.TileSize - body.Height;
+                body.BoxTop = rising ? hits.Max(hit => hit.Bottom) : hits.Min(hit => hit.Top) - body.Height;
             }
 
             body.Subpixel.Y = 0;
             body.Velocity.Y = 0;
         }
-        else if (body.Velocity.Y >= 0 && (HasSolidBelow(body, Blocks) || HasPlatformBelow(body)))
+
+        var below = body.Velocity.Y >= 0 && !body.Collision.HitCeiling ? FindBelow(body, start).Where(Blocks).ToList() : [];
+        if (below.Count > 0 && !body.Collision.IsGrounded)
         {
             // Gravity alone does not change the pixel every step, so resting on a floor is detected directly.
             body.Collision.IsGrounded = true;
@@ -119,17 +156,37 @@ public sealed class MoveWithTileCollision(FindSolidTiles findSolidTiles, FindPla
             body.Velocity.Y = 0;
         }
 
-        body.Collision.OnPlatform =
-            body.Collision.IsGrounded && HasPlatformBelow(body) && !HasSolidBelow(body, Blocks);
+        body.Collision.OnPlatform = body.Collision.IsGrounded && below.Count > 0 && below.TrueForAll(found => found.IsPlatform);
     }
 
-    private bool HasSolidBelow(ICollidable body, Func<TileCoordinate, bool> blocks) =>
-        findSolidTiles.Execute(body.BoxLeft, top: body.BoxBottom, body.Width, height: 1).Any(blocks);
+    private IReadOnlyList<BlockingTile> Find(ICollidable body, PixelRect from, PixelRect area) =>
+        findBlockingTiles.Execute(originX: body.Position.X, from, area);
 
-    private bool HasPlatformBelow(ICollidable body) =>
-        findPlatformTops.Execute(body.BoxLeft, body.Width, fromY: body.BoxBottom, toY: body.BoxBottom + 1).Count > 0;
+    private List<TileCoordinate> Overlapped(ICollidable body, PixelRect start) =>
+        [.. Find(body, from: start, area: start).Select(found => found.Tile)];
 
-    /// <summary>The platforms a box bottom has come down through since it was at <paramref name="fromY"/>.</summary>
-    private IReadOnlyList<TileCoordinate> PlatformsCrossed(ICollidable body, int fromY) =>
-        findPlatformTops.Execute(body.BoxLeft, body.Width, fromY, toY: body.BoxBottom);
+    /// <summary>What the body is standing on: whatever stops it in the row of pixels under its box.</summary>
+    private IEnumerable<BlockingTile> FindBelow(ICollidable body, PixelRect start) =>
+        Find(body, from: body.WorldBox, area: body.WorldBox with { Y = body.BoxBottom, Height = 1 })
+            .Concat(PlatformsIn(body, from: start with { Y = body.BoxTop }, toY: body.BoxBottom + 1));
+
+    /// <summary>The flat platforms a box bottom would come down on between a box and a pixel row, but for joined ground.</summary>
+    private IEnumerable<BlockingTile> PlatformsIn(ICollidable body, PixelRect from, int toY)
+    {
+        var tops = findPlatformTops.Execute(body.BoxLeft, body.Width, fromY: from.Y + from.Height, toY);
+        if (tops.Count == 0)
+        {
+            return [];
+        }
+
+        var joined = findJoinedTiles.Execute(originX: body.Position.X, box: from, ceiling: false);
+        return tops
+            .Where(tile => !(joined.TryGetValue(key: tile.X, value: out var floor) && tile.Y >= floor))
+            .Select(tile => new BlockingTile(
+                tile,
+                Top: tile.Y * TileMap.TileSize,
+                Bottom: (tile.Y + 1) * TileMap.TileSize,
+                IsPlatform: true
+            ));
+    }
 }

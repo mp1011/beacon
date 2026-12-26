@@ -3,13 +3,13 @@ namespace Beacon.Core.Commands.Movement;
 /// <summary>
 /// Moves a body whose box overlaps solid tiles, because its frame changed, by the smallest whole number of pixels along
 /// one axis that leaves it clear, up to one tile. On a tie it goes sideways before up or down, away from where the body
-/// faces first, and down before up. With no clear spot it is left where it is (see <see cref="MoveWithTileCollision"/>).
+/// faces first, and down before up. Sideways it follows a slanted floor. With no clear spot it is left where it is (see <see cref="MoveWithTileCollision"/>).
 /// </summary>
-public sealed class PushOutOfTiles(FindSolidTiles findSolidTiles)
+public sealed class PushOutOfTiles(FindBlockingTiles findBlockingTiles, StepAlongFloor stepAlongFloor)
 {
     public void Execute(ICollidable body, bool facingLeft)
     {
-        if (IsClear(body, x: 0, y: 0))
+        if (IsClear(body))
         {
             return;
         }
@@ -22,29 +22,37 @@ public sealed class PushOutOfTiles(FindSolidTiles findSolidTiles)
         {
             foreach (var (x, y) in directions)
             {
-                if (IsClear(body, x: x * distance, y: y * distance))
+                var (fromX, fromY) = (body.Position.X, body.Position.Y);
+                Move(body, x: x * distance, y: y * distance);
+                if (IsClear(body))
                 {
-                    Move(body, x: x * distance, y: y * distance);
+                    if (x != 0)
+                    {
+                        body.Subpixel.X = 0;
+                    }
+                    else
+                    {
+                        body.Subpixel.Y = 0;
+                    }
+
                     return;
                 }
+
+                (body.Position.X, body.Position.Y) = (fromX, fromY);
             }
         }
     }
 
-    private bool IsClear(IBounded body, int x, int y) =>
-        findSolidTiles.Execute(left: body.BoxLeft + x, top: body.BoxTop + y, body.Width, body.Height).Count == 0;
+    private bool IsClear(ICollidable body) =>
+        findBlockingTiles.Execute(originX: body.Position.X, from: body.WorldBox, area: body.WorldBox).Count == 0;
 
-    private static void Move(ICollidable body, int x, int y)
+    private void Move(ICollidable body, int x, int y)
     {
-        if (x != 0)
+        for (var step = 0; step < Math.Abs(x); step++)
         {
-            body.Position.X += x;
-            body.Subpixel.X = 0;
+            stepAlongFloor.Execute(body, direction: Math.Sign(x), body.Collision.IsGrounded);
         }
-        else
-        {
-            body.Position.Y += y;
-            body.Subpixel.Y = 0;
-        }
+
+        body.Position.Y += y;
     }
 }

@@ -1,18 +1,21 @@
 namespace Beacon.TileMaker.Views;
 
-/// <summary>Draws a <see cref="TilesetSheet"/> as a grid and lets the user click a cell to select it.</summary>
-internal sealed class TilesetPanel : Control
+/// <summary>Draws a <see cref="TilesetSheet"/> as a grid and lets the user click a cell to select it. A slanted selected tile
+/// has its line drawn over it.</summary>
+public sealed class TilesetPanel : Control
 {
+    public static readonly Color LineColor = Color.Cyan;
+
     private TilesetSheet? sheet;
 
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
-    internal TilesetSheet? Sheet
+    public TilesetSheet? Sheet
     {
         get => sheet;
         set { sheet = value; Invalidate(); SelectionChanged?.Invoke(sender: this, e: EventArgs.Empty); }
     }
 
-    internal event EventHandler? SelectionChanged;
+    public event EventHandler? SelectionChanged;
 
     public TilesetPanel()
     {
@@ -66,6 +69,15 @@ internal sealed class TilesetPanel : Control
             y: top + selected.Y * cell + 1,
             width: cell - 2,
             height: cell - 2
+        );
+        if (sheet.SlantAt(selected.X, selected.Y) is not { } slant) return;
+        using var line = new Pen(LineColor, width: 2);
+        e.Graphics.DrawLine(
+            pen: line,
+            x1: left + selected.X * cell,
+            y1: top + (float)((selected.Y + 1 - slant.LeftY) * cell),
+            x2: left + (selected.X + 1) * cell,
+            y2: top + (float)((selected.Y + 1 - slant.RightY) * cell)
         );
     }
 }

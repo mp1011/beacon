@@ -39,6 +39,9 @@ public static class BoundedExtensions
         /// <summary>One past the box's bottom-most pixel: the floor line it stands on.</summary>
         public int BoxBottom => body.BoxTop + body.Height;
 
+        /// <summary>The box in world pixels.</summary>
+        public PixelRect WorldBox => new(X: body.BoxLeft, Y: body.BoxTop, body.Width, body.Height);
+
         public int BoxCentreX => body.BoxLeft + body.Width / 2;
         public int BoxCentreY => body.BoxTop + body.Height / 2;
 

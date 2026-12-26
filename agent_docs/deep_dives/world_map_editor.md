@@ -126,6 +126,7 @@ Plan: `agent_docs/plans/december_2026/light_viewer/plan.md`.
 - A value that is not a number or breaks a rule is shaded, marked, and explained under the boxes. It is not applied, so the last valid world stays. It is applied by itself once other edits make it valid: a minimum can be raised past its maximum before the maximum is.
 - **New seed** picks a random seed.
 - **Save** (Ctrl+S) writes the regions, the Beacons, any edited Dark Level bounds, the settings in use (never a rejected value) and each region's tile map, then says in the status line how many tile map files it wrote and removed. `*` in the title marks unsaved changes, and closing with them asks to save, discard or cancel.
+- **Broken slopes block saving.** A slanted tile in a main region whose line breaks off partway up a side (see "Slanted tiles" in `tile_collision_and_movement.md`) is outlined in red (`DrawBrokenSlants`) and named in the status line, and Save writes nothing until every one is joined (`RefuseBrokenSlants`, which throws `FormatException`). Choosing Save when closing then keeps the editor open. `EditorForm.ShowState` finds them again after each change (`FindBrokenWorldSlants`).
 - The arrow keys move the caret while a box has focus, move a Dark Level slider that has it, and choose a region or Beacon while its list has it. Move the mouse over the map to pan with them again.
 
 ## Generation

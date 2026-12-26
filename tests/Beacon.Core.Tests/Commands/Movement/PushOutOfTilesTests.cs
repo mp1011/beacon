@@ -16,7 +16,7 @@ public class PushOutOfTilesTests
     }
 
     private void PushOut(Orc orc) =>
-        new PushOutOfTiles(new FindSolidTiles(_map.TypeFinder())).Execute(body: orc, orc.FacingLeft);
+        _map.Pusher().Execute(body: orc, orc.FacingLeft);
 
     [Fact]
     public void AFrameGrownIntoACeilingMovesTheActorDownByTheOverlap()

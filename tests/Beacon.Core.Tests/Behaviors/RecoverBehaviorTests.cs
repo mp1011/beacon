@@ -18,7 +18,7 @@ public class RecoverBehaviorTests
         _jawBat.Position.Y = FloorRow * TileMap.TileSize - 4;
     }
 
-    private RecoverBehavior Behavior() => new(new FindGroundBelow(_map.TypeFinder()), new FlapWings());
+    private RecoverBehavior Behavior() => new(new FindGroundBelow(_map.ShapeFinder()), new FlapWings());
 
     [Fact]
     public void AimsStraightUpToTheRecoverHeightAboveTheGroundAndFlies()

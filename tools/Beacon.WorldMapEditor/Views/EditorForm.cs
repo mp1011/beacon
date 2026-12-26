@@ -46,6 +46,9 @@ public sealed class EditorForm : Form
     private readonly DarkBandsPanel _darkBands;
     private readonly ObjectsPanel _objects;
     private readonly DescribeUnsavedEnemies _describeUnsavedEnemies;
+    private readonly FindBrokenWorldSlants _findBrokenSlants;
+    private readonly DescribeBrokenSlants _describeBrokenSlants;
+    private readonly ToolStripStatusLabel _brokenSlants = new() { ForeColor = Color.Firebrick };
     private readonly ToolStripStatusLabel _unsavedEnemies = new() { ForeColor = Color.Firebrick };
 
     public EditorForm(
@@ -76,8 +79,12 @@ public sealed class EditorForm : Form
         ObjectsPanel objects,
         DescribeUnsavedEnemies describeUnsavedEnemies,
         DeleteWorldEnemy deleteEnemy,
-        ChooseDeleteTarget chooseDeleteTarget)
+        ChooseDeleteTarget chooseDeleteTarget,
+        FindBrokenWorldSlants findBrokenSlants,
+        DescribeBrokenSlants describeBrokenSlants)
     {
+        _findBrokenSlants = findBrokenSlants;
+        _describeBrokenSlants = describeBrokenSlants;
         _deleteEnemy = deleteEnemy;
         _chooseDeleteTarget = chooseDeleteTarget;
         _objects = objects;
@@ -120,6 +127,7 @@ public sealed class EditorForm : Form
         statusBar.Items.Add(_saved);
         statusBar.Items.Add(_unsavedTiles);
         statusBar.Items.Add(_unsavedEnemies);
+        statusBar.Items.Add(_brokenSlants);
         _canvas.Moved += (_, _) => ShowStatus();
 
         _settings.Edited += (_, _) =>
@@ -310,7 +318,7 @@ public sealed class EditorForm : Form
                 }
             );
         }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or FormatException)
         {
             ShowSaveError(exception);
             return false;
@@ -324,7 +332,7 @@ public sealed class EditorForm : Form
             var (written, removed) = _save.Execute(_state);
             _saved.Text = _describeSave.Execute(written, removed);
         }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or FormatException)
         {
             ShowSaveError(exception);
         }
@@ -445,6 +453,8 @@ public sealed class EditorForm : Form
         ShowStatus();
         _unsavedTiles.Text = _describeUnsavedTiles.Execute(_state);
         _unsavedEnemies.Text = _describeUnsavedEnemies.Execute(_state);
+        _state.BrokenSlants = _findBrokenSlants.Execute(_state);
+        _brokenSlants.Text = _describeBrokenSlants.Execute(_state.BrokenSlants);
         _regions.ShowRegions();
         _palette.ShowSelection();
         _properties.ShowProperties();

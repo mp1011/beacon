@@ -234,4 +234,23 @@ public sealed class ScittertoothFireballTests : ScittertoothFireballFixture
         _provider.GetRequiredService<ShootFireball>().Execute(_scittertooth);
         return _roster.Projectiles[^1];
     }
+
+    [Theory]
+    [InlineData(TileType.SlantFloor, true)]
+    [InlineData(TileType.SlantFloorPlatform, false)]
+    public void TheFireballExplodesOnASlantedFloorButPassesASlantedPlatform(TileType type, bool explodes)
+    {
+        OneShotOnly();
+        WatchUntilItShoots();
+        var fireball = _roster.Projectiles[0];
+        var column = TileMap.TileAt(fireball.BoxRight) + 1;
+        _map.SetSlant(x: column, y: TileMap.TileAt(fireball.BoxCentreY), type, left: 1, right: 0);
+
+        while (!fireball.IsExploding && fireball.BoxLeft < column * TileMap.TileSize)
+        {
+            Step();
+        }
+
+        Assert.Equal(expected: explodes, actual: fireball.IsExploding);
+    }
 }

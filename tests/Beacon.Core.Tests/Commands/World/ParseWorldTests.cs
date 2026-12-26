@@ -75,6 +75,39 @@ public class ParseWorldTests
         Assert.Equal(expected: [west, east], actual: _map.EnemySpawns);
     }
 
+    /// <summary>A slant at the last column of a region, and maybe one that goes on from it at the first of the next.</summary>
+    [Theory]
+    [InlineData(1, false, false)]
+    [InlineData(0.5, false, true)]
+    [InlineData(0.5, true, false)]
+    public void RefusesASlantThatBreaksOffAndKeepsTheMap(double height, bool goesOn, bool refused)
+    {
+        var east = TestWorlds.Region(name: "east", x: West.Bounds.Right, y: West.Bounds.Y);
+        var slant = _map.SlantTile(TileType.SlantFloor, left: 0, right: height);
+        var next = goesOn ? _map.SlantTile(TileType.SlantFloor, left: height, right: 1) : 0;
+        var row = West.Bounds.Y + 2;
+        byte[] FileOf(WorldRegion region) => new WriteRegionTileMap().Execute(
+            region.Bounds,
+            sheets: [TileSheet.DefaultName],
+            tileAt: (x, y) => y != row ? 0 : x == West.Bounds.Right - 1 ? slant : x == West.Bounds.Right ? next : 0
+        );
+        void Load() => TestWorlds.Parser(map: _map, world: _world).Execute(
+            regions: [West, east],
+            regionFiles: new Dictionary<string, byte[]> { [West.Name] = FileOf(West), [east.Name] = FileOf(east) },
+            beacons: [First]
+        );
+
+        if (!refused)
+        {
+            Load();
+            return;
+        }
+
+        var tile = $"({West.Bounds.Right - 1}, {row})";
+        Assert.Contains(expectedSubstring: tile, actualString: Assert.Throws<FormatException>(Load).Message);
+        Assert.Empty(_map.Regions);
+    }
+
     [Fact]
     public void RefusesAnEnemyTypeTheGameDoesNotKnow()
     {

@@ -10,6 +10,9 @@ public sealed class TileMap
     /// <summary>Width and height of a tile in pixels.</summary>
     public const int TileSize = 16;
 
+    /// <summary>The tile coordinate a world pixel is in, on either axis.</summary>
+    public static int TileAt(int pixel) => (int)Math.Floor(pixel / (double)TileSize);
+
     /// <summary>log2 of the width and height in tiles of a <see cref="RegionsByCell"/> cell: 256, the largest region.</summary>
     public const int CellShift = 8;
 

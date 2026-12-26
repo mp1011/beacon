@@ -10,7 +10,16 @@ public sealed class TilesetSheet : IDisposable
     public const string AutoTilesXKey = "auto_tiles_x";
     public const string AutoTilesYKey = "auto_tiles_y";
 
-    public static readonly IReadOnlyList<string> KnownTypes = ["background", "solid", "water", "platform", "window"];
+    /// <summary>The sidecar fields holding the heights of a slanted cell's line, 0 (bottom) to 1 (top), at its left and right edges.</summary>
+    public const string LeftYKey = "left_y";
+    public const string RightYKey = "right_y";
+
+    /// <summary>The types that have a line. Declared before <see cref="KnownTypes"/>, which includes them.</summary>
+    public static readonly IReadOnlyList<string> SlantedTypes = ["slant_floor", "slant_ceiling", "slant_floor_platform"];
+
+    public static readonly IReadOnlyList<string> KnownTypes = [
+        "background", "solid", "water", "platform", "window", .. SlantedTypes,
+    ];
 
     public string Name { get; }
     public Bitmap Image { get; private set; }
@@ -84,6 +93,14 @@ public sealed class TilesetSheet : IDisposable
         MetadataAt(x, y)?["tags"] is JsonArray tags
             ? [.. tags.Select(tag => tag?.GetValue<string>()).OfType<string>()]
             : [];
+
+    /// <summary>The line of a cell of a slanted type; null for any other, or when a height is missing.</summary>
+    public Slant? SlantAt(int x, int y) =>
+        MetadataAt(x, y) is { } entry && SlantedTypes.Contains(TypeAt(x, y))
+        && entry[LeftYKey] is JsonValue left && left.TryGetValue(out double leftY)
+        && entry[RightYKey] is JsonValue right && right.TryGetValue(out double rightY)
+            ? new Slant(LeftY: leftY, RightY: rightY)
+            : null;
 
     /// <summary>The size in cells of the auto region a cell is the upper left of; null if it starts none.</summary>
     public Size? AutoTilesAt(int x, int y) =>

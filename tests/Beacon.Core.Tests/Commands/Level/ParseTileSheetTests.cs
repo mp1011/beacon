@@ -119,8 +119,24 @@ public class ParseTileSheetTests
     }
 
     [Theory]
+    [InlineData("slant_floor", TileType.SlantFloor)]
+    [InlineData("slant_ceiling", TileType.SlantCeiling)]
+    [InlineData("slant_floor_platform", TileType.SlantFloorPlatform)]
+    public void ReadsTheLineOfASlantedTile(string name, TileType type)
+    {
+        Parse($$"""{"AA": {"type": "solid"}, "AB": {"type": "{{name}}", "left_y": 0.25, "right_y": 1} }""");
+
+        var expected = new TileShape(type, new Slant(LeftY: 0.25, RightY: 1));
+        Assert.Equal(expected, actual: _map.Sheets["tiles"].ShapeOf(2));
+    }
+
+    [Theory]
     [InlineData("""{"A": {"type": "solid"}}""")]
     [InlineData("""{"aa": {"type": "solid"}}""")]
     [InlineData("""{"AA": {"type": "slope"}}""")]
-    public void RejectsABadKeyOrType(string json) => Assert.Throws<FormatException>(() => Parse(json));
+    [InlineData("""{"AA": {"type": "slant_floor", "left_y": 0.5}}""")]
+    [InlineData("""{"AA": {"type": "slant_floor", "left_y": 0.5, "right_y": 1.5}}""")]
+    [InlineData("""{"AA": {"type": "slant_ceiling", "left_y": -0.1, "right_y": 1}}""")]
+    [InlineData("""{"AA": {"type": "slant_floor_platform", "left_y": "0", "right_y": 1}}""")]
+    public void RejectsABadKeyTypeOrSlant(string json) => Assert.Throws<FormatException>(() => Parse(json));
 }

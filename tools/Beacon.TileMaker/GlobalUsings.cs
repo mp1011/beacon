@@ -12,6 +12,7 @@ global using System.Text.Json.Nodes;
 global using System.Drawing.Imaging;
 global using System.Text.Json;
 global using Beacon.Core.Composition;
+global using Beacon.Core.Models.Level;
 global using Beacon.TileMaker.Commands.Drawing;
 global using Beacon.TileMaker.Commands.Generation;
 global using Beacon.TileMaker.Commands.Tilesets;

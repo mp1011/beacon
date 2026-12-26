@@ -2,9 +2,13 @@ namespace Beacon.Core.Commands.Movement;
 
 /// <summary>
 /// Advances every projectile one fixed step. A flying one moves by its velocity and explodes flush against the first
-/// solid tile it meets; one whose middle or leading edge has left the loaded tiles is removed, as is one whose impact has played out.
+/// solid tile it meets, or on the slanted floor or ceiling it flies into; one whose middle or leading edge has left the loaded tiles is removed, as is one whose impact has played out.
 /// </summary>
-public sealed class MoveProjectiles(EnemyRoster roster, FindSolidTiles findSolidTiles, FindTileCell findTileCell)
+public sealed class MoveProjectiles(
+    EnemyRoster roster,
+    FindSolidTiles findSolidTiles,
+    FindTileCell findTileCell,
+    TouchesSlant touchesSlant)
 {
     public void Execute()
     {
@@ -45,6 +49,10 @@ public sealed class MoveProjectiles(EnemyRoster roster, FindSolidTiles findSolid
             projectile.BoxLeft = projectile.FacingLeft
                 ? (hits.Max(tile => tile.X) + 1) * TileMap.TileSize
                 : hits.Min(tile => tile.X) * TileMap.TileSize - projectile.Width;
+            projectile.Explode();
+        }
+        else if (touchesSlant.Execute(projectile.WorldBox))
+        {
             projectile.Explode();
         }
 

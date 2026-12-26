@@ -34,6 +34,9 @@ public static class TileCommands
     public static void SetAutoTiles(TilesetSheet sheet, int x, int y, int? tilesX, int? tilesY) =>
         TilesCommand.Execute(sheet, x, y, tilesX, tilesY);
 
+    public static void SetSlant(TilesetSheet sheet, int x, int y, double left, double right) =>
+        new SetSlant().Execute(sheet, x, y, new Slant(LeftY: left, RightY: right));
+
     public static IReadOnlyList<string> ValidateAutoRegion(TilesetSheet sheet, int x, int y) =>
         ValidateCommand.Execute(sheet, x, y);
 }

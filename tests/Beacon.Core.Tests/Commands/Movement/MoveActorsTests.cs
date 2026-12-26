@@ -9,7 +9,6 @@ public class MoveActorsTests
 
     private MoveActors Build()
     {
-        var findSolidTiles = new FindSolidTiles(_map.TypeFinder());
         var moveBody = new MoveBody(new ApplyGravity(), moveWithTileCollision: _map.Collider());
         var moveBodies = new MoveBodiesWithoutOverlap(moveBody, separateBodies: _map.Separator());
         _orc.InitialState = TestOrcBehaviors.Graph(_player).Execute();
@@ -22,7 +21,7 @@ public class MoveActorsTests
             _player,
             roster,
             moveBody,
-            new PushOutOfTiles(findSolidTiles),
+            pushOutOfTiles: _map.Pusher(),
             runEnemyBehavior: TestEnemyBehaviors.Run(roster, _map),
             moveBodies,
             new StompEnemy(_player, damageEnemy: TestDamage.Unscaled()),

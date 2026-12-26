@@ -101,18 +101,86 @@ internal static class TestTileMaps
     public static FindPlatformTops PlatformFinder(this TileMap map) => new(map.TypeFinder());
 
     public static MoveWithTileCollision Collider(this TileMap map) =>
-        new(findSolidTiles: new FindSolidTiles(map.TypeFinder()), findPlatformTops: map.PlatformFinder());
+        new(
+            findBlockingTiles: map.BlockerFinder(),
+            findPlatformTops: map.PlatformFinder(),
+            findJoinedTiles: map.JoinedFinder(),
+            findFloorSurface: map.FloorFinder(),
+            isNearSlant: new IsNearSlant(map.ShapeFinder()),
+            moveAlongSlants: map.SlantMover()
+        );
 
     public static SeparateBodies Separator(this TileMap map) =>
-        new(findSolidTiles: new FindSolidTiles(map.TypeFinder()), findPlatformTops: map.PlatformFinder());
+        new(
+            findBlockingTiles: map.BlockerFinder(),
+            findPlatformTops: map.PlatformFinder(),
+            isNearSlant: new IsNearSlant(map.ShapeFinder()),
+            moveAlongSlants: map.SlantMover()
+        );
+
+    public static FindTileShape ShapeFinder(this TileMap map) => new(tileMap: map, new FindTileCell(map));
+
+    public static FindFloorSurface FloorFinder(this TileMap map) => new(map.ShapeFinder());
+
+    public static FindJoinedTiles JoinedFinder(this TileMap map) =>
+        new(findTileShape: map.ShapeFinder(), findFloorSurface: map.FloorFinder());
+
+    public static FindBlockingTiles BlockerFinder(this TileMap map) => new(
+        findSolidTiles: new FindSolidTiles(map.TypeFinder()),
+        findTileShape: map.ShapeFinder(),
+        findJoinedTiles: map.JoinedFinder(),
+        isNearSlant: new IsNearSlant(map.ShapeFinder())
+    );
+
+    public static MoveAlongSlants SlantMover(this TileMap map) =>
+        new(stepAlongFloor: new StepAlongFloor(map.FloorFinder()), findBlockingTiles: map.BlockerFinder());
+
+    public static PushOutOfTiles Pusher(this TileMap map) =>
+        new(findBlockingTiles: map.BlockerFinder(), stepAlongFloor: new StepAlongFloor(map.FloorFinder()));
+
+    public static IsLedgeAhead LedgeFinder(this TileMap map) => new(
+        findBlockingTiles: map.BlockerFinder(),
+        findPlatformTops: map.PlatformFinder(),
+        findFloorSurface: map.FloorFinder(),
+        isNearSlant: new IsNearSlant(map.ShapeFinder())
+    );
+
+    /// <summary>The number of a slanted tile, added to the stand-in sheet if it has none like it.</summary>
+    public static int SlantTile(this TileMap map, TileType type, double left, double right)
+    {
+        const int firstSlant = 300;
+        var sheet = map.Sheets[TileSheet.DefaultName];
+        var shape = new TileShape(type, new Slant(LeftY: left, RightY: right));
+        var known = sheet.Slants.Keys.Where(id => sheet.ShapeOf(id) == shape).ToList();
+        if (known.Count > 0)
+        {
+            return known[0];
+        }
+
+        var added = firstSlant + sheet.Slants.Count;
+        map.Sheets[TileSheet.DefaultName] = sheet with
+        {
+            Types = new Dictionary<int, TileType>(sheet.Types) { [added] = type },
+            Slants = new Dictionary<int, Slant>(sheet.Slants) { [added] = shape.Slant },
+        };
+        return added;
+    }
+
+    public static void SetSlant(this TileMap map, int x, int y, TileType type, double left, double right)
+    {
+        var region = map.RegionAt(x, y);
+        region.Tiles[x - region.Origin.X, y - region.Origin.Y] = map.SlantTile(type, left, right);
+    }
+
+    private static TileRegion RegionAt(this TileMap map, int x, int y) => map.Regions.Single(r =>
+        x >= r.Origin.X && y >= r.Origin.Y && x - r.Origin.X < r.Width && y - r.Origin.Y < r.Height);
 
     public static void SetPlatform(this TileMap map, int x, int y) => map.Set(x, y, TileType.Platform);
 
     /// <summary>Sets a tile inside one of the map's regions.</summary>
     public static void Set(this TileMap map, int x, int y, TileType type)
     {
-        var region = map.Regions.Single(r =>
-            x >= r.Origin.X && y >= r.Origin.Y && x - r.Origin.X < r.Width && y - r.Origin.Y < r.Height);
+        var region = map.RegionAt(x, y);
         region.Tiles[x - region.Origin.X, y - region.Origin.Y] = type switch
         {
             TileType.Solid => TileSheet.WallTile,

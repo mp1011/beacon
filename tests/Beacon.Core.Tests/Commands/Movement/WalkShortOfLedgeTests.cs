@@ -18,10 +18,7 @@ public class WalkShortOfLedgeTests
         _walk = new WalkShortOfLedge(
             new AccelerateWalk(),
             new CalculateStoppingDistance(),
-            new IsLedgeAhead(
-                findSolidTiles: new FindSolidTiles(_map.TypeFinder()),
-                findPlatformTops: _map.PlatformFinder()
-            )
+            isLedgeAhead: _map.LedgeFinder()
         );
         _scittertooth.BoxTop = 10 * TileMap.TileSize - _scittertooth.Height;
     }
