@@ -7,7 +7,8 @@ public sealed class ReadKeyboardInput(
     RequestLevelFromKeys requestLevelFromKeys,
     ToggleHitboxViewFromKeys toggleHitboxViewFromKeys,
     AdjustVitalsFromKeys adjustVitalsFromKeys,
-    RestartEnemyTestFromKeys restartEnemyTestFromKeys)
+    RestartEnemyTestFromKeys restartEnemyTestFromKeys,
+    RequestWorldReloadFromKeys requestWorldReloadFromKeys)
 {
     public void Execute()
     {
@@ -18,6 +19,10 @@ public sealed class ReadKeyboardInput(
             isPressed: key => Raylib.IsKeyPressed(key)
         );
         restartEnemyTestFromKeys.Execute(
+            isDown: key => Raylib.IsKeyDown(key),
+            isPressed: key => Raylib.IsKeyPressed(key)
+        );
+        requestWorldReloadFromKeys.Execute(
             isDown: key => Raylib.IsKeyDown(key),
             isPressed: key => Raylib.IsKeyPressed(key)
         );

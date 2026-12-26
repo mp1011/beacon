@@ -30,7 +30,7 @@ Start every session by reading **only**:
 - `src/Beacon.Web/`: browser-wasm host (input, main loop, rendering).
 - `tests/Beacon.Core.Tests/`: xUnit tests, mirroring Core's folder structure.
 - `tests/Beacon.Web.Tests/`: xUnit tests for the web host that need no browser (needs `wasm-tools`).
-- `tools/`: developer tools (`Beacon.PixelSnap`, see `deep_dives/pixel_snap.md`; `Beacon.SpriteStabilizer`, see `deep_dives/sprite_stabilizer.md`; `Beacon.AnimationEditor`, see `deep_dives/animation_editor.md`; `Beacon.RegionEditor`, see `deep_dives/region_editor.md`; `Beacon.WorldMapEditor`, see `deep_dives/world_map_editor.md`; `Beacon.LightBaker`, which rebuilds the world's light cache, see `deep_dives/beacon_light.md`; `Beacon.TileMaker`, generates and hand edits tile art, and edits tile sheets and their auto regions, see `deep_dives/tile_maker.md`; `Beacon.Analyzers`, build-time coding rules, see `deep_dives/architecture_tests.md`).
+- `tools/`: developer tools (`Beacon.PixelSnap`, see `deep_dives/pixel_snap.md`; `Beacon.SpriteStabilizer`, see `deep_dives/sprite_stabilizer.md`; `Beacon.AnimationEditor`, see `deep_dives/animation_editor.md`; `Beacon.RegionEditor`, see `deep_dives/region_editor.md`; `Beacon.WorldMapEditor`, see `deep_dives/world_map_editor.md`; `Beacon.LightBaker`, which rebuilds the world's light cache, see `deep_dives/beacon_light.md`; `Beacon.DevServer`, which serves the published game and sends it the saved map for Alt+M, see `deep_dives/dev_server.md`; `Beacon.TileMaker`, generates and hand edits tile art, and edits tile sheets and their auto regions, see `deep_dives/tile_maker.md`; `Beacon.Analyzers`, build-time coding rules, see `deep_dives/architecture_tests.md`).
 - `tests/Beacon.PixelSnap.Tests/`: xUnit tests for PixelSnap.
 - `tests/Beacon.SpriteStabilizer.Tests/`: xUnit tests for the sprite stabilizer.
 - `tests/Beacon.Analyzers.Tests/`: xUnit tests for the analyzer.
@@ -38,6 +38,7 @@ Start every session by reading **only**:
 - `tests/Beacon.RegionEditor.Tests/`: xUnit tests for the region editor (Windows only).
 - `tests/Beacon.WorldMapEditor.Tests/`: xUnit tests for the world map editor (Windows only).
 - `tests/Beacon.LightBaker.Tests/`: xUnit tests for the light baker.
+- `tests/Beacon.DevServer.Tests/`: xUnit tests for the dev server.
 - `tests/Beacon.TileMaker.Tests/`: xUnit tests for the tile maker (Windows only).
 - `agent_docs/`: documentation, design documents and plans.
 - `scripts/work_dot_bat/`: managed tooling for plan status and checks (do not edit).
@@ -82,5 +83,5 @@ Start every session by reading **only**:
 - Light tests: `dotnet test Beacon.slnx` (without `wasm-tools`, use `dotnet test tests/Beacon.Core.Tests`)
 - Heavy tests: (none configured)
 - Publish: `dotnet publish src/Beacon.Web -c Release`
-- Serve (user only, see Critical Rule 1): `python -m http.server 8000 --directory src/Beacon.Web/bin/Release/net10.0/publish/wwwroot`, then open http://localhost:8000
+- Serve (user only, see Critical Rule 1): after publishing, `dotnet run --project tools/Beacon.DevServer`, then open http://localhost:8000 (Alt+M in the world loads the saved map, see `deep_dives/dev_server.md`). `./serve.ps1` publishes and then serves in one step
 - Mechanical gate (what the pre-push hook runs; there is no CI): `scripts/work_dot_bat/run-checks.sh`

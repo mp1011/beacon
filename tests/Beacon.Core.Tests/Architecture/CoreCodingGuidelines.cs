@@ -34,6 +34,7 @@ public class CoreCodingGuidelines
         [typeof(TileLayer)] = "Parsed from a level's layer file and held by TileMap.Layers.",
         [typeof(LayerPiece)] = "Value type returned by PlaceLayerTiles each frame.",
         [typeof(LevelBeacon)] = "Built by the level parsers and held by TileMap.Beacons.",
+        [typeof(KeptProgress)] = "Taken from the old world when a reload is asked for and passed to StartLevel.",
         [typeof(LightWindow)] = "Built by TraceLightWindow or ReadLightCache and held by LightMap.Windows.",
         [typeof(CachedBeaconLight)] = "Built by BakeLightCache or ReadLightCache, one per Beacon.",
         [typeof(TileRegion)] = "Built from level data and held by TileMap.",

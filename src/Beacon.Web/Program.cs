@@ -4,6 +4,7 @@ public static partial class Program
 {
     private static RunFrame? _runFrame;
     private static InputState? _input;
+    private static WorldReloadState? _reload;
 
     public static void Main()
     {
@@ -29,6 +30,7 @@ public static partial class Program
         provider.GetRequiredService<LoadSpriteTextures>().Execute();
         _runFrame = provider.GetRequiredService<RunFrame>();
         _input = provider.GetRequiredService<InputState>();
+        _reload = provider.GetRequiredService<WorldReloadState>();
     }
 
     /// <summary>Called by main.js from requestAnimationFrame; the browser owns the loop, so nothing here blocks.</summary>
@@ -41,6 +43,39 @@ public static partial class Program
         if (_input is { } input)
         {
             input.RequestedEnemyTest = name;
+        }
+    }
+
+    /// <summary>Called by main.js after each frame: whether to fetch the world now.</summary>
+    [JSExport]
+    internal static bool TakeWorldRequest()
+    {
+        if (_reload is not { Requested: true } reload)
+        {
+            return false;
+        }
+
+        (reload.Requested, reload.Fetching) = (false, true);
+        return true;
+    }
+
+    /// <summary>Called by main.js with the fetched world; the next frame loads it.</summary>
+    [JSExport]
+    internal static void ReceiveWorld(byte[] archive)
+    {
+        if (_reload is { } reload)
+        {
+            (reload.Archive, reload.Fetching) = (archive, false);
+        }
+    }
+
+    /// <summary>Called by main.js when the world could not be fetched.</summary>
+    [JSExport]
+    internal static void ReceiveWorldError(string reason)
+    {
+        if (_reload is { } reload)
+        {
+            (reload.Error, reload.Fetching) = (reason, false);
         }
     }
 

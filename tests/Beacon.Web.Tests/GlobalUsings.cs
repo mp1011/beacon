@@ -31,3 +31,7 @@ global using Raylib_cs;
 global using Beacon.Core.Commands.Hud;
 global using Beacon.Core.Models.Hud;
 global using Xunit;
+global using Rectangle = System.Drawing.Rectangle;
+global using System.IO.Compression;
+global using System.Text;
+global using Beacon.Core.Commands.World;

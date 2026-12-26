@@ -20,9 +20,12 @@ public class ListWorldTileSetsTests
 
     private static IReadOnlyList<string> List(byte[][] main, byte[][] secondary) =>
         new ListWorldTileSets(new ReadRegionTileMap(), new ReadSecondaryRegion()).Execute(
-            regionFiles: main,
-            secondaryFiles: secondary
+            regionFiles: Named(main),
+            secondaryFiles: Named(secondary)
         );
+
+    private static IEnumerable<KeyValuePair<string, byte[]>> Named(byte[][] files) =>
+        files.Select((bytes, index) => KeyValuePair.Create(key: $"file{index}", value: bytes));
 
     [Fact]
     public void CoversMainAndSecondaryRegionsOnceEachWithTilesFirst()
@@ -51,6 +54,20 @@ public class ListWorldTileSetsTests
         var main = MainFile(sheets: ["tiles", "unused"], tileAt: (x, y) => x == 1 ? 5 : 0);
 
         Assert.Equal(expected: ["tiles"], actual: List(main: [main], secondary: []));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ABrokenFileFailsNamingIt(bool isMain)
+    {
+        byte[][] broken = [[1, 2, 3]];
+
+        var exception = Assert.Throws<FormatException>(
+            () => List(main: isMain ? broken : [], secondary: isMain ? [] : broken)
+        );
+
+        Assert.Contains(expectedSubstring: "file0", actualString: exception.Message);
     }
 
     [Fact]

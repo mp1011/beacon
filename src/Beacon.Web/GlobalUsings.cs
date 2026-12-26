@@ -1,3 +1,4 @@
+global using System.IO.Compression;
 global using System.Numerics;
 global using System.Runtime.InteropServices.JavaScript;
 global using Beacon.Core.Commands.Animation;

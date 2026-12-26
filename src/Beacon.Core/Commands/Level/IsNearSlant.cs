@@ -12,17 +12,15 @@ public sealed class IsNearSlant(FindTileShape findTileShape)
     {
         var lastX = TileMap.TileAt(area.X + area.Width);
         var lastY = TileMap.TileAt(area.Y + area.Height) + Rows;
-        for (var y = TileMap.TileAt(area.Y) - Rows; y <= lastY; y++)
+        var near = false;
+        for (var y = TileMap.TileAt(area.Y) - Rows; y <= lastY && !near; y++)
         {
-            for (var x = TileMap.TileAt(area.X - 1); x <= lastX; x++)
+            for (var x = TileMap.TileAt(area.X - 1); x <= lastX && !near; x++)
             {
-                if (findTileShape.Execute(new TileCoordinate(x, y)).Type.IsSlanted)
-                {
-                    return true;
-                }
+                near = findTileShape.Execute(new TileCoordinate(x, y)).Type.IsSlanted;
             }
         }
 
-        return false;
+        return near;
     }
 }

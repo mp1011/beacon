@@ -29,11 +29,31 @@ try {
   window.addEventListener('resize', resize);
   resize();
 
+  // Alt+M: the dev server (tools/Beacon.DevServer) sends the saved map. The game asks and takes the answer in a
+  // later frame, as its loop cannot wait.
+  const fetchWorld = async () => {
+    try {
+      const response = await fetch('/world', { cache: 'no-store' });
+      if (response.ok) {
+        exports.Beacon.Web.Program.ReceiveWorld(new Uint8Array(await response.arrayBuffer()));
+      } else if (response.status === 404) {
+        exports.Beacon.Web.Program.ReceiveWorldError('This server has no /world. Serve with tools/Beacon.DevServer.');
+      } else {
+        exports.Beacon.Web.Program.ReceiveWorldError(await response.text());
+      }
+    } catch (error) {
+      exports.Beacon.Web.Program.ReceiveWorldError(`The map could not be fetched. ${error.message}`);
+    }
+  };
+
   let previous;
   const frame = (timestamp) => {
     const elapsedSeconds = previous === undefined ? 0 : (timestamp - previous) / 1000;
     previous = timestamp;
     exports.Beacon.Web.Program.Frame(elapsedSeconds);
+    if (exports.Beacon.Web.Program.TakeWorldRequest()) {
+      fetchWorld();
+    }
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);

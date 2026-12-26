@@ -23,7 +23,9 @@ public class StartLevelTests
             new SetAsideUnloadedEnemies(tileMap: map, new WorldStreaming(), roster, setAside),
             new PlaceBeaconsOnTiles(tileMap: map, beaconSheets: new BeaconSheets()),
             lightActiveBeacons: map.Lighter(light),
-            player
+            player,
+            tileMap: map,
+            new PlayerVitals()
         )
             .Execute();
 

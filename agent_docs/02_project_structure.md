@@ -2,7 +2,7 @@
 
 This is a practical map of the repository. Summaries are intentionally brief.
 
-The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, see `deep_dives/pixel_snap.md`), `tools/Beacon.SpriteStabilizer/` (console tool, see `deep_dives/sprite_stabilizer.md`), `tools/Beacon.AnimationEditor/` (WinForms tool, see `deep_dives/animation_editor.md`), `tools/Beacon.RegionEditor/` (WinForms tool, see `deep_dives/region_editor.md`), `tools/Beacon.WorldMapEditor/` (WinForms tool, see `deep_dives/world_map_editor.md`), `tools/Beacon.LightBaker/` (console tool that rebuilds the world's light cache, see `deep_dives/beacon_light.md`), `tools/Beacon.TileMaker/` (WinForms tool, see `deep_dives/tile_maker.md`), `tools/Beacon.Analyzers/` (build-time coding rules, see `deep_dives/architecture_tests.md`) and `tests/` (`Beacon.Core.Tests`, `Beacon.Web.Tests`, `Beacon.PixelSnap.Tests`, `Beacon.SpriteStabilizer.Tests`, `Beacon.AnimationEditor.Tests`, `Beacon.RegionEditor.Tests`, `Beacon.WorldMapEditor.Tests`, `Beacon.TileMaker.Tests`, `Beacon.LightBaker.Tests`, `Beacon.Analyzers.Tests`) are not listed.
+The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, see `deep_dives/pixel_snap.md`), `tools/Beacon.SpriteStabilizer/` (console tool, see `deep_dives/sprite_stabilizer.md`), `tools/Beacon.AnimationEditor/` (WinForms tool, see `deep_dives/animation_editor.md`), `tools/Beacon.RegionEditor/` (WinForms tool, see `deep_dives/region_editor.md`), `tools/Beacon.WorldMapEditor/` (WinForms tool, see `deep_dives/world_map_editor.md`), `tools/Beacon.LightBaker/` (console tool that rebuilds the world's light cache, see `deep_dives/beacon_light.md`), `tools/Beacon.DevServer/` (web server for the published game and map reload, see `deep_dives/dev_server.md`), `tools/Beacon.TileMaker/` (WinForms tool, see `deep_dives/tile_maker.md`), `tools/Beacon.Analyzers/` (build-time coding rules, see `deep_dives/architecture_tests.md`) and `tests/` (`Beacon.Core.Tests`, `Beacon.Web.Tests`, `Beacon.PixelSnap.Tests`, `Beacon.SpriteStabilizer.Tests`, `Beacon.AnimationEditor.Tests`, `Beacon.RegionEditor.Tests`, `Beacon.WorldMapEditor.Tests`, `Beacon.TileMaker.Tests`, `Beacon.LightBaker.Tests`, `Beacon.DevServer.Tests`, `Beacon.Analyzers.Tests`) are not listed.
 
 <!-- BEGIN GENERATED FILE LISTING - do not edit by hand; run scripts/work_dot_bat/update-project-structure.sh -->
 
@@ -22,7 +22,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
         - `PlaceOnTile.cs` - places an `ICollidable` at rest on a tile
         - `SpawnActors.cs` - places the player, rebuilds the enemy roster with one orc per orc spawn tile, and resets jump timers
         - `ParseBitmapLevelMap.cs` - loads a 16 colour bitmap level into `TileMap`, one pixel per tile
-        - `StartLevel.cs` - runs after a level is parsed, or to restart it: resets and spawns the actors, centres the camera, then lights the active Beacons
+        - `StartLevel.cs` - runs after a level is parsed, or to restart it: resets and spawns the actors, restores any kept progress, centres the camera, then lights the active Beacons
         - `FindTileType.cs` - the tile type at a Main Layer coordinate; outside every region is solid
         - `PlaceTileRegions.cs` - validates and sets the tile map's regions and rebuilds its cell index
         - `SplitIntoTileRegions.cs` - cuts a dense level grid into size-limited `TileRegion`s, padding short axes with solid
@@ -338,7 +338,7 @@ The listing below covers `src/` only. `tools/Beacon.PixelSnap/` (console tool, s
       - `Level\`
         - `LoadLevel.cs` - loads a numbered embedded level, then runs `StartLevel`
         - `WarpToRequestedLevel.cs` - loads the requested world, level or enemy test map, if any, and consumes the request
-        - `LoadWorld.cs` - loads the tile sheets and the embedded world with its precomputed light, then starts it at the first Beacon
+        - `LoadWorld.cs` - loads the tile sheets and the embedded world with its precomputed light, then starts it at the first Beacon, or with the progress kept from the world it replaces
         - `LoadEnemyTestMap.cs` - loads the enemy test map of a named enemy type, then runs `StartLevel`
       - `Content\`
         - `LoadPlayerSprite.cs` - reads the embedded hero sheets' JSON into the player's `ActorSprite`

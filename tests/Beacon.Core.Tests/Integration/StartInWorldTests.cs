@@ -41,7 +41,9 @@ public class StartInWorldTests
             new SetAsideUnloadedEnemies(tileMap: map, world, roster, setAside),
             new PlaceBeaconsOnTiles(tileMap: map, beaconSheets: new BeaconSheets()),
             lightActiveBeacons: map.Lighter(light, world, cache),
-            player
+            player,
+            tileMap: map,
+            new PlayerVitals()
         )
             .Execute();
 

@@ -22,4 +22,7 @@ public sealed class WorldStreaming
     /// which is not streamed. Null until a world is parsed.
     /// </summary>
     public IReadOnlyList<TileRegion>? Loaded { get; set; }
+
+    /// <summary>Whether the tile map holds the world, rather than a level or nothing.</summary>
+    public bool IsPlacedOn(TileMap tileMap) => ReferenceEquals(objA: tileMap.Regions, objB: Loaded);
 }

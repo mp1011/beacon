@@ -14,7 +14,7 @@ public sealed class SetAsideUnloadedEnemies(
 {
     public void Execute()
     {
-        if (!ReferenceEquals(objA: tileMap.Regions, objB: world.Loaded))
+        if (!world.IsPlacedOn(tileMap))
         {
             return;
         }

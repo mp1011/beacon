@@ -4,7 +4,8 @@ namespace Beacon.Web.Commands.Rendering;
 /// Loads the embedded sprite, tile and HUD sheet images into point-filtered textures, plus heat-mapped copies of each actor
 /// sheet, one per hue of the hurt flash (see <see cref="MapHeatColor"/> and <see cref="RotateHue"/>), and copies of the HUD
 /// image with faded hearts (see <see cref="FadeHeartRed"/>). Tile and Beacon sheets have their transparent colour cleared (see
-/// <see cref="HideTransparentColor"/>). Needs the window to be open and the sheets read.
+/// <see cref="HideTransparentColor"/>). Needs the window to be open and the sheets read. Images already loaded are skipped,
+/// so it can run again after more sheets are read.
 /// </summary>
 [ExceedsDependencyLimit("Loads actor sprites, their hurt copies and the tile and HUD sheet images.")]
 public sealed class LoadSpriteTextures(
@@ -37,6 +38,11 @@ public sealed class LoadSpriteTextures(
         // The Beacon is never hurt, so it has no heat-mapped copies.
         foreach (var sheet in beaconSheets.Sheets)
         {
+            if (textures.ByImage.ContainsKey(sheet.Image))
+            {
+                continue;
+            }
+
             var image = Load(sheet.Image);
             textures.ByImage[sheet.Image] = UploadRecolored(image, recolor: hideTransparentColor.Execute);
             Raylib.UnloadImage(image);
@@ -44,9 +50,19 @@ public sealed class LoadSpriteTextures(
 
         foreach (var sheet in tileMap.Sheets.Values)
         {
+            if (textures.ByImage.ContainsKey(sheet.Image))
+            {
+                continue;
+            }
+
             var image = Load(sheet.Image);
             textures.ByImage[sheet.Image] = UploadRecolored(image, recolor: hideTransparentColor.Execute);
             Raylib.UnloadImage(image);
+        }
+
+        if (textures.ByImage.ContainsKey(HudSheet.Image))
+        {
+            return;
         }
 
         var hud = Load(HudSheet.Image);

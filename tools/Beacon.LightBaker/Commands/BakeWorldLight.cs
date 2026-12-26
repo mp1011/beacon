@@ -35,7 +35,8 @@ public sealed class BakeWorldLight(
                 Path.Combine(folder, path2: "Regions", path3: region.Name + ".region")
             )
         );
-        LoadTileSets(contentFolder, regionFiles.Values, worldFolder: folder);
+        var named = regionFiles.Select(file => KeyValuePair.Create(key: file.Key + ".region", value: file.Value));
+        LoadTileSets(contentFolder, regionFiles: named, worldFolder: folder);
         parseWorld.Execute(regions, regionFiles, beacons);
 
         var file = Path.Combine(folder, path2: LoadLightCache.FileName);
@@ -73,12 +74,15 @@ public sealed class BakeWorldLight(
     }
 
     /// <summary>Loads each sheet the world's region files use, naming one that is missing or broken.</summary>
-    private void LoadTileSets(string contentFolder, IEnumerable<byte[]> regionFiles, string worldFolder)
+    private void LoadTileSets(
+        string contentFolder,
+        IEnumerable<KeyValuePair<string, byte[]>> regionFiles,
+        string worldFolder)
     {
         var secondaryFiles = Directory.Exists(Path.Combine(worldFolder, path2: "Regions"))
             ? Directory.GetFiles(Path.Combine(worldFolder, path2: "Regions"), searchPattern: "*.secondary")
                 .Order(StringComparer.Ordinal)
-                .Select(File.ReadAllBytes)
+                .Select(path => KeyValuePair.Create(key: Path.GetFileName(path), value: File.ReadAllBytes(path)))
                 .ToList()
             : [];
         foreach (var name in listWorldTileSets.Execute(regionFiles, secondaryFiles))
